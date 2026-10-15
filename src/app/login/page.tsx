@@ -1,12 +1,14 @@
 import { Suspense } from "react";
 import { signIn } from "@/auth";
+import { Button } from "@/components/ui/button";
 
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
-    <main className="flex flex-1 items-center justify-center bg-zinc-50 p-6">
-      <div className="w-full max-w-sm rounded-2xl bg-white p-8 shadow-sm ring-1 ring-zinc-200">
-        <h1 className="text-xl font-semibold text-zinc-900">Abby Design System</h1>
-        <p className="mt-2 text-sm text-zinc-600">
+    <main className="flex flex-1 items-center justify-center bg-surface p-6">
+      <div className="w-full max-w-sm rounded-lg border border-border bg-bg p-8">
+        <span className="block size-3 rounded-full bg-brand-yellow" aria-hidden />
+        <h1 className="mt-4 text-lg font-semibold">Abby Design System</h1>
+        <p className="mt-1 text-sm text-fg-muted">
           Accès réservé aux comptes Google @abby.fr.
         </p>
         <Suspense>
@@ -29,7 +31,7 @@ async function LoginForm({
   return (
     <>
       {error && (
-        <p className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
+        <p className="mt-4 rounded-md bg-danger-soft p-3 text-sm text-danger">
           Connexion refusée : utilise ton compte Google @abby.fr.
         </p>
       )}
@@ -40,12 +42,9 @@ async function LoginForm({
           await signIn("google", { redirectTo });
         }}
       >
-        <button
-          type="submit"
-          className="w-full rounded-lg bg-zinc-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-zinc-700"
-        >
+        <Button type="submit" className="w-full">
           Se connecter avec Google
-        </button>
+        </Button>
       </form>
     </>
   );

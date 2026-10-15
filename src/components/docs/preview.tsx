@@ -1,0 +1,24 @@
+import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
+
+/** Cadre d'aperçu d'un composant, avec le code d'usage en dessous. */
+export function Preview({
+  children,
+  code,
+  className,
+}: {
+  children: ReactNode;
+  code?: string;
+  className?: string;
+}) {
+  return (
+    <div className="overflow-hidden rounded-lg border border-border">
+      <div className={cn("flex flex-wrap items-center gap-4 bg-bg p-8", className)}>{children}</div>
+      {code && (
+        <pre className="overflow-x-auto border-t border-border bg-surface px-4 py-3 font-mono text-sm text-fg-muted">
+          <code>{code}</code>
+        </pre>
+      )}
+    </div>
+  );
+}

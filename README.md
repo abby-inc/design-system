@@ -2,13 +2,22 @@
 
 Design system et protos d'Abby. Accès réservé aux comptes Google `@abby.fr`.
 
-Stack : Next.js, Tailwind, Auth.js (Google), déployé sur Vercel : https://abby-design-system.vercel.app
+En ligne : https://abby-design-system.vercel.app
 
-Déploiement depuis le poste (le projet Vercel n'est pas relié à GitHub) :
+## Stack
 
-```bash
-vercel --prod
-```
+- Next.js 16, React 19, TypeScript
+- Tailwind CSS 4, avec les tokens Abby dans `src/styles/tokens.css`
+- Composants : `class-variance-authority`, `clsx`, `tailwind-merge`, `@radix-ui/react-slot`, icônes `lucide-react`
+- Polices : Inter, Geist Mono pour le code
+- Thème clair / sombre : `next-themes` (touche D)
+- Connexion Google (Auth.js), réservée à `@abby.fr`
+
+Conventions du design system : voir `AGENTS.md`.
+
+## Déploiement
+
+Chaque push sur `main` déploie la production via GitHub Actions (`.github/workflows/deploy.yml`). Le projet Vercel n'est pas relié à GitHub.
 
 ## Lancer en local
 

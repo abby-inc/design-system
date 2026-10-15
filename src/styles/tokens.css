@@ -1,0 +1,170 @@
+/*
+ * Tokens du design system Abby.
+ *
+ * Provisoires : les palettes reprennent celles du site abby.fr (clair et sombre),
+ * à valider ou remplacer par les valeurs Figma du designer.
+ *
+ * Deux niveaux :
+ * - les primitives (échelles 50 → 900), à ne pas utiliser directement dans les composants ;
+ * - les tokens sémantiques (bg, fg, border, primary…), ceux que les composants utilisent.
+ *
+ * Les palettes par défaut de Tailwind sont désactivées : seules ces valeurs existent.
+ */
+
+@theme {
+  --color-*: initial;
+  --text-*: initial;
+  --radius-*: initial;
+
+  /* Primitives — thème clair */
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-ink: #0f172a;
+  --color-brand-yellow: #f1b21c;
+  --color-brand-yellow-soft: #fef8ec;
+
+  --color-primary-50: #e6f1fd;
+  --color-primary-100: #cce3fa;
+  --color-primary-200: #99c7f5;
+  --color-primary-300: #66abf0;
+  --color-primary-400: #338feb;
+  --color-primary-500: #0073e6;
+  --color-primary-600: #005cb8;
+  --color-primary-700: #00458a;
+  --color-primary-800: #002e5c;
+  --color-primary-900: #00172e;
+
+  --color-secondary-50: #f8f9fb;
+  --color-secondary-100: #f1f3f7;
+  --color-secondary-200: #e9ecf2;
+  --color-secondary-300: #e1e5ee;
+  --color-secondary-400: #d9dfe9;
+  --color-secondary-500: #5a7294;
+  --color-secondary-600: #516785;
+  --color-secondary-700: #485b76;
+  --color-secondary-800: #3f5068;
+  --color-secondary-900: #2d394a;
+
+  --color-background-50: #ffffff;
+  --color-background-100: #fcfcfe;
+  --color-background-200: #f9fafd;
+  --color-background-300: #f6f7fc;
+  --color-background-400: #f3f5fb;
+  --color-background-500: #f0f2fa;
+  --color-background-600: #e7e7f3;
+  --color-background-700: #e0e6f6;
+  --color-background-800: #d9e0f4;
+  --color-background-900: #d1daf2;
+
+  --color-success-50: #eafaf1;
+  --color-success-500: #2ecc71;
+  --color-success-700: #229954;
+  --color-warning-50: #fef9e7;
+  --color-warning-500: #f39c12;
+  --color-warning-700: #b9770e;
+  --color-error-50: #fdedec;
+  --color-error-500: #e74c3c;
+  --color-error-700: #b03a2e;
+  --color-info-50: #ebf5fb;
+  --color-info-500: #3498db;
+  --color-info-700: #2874a6;
+
+  /* Sémantique — à utiliser dans les composants */
+  --color-bg: var(--color-background-50);
+  --color-surface: var(--color-background-300);
+  --color-surface-strong: var(--color-background-600);
+  --color-fg: var(--color-ink);
+  --color-fg-muted: var(--color-secondary-600);
+  --color-border: var(--color-secondary-300);
+  --color-primary: var(--color-primary-500);
+  --color-primary-hover: var(--color-primary-600);
+  --color-on-primary: var(--color-white);
+  --color-ring: var(--color-primary-400);
+
+  --color-success: var(--color-success-700);
+  --color-success-soft: var(--color-success-50);
+  --color-warning: var(--color-warning-700);
+  --color-warning-soft: var(--color-warning-50);
+  --color-danger: var(--color-error-500);
+  --color-danger-hover: var(--color-error-700);
+  --color-danger-soft: var(--color-error-50);
+  --color-info: var(--color-info-700);
+  --color-info-soft: var(--color-info-50);
+
+  /* Typographie : 5 tailles */
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl: 1.75rem;
+  --text-xl--line-height: 2.25rem;
+  --text-2xl: 2.5rem;
+  --text-2xl--line-height: 3rem;
+
+  /* Rayons : 3 valeurs */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+/* Primitives et sémantique — thème sombre (palettes sombres d'abby.fr) */
+.dark {
+  --color-primary-50: #00172f;
+  --color-primary-100: #002f5e;
+  --color-primary-200: #00468d;
+  --color-primary-300: #005ebc;
+  --color-primary-400: #0075eb;
+  --color-primary-500: #2391ff;
+  --color-primary-600: #5aacff;
+  --color-primary-700: #91c8ff;
+  --color-primary-800: #c8e3ff;
+  --color-primary-900: #e8f3fe;
+
+  --color-secondary-50: #2d394a;
+  --color-secondary-100: #3f5068;
+  --color-secondary-200: #485b76;
+  --color-secondary-300: #516785;
+  --color-secondary-400: #5a7294;
+  --color-secondary-500: #7389a6;
+  --color-secondary-600: #8ca0b8;
+  --color-secondary-700: #a5b7ca;
+  --color-secondary-800: #becedc;
+  --color-secondary-900: #d7e5ee;
+
+  --color-background-50: #121b52;
+  --color-background-100: #1a2663;
+  --color-background-200: #223174;
+  --color-background-300: #2a3c85;
+  --color-background-400: #324796;
+  --color-background-500: #3a52a7;
+  --color-background-600: #425db8;
+  --color-background-700: #4a68c9;
+  --color-background-800: #5273da;
+  --color-background-900: #5a7eeb;
+
+  --color-success-50: #145a32;
+  --color-success-500: #58d68d;
+  --color-success-700: #abebc6;
+  --color-warning-50: #7e5109;
+  --color-warning-500: #f4d03f;
+  --color-warning-700: #f9e79f;
+  --color-error-50: #78281f;
+  --color-error-500: #ec7063;
+  --color-error-700: #f5b7b1;
+  --color-info-50: #1b4f72;
+  --color-info-500: #5dade2;
+  --color-info-700: #aed6f1;
+
+  --color-surface: var(--color-background-100);
+  --color-surface-strong: var(--color-background-300);
+  --color-fg: var(--color-white);
+  --color-fg-muted: var(--color-secondary-700);
+  --color-border: var(--color-background-300);
+  --color-primary-hover: var(--color-primary-400);
+  --color-danger-hover: var(--color-error-50);
+}
