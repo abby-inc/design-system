@@ -2,7 +2,13 @@
 
 Design system et protos d'Abby. Accès réservé aux comptes Google `@abby.fr`.
 
-Stack : Next.js, Tailwind, Auth.js (Google), déployé sur Vercel. Chaque push sur `main` déploie la production ; chaque autre branche obtient une URL de preview.
+Stack : Next.js, Tailwind, Auth.js (Google), déployé sur Vercel : https://abby-design-system.vercel.app
+
+Déploiement depuis le poste (le projet Vercel n'est pas relié à GitHub) :
+
+```bash
+vercel --prod
+```
 
 ## Lancer en local
 
