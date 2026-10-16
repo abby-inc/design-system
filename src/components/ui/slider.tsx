@@ -8,7 +8,8 @@ import { cn } from "@/lib/utils";
 type SliderProps = ComponentProps<typeof SliderPrimitive.Root> & {
   /**
    * Nom lu par les lecteurs d'écran pour chaque poignée (ex. ["Minimum", "Maximum"] pour une plage).
-   * Avec une seule poignée, aria-label ou aria-labelledby suffit : il est passé à la poignée.
+   * Avec une seule poignée, aria-label ou aria-labelledby suffit : il est passé à la poignée (aria-describedby aussi,
+   * à chaque poignée).
    */
   thumbLabels?: string[];
 };
@@ -26,6 +27,7 @@ export function Slider({
   max = 100,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledby,
+  "aria-describedby": ariaDescribedby,
   ...props
 }: SliderProps) {
   const count = (value ?? defaultValue ?? [min]).length;
@@ -53,6 +55,7 @@ export function Slider({
           key={i}
           aria-label={thumbLabels?.[i] ?? (single ? ariaLabel : undefined)}
           aria-labelledby={single ? ariaLabelledby : undefined}
+          aria-describedby={ariaDescribedby}
           className={cn(
             // 12 px visibles, zone à toucher de 28 px. Fond de page + bordure primary : se détache du remplissage dans les deux thèmes.
             "relative block size-3 cursor-grab rounded-full border border-primary bg-background transition-[box-shadow] duration-fast",

@@ -28,9 +28,10 @@ export function Label({
   ...props
 }: LabelProps) {
   return (
-    <span className="inline-flex items-center gap-1">
+    <span className="inline-flex max-w-full items-center gap-1">
       <label
         className={cn(
+          "min-w-0 break-words",
           weight === "semibold" ? "text-label-md" : "text-body-sm",
           invalid ? "text-destructive" : "text-foreground",
           className,
@@ -40,17 +41,22 @@ export function Label({
         {children}
         {required && <span aria-hidden> *</span>}
       </label>
-      {help && (
-        // En attendant le composant Tooltip : bulle native du navigateur, et le texte est lu au clavier.
-        <button
-          type="button"
-          title={help}
-          aria-label={help}
-          className={cn("inline-flex rounded-full text-muted-foreground hover:text-foreground", focusRing)}
-        >
-          <CircleHelp aria-hidden className="icon-xs" />
-        </button>
-      )}
+      {help && <HelpButton help={help} />}
     </span>
+  );
+}
+
+/** Icône (?) qui ouvre un texte d'aide, à droite d'un libellé. Partagée par Label et Field (nom de groupe). */
+export function HelpButton({ help }: { help: string }) {
+  return (
+    // En attendant le composant Tooltip : bulle native du navigateur, et le texte est lu au clavier.
+    <button
+      type="button"
+      title={help}
+      aria-label={help}
+      className={cn("inline-flex shrink-0 rounded-full text-muted-foreground hover:text-foreground", focusRing)}
+    >
+      <CircleHelp aria-hidden className="icon-xs" />
+    </button>
   );
 }

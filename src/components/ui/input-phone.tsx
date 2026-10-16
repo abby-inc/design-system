@@ -1,0 +1,286 @@
+"use client";
+
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps } from "react";
+import * as SelectPrimitive from "@radix-ui/react-select";
+import { ChevronDown } from "lucide-react";
+import type { FlagName } from "@/components/ui/asset-names";
+import { Flag } from "@/components/ui/flag";
+import { Input } from "@/components/ui/input";
+import { fieldTriggerClass, menuPanel } from "@/components/ui/menu";
+import { SelectItem } from "@/components/ui/select";
+import { cn } from "@/lib/utils";
+
+export type PhoneCountry = {
+  /** Code ISO du pays (« FR »). */
+  code: string;
+  /** Nom affiché dans la liste. */
+  name: string;
+  /** Indicatif, sans le « + » (« 33 »). */
+  dial: string;
+  flag: FlagName;
+  /** Nombre maximal de chiffres du numéro national, 0 de tête compris (10 en France, 12 en Allemagne). */
+  max: number;
+  /** Le 0 de tête du numéro national tombe au format international (+33 6…, pas +33 06…). */
+  trunk: boolean;
+};
+
+/** Pays proposés par défaut : la France d'abord, puis les pays où vivent le plus de clients Abby. */
+export const PHONE_COUNTRIES: PhoneCountry[] = [
+  { code: "FR", name: "France", dial: "33", flag: "France", max: 10, trunk: true },
+  { code: "BE", name: "Belgique", dial: "32", flag: "Belgium", max: 10, trunk: true },
+  { code: "CH", name: "Suisse", dial: "41", flag: "Switzerland", max: 10, trunk: true },
+  { code: "LU", name: "Luxembourg", dial: "352", flag: "Luxembourg", max: 11, trunk: false },
+  { code: "MC", name: "Monaco", dial: "377", flag: "Monaco", max: 9, trunk: false },
+  { code: "MQ", name: "Martinique", dial: "596", flag: "Martinique", max: 10, trunk: true },
+  { code: "DE", name: "Allemagne", dial: "49", flag: "Germany", max: 12, trunk: true },
+  { code: "ES", name: "Espagne", dial: "34", flag: "Spain", max: 9, trunk: false },
+  { code: "IT", name: "Italie", dial: "39", flag: "Italy", max: 11, trunk: false },
+  { code: "PT", name: "Portugal", dial: "351", flag: "Portugal", max: 9, trunk: false },
+  { code: "NL", name: "Pays-Bas", dial: "31", flag: "Netherlands", max: 10, trunk: true },
+  { code: "GB", name: "Royaume-Uni", dial: "44", flag: "United Kingdom", max: 11, trunk: true },
+  { code: "MA", name: "Maroc", dial: "212", flag: "Morocco", max: 10, trunk: true },
+  { code: "DZ", name: "Algérie", dial: "213", flag: "Algeria", max: 10, trunk: true },
+  { code: "TN", name: "Tunisie", dial: "216", flag: "Tunisia", max: 8, trunk: false },
+  { code: "SN", name: "Sénégal", dial: "221", flag: "Senegal", max: 9, trunk: false },
+  { code: "CI", name: "Côte d'Ivoire", dial: "225", flag: "Ivory Coast", max: 10, trunk: false },
+  { code: "CA", name: "Canada", dial: "1", flag: "Canada", max: 10, trunk: false },
+  { code: "US", name: "États-Unis", dial: "1", flag: "United States", max: 10, trunk: false },
+];
+
+export type PhoneValue = {
+  /** Code ISO du pays choisi. */
+  country: string;
+  /** Chiffres du numéro national, sans espaces (« 0612345678 »). */
+  number: string;
+  /** Numéro complet au format international (« +33612345678 »), vide si aucun chiffre. */
+  e164: string;
+};
+
+type InputPhoneProps = Omit<
+  ComponentProps<"input">,
+  "value" | "defaultValue" | "onChange" | "type" | "size" | "prefix" | "children"
+> & {
+  /** Chiffres du numéro national ; les espaces sont posés à l'affichage. */
+  value?: string;
+  defaultValue?: string;
+  /** Pays choisi (code ISO). France par défaut. */
+  country?: string;
+  defaultCountry?: string;
+  onCountryChange?: (country: string) => void;
+  /** Appelé à chaque saisie et à chaque changement de pays. */
+  onValueChange?: (value: PhoneValue) => void;
+  /** Liste des pays proposés (PHONE_COUNTRIES par défaut). */
+  countries?: PhoneCountry[];
+  /** Numéro refusé : indicatif et numéro passent en rouge. */
+  invalid?: boolean;
+  /** Classe de la ligne (largeur) ; className va au champ du numéro. */
+  wrapperClassName?: string;
+};
+
+/**
+ * Numéro de téléphone : indicatif pays (liste avec drapeaux) et numéro, formaté par paires pendant la saisie
+ * (06 12 34 56 78). Le libellé du Field vise le numéro ; l'indicatif a son propre nom, « Indicatif pays ».
+ * Avec name, un champ caché envoie le numéro complet au format international (+33612345678).
+ */
+export function InputPhone({
+  value: valueProp,
+  defaultValue = "",
+  country: countryProp,
+  defaultCountry = "FR",
+  onCountryChange,
+  onValueChange,
+  countries = PHONE_COUNTRIES,
+  invalid = false,
+  disabled,
+  required,
+  name,
+  wrapperClassName,
+  "aria-describedby": describedBy,
+  ...props
+}: InputPhoneProps) {
+  const [innerCountry, setInnerCountry] = useState(defaultCountry);
+  const code = countryProp ?? innerCountry;
+  const country = countries.find((item) => item.code === code) ?? countries[0];
+
+  // On garde tous les chiffres saisis : changer de pays puis revenir ne perd rien. L'affichage coupe au maximum du pays.
+  const [inner, setInner] = useState(() => onlyDigits(defaultValue));
+  const all = valueProp !== undefined ? onlyDigits(valueProp) : inner;
+  const number = all.slice(0, country.max);
+
+  const field = useRef<HTMLInputElement | null>(null);
+  // Position du curseur à rétablir après le formatage, comptée en chiffres.
+  const caret = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    const node = field.current;
+    if (caret.current === null || !node) return;
+    const position = positionAfterDigits(node.value, caret.current);
+    node.setSelectionRange(position, position);
+    caret.current = null;
+  });
+
+  // Remise à zéro du formulaire : le numéro revient à sa valeur de départ.
+  useEffect(() => {
+    const form = field.current?.form;
+    if (!form || valueProp !== undefined) return;
+    const onReset = () => setInner(onlyDigits(defaultValue));
+    form.addEventListener("reset", onReset);
+    return () => form.removeEventListener("reset", onReset);
+  }, [defaultValue, valueProp]);
+
+  function emit(nextNumber: string, nextCountry: PhoneCountry) {
+    onValueChange?.({ country: nextCountry.code, number: nextNumber, e164: toE164(nextNumber, nextCountry) });
+  }
+
+  function chooseCountry(next: PhoneCountry) {
+    if (countryProp === undefined) setInnerCountry(next.code);
+    onCountryChange?.(next.code);
+  }
+
+  function setNumber(nextAll: string, nextCountry: PhoneCountry) {
+    if (valueProp === undefined) setInner(nextAll);
+    emit(nextAll.slice(0, nextCountry.max), nextCountry);
+  }
+
+  return (
+    <div className={cn("flex w-full min-w-0 items-start gap-2", wrapperClassName)}>
+      <SelectPrimitive.Root
+        value={country.code}
+        disabled={disabled}
+        onValueChange={(next) => {
+          const nextCountry = countries.find((item) => item.code === next) ?? country;
+          chooseCountry(nextCountry);
+          emit(all.slice(0, nextCountry.max), nextCountry);
+        }}
+      >
+        <SelectPrimitive.Trigger
+          aria-label={`Indicatif pays : ${country.name} +${country.dial}`}
+          // L'erreur est annoncée sur le numéro : le focus va là après un envoi refusé, pas sur l'indicatif.
+          className={cn(fieldTriggerClass({ invalid }), "w-auto min-w-27 shrink-0 gap-1.5")}
+        >
+          <span className="flex min-w-0 items-center gap-2">
+            {/* Drapeau de 16 px dans un cadre de 18, comme le Figma. */}
+            <span className="flex size-4.5 shrink-0 items-center justify-center">
+              <Flag name={country.flag} size={16} alt="" />
+            </span>
+            <SelectPrimitive.Value>+{country.dial}</SelectPrimitive.Value>
+          </span>
+          <SelectPrimitive.Icon asChild>
+            <ChevronDown aria-hidden className="icon-sm" />
+          </SelectPrimitive.Icon>
+        </SelectPrimitive.Trigger>
+        <SelectPrimitive.Portal>
+          <SelectPrimitive.Content
+            position="popper"
+            sideOffset={4}
+            align="start"
+            className={cn(menuPanel, "max-h-(--radix-select-content-available-height) min-w-64")}
+          >
+            <SelectPrimitive.Viewport>
+              {countries.map((item) => (
+                <SelectItem key={item.code} value={item.code}>
+                  <span className="flex items-center gap-2">
+                    <Flag name={item.flag} size={16} alt="" />
+                    {item.name}
+                    <span className="text-muted-foreground">+{item.dial}</span>
+                  </span>
+                </SelectItem>
+              ))}
+            </SelectPrimitive.Viewport>
+          </SelectPrimitive.Content>
+        </SelectPrimitive.Portal>
+      </SelectPrimitive.Root>
+
+      <Input
+        ref={field}
+        type="tel"
+        inputMode="tel"
+        autoComplete="tel-national"
+        value={formatPairs(number)}
+        invalid={invalid}
+        disabled={disabled}
+        required={required}
+        aria-describedby={describedBy}
+        wrapperClassName="flex-1"
+        onChange={(event) => {
+          const target = event.target;
+          const inputType = (event.nativeEvent as InputEvent).inputType ?? "";
+          const cursor = target.selectionStart ?? target.value.length;
+          let before = onlyDigits(target.value.slice(0, cursor)).length;
+          let next = onlyDigits(target.value);
+          // Retour arrière sur un espace : on efface le chiffre d'avant, pas seulement l'espace.
+          if (inputType === "deleteContentBackward" && next === number && before > 0) {
+            next = next.slice(0, before - 1) + next.slice(before);
+            before -= 1;
+          }
+          caret.current = Math.min(before, country.max);
+          setNumber(next.slice(0, country.max), country);
+        }}
+        // Frappe en trop sur un numéro complet : refusée avant d'entrer (le curseur ne bouge pas, aucun chiffre ne
+        // disparaît en silence).
+        onBeforeInput={(event) => {
+          const target = event.currentTarget;
+          const text = (event.nativeEvent as InputEvent).data ?? "";
+          const noSelection = target.selectionStart === target.selectionEnd;
+          if (noSelection && number.length >= country.max && /\d/.test(text)) event.preventDefault();
+        }}
+        // Un numéro collé au format international (+33…, 0033…, +33 (0)6…) est remis au format national,
+        // et le pays suit l'indicatif s'il est dans la liste.
+        onPaste={(event) => {
+          const parsed = parseInternational(event.clipboardData.getData("text"), country, countries);
+          if (!parsed) return;
+          event.preventDefault();
+          if (parsed.country.code !== country.code) chooseCountry(parsed.country);
+          caret.current = parsed.number.length;
+          setNumber(parsed.number, parsed.country);
+        }}
+        {...props}
+      />
+      {name && <input type="hidden" name={name} value={toE164(number, country)} />}
+    </div>
+  );
+}
+
+function onlyDigits(text: string) {
+  return text.replace(/\D/g, "");
+}
+
+/**
+ * « +33 6 12 34 56 78 », « 0033 6… », « +33 (0)6… » → pays de l'indicatif et numéro national (« 0612345678 »).
+ * Rien si le texte n'est pas au format international.
+ */
+function parseInternational(text: string, current: PhoneCountry, countries: PhoneCountry[]) {
+  const trimmed = text.trim();
+  if (!/^(\+|00)/.test(trimmed)) return null;
+  const rest = trimmed.replace(/^(\+|00)/, "").replace(/\(0\)/g, "");
+  const raw = onlyDigits(rest);
+  // L'indicatif du pays choisi d'abord (+1 : Canada ou États-Unis), puis le plus long qui correspond.
+  const match = raw.startsWith(current.dial)
+    ? current
+    : [...countries].sort((a, b) => b.dial.length - a.dial.length).find((item) => raw.startsWith(item.dial));
+  if (!match) return null;
+  const national = raw.slice(match.dial.length);
+  const number = match.trunk && national && !national.startsWith("0") ? `0${national}` : national;
+  return { country: match, number: number.slice(0, match.max) };
+}
+
+/** « 0612345678 » → « 06 12 34 56 78 ». */
+function formatPairs(digits: string) {
+  return digits.replace(/(\d{2})(?=\d)/g, "$1 ");
+}
+
+/** Position dans le texte formaté juste après le n-ième chiffre. */
+function positionAfterDigits(text: string, count: number) {
+  if (count === 0) return 0;
+  let seen = 0;
+  for (let i = 0; i < text.length; i++) {
+    if (/\d/.test(text[i]) && ++seen === count) return i + 1;
+  }
+  return text.length;
+}
+
+/** Numéro international : l'indicatif, puis le numéro national, sans son 0 de tête dans les pays où il tombe. */
+function toE164(digits: string, country: PhoneCountry) {
+  if (!digits) return "";
+  const national = country.trunk ? digits.replace(/^0/, "") : digits;
+  return `+${country.dial}${national}`;
+}
