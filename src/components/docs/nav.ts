@@ -59,6 +59,7 @@ export const NAV: NavGroup[] = [
     description: "Des blocs complets : Dialog, Sheet, Auth Form…",
     items: [
       { href: "/organismes/dialog", label: "Dialog", text: "Dialogue modal desktop : une décision courte qui bloque la page." },
+      { href: "/organismes/dropdown-menu", label: "Dropdown Menu", text: "Menu d'actions ancré sous un bouton, sur desktop." },
       { href: "/organismes/sheet", label: "Sheet", text: "Panneau par le bas sur mobile, à droite sur desktop." },
     ],
   },
