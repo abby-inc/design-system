@@ -16,6 +16,18 @@ La Relecture prévient la Construction par message quand elle a des retours ; el
 
 Fichiers partagés (`src/styles/tokens.css`, `nav.ts`, `AGENTS.md`) : ajouts ciblés seulement, jamais de réécriture complète. Relire le fichier juste avant de l'éditer.
 
+## Vague en worktrees (utilisateur, 16/10/2026)
+
+À partir de cette vague, trois sessions construisent en parallèle, chacune dans son propre worktree git et sur sa propre branche. Chaque session relit elle-même ses composants (autocontrôle puis agent `design-reviewer`) : la session « Test et review » n'intervient plus. La session principale (« Analyse et coordination ») fusionne les branches dans `main` et **est la seule à éditer ce fichier**.
+
+| Lot | Composants, dans l'ordre |
+|---|---|
+| **A · Champs** | Field, Form, Input OTP, Input Phone, Auth Form, Payment Form |
+| **B · Contenu** | Item, Empty, Process Step, Testimonial, Plan Card |
+| **C · Navigation et surcouches** | Page Header, Navigation Header, Dialog, Sheet, Dropdown Menu, Modal Stack |
+
+Templates et Métier : plus tard, pas dans cette vague.
+
 ## Cycle d'un composant
 
 1. **À faire** → la Construction le prend : état **En cours**.
