@@ -19,8 +19,9 @@ export function Form({ className, onSubmit, ...props }: ComponentProps<"form">) 
       onSubmit={(event) => {
         const form = event.currentTarget;
         onSubmit?.(event);
-        // Les erreurs posées par onSubmit sont rendues avant l'image suivante.
-        requestAnimationFrame(() => focusFirstInvalid(form));
+        // Les erreurs posées par onSubmit sont rendues dans la foulée de l'événement : on cherche juste après.
+        // (Pas requestAnimationFrame : il ne tourne pas dans un onglet en arrière-plan.)
+        setTimeout(() => focusFirstInvalid(form));
       }}
       {...props}
     />
