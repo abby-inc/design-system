@@ -86,14 +86,14 @@ export default function TestimonialPage() {
       content={
         <>
           Citation courte et vraie, au présent, qui dit ce que le produit a changé pour la personne : deux lignes, trois
-          au plus. Auteur avec son métier (« Camille Martin, graphiste »). Une vraie photo de la personne, pas une
+          au plus. Auteur avec son métier (« Camille Martin, graphiste »). Une vraie photo de la personne, pas une
           image de banque.
         </>
       }
       doDont={[
         {
           do: "Une citation courte et vraie, avec le métier de l'auteur.",
-          dont: "Une citation longue et superlative (« le meilleur outil du marché ») : elle ne rassure plus.",
+          dont: "Une citation longue et superlative (« le meilleur outil du marché ») : elle ne rassure plus.",
         },
         {
           do: "Le texte en bas, sur la partie la plus sombre du dégradé.",
