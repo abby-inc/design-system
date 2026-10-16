@@ -7,9 +7,9 @@ import { UserMenu } from "@/components/docs/user-menu";
 export default function DocsLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="flex flex-1 flex-col">
-      <header className="sticky top-0 z-10 flex h-14 items-center justify-between border-b border-border bg-bg/90 px-6 backdrop-blur">
+      <header className="sticky top-0 z-10 flex h-14 items-center justify-between border-b border-border bg-background/90 px-6 backdrop-blur">
         <Link href="/" className="flex items-center gap-2 font-semibold">
-          <span className="size-3 rounded-full bg-brand-yellow" aria-hidden />
+          <span className="size-3 rounded-full bg-highlight" aria-hidden />
           Abby Design System
         </Link>
         <div className="flex items-center gap-1">

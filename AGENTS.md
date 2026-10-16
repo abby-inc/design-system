@@ -11,7 +11,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 # Conventions du design system Abby
 
 - **Tout passe par les tokens** (`src/styles/tokens.css`). Pas de couleur, taille de texte ou rayon en dur : les palettes Tailwind par défaut sont désactivées.
-- **Les composants n'utilisent que les tokens sémantiques** (`bg`, `surface`, `fg`, `fg-muted`, `border`, `primary`, `danger`…), jamais les primitives (`primary-500`). C'est ce qui fait marcher le thème sombre.
+- **Les composants n'utilisent que les rôles sémantiques** (`background`, `foreground`, `muted-foreground`, `border`, `primary`, `destructive`…, issus du Figma). Les primitives (`--marine-800`…) sont hors de `@theme` : aucune classe Tailwind n'existe pour elles. Chaque fond a son texte (`primary` → `primary-foreground`).
 - **Un fichier par composant** dans `src/components/ui/`, nommé en minuscules (`button.tsx`), export nommé (`Button`).
 - **Variantes avec `cva`**, combinaison de classes avec `cn()` (`src/lib/utils.ts`), `asChild` (Radix Slot) quand le composant doit pouvoir rendre un lien.
 - **Icônes : `lucide-react`** uniquement.

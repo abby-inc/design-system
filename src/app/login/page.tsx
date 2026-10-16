@@ -4,11 +4,11 @@ import { Button } from "@/components/ui/button";
 
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
-    <main className="flex flex-1 items-center justify-center bg-surface p-6">
-      <div className="w-full max-w-sm rounded-lg border border-border bg-bg p-8">
-        <span className="block size-3 rounded-full bg-brand-yellow" aria-hidden />
+    <main className="flex flex-1 items-center justify-center bg-surface-subtle p-6">
+      <div className="w-full max-w-sm rounded-lg border border-border bg-background p-8">
+        <span className="block size-3 rounded-full bg-highlight" aria-hidden />
         <h1 className="mt-4 text-lg font-semibold">Abby Design System</h1>
-        <p className="mt-1 text-sm text-fg-muted">
+        <p className="mt-1 text-sm text-muted-foreground">
           Accès réservé aux comptes Google @abby.fr.
         </p>
         <Suspense>
@@ -31,7 +31,7 @@ async function LoginForm({
   return (
     <>
       {error && (
-        <p className="mt-4 rounded-md bg-danger-soft p-3 text-sm text-danger">
+        <p className="mt-4 rounded-md bg-destructive-soft p-3 text-sm text-destructive-soft-foreground">
           Connexion refusée : utilise ton compte Google @abby.fr.
         </p>
       )}

@@ -23,14 +23,14 @@ export function Sidebar() {
     <nav className="flex flex-col gap-6">
       {NAV.map((group) => (
         <div key={group.title} className="flex flex-col gap-1">
-          <p className="px-3 pb-1 text-sm font-semibold text-fg-muted">{group.title}</p>
+          <p className="px-3 pb-1 text-sm font-semibold text-muted-foreground">{group.title}</p>
           {group.items.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               className={cn(
-                "rounded-sm px-3 py-1.5 text-sm transition-colors hover:bg-surface-strong",
-                pathname === item.href && "bg-primary-50 font-medium text-primary hover:bg-primary-50",
+                "rounded-sm px-3 py-1.5 text-sm transition-colors hover:bg-sidebar-accent",
+                pathname === item.href && "bg-sidebar-accent font-medium text-sidebar-accent-foreground",
               )}
             >
               {item.label}

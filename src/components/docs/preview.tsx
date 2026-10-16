@@ -13,9 +13,9 @@ export function Preview({
 }) {
   return (
     <div className="overflow-hidden rounded-lg border border-border">
-      <div className={cn("flex flex-wrap items-center gap-4 bg-bg p-8", className)}>{children}</div>
+      <div className={cn("flex flex-wrap items-center gap-4 bg-background p-8", className)}>{children}</div>
       {code && (
-        <pre className="overflow-x-auto border-t border-border bg-surface px-4 py-3 font-mono text-sm text-fg-muted">
+        <pre className="overflow-x-auto border-t border-border bg-surface-subtle px-4 py-3 font-mono text-sm text-muted-foreground">
           <code>{code}</code>
         </pre>
       )}

@@ -1,95 +1,222 @@
 /*
- * Tokens du design system Abby.
- *
- * Provisoires : les palettes reprennent celles du site abby.fr (clair et sombre),
- * à valider ou remplacer par les valeurs Figma du designer.
+ * Tokens du design system Abby — source : Figma « Design System - Rebranding », page Colors (v1.0.0).
  *
  * Deux niveaux :
- * - les primitives (échelles 50 → 900), à ne pas utiliser directement dans les composants ;
- * - les tokens sémantiques (bg, fg, border, primary…), ceux que les composants utilisent.
+ * - les primitives (marine, bubblegum, grey… 50 → 900), déclarées hors de @theme : elles ne génèrent
+ *   aucune classe Tailwind et ne servent qu'à définir les rôles ;
+ * - les rôles sémantiques (--color-*), les seuls utilisables dans les composants (bg-primary, text-foreground…).
+ *
+ * Règles : chaque fond a son texte (primary → primary-foreground) ; états en -hover / -pressed ;
+ * focus via ring (ring-destructive pour une action qui détruit) ; pas de couleur en dur.
  *
  * Les palettes par défaut de Tailwind sont désactivées : seules ces valeurs existent.
  */
+
+/* Primitives — cachées */
+:root {
+  --marine-50: #e8edf5;
+  --marine-100: #d6deee;
+  --marine-200: #b2c1df;
+  --marine-300: #8ea4d0;
+  --marine-400: #6a87c1;
+  --marine-500: #496baf;
+  --marine-600: #3a558b;
+  --marine-700: #2b3f67;
+  --marine-800: #1c2943;
+  --marine-900: #0d131f;
+
+  --bubblegum-50: #ffe5fd;
+  --bubblegum-100: #ffcbfb;
+  --bubblegum-200: #ff98f7;
+  --bubblegum-300: #ff65f3;
+  --bubblegum-400: #ff32ef;
+  --bubblegum-500: #fe00ea;
+  --bubblegum-600: #cb00bb;
+  --bubblegum-700: #98008c;
+  --bubblegum-800: #65005d;
+  --bubblegum-900: #32002e;
+
+  --grey-50: #f8f8f9;
+  --grey-100: #edeef2;
+  --grey-200: #dcdde2;
+  --grey-300: #c1c3ca;
+  --grey-400: #a2a5ae;
+  --grey-500: #838793;
+  --grey-600: #666a76;
+  --grey-700: #4e525c;
+  --grey-800: #363942;
+  --grey-900: #1f222a;
+
+  --beige-50: #f9f9f5;
+  --beige-100: #eff0e4;
+  --beige-200: #d3d5c3;
+  --beige-300: #bdc0a5;
+  --beige-400: #a7aa87;
+  --beige-500: #919569;
+  --beige-600: #747754;
+  --beige-700: #575a3f;
+  --beige-800: #3a3b2a;
+  --beige-900: #1d1d15;
+
+  --cyan-50: #d0f1ff;
+  --cyan-100: #b7e9ff;
+  --cyan-200: #84d9ff;
+  --cyan-300: #51c9ff;
+  --cyan-400: #1eb9ff;
+  --cyan-500: #00a1ea;
+  --cyan-600: #007eb7;
+  --cyan-700: #005b84;
+  --cyan-800: #003851;
+  --cyan-900: #00151e;
+
+  --green-50: #f6fbf8;
+  --green-100: #e4f4e9;
+  --green-200: #bfe6cd;
+  --green-300: #9ad8b0;
+  --green-400: #76c993;
+  --green-500: #51bb76;
+  --green-600: #3d9c5e;
+  --green-700: #2f7748;
+  --green-800: #205332;
+  --green-900: #122e1c;
+
+  --orange-50: #fef7f0;
+  --orange-100: #fcefe2;
+  --orange-200: #f6d7b5;
+  --orange-300: #f1be87;
+  --orange-400: #eba55a;
+  --orange-500: #e68c2c;
+  --orange-600: #c77218;
+  --orange-700: #9a5812;
+  --orange-800: #6c3e0d;
+  --orange-900: #3f2407;
+
+  --red-50: #fdf5f4;
+  --red-100: #faeae9;
+  --red-200: #f0c3c0;
+  --red-300: #e69c97;
+  --red-400: #dc746e;
+  --red-500: #d24d45;
+  --red-600: #b8342c;
+  --red-700: #8f2922;
+  --red-800: #651d19;
+  --red-900: #3c110f;
+
+  --fluo-50: #faffe5;
+  --fluo-100: #f6ffcc;
+  --fluo-200: #edff99;
+  --fluo-300: #e3ff66;
+  --fluo-400: #daff33;
+  --fluo-500: #d1ff00;
+  --fluo-600: #a7cc00;
+  --fluo-700: #7d9900;
+  --fluo-800: #546600;
+  --fluo-900: #2a3300;
+
+  --white: #ffffff;
+  --black: #000000;
+
+  --alpha-black-5: #0000000d;
+  --alpha-black-10: #0000001a;
+  --alpha-black-20: #00000033;
+  --alpha-black-40: #00000066;
+  --alpha-white-50: #ffffff80;
+  --alpha-white-80: #ffffffcc;
+}
 
 @theme {
   --color-*: initial;
   --text-*: initial;
   --radius-*: initial;
 
-  /* Primitives — thème clair */
-  --color-white: #ffffff;
-  --color-black: #000000;
-  --color-ink: #0f172a;
-  --color-brand-yellow: #f1b21c;
-  --color-brand-yellow-soft: #fef8ec;
+  /* Surfaces */
+  --color-background: var(--white);
+  --color-card: var(--white);
+  --color-card-hover: var(--grey-50);
+  --color-popover: var(--white);
+  --color-surface-subtle: var(--grey-50);
+  --color-canvas: var(--beige-100);
+  --color-canvas-border: var(--beige-200);
+  --color-overlay: #1c294366;  /* marine-800 à 40 % */
 
-  --color-primary-50: #e6f1fd;
-  --color-primary-100: #cce3fa;
-  --color-primary-200: #99c7f5;
-  --color-primary-300: #66abf0;
-  --color-primary-400: #338feb;
-  --color-primary-500: #0073e6;
-  --color-primary-600: #005cb8;
-  --color-primary-700: #00458a;
-  --color-primary-800: #002e5c;
-  --color-primary-900: #00172e;
+  /* Texte */
+  --color-foreground: var(--marine-800);
+  --color-muted-foreground: var(--grey-600);
+  --color-card-foreground: var(--marine-800);
+  --color-popover-foreground: var(--marine-800);
+  --color-secondary-foreground: var(--marine-800);
+  --color-accent-foreground: var(--marine-800);
 
-  --color-secondary-50: #f8f9fb;
-  --color-secondary-100: #f1f3f7;
-  --color-secondary-200: #e9ecf2;
-  --color-secondary-300: #e1e5ee;
-  --color-secondary-400: #d9dfe9;
-  --color-secondary-500: #5a7294;
-  --color-secondary-600: #516785;
-  --color-secondary-700: #485b76;
-  --color-secondary-800: #3f5068;
-  --color-secondary-900: #2d394a;
+  /* Action */
+  --color-primary: var(--marine-800);
+  --color-primary-hover: var(--marine-700);
+  --color-primary-pressed: var(--marine-900);
+  --color-primary-border: var(--marine-900);
+  --color-primary-foreground: var(--white);
+  --color-secondary: var(--grey-100);
+  --color-accent: var(--grey-100);
 
-  --color-background-50: #ffffff;
-  --color-background-100: #fcfcfe;
-  --color-background-200: #f9fafd;
-  --color-background-300: #f6f7fc;
-  --color-background-400: #f3f5fb;
-  --color-background-500: #f0f2fa;
-  --color-background-600: #e7e7f3;
-  --color-background-700: #e0e6f6;
-  --color-background-800: #d9e0f4;
-  --color-background-900: #d1daf2;
+  /* Muted */
+  --color-muted: var(--grey-100);
+  --color-muted-hover: var(--grey-200);
+  --color-muted-pressed: var(--grey-300);
 
-  --color-success-50: #eafaf1;
-  --color-success-500: #2ecc71;
-  --color-success-700: #229954;
-  --color-warning-50: #fef9e7;
-  --color-warning-500: #f39c12;
-  --color-warning-700: #b9770e;
-  --color-error-50: #fdedec;
-  --color-error-500: #e74c3c;
-  --color-error-700: #b03a2e;
-  --color-info-50: #ebf5fb;
-  --color-info-500: #3498db;
-  --color-info-700: #2874a6;
+  /* Bordures et focus */
+  --color-border: var(--grey-200);
+  --color-input: var(--grey-200);
+  --color-input-hover: var(--grey-400);
+  --color-ring: var(--bubblegum-200);
+  --color-ring-destructive: var(--red-300);
+  --color-highlight-border: var(--bubblegum-300);
 
-  /* Sémantique — à utiliser dans les composants */
-  --color-bg: var(--color-background-50);
-  --color-surface: var(--color-background-300);
-  --color-surface-strong: var(--color-background-600);
-  --color-fg: var(--color-ink);
-  --color-fg-muted: var(--color-secondary-600);
-  --color-border: var(--color-secondary-300);
-  --color-primary: var(--color-primary-500);
-  --color-primary-hover: var(--color-primary-600);
-  --color-on-primary: var(--color-white);
-  --color-ring: var(--color-primary-400);
+  /* Destructive */
+  --color-destructive: var(--red-600);
+  --color-destructive-hover: var(--red-700);
+  --color-destructive-pressed: var(--red-800);
+  --color-destructive-foreground: var(--white);
+  --color-destructive-soft: var(--red-100);
+  --color-destructive-soft-hover: var(--red-200);
+  --color-destructive-soft-pressed: var(--red-300);
+  --color-destructive-soft-foreground: var(--red-800);
 
-  --color-success: var(--color-success-700);
-  --color-success-soft: var(--color-success-50);
-  --color-warning: var(--color-warning-700);
-  --color-warning-soft: var(--color-warning-50);
-  --color-danger: var(--color-error-500);
-  --color-danger-hover: var(--color-error-700);
-  --color-danger-soft: var(--color-error-50);
-  --color-info: var(--color-info-700);
-  --color-info-soft: var(--color-info-50);
+  /* Statuts */
+  --color-success: var(--green-500);
+  --color-success-foreground: var(--green-900);
+  --color-success-soft: var(--green-100);
+  --color-success-soft-foreground: var(--green-800);
+  --color-warning: var(--orange-500);
+  --color-warning-foreground: var(--orange-900);
+  --color-warning-soft: var(--orange-100);
+  --color-warning-soft-foreground: var(--orange-800);
+  --color-info: var(--cyan-500);
+  --color-info-foreground: var(--cyan-900);
+  --color-info-soft: var(--cyan-100);
+  --color-info-soft-foreground: var(--cyan-800);
+
+  /* Marque (rose) — porte la marque, jamais l'information seule */
+  --color-highlight: var(--bubblegum-200);
+  --color-highlight-foreground: var(--bubblegum-800);
+  --color-highlight-soft: var(--bubblegum-100);
+  --color-highlight-soft-foreground: var(--bubblegum-800);
+  --color-highlight-subtle: var(--bubblegum-50);
+  --color-highlight-subtle-hover: var(--bubblegum-100);
+  --color-highlight-subtle-pressed: var(--bubblegum-200);
+
+  /* Sidebar */
+  --color-sidebar: var(--grey-50);
+  --color-sidebar-foreground: var(--grey-700);
+  --color-sidebar-accent: var(--grey-100);
+  --color-sidebar-accent-foreground: var(--grey-900);
+  --color-sidebar-primary: var(--grey-700);
+  --color-sidebar-primary-foreground: var(--white);
+  --color-sidebar-border: var(--grey-200);
+
+  /* Graphiques */
+  --color-chart-1: var(--bubblegum-100);
+  --color-chart-2: var(--bubblegum-200);
+  --color-chart-3: var(--bubblegum-300);
+  --color-chart-4: var(--bubblegum-400);
+  --color-chart-5: var(--bubblegum-500);
 
   /* Typographie : 5 tailles */
   --text-sm: 0.875rem;
@@ -112,59 +239,98 @@
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
-/* Primitives et sémantique — thème sombre (palettes sombres d'abby.fr) */
+/*
+ * Thème sombre — proposition, absente du Figma à ce jour.
+ * Mêmes rôles, primitives inversées : fonds marine 900/800, texte grey, actions marine claires.
+ * Contrastes vérifiés avec les mêmes seuils que le clair (voir la page Couleurs).
+ */
 .dark {
-  --color-primary-50: #00172f;
-  --color-primary-100: #002f5e;
-  --color-primary-200: #00468d;
-  --color-primary-300: #005ebc;
-  --color-primary-400: #0075eb;
-  --color-primary-500: #2391ff;
-  --color-primary-600: #5aacff;
-  --color-primary-700: #91c8ff;
-  --color-primary-800: #c8e3ff;
-  --color-primary-900: #e8f3fe;
+  /* Surfaces */
+  --color-background: var(--marine-800);
+  --color-card: var(--marine-800);
+  --color-card-hover: var(--marine-700);
+  --color-popover: var(--marine-700);
+  --color-surface-subtle: var(--marine-900);
+  --color-canvas: var(--beige-900);
+  --color-canvas-border: var(--beige-800);
+  --color-overlay: #00000099; /* black à 60 % */
 
-  --color-secondary-50: #2d394a;
-  --color-secondary-100: #3f5068;
-  --color-secondary-200: #485b76;
-  --color-secondary-300: #516785;
-  --color-secondary-400: #5a7294;
-  --color-secondary-500: #7389a6;
-  --color-secondary-600: #8ca0b8;
-  --color-secondary-700: #a5b7ca;
-  --color-secondary-800: #becedc;
-  --color-secondary-900: #d7e5ee;
+  /* Texte */
+  --color-foreground: var(--grey-50);
+  --color-muted-foreground: var(--grey-300);
+  --color-card-foreground: var(--grey-50);
+  --color-popover-foreground: var(--grey-50);
+  --color-secondary-foreground: var(--grey-50);
+  --color-accent-foreground: var(--grey-50);
 
-  --color-background-50: #121b52;
-  --color-background-100: #1a2663;
-  --color-background-200: #223174;
-  --color-background-300: #2a3c85;
-  --color-background-400: #324796;
-  --color-background-500: #3a52a7;
-  --color-background-600: #425db8;
-  --color-background-700: #4a68c9;
-  --color-background-800: #5273da;
-  --color-background-900: #5a7eeb;
+  /* Action */
+  --color-primary: var(--marine-100);
+  --color-primary-hover: var(--marine-200);
+  --color-primary-pressed: var(--marine-300);
+  --color-primary-border: var(--marine-300);
+  --color-primary-foreground: var(--marine-900);
+  --color-secondary: var(--marine-700);
+  --color-accent: var(--marine-700);
 
-  --color-success-50: #145a32;
-  --color-success-500: #58d68d;
-  --color-success-700: #abebc6;
-  --color-warning-50: #7e5109;
-  --color-warning-500: #f4d03f;
-  --color-warning-700: #f9e79f;
-  --color-error-50: #78281f;
-  --color-error-500: #ec7063;
-  --color-error-700: #f5b7b1;
-  --color-info-50: #1b4f72;
-  --color-info-500: #5dade2;
-  --color-info-700: #aed6f1;
+  /* Muted */
+  --color-muted: var(--marine-700);
+  --color-muted-hover: var(--marine-600);
+  --color-muted-pressed: var(--marine-500);
 
-  --color-surface: var(--color-background-100);
-  --color-surface-strong: var(--color-background-300);
-  --color-fg: var(--color-white);
-  --color-fg-muted: var(--color-secondary-700);
-  --color-border: var(--color-background-300);
-  --color-primary-hover: var(--color-primary-400);
-  --color-danger-hover: var(--color-error-50);
+  /* Bordures et focus */
+  --color-border: var(--marine-700);
+  --color-input: var(--marine-600);
+  --color-input-hover: var(--marine-400);
+  --color-ring: var(--bubblegum-300);
+  --color-ring-destructive: var(--red-400);
+  --color-highlight-border: var(--bubblegum-300);
+
+  /* Destructive */
+  --color-destructive: var(--red-300);
+  --color-destructive-hover: var(--red-200);
+  --color-destructive-pressed: var(--red-100);
+  --color-destructive-foreground: var(--red-900);
+  --color-destructive-soft: var(--red-900);
+  --color-destructive-soft-hover: var(--red-800);
+  --color-destructive-soft-pressed: var(--red-700);
+  --color-destructive-soft-foreground: var(--red-200);
+
+  /* Statuts */
+  --color-success: var(--green-500);
+  --color-success-foreground: var(--green-900);
+  --color-success-soft: var(--green-900);
+  --color-success-soft-foreground: var(--green-200);
+  --color-warning: var(--orange-500);
+  --color-warning-foreground: var(--orange-900);
+  --color-warning-soft: var(--orange-900);
+  --color-warning-soft-foreground: var(--orange-200);
+  --color-info: var(--cyan-500);
+  --color-info-foreground: var(--cyan-900);
+  --color-info-soft: var(--cyan-900);
+  --color-info-soft-foreground: var(--cyan-200);
+
+  /* Marque (rose) — porte la marque, jamais l'information seule */
+  --color-highlight: var(--bubblegum-200);
+  --color-highlight-foreground: var(--bubblegum-800);
+  --color-highlight-soft: var(--bubblegum-800);
+  --color-highlight-soft-foreground: var(--bubblegum-100);
+  --color-highlight-subtle: var(--bubblegum-900);
+  --color-highlight-subtle-hover: var(--bubblegum-800);
+  --color-highlight-subtle-pressed: var(--bubblegum-700);
+
+  /* Sidebar */
+  --color-sidebar: var(--marine-900);
+  --color-sidebar-foreground: var(--grey-300);
+  --color-sidebar-accent: var(--marine-700);
+  --color-sidebar-accent-foreground: var(--grey-50);
+  --color-sidebar-primary: var(--marine-100);
+  --color-sidebar-primary-foreground: var(--marine-900);
+  --color-sidebar-border: var(--marine-700);
+
+  /* Graphiques */
+  --color-chart-1: var(--bubblegum-100);
+  --color-chart-2: var(--bubblegum-200);
+  --color-chart-3: var(--bubblegum-300);
+  --color-chart-4: var(--bubblegum-400);
+  --color-chart-5: var(--bubblegum-500);
 }

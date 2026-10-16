@@ -21,13 +21,13 @@ export default function Home() {
           <Link
             key={section.href}
             href={section.href}
-            className="group flex flex-col gap-2 rounded-lg border border-border p-5 transition-colors hover:border-primary hover:bg-surface"
+            className="group flex flex-col gap-2 rounded-lg border border-border p-5 transition-colors hover:border-primary hover:bg-surface-subtle"
           >
             <span className="flex items-center justify-between font-semibold">
               {section.title}
-              <ArrowRight className="size-4 text-fg-muted transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
+              <ArrowRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
             </span>
-            <span className="text-sm text-fg-muted">{section.text}</span>
+            <span className="text-sm text-muted-foreground">{section.text}</span>
           </Link>
         ))}
       </div>

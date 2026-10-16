@@ -31,7 +31,7 @@ export default function TypographyPage() {
             <div key={item.name} className="flex flex-col gap-2 p-5 sm:flex-row sm:items-baseline sm:gap-8">
               <div className="flex w-40 shrink-0 flex-col">
                 <code className="font-mono text-sm text-primary">{item.name}</code>
-                <span className="text-sm text-fg-muted">
+                <span className="text-sm text-muted-foreground">
                   {item.size} · {item.use}
                 </span>
               </div>
@@ -46,7 +46,7 @@ export default function TypographyPage() {
           {WEIGHTS.map((weight) => (
             <div key={weight.name} className="rounded-lg border border-border p-5">
               <p className={cn("text-xl", weight.className)}>Aa</p>
-              <p className="text-sm text-fg-muted">{weight.name}</p>
+              <p className="text-sm text-muted-foreground">{weight.name}</p>
             </div>
           ))}
         </div>

@@ -11,7 +11,7 @@ export async function UserMenu() {
         "use server";
         await signOut({ redirectTo: "/login" });
       }}
-      className="flex items-center gap-2 text-sm text-fg-muted"
+      className="flex items-center gap-2 text-sm text-muted-foreground"
     >
       <span className="hidden sm:inline">{session?.user?.email}</span>
       <Button type="submit" variant="ghost" size="sm" aria-label="Se déconnecter" title="Se déconnecter">
