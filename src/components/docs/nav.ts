@@ -53,6 +53,7 @@ export const NAV: NavGroup[] = [
       { href: "/molecules/empty", label: "Empty", text: "État vide : ce qui manque, et comment le remplir." },
       { href: "/molecules/item", label: "Item", text: "Ligne de liste : pour aller quelque part, ou pour choisir." },
       { href: "/molecules/process-step", label: "Process Step", text: "Étape d'un dossier suivi : faite, en cours ou à venir." },
+      { href: "/molecules/testimonial", label: "Testimonial", text: "Témoignage de client sur photo, pour rassurer." },
     ],
   },
   { title: "Organismes", description: "Des blocs complets : Dialog, Sheet, Auth Form…", items: [] },
