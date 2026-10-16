@@ -50,6 +50,7 @@ export const NAV: NavGroup[] = [
       { href: "/molecules/action-bar", label: "Action Bar", text: "Les boutons d'un écran, rangés par importance." },
       { href: "/molecules/alert", label: "Alert", text: "Message dans la page : information, succès, attention, erreur." },
       { href: "/molecules/card", label: "Card", text: "Surface qui regroupe un titre, un contenu, des actions." },
+      { href: "/molecules/empty", label: "Empty", text: "État vide : ce qui manque, et comment le remplir." },
       { href: "/molecules/item", label: "Item", text: "Ligne de liste : pour aller quelque part, ou pour choisir." },
     ],
   },
