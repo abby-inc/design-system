@@ -36,17 +36,27 @@ export function Swatch({
 
   return (
     <div className="flex min-w-0 flex-col gap-2">
-      <div className="h-14 rounded-md border border-border" style={{ background: `var(${cssVar})` }} />
+      {/* Damier sous la couleur, pour lire les alphas. */}
+      <div
+        className="h-14 overflow-hidden rounded-md border border-border"
+        style={{
+          backgroundImage:
+            "conic-gradient(var(--color-muted) 25%, var(--color-background) 0 50%, var(--color-muted) 0 75%, var(--color-background) 0)",
+          backgroundSize: "12px 12px",
+        }}
+      >
+        <div className="size-full" style={{ background: `var(${cssVar})` }} />
+      </div>
       <div className="flex min-w-0 flex-col">
-        <span className="truncate text-sm font-medium" title={label ?? token}>
+        <span className="truncate text-label-md" title={label ?? token}>
           {label ?? token}
         </span>
         {alias && (
-          <span className="truncate text-sm text-muted-foreground">
+          <span className="truncate text-body-sm text-muted-foreground">
             {resolvedTheme === "dark" && darkAlias ? darkAlias : alias}
           </span>
         )}
-        <span className="font-mono text-sm text-muted-foreground">{value || "…"}</span>
+        <span className="font-mono text-body-sm text-muted-foreground">{value || "…"}</span>
       </div>
     </div>
   );

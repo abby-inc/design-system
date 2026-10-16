@@ -7,9 +7,11 @@
  * - les rôles sémantiques (--color-*), les seuls utilisables dans les composants (bg-primary, text-foreground…).
  *
  * Règles : chaque fond a son texte (primary → primary-foreground) ; états en -hover / -pressed ;
- * focus via ring (ring-destructive pour une action qui détruit) ; pas de couleur en dur.
+ * focus : halo gris ring de 3 px + bordure focus-border (ring-destructive pour une action qui détruit ou un champ en erreur), via src/components/ui/focus.ts ; pas de couleur en dur.
  *
  * Les palettes par défaut de Tailwind sont désactivées : seules ces valeurs existent.
+ * `@theme static` : Tailwind garde toutes les variables, même celles qu'aucune classe n'utilise
+ * (sinon les rôles lus en var() — doc, styles inline — disparaissent du CSS en clair).
  */
 
 /* Primitives — cachées */
@@ -113,27 +115,61 @@
   --fluo-800: #546600;
   --fluo-900: #2a3300;
 
+  /* Night — gris sombres froids pour le thème sombre (ajout, absent du Figma).
+     900 le plus sombre ; l'élévation monte vers 400, à la Linear / Notion. */
+  --night-900: #0a0b0e;
+  --night-800: #101115;
+  --night-700: #16181d;
+  --night-600: #1c1e24;
+  --night-500: #24272e;
+  --night-400: #2e3139;
+
   --white: #ffffff;
   --black: #000000;
+  --transparent: #ffffff00;
 
+  --alpha-white-6: #ffffff0f; /* ajout sombre */
+  --alpha-white-10: #ffffff1a;
+  --alpha-white-14: #ffffff24; /* ajout sombre */
+  --alpha-white-20: #ffffff33;
+  --alpha-white-30: #ffffff4d;
+  --alpha-white-40: #ffffff66;
+  --alpha-white-50: #ffffff80;
+  --alpha-white-70: #ffffffb2;
+  --alpha-white-75: #ffffffbf;
+  --alpha-white-80: #ffffffcc;
+  --alpha-white-85: #ffffffd9;
+  --alpha-white-90: #ffffffe5;
+  --alpha-white-95: #fffffff2;
+
+  --alpha-black-3: #00000008;
   --alpha-black-5: #0000000d;
   --alpha-black-10: #0000001a;
+  --alpha-black-15: #00000026;
   --alpha-black-20: #00000033;
+  --alpha-black-25: #00000040;
+  --alpha-black-30: #0000004d;
   --alpha-black-40: #00000066;
-  --alpha-white-50: #ffffff80;
-  --alpha-white-80: #ffffffcc;
+  --alpha-black-50: #00000080;
+  --alpha-black-75: #000000bf;
 }
 
-@theme {
+@theme static {
   --color-*: initial;
   --text-*: initial;
+  --font-weight-*: initial;
   --radius-*: initial;
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
 
   /* Surfaces */
   --color-background: var(--white);
   --color-card: var(--white);
   --color-card-hover: var(--grey-50);
   --color-popover: var(--white);
+  /* Ajout, absent du Figma : survol / ligne active dans un panneau popover (Select, Dropdown Menu). */
+  --color-popover-hover: var(--grey-50);
   --color-surface-subtle: var(--grey-50);
   --color-canvas: var(--beige-100);
   --color-canvas-border: var(--beige-200);
@@ -165,8 +201,11 @@
   --color-border: var(--grey-200);
   --color-input: var(--grey-200);
   --color-input-hover: var(--grey-400);
-  --color-ring: var(--bubblegum-200);
-  --color-ring-destructive: var(--red-300);
+  /* Focus (décision de l'utilisateur, 16/10) : halo gris façon shadcn, grey-400 à 50 %, plus le rose ni le marine.
+     Contraste 1,5:1 sur blanc, sous le seuil de 3:1 : choix assumé. ring-destructive 3,4:1. */
+  --color-ring: color-mix(in srgb, var(--grey-400) 50%, transparent);
+  --color-focus-border: var(--grey-400); /* bordure au focus, avec le halo (shadcn : border-ring) */
+  --color-ring-destructive: color-mix(in srgb, var(--red-600) 70%, transparent);
   --color-highlight-border: var(--bubblegum-300);
 
   /* Destructive */
@@ -201,6 +240,8 @@
   --color-highlight-subtle: var(--bubblegum-50);
   --color-highlight-subtle-hover: var(--bubblegum-100);
   --color-highlight-subtle-pressed: var(--bubblegum-200);
+  /* Ajout, absent du Figma : texte rose sur fond de page (mot accentué d'un titre), lisible. */
+  --color-highlight-text: var(--bubblegum-600);
 
   /* Sidebar */
   --color-sidebar: var(--grey-50);
@@ -218,114 +259,313 @@
   --color-chart-4: var(--bubblegum-400);
   --color-chart-5: var(--bubblegum-500);
 
-  /* Typographie : 5 tailles */
-  --text-sm: 0.875rem;
-  --text-sm--line-height: 1.25rem;
-  --text-base: 1rem;
-  --text-base--line-height: 1.5rem;
-  --text-lg: 1.25rem;
-  --text-lg--line-height: 1.75rem;
-  --text-xl: 1.75rem;
-  --text-xl--line-height: 2.25rem;
-  --text-2xl: 2.5rem;
-  --text-2xl--line-height: 3rem;
+  /* Typographie — styles texte du Figma (page Typography). Un style = un rôle :
+     display (marketing), heading (titres), label (interface), body (texte à lire).
+     La graisse est portée par le style. brand/* (Playfair) : font-brand italic text-brand-*,
+     + font-bold pour la version Bold Italic. brand n'impose pas de graisse : il hérite de son
+     titre, donc Bold Italic dans un display (Bold), comme le veut le Figma. Taille minimale : 12 px. */
+  --text-display-xl: 3.5rem;
+  --text-display-xl--line-height: 3.75rem;
+  --text-display-xl--font-weight: 700;
+  --text-display-xl--letter-spacing: -0.01em;
 
-  /* Rayons : 3 valeurs */
+  --text-display-lg: 2.5rem;
+  --text-display-lg--line-height: 2.75rem;
+  --text-display-lg--font-weight: 700;
+  --text-display-lg--letter-spacing: -0.005em;
+
+  --text-heading-lg: 1.75rem;
+  --text-heading-lg--line-height: 2.25rem;
+  --text-heading-lg--font-weight: 700;
+
+  --text-heading-md: 1.375rem;
+  --text-heading-md--line-height: 1.75rem;
+  --text-heading-md--font-weight: 700;
+
+  --text-heading-sm: 1.125rem;
+  --text-heading-sm--line-height: 1.5rem;
+  --text-heading-sm--font-weight: 700;
+
+  --text-label-xl: 1.25rem;
+  --text-label-xl--line-height: 1.75rem;
+  --text-label-xl--font-weight: 600;
+
+  --text-label-lg: 1rem;
+  --text-label-lg--line-height: 1.25rem;
+  --text-label-lg--font-weight: 600;
+
+  --text-label-md: 0.875rem;
+  --text-label-md--line-height: 1.125rem;
+  --text-label-md--font-weight: 600;
+
+  --text-label-sm: 0.75rem;
+  --text-label-sm--line-height: 1rem;
+  --text-label-sm--font-weight: 600;
+
+  --text-body-lg: 1.125rem;
+  --text-body-lg--line-height: 1.75rem;
+  --text-body-lg--font-weight: 400;
+
+  --text-body-md: 1rem;
+  --text-body-md--line-height: 1.5rem;
+  --text-body-md--font-weight: 400;
+
+  --text-body-sm: 0.875rem;
+  --text-body-sm--line-height: 1.125rem;
+  --text-body-sm--font-weight: 400;
+
+  --text-body-xs: 0.75rem;
+  --text-body-xs--line-height: 1rem;
+  --text-body-xs--font-weight: 400;
+
+  --text-brand-xl: 3.5rem;
+  --text-brand-xl--line-height: 3.75rem;
+  --text-brand-xl--letter-spacing: -0.01em;
+
+  --text-brand-lg: 2.5rem;
+  --text-brand-lg--line-height: 2.75rem;
+  --text-brand-lg--letter-spacing: -0.005em;
+
+  --text-brand-md: 1.75rem;
+  --text-brand-md--line-height: 2rem;
+
+  /* Graisses : les 3 d'Averta CY */
+  --font-weight-regular: 400;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  /* Espacement — Figma page Spacing & Radius : échelle de 4 px, p-4 = 16 px.
+     Pas autorisés : 1 à 6, 8, 10, 12, 16, 20, 24, 28, 32, 36 ; demi-pas 0,5 · 1,5 · 2,5 · 3,5
+     seulement à l'intérieur des petits composants. Rythme : 24 entre les blocs d'un écran,
+     marges latérales 16 sur mobile, 24 dans une carte. */
+  --spacing: 0.25rem;
+
+  /* Icônes — tailles du Figma (icon/*). La taille suit le composant : icon-sm dans un bouton md… */
+  --icon-xs: 0.75rem;
+  --icon-sm: 1rem;
+  --icon-md: 1.125rem;
+  --icon-lg: 1.25rem;
+  --icon-xl: 1.5rem;
+
+  /* Rayons — 9 valeurs (pas de xl dans le Figma). Petits contrôles radius-md, cartes radius-2xl,
+     feuilles et fenêtres radius-3xl, pilules et pastilles radius-full.
+     Coins concentriques : rayon intérieur = rayon extérieur − marge (2xl 16 + marge 8 → md 8). */
+  --radius-none: 0px;
+  --radius-2xs: 2px;
+  --radius-xs: 4px;
   --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 24px;
+  --radius-full: 999px;
 
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  /* Bordures : border (1 px) partout, border-0 pour retirer un côté. Jamais de 2 px.
+     Un état ne change jamais la taille : la bordure est intérieure. Utilitaires Tailwind natifs. */
+
+  /* Ombres — Figma page Shadows : 7 styles, plus l'élément flotte, plus l'ombre est grande.
+     shadow-md liste ancrée (Dropdown Menu) ; shadow-lg fenêtres et feuilles (Dialog, Sheet).
+     Pas d'ombre sur les contrôles (Button, Icon Button, Textarea, Field). 2xs, xs, sm, xl, 2xl gardés pour l'échelle.
+     Pas d'ombre pour séparer une carte posée dans la page : bordure ou fond.
+     Focus : pas d'ombre, mais un halo gris ring-[3px] ring-ring, sans décalage ni bordure de couleur
+     (décision de l'utilisateur ; ring-destructive pour Destructive et Invalid). Classes dans focus.ts. */
+  --shadow-2xs: 0 1px 0 0 var(--alpha-black-5);
+  --shadow-xs: 0 1px 2px 0 var(--alpha-black-5);
+  --shadow-sm: 0 1px 3px 0 var(--alpha-black-10), 0 1px 2px -1px var(--alpha-black-10);
+  --shadow-md: 0 4px 6px -1px var(--alpha-black-10), 0 2px 4px -2px var(--alpha-black-10);
+  --shadow-lg: 0 10px 15px -3px var(--alpha-black-10), 0 4px 6px -4px var(--alpha-black-10);
+  --shadow-xl: 0 20px 25px -5px var(--alpha-black-10), 0 8px 10px -6px var(--alpha-black-10);
+  --shadow-2xl: 0 25px 50px -12px var(--alpha-black-25);
+
+  /* Mouvement — Figma page Autres tokens. duration-fast survol, focus, petits changements d'état ;
+     duration-normal ouverture d'une liste, d'un Accordion ; duration-slow Sheet, Dialog, Modal Stack qui entrent.
+     ease-out ce qui entre ou apparaît ; ease-in-out ce qui se déplace d'un point à un autre.
+     « Réduire les animations » du système : durée à 0 (règle plus bas). */
+  --transition-duration-*: initial;
+  --transition-duration-fast: 150ms;
+  --transition-duration-normal: 200ms;
+  --transition-duration-slow: 300ms;
+  --ease-*: initial;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --default-transition-duration: 150ms; /* = fast : transition-colors sans durée explicite */
+  --default-transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1); /* = ease-out */
+  /* Appui : le composant se réduit pendant qu'on appuie (classes pressable / pressable-subtle, plus bas).
+     press pour les boutons, press-subtle pour les grandes surfaces cliquables (Item, Card). */
+  --scale-press: 0.97;
+  --scale-press-subtle: 0.99;
+
+  /* Superposition — z-sticky en-tête collé au défilement, z-header Navigation Header, z-overlay voile
+     bg-overlay, z-modal Dialog / Sheet / Modal Stack, z-popover Dropdown Menu (même niveau que modal :
+     ouvert depuis une fenêtre, il passe au-dessus par ordre du DOM), z-toast notifications. */
+  --z-index-sticky: 10;
+  --z-index-header: 20;
+  --z-index-overlay: 40;
+  --z-index-modal: 50;
+  --z-index-popover: 50;
+  --z-index-toast: 100;
+
+  /* Points de rupture (largeur min.) — md = passage Responsive Mobile → Desktop ; xl = largeur des maquettes web. */
+  --breakpoint-*: initial;
+  --breakpoint-sm: 40rem; /* 640, grand mobile */
+  --breakpoint-md: 48rem; /* 768, tablette */
+  --breakpoint-lg: 64rem; /* 1024, desktop */
+  --breakpoint-xl: 80rem; /* 1280, desktop large */
+  --breakpoint-2xl: 96rem; /* 1536, très grand écran */
+
+  /* Opacité — état Disabled : tout le composant passe à 50 %. */
+  --opacity-disabled: 50%;
+
+  /* Averta CY : police de l'interface (src/fonts, chargée par next/font/local). Inter en secours. */
+  --font-sans: var(--font-averta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  /* Playfair Display : moments de marque uniquement (brand/*). */
+  --font-brand: var(--font-playfair), Georgia, serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
+/* « Réduire les animations » du système : durée à 0, sans fondu forcé. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0s !important;
+    transition-duration: 0s !important;
+  }
+}
+
 /*
- * Thème sombre — proposition, absente du Figma à ce jour.
- * Mêmes rôles, primitives inversées : fonds marine 900/800, texte grey, actions marine claires.
- * Contrastes vérifiés avec les mêmes seuils que le clair (voir la page Couleurs).
+ * Appui — retour physique au clic et au toucher, identique sur tous les composants cliquables.
+ * pressable : Button, Icon Button, Social Button, Toggle. pressable-subtle : Item, Card cliquable.
+ * Jamais sur un champ (Input, Select…), ni sur Checkbox / Radio (la coche suffit), ni sur un lien texte.
+ * La classe porte toute la transition (couleurs, ombre, échelle) : ne pas ajouter de transition-* à côté.
+ * Rien ne bouge autour : l'échelle ne change pas la place réservée dans la page.
+ */
+@utility pressable {
+  transition-property: color, background-color, border-color, outline-color, box-shadow, scale;
+  transition-duration: var(--transition-duration-fast);
+  transition-timing-function: var(--ease-out);
+  &:active:not(:disabled, [aria-disabled="true"]) {
+    scale: var(--scale-press);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &:active {
+      scale: none;
+    }
+  }
+}
+
+@utility pressable-subtle {
+  transition-property: color, background-color, border-color, outline-color, box-shadow, scale;
+  transition-duration: var(--transition-duration-fast);
+  transition-timing-function: var(--ease-out);
+  &:active:not(:disabled, [aria-disabled="true"]) {
+    scale: var(--scale-press-subtle);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &:active {
+      scale: none;
+    }
+  }
+}
+
+/* Taille d'icône : classe icon-xs … icon-xl (largeur et hauteur). Utilisable en variante : [&_svg]:icon-sm. */
+@utility icon-* {
+  width: --value(--icon-*);
+  height: --value(--icon-*);
+}
+
+/*
+ * Thème sombre — proposition, absente du Figma. Inspirée de Linear / Notion :
+ * - fonds gris quasi noirs (night), l'élévation éclaircit : surface-subtle < background < card < popover ;
+ * - bordures en blanc translucide, qui suivent la surface ;
+ * - fonds soft en teinte translucide (color-mix) sur la surface, texte en teinte claire ;
+ * - action principale claire (grey-100) sur texte night.
+ * Contrastes vérifiés aux seuils du Figma (voir la page Couleurs).
  */
 .dark {
   /* Surfaces */
-  --color-background: var(--marine-800);
-  --color-card: var(--marine-800);
-  --color-card-hover: var(--marine-700);
-  --color-popover: var(--marine-700);
-  --color-surface-subtle: var(--marine-900);
+  --color-background: var(--night-800);
+  --color-card: var(--night-700);
+  --color-card-hover: var(--night-600);
+  --color-popover: var(--night-600);
+  --color-popover-hover: var(--night-500);
+  --color-surface-subtle: var(--night-900);
   --color-canvas: var(--beige-900);
   --color-canvas-border: var(--beige-800);
   --color-overlay: #00000099; /* black à 60 % */
 
   /* Texte */
-  --color-foreground: var(--grey-50);
-  --color-muted-foreground: var(--grey-300);
-  --color-card-foreground: var(--grey-50);
-  --color-popover-foreground: var(--grey-50);
-  --color-secondary-foreground: var(--grey-50);
-  --color-accent-foreground: var(--grey-50);
+  --color-foreground: var(--grey-100);
+  --color-muted-foreground: var(--grey-400);
+  --color-card-foreground: var(--grey-100);
+  --color-popover-foreground: var(--grey-100);
+  --color-secondary-foreground: var(--grey-100);
+  --color-accent-foreground: var(--grey-100);
 
   /* Action */
-  --color-primary: var(--marine-100);
-  --color-primary-hover: var(--marine-200);
-  --color-primary-pressed: var(--marine-300);
-  --color-primary-border: var(--marine-300);
-  --color-primary-foreground: var(--marine-900);
-  --color-secondary: var(--marine-700);
-  --color-accent: var(--marine-700);
+  --color-primary: var(--grey-100);
+  --color-primary-hover: var(--grey-200);
+  --color-primary-pressed: var(--grey-300);
+  --color-primary-border: var(--grey-300);
+  --color-primary-foreground: var(--night-800);
+  --color-secondary: var(--night-500);
+  --color-accent: var(--night-500);
 
   /* Muted */
-  --color-muted: var(--marine-700);
-  --color-muted-hover: var(--marine-600);
-  --color-muted-pressed: var(--marine-500);
+  --color-muted: var(--night-500);
+  --color-muted-hover: var(--night-400);
+  --color-muted-pressed: var(--grey-800);
 
   /* Bordures et focus */
-  --color-border: var(--marine-700);
-  --color-input: var(--marine-600);
-  --color-input-hover: var(--marine-400);
-  --color-ring: var(--bubblegum-300);
-  --color-ring-destructive: var(--red-400);
+  --color-border: var(--alpha-white-10);
+  --color-input: var(--alpha-white-14);
+  --color-input-hover: var(--alpha-white-30);
+  --color-ring: color-mix(in srgb, var(--grey-400) 50%, transparent); /* 2,8:1 sur night-800, sous 3:1 : choix assumé */
+  --color-focus-border: var(--grey-500); /* bordure au focus en sombre */
+  --color-ring-destructive: color-mix(in srgb, var(--red-400) 70%, transparent); /* 3,5:1 */
   --color-highlight-border: var(--bubblegum-300);
 
   /* Destructive */
-  --color-destructive: var(--red-300);
-  --color-destructive-hover: var(--red-200);
-  --color-destructive-pressed: var(--red-100);
-  --color-destructive-foreground: var(--red-900);
-  --color-destructive-soft: var(--red-900);
-  --color-destructive-soft-hover: var(--red-800);
-  --color-destructive-soft-pressed: var(--red-700);
-  --color-destructive-soft-foreground: var(--red-200);
+  --color-destructive: var(--red-400);
+  --color-destructive-hover: var(--red-300);
+  --color-destructive-pressed: var(--red-500);
+  --color-destructive-foreground: var(--night-800);
+  --color-destructive-soft: color-mix(in srgb, var(--red-500) 16%, transparent);
+  --color-destructive-soft-hover: color-mix(in srgb, var(--red-500) 24%, transparent);
+  --color-destructive-soft-pressed: color-mix(in srgb, var(--red-500) 32%, transparent);
+  --color-destructive-soft-foreground: var(--red-300);
 
   /* Statuts */
   --color-success: var(--green-500);
   --color-success-foreground: var(--green-900);
-  --color-success-soft: var(--green-900);
-  --color-success-soft-foreground: var(--green-200);
+  --color-success-soft: color-mix(in srgb, var(--green-500) 16%, transparent);
+  --color-success-soft-foreground: var(--green-300);
   --color-warning: var(--orange-500);
   --color-warning-foreground: var(--orange-900);
-  --color-warning-soft: var(--orange-900);
-  --color-warning-soft-foreground: var(--orange-200);
+  --color-warning-soft: color-mix(in srgb, var(--orange-500) 16%, transparent);
+  --color-warning-soft-foreground: var(--orange-300);
   --color-info: var(--cyan-500);
   --color-info-foreground: var(--cyan-900);
-  --color-info-soft: var(--cyan-900);
-  --color-info-soft-foreground: var(--cyan-200);
+  --color-info-soft: color-mix(in srgb, var(--cyan-500) 16%, transparent);
+  --color-info-soft-foreground: var(--cyan-300);
 
   /* Marque (rose) — porte la marque, jamais l'information seule */
   --color-highlight: var(--bubblegum-200);
   --color-highlight-foreground: var(--bubblegum-800);
-  --color-highlight-soft: var(--bubblegum-800);
+  --color-highlight-soft: color-mix(in srgb, var(--bubblegum-300) 20%, transparent);
   --color-highlight-soft-foreground: var(--bubblegum-100);
-  --color-highlight-subtle: var(--bubblegum-900);
-  --color-highlight-subtle-hover: var(--bubblegum-800);
-  --color-highlight-subtle-pressed: var(--bubblegum-700);
+  --color-highlight-subtle: color-mix(in srgb, var(--bubblegum-300) 12%, transparent);
+  --color-highlight-subtle-hover: color-mix(in srgb, var(--bubblegum-300) 18%, transparent);
+  --color-highlight-subtle-pressed: color-mix(in srgb, var(--bubblegum-300) 24%, transparent);
+  --color-highlight-text: var(--bubblegum-200);
 
   /* Sidebar */
-  --color-sidebar: var(--marine-900);
+  --color-sidebar: var(--night-900);
   --color-sidebar-foreground: var(--grey-300);
-  --color-sidebar-accent: var(--marine-700);
-  --color-sidebar-accent-foreground: var(--grey-50);
-  --color-sidebar-primary: var(--marine-100);
-  --color-sidebar-primary-foreground: var(--marine-900);
-  --color-sidebar-border: var(--marine-700);
+  --color-sidebar-accent: var(--night-600);
+  --color-sidebar-accent-foreground: var(--grey-100);
+  --color-sidebar-primary: var(--grey-100);
+  --color-sidebar-primary-foreground: var(--night-800);
+  --color-sidebar-border: var(--alpha-white-6);
 
   /* Graphiques */
   --color-chart-1: var(--bubblegum-100);

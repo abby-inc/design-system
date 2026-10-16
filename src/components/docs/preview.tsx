@@ -12,10 +12,10 @@ export function Preview({
   className?: string;
 }) {
   return (
-    <div className="overflow-hidden rounded-lg border border-border">
+    <div className="overflow-hidden rounded-2xl border border-border">
       <div className={cn("flex flex-wrap items-center gap-4 bg-background p-8", className)}>{children}</div>
       {code && (
-        <pre className="overflow-x-auto border-t border-border bg-surface-subtle px-4 py-3 font-mono text-sm text-muted-foreground">
+        <pre className="overflow-x-auto border-t border-border bg-surface-subtle px-4 py-3 font-mono text-body-sm text-muted-foreground">
           <code>{code}</code>
         </pre>
       )}
