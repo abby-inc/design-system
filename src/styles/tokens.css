@@ -395,6 +395,61 @@
      press pour les boutons, press-subtle pour les grandes surfaces cliquables (Item, Card). */
   --scale-press: 0.97;
   --scale-press-subtle: 0.99;
+  /* Surcouches (ajout, Lot C) : ce qui entre prend duration-slow + ease-out ; ce qui sort part plus vite
+     (fast pour Dialog et le voile, normal pour Sheet), pour rendre la main sans attendre.
+     Classes animate-overlay-in… posées sur data-[state=open] / data-[state=closed] (Radix attend la fin
+     de l'animation de sortie avant de retirer la surcouche). */
+  --animate-overlay-in: overlay-in var(--transition-duration-slow) var(--ease-out);
+  --animate-overlay-out: overlay-out var(--transition-duration-fast) var(--ease-out) forwards;
+  --animate-dialog-in: dialog-in var(--transition-duration-slow) var(--ease-out);
+  --animate-dialog-out: dialog-out var(--transition-duration-fast) var(--ease-out) forwards;
+  --animate-sheet-bottom-in: sheet-bottom-in var(--transition-duration-slow) var(--ease-out);
+  --animate-sheet-bottom-out: sheet-bottom-out var(--transition-duration-normal) var(--ease-out) forwards;
+  --animate-sheet-right-in: sheet-right-in var(--transition-duration-slow) var(--ease-out);
+  --animate-sheet-right-out: sheet-right-out var(--transition-duration-normal) var(--ease-out) forwards;
+
+  @keyframes overlay-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes overlay-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes dialog-in {
+    from {
+      opacity: 0;
+      scale: 0.96;
+    }
+  }
+  @keyframes dialog-out {
+    to {
+      opacity: 0;
+      scale: 0.98;
+    }
+  }
+  @keyframes sheet-bottom-in {
+    from {
+      translate: 0 100%;
+    }
+  }
+  @keyframes sheet-bottom-out {
+    to {
+      translate: 0 100%;
+    }
+  }
+  @keyframes sheet-right-in {
+    from {
+      translate: 100% 0;
+    }
+  }
+  @keyframes sheet-right-out {
+    to {
+      translate: 100% 0;
+    }
+  }
 
   /* Superposition — z-sticky en-tête collé au défilement, z-header Navigation Header, z-overlay voile
      bg-overlay, z-modal Dialog / Sheet / Modal Stack, z-popover Dropdown Menu (même niveau que modal :

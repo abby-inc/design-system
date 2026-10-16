@@ -54,7 +54,13 @@ export const NAV: NavGroup[] = [
       { href: "/molecules/page-header",label: "Page Header", text: "Titre et phrase d'un écran de parcours." },
     ],
   },
-  { title: "Organismes", description: "Des blocs complets : Dialog, Sheet, Auth Form…", items: [] },
+  {
+    title: "Organismes",
+    description: "Des blocs complets : Dialog, Sheet, Auth Form…",
+    items: [
+      { href: "/organismes/dialog", label: "Dialog", text: "Dialogue modal desktop : une décision courte qui bloque la page." },
+    ],
+  },
   { title: "Templates", description: "Des écrans types : Auth, Step, Offer, Paywall, Success.", items: [] },
   { title: "Métier", description: "Les composants propres à Abby.", items: [] },
 ];
