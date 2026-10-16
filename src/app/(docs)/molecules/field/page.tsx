@@ -3,6 +3,8 @@ import { Preview } from "@/components/docs/preview";
 import { CheckboxOption } from "@/components/ui/checkbox-option";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { InputOtp } from "@/components/ui/input-otp";
+import { InputPhone } from "@/components/ui/input-phone";
 import { RadioGroup } from "@/components/ui/radio";
 import { RadioOption } from "@/components/ui/radio-option";
 import { Select, SelectItem } from "@/components/ui/select";
@@ -72,6 +74,12 @@ export default function FieldPage() {
             </Field>
             <Field label="Message" hint="Il apparaîtra en bas de la facture">
               <Textarea placeholder="Merci pour votre confiance." />
+            </Field>
+            <Field label="Numéro de téléphone" hint="Pour vous joindre en cas de besoin">
+              <InputPhone placeholder="06 12 34 56 78" />
+            </Field>
+            <Field label="Code de vérification" hint="Entrez le code envoyé par SMS">
+              <InputOtp />
             </Field>
             <Field label="Fréquence de déclaration" group hint="Modifiable à tout moment">
               <RadioGroup name="frequence" defaultValue="mensuelle">
