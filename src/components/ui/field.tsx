@@ -78,7 +78,9 @@ export function Field({
   ...props
 }: FieldProps) {
   const autoId = useId();
-  const id = controlId ?? `${autoId}-control`;
+  const elements = Children.toArray(children).filter(isValidElement<ControlProps>);
+  // L'id que vise le libellé : controlId, sinon celui déjà posé sur le contrôle, sinon un id généré.
+  const id = controlId ?? (!group && elements.length === 1 ? elements[0].props.id : undefined) ?? `${autoId}-control`;
   const labelId = `${autoId}-label`;
   const messageId = `${autoId}-message`;
   const invalid = invalidProp || Boolean(error);
@@ -86,7 +88,6 @@ export function Field({
   const message = error ?? (invalid ? undefined : hint);
   const describedBy = message ? messageId : undefined;
 
-  const elements = Children.toArray(children).filter(isValidElement<ControlProps>);
   // Un RadioGroup ou un Slider se nomme lui-même : le champ ne pose pas de groupe en plus (le nom serait lu deux fois).
   const selfNamed = (type: unknown) => type === RadioGroup || type === Slider;
   const groupRole = group && !elements.some((child) => selfNamed(child.type));
@@ -111,7 +112,7 @@ export function Field({
       if (required && (!group || child.type === RadioGroup)) extra.required = own.required ?? true;
     }
     if (!group) {
-      extra.id = own.id ?? id;
+      extra.id = id;
       extra["aria-describedby"] = describedByAll;
     } else if (selfNamed(child.type)) {
       extra["aria-labelledby"] = own["aria-labelledby"] ?? labelId;
@@ -132,13 +133,9 @@ export function Field({
     <span className="inline-flex max-w-full items-center gap-1">
       <span id={labelId} className={cn("min-w-0 break-words text-label-md", invalid ? "text-destructive" : "text-foreground")}>
         {label}
-        {required && (
-          <>
-            <span aria-hidden> *</span>
-            {/* L'astérisque n'est pas lu : l'obligation est dite en toutes lettres. */}
-            <span className="sr-only"> (obligatoire)</span>
-          </>
-        )}
+        {required && <span aria-hidden> *</span>}
+        {/* L'astérisque n'est pas lu : l'obligation est dite en toutes lettres (un RadioGroup l'annonce déjà). */}
+        {required && groupRole && <span className="sr-only"> (obligatoire)</span>}
       </span>
       {help && <HelpButton help={help} />}
     </span>
