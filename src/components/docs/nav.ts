@@ -52,6 +52,7 @@ export const NAV: NavGroup[] = [
       { href: "/molecules/card", label: "Card", text: "Surface qui regroupe un titre, un contenu, des actions." },
       { href: "/molecules/field", label: "Field", text: "Un champ complet : libellé, contrôle, aide ou erreur." },
       { href: "/molecules/form", label: "Form", text: "Pile de champs à 24 px, et Form Row pour deux champs côte à côte." },
+      { href: "/molecules/input-otp", label: "Input OTP", text: "Code à 6 chiffres reçu par SMS ou e-mail, vérifié sans bouton." },
     ],
   },
   { title: "Organismes", description: "Des blocs complets : Dialog, Sheet, Auth Form…", items: [] },
