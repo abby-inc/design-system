@@ -52,6 +52,7 @@ export const NAV: NavGroup[] = [
       { href: "/molecules/card", label: "Card", text: "Surface qui regroupe un titre, un contenu, des actions." },
       { href: "/molecules/empty", label: "Empty", text: "État vide : ce qui manque, et comment le remplir." },
       { href: "/molecules/item", label: "Item", text: "Ligne de liste : pour aller quelque part, ou pour choisir." },
+      { href: "/molecules/plan-card", label: "Plan Card", text: "Formule tarifaire à comparer : nom, prix, inclus, bouton." },
       { href: "/molecules/process-step", label: "Process Step", text: "Étape d'un dossier suivi : faite, en cours ou à venir." },
       { href: "/molecules/testimonial", label: "Testimonial", text: "Témoignage de client sur photo, pour rassurer." },
     ],
