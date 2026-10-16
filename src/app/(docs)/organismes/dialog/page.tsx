@@ -1,6 +1,6 @@
 import { Clock, Trash2 } from "lucide-react";
 import { ComponentDoc } from "@/components/docs/doc-page";
-import { DocTable } from "@/components/docs/doc-table";
+import { overlayGuide } from "@/components/docs/overlay-guide";
 import { Preview } from "@/components/docs/preview";
 import { Button } from "@/components/ui/button";
 import { DecorativeIcon } from "@/components/ui/decorative-icon";
@@ -27,15 +27,6 @@ const USAGE = [
   ],
 ];
 
-// Tableau « Quelle superposition ? » du Figma, partagé avec Sheet et Modal Stack.
-const WHICH = [
-  ["Choisir dans une liste", "Dropdown Menu", "Sheet (7 options ou moins) ou Modal Stack (plus, ou recherche)"],
-  ["Menu d'actions", "Dropdown Menu", "Sheet"],
-  ["Décision qui bloque", "Dialog", "Sheet"],
-  ["Contenu court lié à la page", "Sheet latérale", "Sheet"],
-  ["Contenu long, sous-parcours", "Sheet latérale ou page dédiée", "Modal Stack"],
-  ["Info non bloquante", "Alert", "Alert"],
-];
 
 const A11Y = [
   ["Rôle", "role=\"dialog\" et aria-modal ; le titre est relié par aria-labelledby, la description par aria-describedby. DialogTitle est obligatoire."],
@@ -147,11 +138,7 @@ export default function DialogPage() {
         ),
       }}
       extras={[
-        {
-          title: "Quelle superposition ?",
-          description: "Selon l'écran et le besoin : Dialog sur desktop, Sheet ou Modal Stack sur mobile.",
-          children: <DocTable head={["Besoin", "Desktop", "Mobile (web et app)"]} rows={WHICH} />,
-        },
+        overlayGuide,
       ]}
       states={{
         description:

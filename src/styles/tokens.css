@@ -398,7 +398,8 @@
   /* Surcouches (ajout, Lot C) : ce qui entre prend duration-slow + ease-out ; ce qui sort part plus vite
      (fast pour Dialog et le voile, normal pour Sheet), pour rendre la main sans attendre.
      Classes animate-overlay-in… posées sur data-[state=open] / data-[state=closed] (Radix attend la fin
-     de l'animation de sortie avant de retirer la surcouche). */
+     de l'animation de sortie avant de retirer la surcouche). Les feuilles partent de 100 % + 16 px : leur marge
+     de 8 px et leur ombre sont hors de l'écran à la première image. */
   --animate-overlay-in: overlay-in var(--transition-duration-slow) var(--ease-out);
   --animate-overlay-out: overlay-out var(--transition-duration-fast) var(--ease-out) forwards;
   --animate-dialog-in: dialog-in var(--transition-duration-slow) var(--ease-out);
@@ -432,22 +433,22 @@
   }
   @keyframes sheet-bottom-in {
     from {
-      translate: 0 100%;
+      translate: 0 calc(100% + var(--spacing) * 4);
     }
   }
   @keyframes sheet-bottom-out {
     to {
-      translate: 0 100%;
+      translate: 0 calc(100% + var(--spacing) * 4);
     }
   }
   @keyframes sheet-right-in {
     from {
-      translate: 100% 0;
+      translate: calc(100% + var(--spacing) * 4) 0;
     }
   }
   @keyframes sheet-right-out {
     to {
-      translate: 100% 0;
+      translate: calc(100% + var(--spacing) * 4) 0;
     }
   }
 

@@ -59,6 +59,7 @@ export const NAV: NavGroup[] = [
     description: "Des blocs complets : Dialog, Sheet, Auth Form…",
     items: [
       { href: "/organismes/dialog", label: "Dialog", text: "Dialogue modal desktop : une décision courte qui bloque la page." },
+      { href: "/organismes/sheet", label: "Sheet", text: "Panneau par le bas sur mobile, à droite sur desktop." },
     ],
   },
   { title: "Templates", description: "Des écrans types : Auth, Step, Offer, Paywall, Success.", items: [] },
