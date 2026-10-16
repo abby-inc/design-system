@@ -76,8 +76,8 @@ L'utilisateur peut changer l'ordre ou l'état à tout moment ; sa parole prime s
 | Input OTP | 1999:15927 | À faire | |
 | Input Phone | 4135:16582 | À faire | |
 | Item | 1999:10097 | Validé (lot B, fusionné le 16/10) | Validé par design-reviewer, lint et build OK. Questions de goût ouvertes : voir « Questions pour le designer », lot B. |
-| Navigation Header | 4218:1456 | À faire | |
-| Page Header | 4155:1447 | À faire | |
+| Navigation Header | 4218:1456 | Validé (lot C, fusionné le 16/10) | Validé par design-reviewer, lint et build OK. Questions de goût : voir « Questions pour le designer », lot C. Prop `leading` ajoutée (croix de Modal Stack) ; type Stepper non construit (en réserve). |
+| Page Header | 4155:1447 | Validé (lot C, fusionné le 16/10) | Validé par design-reviewer, lint et build OK. Questions de goût : voir « Questions pour le designer », lot C. |
 | Plan Card | 4323:17954 | Validé (lot B, fusionné le 16/10) | Validé par design-reviewer, lint et build OK. Questions de goût ouvertes : voir « Questions pour le designer », lot B. |
 | Process Step | 4345:19687 | Validé (lot B, fusionné le 16/10) | Validé par design-reviewer, lint et build OK. Questions de goût ouvertes : voir « Questions pour le designer », lot B. |
 | Testimonial | 4270:17756 | Validé (lot B, fusionné le 16/10) | Validé par design-reviewer, lint et build OK. Questions de goût ouvertes : voir « Questions pour le designer », lot B. |
@@ -87,11 +87,11 @@ L'utilisateur peut changer l'ordre ou l'état à tout moment ; sa parole prime s
 | Composant | Page Figma | État | Retours |
 |---|---|---|---|
 | Auth Form | 4153:605 | À faire | |
-| Dialog | 1953:9013 | À faire | |
-| Dropdown Menu | 1953:9015 | À faire | |
-| Modal Stack | 4315:17752 | À faire | |
+| Dialog | 1953:9013 | Validé (lot C, fusionné le 16/10) | Validé par design-reviewer, lint et build OK. Questions de goût : voir « Questions pour le designer », lot C. |
+| Dropdown Menu | 1953:9015 | À relire (lot C, fusionné le 16/10) | Dernier P1 (choix perdu à la réouverture) corrigé et vérifié au navigateur, pas encore revalidé par design-reviewer. |
+| Modal Stack | 4315:17752 | Validé (lot C, fusionné le 16/10) | Validé par design-reviewer, lint et build OK. Questions de goût : voir « Questions pour le designer », lot C. |
 | Payment Form | 4339:18619 | À faire | |
-| Sheet | 1953:9029 | À faire | |
+| Sheet | 1953:9029 | Validé (lot C, fusionné le 16/10) | Validé par design-reviewer, lint et build OK. Questions de goût : voir « Questions pour le designer », lot C. |
 
 ### Templates et Métier
 
@@ -111,6 +111,14 @@ Les pages « En réserve » du Figma (Stepper, Avatar, Switch, Tooltip…) ne so
 - **Process Step** : 1) étape en cours sur `card`, invisible sur page blanche : bordure, fond gris obligatoire, ou pastille seule ? 2) pastille alignée en haut sur titre long ? 3) resserrer Done et Upcoming (12 étapes = environ 850 px) ? 4) bordure Upcoming discrète en sombre : suffisant ?
 - **Testimonial** : 1) étoiles et photo d'auteur annoncées dans le Figma mais absentes du composant : les ajouter ou corriger la description ? 2) contraste 3,7:1 voire 2:1 sur photo claire : ajouter un palier au dégradé ? 3) limiter la citation à 4 lignes ? 4) en sombre, coins du bas fondus dans la page : OK ? 5) fournir une photo de démo. 6) 3 rôles ajoutés à tokens.css (`media-foreground`, `media-scrim`, `media-fallback`, identiques clair et sombre) ; le Figma met le texte en color/background, faux en sombre : à reporter. 7) pas de césure automatique (coupait « fac-tures »).
 - **Plan Card** : 1) Primary sur toutes les cartes (Figma) ou seulement Highlight, Outline ailleurs ? 2) nom en muted-foreground sur Neutral assez visible ? 3) carte étroite : badge sous le nom (actuel) ou au-dessus ? 4) Figma : nom en boîte fixe de 32 px, à passer en hauteur auto. 5) proposition DS : option `stretch` sur Card (pied en bas) pour les grilles.
+
+### Lot C · Navigation et surcouches (16/10)
+
+- **Animations** : 1) réduction des animations : tout passe à 0 s, garder un fondu court pour les surcouches ? 2) token de courbe « drawer » façon iOS pour Sheet et Modal Stack ? 3) fermer pendant l'ouverture d'une Sheet fait un petit saut (animations non interruptibles).
+- **Surcouches** : 4) fond en sombre : `background` (Figma, même couleur que la page) ou `popover` / `card` pour les détacher ? 5) Modal Stack empilée : faire reculer la première comme sur iOS ? 6) glisser pour fermer avec poignée (Sheet, Modal Stack), à prévoir pour Expo ? 7) Sheet par le bas sur tablette : pleine largeur ou largeur limitée centrée ?
+- **Transverse** : 8) zone sûre du bas : le code prend max(16 px, zone sûre), le Figma additionne ; à trancher pour tout le DS. `env(safe-area-inset-*)` reste à 0 tant que le layout racine ne déclare pas `viewportFit: "cover"`. 9) Dialog en radius-2xl (Figma) alors que la règle de tokens.css dit « fenêtres en radius-3xl » : qui a raison ?
+- **Figma** : 10) Dropdown Menu, séparateur avant l'action destructive (demandé, mais la pièce est en réserve) ? 11) Page Header : la description des variantes dit heading/md, le composant parent heading/lg ; code en heading/lg, description à corriger.
+- **Technique** : commentaire de `menu.ts` périmé (fichier transverse) ; la démo Modal Stack utilise des radios, à passer sur Item.
 
 ### Questions antérieures
 
