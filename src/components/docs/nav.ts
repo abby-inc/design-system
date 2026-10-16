@@ -60,6 +60,7 @@ export const NAV: NavGroup[] = [
     items: [
       { href: "/organismes/dialog", label: "Dialog", text: "Dialogue modal desktop : une décision courte qui bloque la page." },
       { href: "/organismes/dropdown-menu", label: "Dropdown Menu", text: "Menu d'actions ancré sous un bouton, sur desktop." },
+      { href: "/organismes/modal-stack", label: "Modal Stack", text: "Modale presque plein écran du mobile, empilable." },
       { href: "/organismes/sheet", label: "Sheet", text: "Panneau par le bas sur mobile, à droite sur desktop." },
     ],
   },

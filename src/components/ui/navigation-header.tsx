@@ -25,6 +25,8 @@ type NavigationHeaderProps = Omit<ComponentProps<"header">, "title"> & {
   onBack?: () => void;
   /** Nom du retour, lu par les lecteurs d'écran sur app, affiché sur web (défaut : « Retour »). */
   backLabel?: string;
+  /** App stack : remplace le retour par un autre bouton à gauche (la croix d'une Modal Stack). */
+  leading?: ReactNode;
   /** Niveau du titre : h1 par défaut, un seul par page. */
   as?: "h1" | "h2" | "h3";
 };
@@ -40,6 +42,7 @@ export function NavigationHeader({
   backHref,
   onBack,
   backLabel = "Retour",
+  leading,
   as: Heading = "h1",
   className,
   ...props
@@ -91,7 +94,9 @@ export function NavigationHeader({
         )}
         {...props}
       >
-        <div className="flex min-h-8 min-w-8 items-center">{back}</div>
+        <div className={cn("flex min-h-8 min-w-8 items-center", leading != null && touchChildren)}>
+          {leading ?? back}
+        </div>
         <Heading className="text-center text-label-lg break-words text-foreground">{title}</Heading>
         <div className={cn("flex min-h-8 min-w-8 items-center justify-end gap-2", touchChildren)}>{actions}</div>
       </header>

@@ -28,6 +28,7 @@ const PROPS = [
   ["title · subtitle", "Textes ; subtitle facultatif, absent en stack"],
   ["backHref · onBack", "Retour : lien ou action. Facultatif en app principal, attendu en stack et web secondary"],
   ["backLabel", "Nom du retour (défaut : « Retour »)"],
+  ["leading", "App stack : remplace le retour par un autre bouton à gauche (la croix d'une Modal Stack)"],
   ["actions", "Icon Button (app) ou Button (web)"],
   ["icon", "Icône avant le titre (web principal)"],
   ["as", "h1 (défaut) · h2 · h3"],
