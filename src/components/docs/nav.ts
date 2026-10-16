@@ -61,6 +61,7 @@ export const NAV: NavGroup[] = [
     description: "Des blocs complets : Dialog, Sheet, Auth Form…",
     items: [
       { href: "/organismes/auth-form", label: "Auth Form", text: "Le corps des écrans d'inscription, de connexion et de mot de passe oublié." },
+      { href: "/organismes/payment-form", label: "Payment Form", text: "Le panneau de paiement du Paywall : prix, code promo, Google Pay, PayPal ou carte." },
     ],
   },
   { title: "Templates", description: "Des écrans types : Auth, Step, Offer, Paywall, Success.", items: [] },
