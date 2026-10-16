@@ -113,6 +113,7 @@ const ROLES: { title: string; tokens: [string, string, string][] }[] = [
       ["highlight-soft-foreground", "bubblegum/800", "bubblegum/100"],
       ["highlight-subtle", "bubblegum/50", "bubblegum/300 à 12 %"],
       ["highlight-subtle-hover", "bubblegum/100", "bubblegum/300 à 18 %"],
+      ["highlight-soft-hover", "bubblegum/100 + 40 % de 200", "bubblegum/300 à 28 %"],
       ["highlight-subtle-pressed", "bubblegum/200", "bubblegum/300 à 24 %"],
       ["highlight-text", "bubblegum/600", "bubblegum/200"],
     ],

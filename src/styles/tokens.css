@@ -239,6 +239,8 @@
   --color-highlight-soft-foreground: var(--bubblegum-800);
   --color-highlight-subtle: var(--bubblegum-50);
   --color-highlight-subtle-hover: var(--bubblegum-100);
+  /* Survol d'une surface highlight-soft cliquable (Card Solid Highlight). */
+  --color-highlight-soft-hover: color-mix(in srgb, var(--bubblegum-100), var(--bubblegum-200) 40%);
   --color-highlight-subtle-pressed: var(--bubblegum-200);
   /* Ajout, absent du Figma : texte rose sur fond de page (mot accentué d'un titre), lisible. */
   --color-highlight-text: var(--bubblegum-600);
@@ -555,6 +557,7 @@
   --color-highlight-soft-foreground: var(--bubblegum-100);
   --color-highlight-subtle: color-mix(in srgb, var(--bubblegum-300) 12%, transparent);
   --color-highlight-subtle-hover: color-mix(in srgb, var(--bubblegum-300) 18%, transparent);
+  --color-highlight-soft-hover: color-mix(in srgb, var(--bubblegum-300) 28%, transparent);
   --color-highlight-subtle-pressed: color-mix(in srgb, var(--bubblegum-300) 24%, transparent);
   --color-highlight-text: var(--bubblegum-200);
 

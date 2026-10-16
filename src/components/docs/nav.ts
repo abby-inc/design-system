@@ -49,6 +49,7 @@ export const NAV: NavGroup[] = [
       { href: "/molecules/accordion", label: "Accordion", text: "Un libellé qui ouvre un contenu secondaire." },
       { href: "/molecules/action-bar", label: "Action Bar", text: "Les boutons d'un écran, rangés par importance." },
       { href: "/molecules/alert", label: "Alert", text: "Message dans la page : information, succès, attention, erreur." },
+      { href: "/molecules/card", label: "Card", text: "Surface qui regroupe un titre, un contenu, des actions." },
     ],
   },
   { title: "Organismes", description: "Des blocs complets : Dialog, Sheet, Auth Form…", items: [] },

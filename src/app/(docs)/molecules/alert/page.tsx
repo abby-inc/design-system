@@ -60,7 +60,7 @@ export default function AlertPage() {
       extras={[
         {
           title: "Avec un bouton",
-          description: "Inline : le bouton à droite. Stacked : sous le texte, pour un texte long ou un écran étroit.",
+          description: "Inline : le bouton à droite, centré en hauteur. Stacked : sous le texte, sur toute la largeur, pour un texte long ou un écran étroit.",
           children: (
             <Preview
               code={`<Alert tone="destructive" title="Paiement refusé" description="…"
