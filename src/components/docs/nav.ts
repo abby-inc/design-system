@@ -56,7 +56,13 @@ export const NAV: NavGroup[] = [
       { href: "/molecules/input-phone", label: "Input Phone", text: "Indicatif pays et numéro, formaté par paires pendant la saisie." },
     ],
   },
-  { title: "Organismes", description: "Des blocs complets : Dialog, Sheet, Auth Form…", items: [] },
+  {
+    title: "Organismes",
+    description: "Des blocs complets : Dialog, Sheet, Auth Form…",
+    items: [
+      { href: "/organismes/auth-form", label: "Auth Form", text: "Le corps des écrans d'inscription, de connexion et de mot de passe oublié." },
+    ],
+  },
   { title: "Templates", description: "Des écrans types : Auth, Step, Offer, Paywall, Success.", items: [] },
   { title: "Métier", description: "Les composants propres à Abby.", items: [] },
 ];
