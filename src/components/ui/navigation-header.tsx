@@ -54,7 +54,8 @@ export function NavigationHeader({
   const touchChildren =
     "[&>*]:relative [&>*]:before:absolute [&>*]:before:-inset-x-1 [&>*]:before:-inset-y-1.5";
 
-  // Retour : Icon Button rond sur app, bouton « Retour » discret sur web (Figma : padding 8 × 12).
+  // Retour : Icon Button rond sur app, bouton « Retour » discret sur web. Sur web, -ml-2 compense le padding :
+  // la flèche s'aligne sur le bord gauche du titre (alignement optique), le fond au survol déborde à gauche.
   const back = !hasBack ? null : platform === "app" ? (
     backHref !== undefined ? (
       <IconButton asChild variant="secondary" size="sm" aria-label={backLabel} icon={<ArrowLeft />} className={touch}>
@@ -73,11 +74,11 @@ export function NavigationHeader({
       />
     )
   ) : backHref !== undefined ? (
-    <Button asChild variant="ghost" className="px-2" iconLeft={<ArrowLeft />}>
+    <Button asChild variant="ghost" className="-ml-2 px-2" iconLeft={<ArrowLeft />}>
       <a href={backHref}>{backLabel}</a>
     </Button>
   ) : (
-    <Button variant="ghost" className="px-2" iconLeft={<ArrowLeft />} onClick={onBack}>
+    <Button variant="ghost" className="-ml-2 px-2" iconLeft={<ArrowLeft />} onClick={onBack}>
       {backLabel}
     </Button>
   );
@@ -113,12 +114,13 @@ export function NavigationHeader({
         {...props}
       >
         {back && <div className="flex items-center">{back}</div>}
-        <div className="flex items-center gap-4">
+        {/* Actions centrées sur la ligne du titre (36 px), pas sur le bloc titre + sous-titre : même règle que le web. */}
+        <div className="flex items-start gap-4">
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <Heading className="text-heading-lg text-foreground">{title}</Heading>
             {subtitleNode}
           </div>
-          {actions && <div className={cn("flex shrink-0 items-center gap-2", touchChildren)}>{actions}</div>}
+          {actions && <div className={cn("flex h-9 shrink-0 items-center gap-2", touchChildren)}>{actions}</div>}
         </div>
       </header>
     );
@@ -140,7 +142,8 @@ export function NavigationHeader({
           </div>
           {subtitleNode}
         </div>
-        {actions && <div className="flex shrink-0 flex-wrap items-center gap-3">{actions}</div>}
+        {/* Boutons de 42 px centrés sur la ligne du titre (36 px) : 3 px de chaque côté, comme en app. */}
+        {actions && <div className="-my-0.75 flex shrink-0 flex-wrap items-center gap-3">{actions}</div>}
       </div>
     </header>
   );
