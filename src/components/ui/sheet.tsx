@@ -33,6 +33,8 @@ type SheetContentProps = ComponentProps<typeof DialogPrimitive.Content> & {
   closeLabel?: string;
   /** Voile color/overlay derrière la feuille (défaut : true). */
   showOverlay?: boolean;
+  /** Où monter la feuille (défaut : body). La doc s'en sert pour l'ouvrir dans un cadre de téléphone. */
+  container?: HTMLElement | null;
 };
 
 /**
@@ -45,13 +47,14 @@ export function SheetContent({
   showClose = true,
   closeLabel = "Fermer",
   showOverlay = true,
+  container,
   onOpenAutoFocus,
   className,
   children,
   ...props
 }: SheetContentProps) {
   return (
-    <DialogPrimitive.Portal>
+    <DialogPrimitive.Portal container={container}>
       {showOverlay && <DialogPrimitive.Overlay className={overlaySheetClass} />}
       <DialogPrimitive.Content
         // Radix ne pose pas aria-modal : la page derrière est inerte, on le dit aux lecteurs d'écran.
