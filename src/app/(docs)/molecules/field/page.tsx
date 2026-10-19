@@ -78,7 +78,8 @@ export default function FieldPage() {
             <Field label="Numéro de téléphone" hint="Pour vous joindre en cas de besoin">
               <InputPhone placeholder="06 12 34 56 78" />
             </Field>
-            <Field label="Code de vérification" hint="Entrez le code envoyé par SMS">
+            {/* Six cases de 42 px : le code prend deux colonnes de la grille. */}
+            <Field label="Code de vérification" hint="Entrez le code envoyé par SMS" className="sm:col-span-2">
               <InputOtp />
             </Field>
             <Field label="Fréquence de déclaration" group hint="Modifiable à tout moment">
