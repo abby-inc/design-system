@@ -38,15 +38,16 @@ export default function TestimonialPage() {
         children: (
           <Preview
             code={`<Testimonial
-  image="/photos/camille.jpg"
+  image="/photos/testimonial-ordinateur.jpg"
   quote="Je fais mes factures en deux minutes, entre deux clients."
-  author="Camille Martin, graphiste"
+  author="Hugo Petit, développeur"
 />`}
           >
             <div className="grid w-full items-end gap-6 sm:grid-cols-3">
               <Testimonial
+                image="/photos/testimonial-ordinateur.jpg"
                 quote="Je fais mes factures en deux minutes, entre deux clients."
-                author="Camille Martin, graphiste"
+                author="Hugo Petit, développeur"
               />
               <Testimonial
                 className="sm:col-span-2 aspect-auto min-h-64"
@@ -78,7 +79,11 @@ export default function TestimonialPage() {
         children: (
           <Preview>
             <div className="w-full max-w-60">
-              <Testimonial quote="Tout est au même endroit." author="Hugo Petit, développeur" />
+              <Testimonial
+                image="/photos/testimonial-ordinateur.jpg"
+                quote="Tout est au même endroit."
+                author="Hugo Petit, développeur"
+              />
             </div>
           </Preview>
         ),
