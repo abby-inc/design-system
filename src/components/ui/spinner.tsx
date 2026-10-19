@@ -24,7 +24,8 @@ export function Spinner({ size = "md", type = "default", label = "Chargement", c
       fill="none"
       aria-hidden
       className={cn(
-        "shrink-0 animate-spin",
+        // spinner-motion : avec « réduire les animations », une pulsation lente remplace la rotation (tokens.css).
+        "spinner-motion shrink-0 animate-spin",
         SIZES[size],
         type === "mirrored" && "-scale-x-100",
         className,

@@ -39,6 +39,9 @@ export function Mascotte({ expression, color = "creme", size = 96, alt = "", cla
       width={Math.round(size * RATIO)}
       height={size}
       alt={alt}
+      // Illustration souvent sous la ligne de flottaison (écran vide, liste) : chargée à l'approche.
+      loading="lazy"
+      decoding="async"
       className={cn("shrink-0", className)}
       {...props}
     />

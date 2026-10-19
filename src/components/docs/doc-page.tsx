@@ -64,7 +64,7 @@ export function ComponentDoc({
 
       {content && (
         <Section title="Contenu">
-          <p className="max-w-2xl text-body-md text-muted-foreground">{content}</p>
+          <p className="max-w-lg text-body-md text-muted-foreground">{content}</p>
         </Section>
       )}
 

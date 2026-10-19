@@ -45,7 +45,8 @@ export const buttonVariants = cva(buttonBase, {
     // Hauteur = padding + interligne du libellé, comme le Figma : 24 · 32 · 42 · 52.
     size: {
       xs: "px-2 py-1 text-label-sm [&_svg]:icon-xs",
-      sm: "px-3 py-2 text-label-sm [&_svg]:icon-sm",
+      // sm (32 px dessinés) : zone de clic invisible portée à 44 px de haut pour le doigt (audit du 19/10).
+      sm: "relative px-3 py-2 text-label-sm before:absolute before:inset-x-0 before:-inset-y-1.5 [&_svg]:icon-sm",
       md: "px-4 py-3 text-label-md [&_svg]:icon-md",
       lg: "px-5 py-4 text-label-lg [&_svg]:icon-lg",
     },

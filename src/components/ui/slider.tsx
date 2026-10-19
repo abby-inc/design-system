@@ -40,7 +40,9 @@ export function Slider({
       min={min}
       max={max}
       className={cn(
-        "relative flex touch-none items-center select-none data-disabled:pointer-events-none data-disabled:opacity-disabled",
+        // Au doigt, le défilement de la page passe dans l'autre axe (audit du 19/10) : seul le geste du curseur est pris.
+        "relative flex items-center select-none data-disabled:pointer-events-none data-disabled:opacity-disabled",
+        "data-[orientation=horizontal]:touch-pan-y data-[orientation=vertical]:touch-pan-x",
         "data-[orientation=horizontal]:h-4 data-[orientation=horizontal]:w-full",
         "data-[orientation=vertical]:h-60 data-[orientation=vertical]:w-4 data-[orientation=vertical]:flex-col",
         className,

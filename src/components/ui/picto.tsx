@@ -37,6 +37,9 @@ export function Picto({ name, color = "cyan", size = 96, alt = "", className, ..
       width={size}
       height={size}
       alt={alt}
+      // Illustration souvent sous la ligne de flottaison (écran vide, liste) : chargée à l'approche.
+      loading="lazy"
+      decoding="async"
       className={cn("shrink-0", className)}
       {...props}
     />

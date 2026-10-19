@@ -14,7 +14,8 @@ export const iconButtonVariants = cva(buttonBase, {
     // xs : zone de clic invisible portée à 24 px (cible minimale), sans changer le dessin.
     size: {
       xs: "relative size-5 before:absolute before:-inset-0.5 [&_svg]:icon-xs",
-      sm: "size-8 [&_svg]:icon-sm",
+      // sm : zone de clic invisible de 40 × 44 px, sans chevaucher un voisin à 8 px (audit du 19/10).
+      sm: "relative size-8 before:absolute before:-inset-x-1 before:-inset-y-1.5 [&_svg]:icon-sm",
       md: "size-10.5 [&_svg]:icon-md",
       lg: "size-13 [&_svg]:icon-lg",
     },

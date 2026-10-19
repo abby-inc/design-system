@@ -13,7 +13,7 @@ export function Section({
     <section className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
         <h2 className="text-heading-md">{title}</h2>
-        {description && <p className="text-body-sm text-muted-foreground">{description}</p>}
+        {description && <p className="max-w-md text-body-sm text-muted-foreground">{description}</p>}
       </div>
       {children}
     </section>
@@ -26,7 +26,7 @@ export function Subsection({ title, description, children }: { title: string; de
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
         <h3 className="text-heading-sm">{title}</h3>
-        {description && <p className="text-body-sm text-muted-foreground">{description}</p>}
+        {description && <p className="max-w-md text-body-sm text-muted-foreground">{description}</p>}
       </div>
       {children}
     </div>
