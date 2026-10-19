@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cva } from "class-variance-authority";
-import { cn } from "@/lib/utils";
+import { cn, frTypo } from "@/lib/utils";
 
 /*
  * Inspiré de shadcn/ui : chaque partie porte un data-slot, l'en-tête est une grille qui place CardAction
@@ -53,6 +53,13 @@ const clickableHover = {
     "has-[[data-slot=card-link]:hover]:bg-highlight-subtle-hover",
   solid: "has-[[data-slot=card-link]:hover]:bg-highlight-soft-hover",
 } as const;
+
+// Carte cliquable : dans CardAction et CardFooter, seuls les éléments qui se cliquent passent au-dessus du lien
+// étendu ; le reste (chevron, badge, texte) laisse passer le clic au lien de la carte.
+const passThrough = cn(
+  "[&>:is(a,button,input,select,textarea,[tabindex])]:relative [&>:is(a,button,input,select,textarea,[tabindex])]:z-10",
+  "[&>:not(:is(a,button,input,select,textarea,[tabindex]))]:pointer-events-none",
+);
 
 type CardProps = ComponentProps<"div"> & {
   /** sm : padding de 12 px au lieu de 16, pour une carte dense. */
@@ -115,8 +122,12 @@ export function CardHeader({ className, ...props }: ComponentProps<"div">) {
     <div
       data-slot="card-header"
       className={cn(
-        "grid auto-rows-min items-start gap-x-3 gap-y-1 px-(--card-p) pt-(--card-p)",
-        "has-data-[slot=card-action]:grid-cols-[1fr_auto]",
+        // Seule partie de la carte (ou dernière) : padding du bas aussi, le titre ne touche jamais le bord.
+        "grid auto-rows-min items-start gap-x-3 gap-y-1 px-(--card-p) pt-(--card-p) last:pb-(--card-p)",
+        // minmax(0, 1fr) : un titre long passe à la ligne au lieu de pousser CardAction hors de la carte.
+        "has-data-[slot=card-action]:grid-cols-[minmax(0,1fr)_auto]",
+        // CardAction couvre titre et description ; sans description, une seule ligne (pas d'écart en trop).
+        "[&:has([data-slot=card-description])>[data-slot=card-action]]:row-span-2",
         "group-data-divided/card:border-b group-data-divided/card:border-(--card-divider) group-data-divided/card:pb-(--card-p)",
         className,
       )}
@@ -129,25 +140,26 @@ export function CardHeader({ className, ...props }: ComponentProps<"div">) {
 export function CardTitle({
   as: Heading = "h3",
   className,
+  children,
   ...props
 }: ComponentProps<"h3"> & { as?: "h2" | "h3" | "h4" }) {
   return (
-    <Heading
-      data-slot="card-title"
-      className={cn("text-label-lg", className)}
-      {...props}
-    />
+    <Heading data-slot="card-title" className={cn("min-w-0 text-label-lg [overflow-wrap:anywhere]", className)} {...props}>
+      {frTypo(children)}
+    </Heading>
   );
 }
 
 /** Sous-titre sous le titre, en texte secondaire. */
-export function CardDescription({ className, ...props }: ComponentProps<"p">) {
+export function CardDescription({ className, children, ...props }: ComponentProps<"p">) {
   return (
     <p
       data-slot="card-description"
-      className={cn("text-body-sm text-(--card-muted)", className)}
+      className={cn("min-w-0 text-body-sm text-(--card-muted) [overflow-wrap:anywhere]", className)}
       {...props}
-    />
+    >
+      {frTypo(children)}
+    </p>
   );
 }
 
@@ -157,8 +169,8 @@ export function CardAction({ className, ...props }: ComponentProps<"div">) {
     <div
       data-slot="card-action"
       className={cn(
-        // Enfants au-dessus du lien d'une carte cliquable ; le reste de la zone laisse passer le clic au lien.
-        "col-start-2 row-span-2 row-start-1 self-start justify-self-end [&>*]:relative [&>*]:z-10",
+        "col-start-2 row-span-1 row-start-1 self-start justify-self-end",
+        passThrough,
         className,
       )}
       {...props}
@@ -190,7 +202,8 @@ export function CardContent({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       data-slot="card-content"
-      className={cn("flex flex-col gap-2 p-(--card-p) text-body-sm", className)}
+      // Vide : masqué, pas de 32 px de blanc.
+      className={cn("flex flex-col gap-2 p-(--card-p) text-body-sm empty:hidden", className)}
       {...props}
     />
   );
@@ -202,7 +215,10 @@ export function CardFooter({ className, ...props }: ComponentProps<"div">) {
     <div
       data-slot="card-footer"
       className={cn(
-        "flex flex-wrap items-center gap-2 px-(--card-p) pb-(--card-p) [&>*]:relative [&>*]:z-10",
+        "flex flex-wrap items-center gap-2 px-(--card-p) pb-(--card-p)",
+        // Juste après l'en-tête ou l'image (sans corps) : padding du haut, le pied ne colle pas.
+        "[[data-slot=card-header]+&]:pt-(--card-p) [[data-slot=card-media]+&]:pt-(--card-p)",
+        passThrough,
         "group-data-divided/card:border-t group-data-divided/card:border-(--card-divider) group-data-divided/card:pt-(--card-p)",
         className,
       )}

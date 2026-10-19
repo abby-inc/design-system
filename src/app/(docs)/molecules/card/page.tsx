@@ -232,7 +232,7 @@ export default function CardPage() {
   <CardHeader>
     <CardTitle><CardLink href="/factures/42">Facture F-2026-042</CardLink></CardTitle>
     <CardDescription>Envoyée le 12 octobre · 1 250,00 €</CardDescription>
-    <CardAction><ChevronRight /></CardAction>
+    <CardAction className="self-center"><ChevronRight aria-hidden className="icon-sm text-muted-foreground" /></CardAction>
   </CardHeader>
 </Card>`}
             >
@@ -242,7 +242,7 @@ export default function CardPage() {
                   ["F-2026-043", "Brouillon · 480,00 €"],
                 ].map(([n, d]) => (
                   <Card key={n}>
-                    <CardHeader className="pb-(--card-p)">
+                    <CardHeader>
                       <CardTitle>
                         <CardLink href="#">Facture {n}</CardLink>
                       </CardTitle>
@@ -283,7 +283,7 @@ export default function CardPage() {
                     Version Business, sans engagement.
                   </CardDescription>
                 </CardHeader>
-                <CardFooter className="pt-(--card-p)">
+                <CardFooter>
                   <Button size="sm">Essayer</Button>
                 </CardFooter>
               </Card>

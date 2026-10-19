@@ -1,14 +1,16 @@
 "use client";
 
-import { createContext, useContext, useState, type ComponentProps, type ReactNode } from "react";
+import { Children, createContext, isValidElement, useContext, useState, type ComponentProps, type ReactNode } from "react";
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
 import { Check } from "lucide-react";
 import { menuItemVariants, menuPanel } from "@/components/ui/menu";
-import { cn } from "@/lib/utils";
+import { cn, frTypo } from "@/lib/utils";
 
 /**
  * Mémoire des choix non contrôlés (defaultValue) : le contenu du menu est démonté à chaque fermeture, le choix
- * est donc gardé ici, au niveau du menu, et retrouvé à la réouverture (clé : le name du groupe).
+ * est donc gardé ici, au niveau du menu, et retrouvé à la réouverture (clé : le name du groupe, ou à défaut la
+ * liste des valeurs de ses options, propre à chaque groupe et identique d'une ouverture à l'autre ; useId ne
+ * convient pas : il change à chaque montage du menu).
  */
 const RadioMemory = createContext<Map<string, string> | null>(null);
 
@@ -25,7 +27,7 @@ export function DropdownMenu(props: ComponentProps<typeof DropdownMenuPrimitive.
 type DropdownMenuRadioGroupProps = ComponentProps<typeof DropdownMenuPrimitive.RadioGroup> & {
   /** Valeur cochée au départ, sans state côté appelant (Radix ne connaît que value / onValueChange). */
   defaultValue?: string;
-  /** Plusieurs groupes non contrôlés dans un même menu : un name différent par groupe, pour retrouver chaque choix. */
+  /** Facultatif : clé de mémoire du choix. Sans name, chaque groupe a sa propre clé automatique. */
   name?: string;
 };
 
@@ -34,9 +36,14 @@ export function DropdownMenuRadioGroup({
   value,
   defaultValue,
   onValueChange,
-  name: key = "choix",
+  name,
   ...props
 }: DropdownMenuRadioGroupProps) {
+  const key =
+    name ??
+    Children.toArray(props.children)
+      .map((child) => (isValidElement<{ value?: string }>(child) ? child.props.value : ""))
+      .join("|");
   const memory = useContext(RadioMemory);
   const [inner, setInner] = useState(() => memory?.get(key) ?? defaultValue);
   const controlled = value !== undefined;
@@ -106,6 +113,7 @@ export function DropdownMenuContent({
         align={align}
         sideOffset={sideOffset}
         collisionPadding={collisionPadding}
+        {...focusCheckedOnEntry}
         className={cn(
           menuPanel,
           "max-h-[min(--spacing(80),var(--radix-dropdown-menu-content-available-height))] max-w-80 min-w-60 overflow-y-auto",
@@ -117,6 +125,23 @@ export function DropdownMenuContent({
   );
 }
 
+/**
+ * Ouvert au clavier, un menu de choix met le focus sur la ligne cochée plutôt que sur la première.
+ * onEntryFocus existe sur le Menu de Radix (transmis par DropdownMenu.Content) mais n'est pas déclaré dans les
+ * types de DropdownMenu : on le passe par une décomposition d'objet.
+ */
+const focusCheckedOnEntry = {
+  onEntryFocus: (event: Event) => {
+    const checked = (event.currentTarget as HTMLElement).querySelector<HTMLElement>(
+      '[role="menuitemradio"][data-state="checked"]',
+    );
+    if (checked) {
+      event.preventDefault();
+      checked.focus();
+    }
+  },
+} as object;
+
 type Size = "sm" | "md" | "lg";
 
 /** Décoration gauche : colonne de 20 px en md et lg (Figma), l'icône seule en sm. */
@@ -127,10 +152,13 @@ function ItemIcon({ size = "md", children }: { size?: Size; children: ReactNode 
 /** Ligne de texte d'une option : libellé, et une deuxième ligne facultative (12 px en sm et lg, 14 px en md, Figma). */
 function ItemText({ size = "md", children, description }: { size?: Size; children: ReactNode; description?: ReactNode }) {
   return (
-    <span className="flex min-w-0 flex-1 flex-col">
-      <span>{children}</span>
+    // overflow-wrap:anywhere : un mot très long passe à la ligne au lieu de sortir du panneau.
+    <span className="flex min-w-0 flex-1 flex-col [overflow-wrap:anywhere]">
+      <span>{frTypo(children)}</span>
       {description && (
-        <span className={cn("text-muted-foreground", size === "md" ? "text-body-sm" : "text-body-xs")}>{description}</span>
+        <span className={cn("text-muted-foreground", size === "md" ? "text-body-sm" : "text-body-xs")}>
+          {frTypo(description)}
+        </span>
       )}
     </span>
   );

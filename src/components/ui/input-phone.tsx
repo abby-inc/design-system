@@ -96,6 +96,7 @@ export function InputPhone({
   name,
   wrapperClassName,
   "aria-describedby": describedBy,
+  onPaste: onPasteProp,
   ...props
 }: InputPhoneProps) {
   const [innerCountry, setInnerCountry] = useState(defaultCountry);
@@ -106,6 +107,9 @@ export function InputPhone({
   const [inner, setInner] = useState(() => onlyDigits(defaultValue));
   const all = valueProp !== undefined ? onlyDigits(valueProp) : inner;
   const number = all.slice(0, country.max);
+  // Numéro international en cours de frappe (« +3 », « 004 », indicatif hors liste) : affiché tel quel tant que
+  // l'indicatif n'est pas reconnu. Pendant ce temps, le numéro envoyé est vide (pas de faux e164).
+  const [draft, setDraft] = useState<string | null>(null);
 
   const field = useRef<HTMLInputElement | null>(null);
   // Position du curseur à rétablir après le formatage, comptée en chiffres.
@@ -195,7 +199,7 @@ export function InputPhone({
         type="tel"
         inputMode="tel"
         autoComplete="tel-national"
-        value={formatPairs(number)}
+        value={draft ?? formatPairs(number)}
         invalid={invalid}
         disabled={disabled}
         required={required}
@@ -203,32 +207,77 @@ export function InputPhone({
         wrapperClassName="flex-1"
         onChange={(event) => {
           const target = event.target;
+          const raw = target.value;
+          // Numéro international tapé au clavier (+…, 00…) : le pays suit l'indicatif dès qu'il est reconnu et
+          // qu'un premier chiffre du numéro suit ; avant, le texte reste tel quel (brouillon).
+          if (/^\s*(\+|00)/.test(raw)) {
+            const parsed = parseInternational(raw, country, countries);
+            if (parsed && parsed.number) {
+              setDraft(null);
+              if (parsed.country.code !== country.code) chooseCountry(parsed.country);
+              caret.current = parsed.number.length;
+              setNumber(parsed.number, parsed.country);
+            } else {
+              setDraft(raw);
+              setNumber("", country);
+            }
+            return;
+          }
+          setDraft(null);
           const inputType = (event.nativeEvent as InputEvent).inputType ?? "";
-          const cursor = target.selectionStart ?? target.value.length;
-          let before = onlyDigits(target.value.slice(0, cursor)).length;
-          let next = onlyDigits(target.value);
+          const cursor = target.selectionStart ?? raw.length;
+          let before = onlyDigits(raw.slice(0, cursor)).length;
+          let next = onlyDigits(raw);
           // Retour arrière sur un espace : on efface le chiffre d'avant, pas seulement l'espace.
           if (inputType === "deleteContentBackward" && next === number && before > 0) {
             next = next.slice(0, before - 1) + next.slice(before);
             before -= 1;
           }
+          // Suppr sur un espace : on efface le chiffre d'après.
+          if (inputType === "deleteContentForward" && next === number && before < number.length) {
+            next = next.slice(0, before) + next.slice(before + 1);
+          }
+          next = next.slice(0, country.max);
+          if (next === number) {
+            // Rien ne change (frappe refusée) : React remet la valeur et enverrait le curseur au bout ; on le
+            // remet à sa place juste après.
+            caret.current = null;
+            const position = positionAfterDigits(formatPairs(number), before);
+            requestAnimationFrame(() => field.current?.setSelectionRange(position, position));
+            return;
+          }
           caret.current = Math.min(before, country.max);
-          setNumber(next.slice(0, country.max), country);
+          setNumber(next, country);
         }}
-        // Frappe en trop sur un numéro complet : refusée avant d'entrer (le curseur ne bouge pas, aucun chiffre ne
-        // disparaît en silence).
+        // Refusé avant d'entrer (le curseur ne bouge pas, aucun chiffre ne disparaît en silence) : une lettre, un
+        // « + » ailleurs qu'en tête, un chiffre de trop (sélection comprise).
         onBeforeInput={(event) => {
           const target = event.currentTarget;
           const text = (event.nativeEvent as InputEvent).data ?? "";
-          const noSelection = target.selectionStart === target.selectionEnd;
-          if (noSelection && number.length >= country.max && /\d/.test(text)) event.preventDefault();
+          if (!text) return;
+          const start = target.selectionStart ?? 0;
+          const end = target.selectionEnd ?? start;
+          if (text.startsWith("+")) {
+            if (start !== 0) event.preventDefault();
+            return;
+          }
+          if (draft !== null) return;
+          if (!/\d/.test(text)) {
+            event.preventDefault();
+            return;
+          }
+          const selected = onlyDigits(target.value.slice(start, end)).length;
+          if (number.length - selected + onlyDigits(text).length > country.max) event.preventDefault();
         }}
         // Un numéro collé au format international (+33…, 0033…, +33 (0)6…) est remis au format national,
-        // et le pays suit l'indicatif s'il est dans la liste.
+        // et le pays suit l'indicatif s'il est dans la liste. Le onPaste du parent passe d'abord.
         onPaste={(event) => {
+          onPasteProp?.(event);
+          if (event.defaultPrevented) return;
           const parsed = parseInternational(event.clipboardData.getData("text"), country, countries);
           if (!parsed) return;
           event.preventDefault();
+          setDraft(null);
           if (parsed.country.code !== country.code) chooseCountry(parsed.country);
           caret.current = parsed.number.length;
           setNumber(parsed.number, parsed.country);

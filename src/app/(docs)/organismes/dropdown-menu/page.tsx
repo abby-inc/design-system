@@ -37,7 +37,7 @@ const PROPS = [
   ["DropdownMenuTrigger", "asChild sur un Button ou un Icon Button"],
   ["DropdownMenuContent", "align : start (défaut) · end pour un bouton en bout de ligne · side · sideOffset (défaut : 4). Largeur de 240 à 320 px"],
   ["DropdownMenuItem", "size : sm · md (défaut) · lg · tone : neutral (défaut) · destructive · icon · description · trailing · disabled · onSelect"],
-  ["DropdownMenuRadioGroup", "value · onValueChange (contrôlé) ou defaultValue (gardé à la réouverture) · name si plusieurs groupes non contrôlés dans un même menu"],
+  ["DropdownMenuRadioGroup", "value · onValueChange (contrôlé) ou defaultValue (gardé à la réouverture, chaque groupe séparément) · name facultatif"],
   ["DropdownMenuRadioItem", "value · size · icon · description · disabled"],
 ];
 
