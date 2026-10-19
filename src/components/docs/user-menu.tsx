@@ -1,8 +1,11 @@
+import { connection } from "next/server";
 import { LogOut } from "lucide-react";
 import { auth, signOut } from "@/auth";
 import { IconButton } from "@/components/ui/icon-button";
 
 export async function UserMenu() {
+  // auth() tire des valeurs aléatoires : on attend la requête pour ne pas le lancer au prérendu.
+  await connection();
   const session = await auth();
 
   return (
