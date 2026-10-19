@@ -11,7 +11,7 @@ const USAGE = [
   ["Page d'un onglet (app)", "platform app · type principal : grand titre et actions sur la même ligne, sans retour (Facturation, Compte…)."],
   ["Page empilée (app)", "type stack : barre retour + actions, grand titre dessous qui se replie dans la barre au défilement (détail d'une facture)."],
   ["En-tête de modale (app)", "type stack compact : barre seule, titre centré (Modal Stack)."],
-  ["Page web", "platform web · type principal (icône, titre, actions) ou secondary (lien Retour au-dessus)."],
+  ["Page web", "platform web · type principal (icône, titre, actions) ou secondary (Retour et actions en haut, titre dessous qui se replie au défilement)."],
   ["Parcours (app)", "Type Stepper : en réserve dans le Figma (pas de progression dans l'onboarding), pas encore construit."],
   ["Ne pas utiliser pour", "Le titre d'un écran de parcours web → Page Header."],
 ];
@@ -149,7 +149,10 @@ export default function NavigationHeaderPage() {
                 />
               </Preview>
             </Subsection>
-            <Subsection title="Web · Secondary" description="Le lien Retour au-dessus du titre.">
+            <Subsection
+              title="Web · Secondary"
+              description="Une page de détail : Retour et actions dans la barre du haut, grand titre dessous. Faites défiler : le titre se replie au centre de la barre, comme en app stack."
+            >
               <Preview
                 code={`<NavigationHeader
   platform="web"
@@ -160,19 +163,35 @@ export default function NavigationHeaderPage() {
   actions={<Button variant="secondary" iconLeft={<Download />}>Télécharger</Button>}
 />`}
               >
-                <NavigationHeader
-                  as="h3"
-                  platform="web"
-                  type="secondary"
-                  backHref="#"
-                  title="Facture F-2026-042"
-                  subtitle="Envoyée le 12 octobre"
-                  actions={
-                    <Button variant="secondary" iconLeft={<Download />}>
-                      Télécharger
-                    </Button>
-                  }
-                />
+                <div className="h-80 w-full overflow-y-auto rounded-2xl border border-border px-6">
+                  <NavigationHeader
+                    as="h3"
+                    platform="web"
+                    type="secondary"
+                    backHref="#"
+                    title="Facture F-2026-042"
+                    subtitle="Envoyée le 12 octobre"
+                    actions={
+                      <Button variant="secondary" iconLeft={<Download />}>
+                        Télécharger
+                      </Button>
+                    }
+                  />
+                  <ItemGroup asChild className="pb-6">
+                    <ul>
+                      {LINES.map((line) => (
+                        <li key={line.label}>
+                          <Item variant="outline">
+                            <ItemContent>
+                              <ItemTitle>{line.label}</ItemTitle>
+                              <ItemDescription>{line.value}</ItemDescription>
+                            </ItemContent>
+                          </Item>
+                        </li>
+                      ))}
+                    </ul>
+                  </ItemGroup>
+                </div>
               </Preview>
             </Subsection>
           </div>

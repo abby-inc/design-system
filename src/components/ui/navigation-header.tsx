@@ -140,14 +140,30 @@ export function NavigationHeader({
     );
   }
 
-  // Web : la rangée passe à la ligne quand la place manque, les actions sous le titre.
+  if (type === "secondary") {
+    // Web secondary : comme le stack app. Retour et actions dans la barre du haut, grand titre dessous, qui se
+    // replie au centre de la barre au défilement.
+    return (
+      <CollapsingStack
+        platform="web"
+        left={<div className="flex items-center">{back}</div>}
+        right={actions ? <div className="flex items-center justify-end gap-3">{actions}</div> : <div />}
+        title={title}
+        subtitle={subtitleNode}
+        Heading={Heading}
+        className={className}
+        {...props}
+      />
+    );
+  }
+
+  // Web principal : la rangée passe à la ligne quand la place manque, les actions sous le titre.
   return (
     <header className={cn("flex w-full flex-col items-start gap-2", className)} {...props}>
-      {type === "secondary" && back}
       <div className="flex w-full flex-wrap items-start gap-4">
         <div className="flex min-w-60 flex-1 flex-col gap-1">
           <div className="flex items-center gap-2">
-            {type === "principal" && icon && (
+            {icon && (
               <span className="flex shrink-0 text-foreground [&_svg]:icon-xl" aria-hidden>
                 {icon}
               </span>
@@ -165,17 +181,25 @@ export function NavigationHeader({
 
 // Titre centré : deux colonnes latérales de même largeur (au moins la place de leurs boutons). Partagé par
 // le stack compact et la barre du stack, pour que le titre replié tombe exactement à la même place.
-const barGrid =
-  "grid w-full grid-cols-[minmax(max-content,1fr)_minmax(0,auto)_minmax(max-content,1fr)] items-center gap-4 bg-background px-4 pt-[calc(--spacing(2)+env(safe-area-inset-top))] pb-2";
+const barColumns =
+  "grid w-full grid-cols-[minmax(max-content,1fr)_minmax(0,auto)_minmax(max-content,1fr)] items-center gap-4 bg-background";
+const barGrid = cn(barColumns, "px-4 pt-[calc(--spacing(2)+env(safe-area-inset-top))] pb-2");
+
+// Barre et grand titre du stack, par plateforme : app (marges du téléphone, zone sûre) ou web (dans la page).
+const stackStyles = {
+  app: { bar: barGrid, title: "px-4 pt-1 pb-2" },
+  web: { bar: cn(barColumns, "py-2"), title: "pb-2" },
+} as const;
 
 /**
- * App stack, comme iOS : une barre collante (retour, petit titre, actions) et le grand titre dessous, qui
+ * Stack (app stack et web secondary), comme iOS : une barre collante (retour, petit titre, actions) et le grand titre dessous, qui
  * défile avec la page. Quand le grand titre passe sous la barre, le petit titre apparaît au centre et un filet
  * sépare la barre du contenu. Au retour en haut, l'inverse.
  * Ordre de lecture : retour, actions, titre. Le petit titre est caché aux lecteurs d'écran : le grand titre
  * reste le seul titre de la page.
  */
 function CollapsingStack({
+  platform = "app",
   left,
   right,
   title,
@@ -184,6 +208,7 @@ function CollapsingStack({
   className,
   ...props
 }: Omit<ComponentProps<"header">, "title"> & {
+  platform?: "app" | "web";
   left: ReactNode;
   right: ReactNode;
   title: ReactNode;
@@ -217,7 +242,7 @@ function CollapsingStack({
       <div
         ref={barRef}
         className={cn(
-          barGrid,
+          stackStyles[platform].bar,
           "sticky top-0 z-sticky transition-[box-shadow] duration-fast ease-out motion-reduce:transition-none",
           collapsed && "shadow-[inset_0_-1px_0_var(--color-border)]",
           className,
@@ -235,7 +260,7 @@ function CollapsingStack({
         </span>
         {right}
       </div>
-      <div ref={titleRef} className="flex flex-col gap-1 bg-background px-4 pt-1 pb-2">
+      <div ref={titleRef} className={cn("flex flex-col gap-1 bg-background", stackStyles[platform].title)}>
         <Heading className="text-heading-lg text-foreground">{title}</Heading>
         {subtitle}
       </div>
