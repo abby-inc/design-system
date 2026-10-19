@@ -54,7 +54,7 @@ export function InputOtp({
   }
 
   return (
-    <div className={cn("relative inline-flex w-fit max-w-full items-center gap-2", disabled && "opacity-disabled", className)}>
+    <div className={cn("relative inline-flex w-fit items-center gap-2", disabled && "opacity-disabled", className)}>
       <input
         type="text"
         inputMode="numeric"
@@ -95,7 +95,6 @@ export function InputOtp({
         }}
         {...props}
       />
-      {/* Les cases font 42 px et rétrécissent ensemble quand la place manque (colonne étroite, petit écran). */}
       {Array.from({ length }, (_, i) => {
         const isActive = focused && i === active;
         return (
@@ -104,7 +103,7 @@ export function InputOtp({
             <span
               aria-hidden
               className={cn(
-                "flex aspect-square w-10.5 min-w-0 shrink items-center justify-center rounded-[min(var(--radius-2xl),38%)] bg-background text-label-lg text-foreground transition-[box-shadow] duration-fast",
+                "flex size-10.5 shrink-0 items-center justify-center rounded-2xl bg-background text-label-lg text-foreground transition-[box-shadow] duration-fast",
                 "inset-ring inset-ring-input peer-enabled:peer-hover:inset-ring-input-hover",
                 invalid && "inset-ring-destructive peer-enabled:peer-hover:inset-ring-destructive-hover",
                 // Même halo que les autres champs, sur la case où va le prochain chiffre.
