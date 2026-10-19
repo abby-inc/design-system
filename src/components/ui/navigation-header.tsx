@@ -113,14 +113,33 @@ export function NavigationHeader({
         )}
         {...props}
       >
-        {back && <div className="flex items-center">{back}</div>}
-        {/* Actions centrées sur la ligne du titre (36 px), pas sur le bloc titre + sous-titre : même règle que le web. */}
-        <div className="flex items-start gap-4">
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
+        {/*
+          Avec un retour : retour et actions partagent la rangée du haut (la future barre stack quand le titre
+          défile), le grand titre dessous. Sans retour : actions centrées sur la ligne du titre (36 px).
+          Grille : l'ordre de lecture reste retour, titre, actions, quel que soit le placement.
+        */}
+        <div
+          className={cn(
+            "grid grid-cols-[minmax(0,1fr)_auto] gap-x-4",
+            back ? "gap-y-3 [grid-template-areas:'back_actions'_'title_title']" : "[grid-template-areas:'title_actions']",
+          )}
+        >
+          {back && <div className="flex items-center [grid-area:back]">{back}</div>}
+          <div className="flex min-w-0 flex-col gap-1 [grid-area:title]">
             <Heading className="text-heading-lg text-foreground">{title}</Heading>
             {subtitleNode}
           </div>
-          {actions && <div className={cn("flex h-9 shrink-0 items-center gap-2", touchChildren)}>{actions}</div>}
+          {actions && (
+            <div
+              className={cn(
+                "flex shrink-0 items-center gap-2 [grid-area:actions]",
+                back ? "self-center" : "h-9 self-start",
+                touchChildren,
+              )}
+            >
+              {actions}
+            </div>
+          )}
         </div>
       </header>
     );
