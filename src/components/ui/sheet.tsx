@@ -6,7 +6,7 @@ import { X } from "lucide-react";
 import { ActionBar } from "@/components/ui/action-bar";
 import { focusContentOnOpen, overlaySheetClass } from "@/components/ui/dialog";
 import { IconButton } from "@/components/ui/icon-button";
-import { cn } from "@/lib/utils";
+import { cn, frTypo } from "@/lib/utils";
 
 type Side = "bottom" | "right";
 
@@ -113,19 +113,29 @@ export function SheetContent({
 }
 
 /** Titre court. Relié à la feuille par aria-labelledby. Obligatoire. */
-export function SheetTitle({ className, ...props }: ComponentProps<typeof DialogPrimitive.Title>) {
+export function SheetTitle({ className, children, ...props }: ComponentProps<typeof DialogPrimitive.Title>) {
   return (
     <DialogPrimitive.Title
       // Place pour la croix : le titre ne passe jamais dessous.
       className={cn("pr-10 text-heading-md text-foreground", className)}
       {...props}
-    />
+    >
+      {frTypo(children)}
+    </DialogPrimitive.Title>
   );
 }
 
 /** Une phrase qui explique. Reliée par aria-describedby. */
-export function SheetDescription({ className, ...props }: ComponentProps<typeof DialogPrimitive.Description>) {
-  return <DialogPrimitive.Description className={cn("text-body-sm text-muted-foreground", className)} {...props} />;
+export function SheetDescription({
+  className,
+  children,
+  ...props
+}: ComponentProps<typeof DialogPrimitive.Description>) {
+  return (
+    <DialogPrimitive.Description className={cn("text-body-sm text-muted-foreground", className)} {...props}>
+      {frTypo(children)}
+    </DialogPrimitive.Description>
+  );
 }
 
 /** Contenu libre : des Item, un Field. Sur desktop, il prend la hauteur restante. */

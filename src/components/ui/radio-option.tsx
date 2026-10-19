@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 import { Radio } from "@/components/ui/radio";
-import { cn } from "@/lib/utils";
+import { cn, frTypo } from "@/lib/utils";
 
 type RadioOptionProps = Omit<ComponentProps<typeof Radio>, "children"> & {
   /** Libellé de l'option (« Mensuel », « Annuel »). */
@@ -13,6 +13,8 @@ type RadioOptionProps = Omit<ComponentProps<typeof Radio>, "children"> & {
 
 /** Option de choix unique : bouton radio + libellé cliquable, dans un RadioGroup. */
 export function RadioOption({ children, layout = "inline", weight = "medium", className, ...props }: RadioOptionProps) {
+  // Typographie française (frTypo) sur les textes passés en props.
+  children = frTypo(children);
   return (
     <label
       className={cn(

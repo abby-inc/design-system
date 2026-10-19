@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
-import { cn } from "@/lib/utils";
+import { cn, frTypo } from "@/lib/utils";
 
 const pageHeaderVariants = cva("flex w-full flex-col gap-2", {
   variants: {
@@ -28,6 +28,9 @@ type PageHeaderProps = Omit<ComponentProps<"div">, "title"> &
  * Largeur portée par le parent : le texte passe à la ligne.
  */
 export function PageHeader({ align, title, subtitle, as: Heading = "h1", className, ...props }: PageHeaderProps) {
+  // Typographie française (frTypo) sur les textes passés en props.
+  title = frTypo(title);
+  subtitle = frTypo(subtitle);
   return (
     <div className={cn(pageHeaderVariants({ align }), className)} {...props}>
       <Heading className="text-heading-lg text-foreground">{title}</Heading>

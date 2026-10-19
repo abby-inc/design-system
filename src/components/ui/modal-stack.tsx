@@ -7,7 +7,7 @@ import { ActionBar } from "@/components/ui/action-bar";
 import { focusContentOnOpen, overlaySheetClass } from "@/components/ui/dialog";
 import { IconButton } from "@/components/ui/icon-button";
 import { NavigationHeader } from "@/components/ui/navigation-header";
-import { cn } from "@/lib/utils";
+import { cn, frTypo } from "@/lib/utils";
 
 /**
  * Modale du mobile (app et web), montée par le bas, presque plein écran. Sur Radix Dialog : une seconde
@@ -72,7 +72,7 @@ export function ModalStackContent({
           className="pt-2"
           title={
             <DialogPrimitive.Title asChild>
-              <span>{title}</span>
+              <span>{frTypo(title)}</span>
             </DialogPrimitive.Title>
           }
           leading={
@@ -88,8 +88,16 @@ export function ModalStackContent({
 }
 
 /** Une phrase qui explique, lue après le titre (aria-describedby). Facultative : visible ou en sr-only. */
-export function ModalStackDescription({ className, ...props }: ComponentProps<typeof DialogPrimitive.Description>) {
-  return <DialogPrimitive.Description className={cn("text-body-sm text-muted-foreground", className)} {...props} />;
+export function ModalStackDescription({
+  className,
+  children,
+  ...props
+}: ComponentProps<typeof DialogPrimitive.Description>) {
+  return (
+    <DialogPrimitive.Description className={cn("text-body-sm text-muted-foreground", className)} {...props}>
+      {frTypo(children)}
+    </DialogPrimitive.Description>
+  );
 }
 
 /**

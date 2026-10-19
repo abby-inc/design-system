@@ -3,7 +3,7 @@
 import { useId, useState, type ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
 import { focusRing } from "@/components/ui/focus";
-import { cn } from "@/lib/utils";
+import { cn, frTypo } from "@/lib/utils";
 
 type AccordionProps = {
   /** Texte de l'en-tête, en question ou en sujet. */
@@ -38,6 +38,8 @@ export function Accordion({
   className,
   children,
 }: AccordionProps) {
+  // Typographie française (frTypo) sur les textes passés en props.
+  label = frTypo(label);
   const [openState, setOpenState] = useState(defaultOpen);
   const open = openProp ?? openState;
   const id = useId();

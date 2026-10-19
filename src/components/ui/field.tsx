@@ -11,7 +11,7 @@ import { Hint } from "@/components/ui/hint";
 import { HelpButton, Label } from "@/components/ui/label";
 import { RadioGroup } from "@/components/ui/radio";
 import { Slider } from "@/components/ui/slider";
-import { cn } from "@/lib/utils";
+import { cn, frTypo } from "@/lib/utils";
 
 type FieldProps = Omit<ComponentProps<"div">, "children"> & {
   /** Libellé du champ, au-dessus du contrôle (ou à gauche en horizontal). Court, sans deux-points. */
@@ -77,6 +77,8 @@ export function Field({
   className,
   ...props
 }: FieldProps) {
+  // Typographie française (frTypo) sur les textes passés en props.
+  label = frTypo(label);
   const autoId = useId();
   const elements = Children.toArray(children).filter(isValidElement<ControlProps>);
   // L'id que vise le libellé : controlId, sinon celui déjà posé sur le contrôle, sinon un id généré.

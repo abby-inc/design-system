@@ -3,7 +3,7 @@ import { Slot } from "@radix-ui/react-slot";
 import { cva } from "class-variance-authority";
 import { focusRing, focusWithinChoice, focusWithinChoiceCard } from "@/components/ui/focus";
 import { Separator } from "@/components/ui/separator";
-import { cn } from "@/lib/utils";
+import { cn, frTypo } from "@/lib/utils";
 
 /*
  * Inspiré de shadcn/ui : une ligne en parties à assembler (ItemMedia, ItemContent, ItemActions).
@@ -99,24 +99,24 @@ export function ItemContent({ className, ...props }: ComponentProps<"span">) {
 }
 
 /** Titre de la ligne, court et sans point final. */
-export function ItemTitle({ className, ...props }: ComponentProps<"span">) {
+export function ItemTitle({ className, children, ...props }: ComponentProps<"span">) {
   return (
-    <span
-      data-slot="item-title"
-      className={cn("text-label-md break-words text-foreground", className)}
-      {...props}
-    />
+    <span data-slot="item-title" className={cn("text-label-md break-words text-foreground", className)} {...props}>
+      {frTypo(children)}
+    </span>
   );
 }
 
 /** Détail facultatif sous le titre, en texte secondaire. */
-export function ItemDescription({ className, ...props }: ComponentProps<"span">) {
+export function ItemDescription({ className, children, ...props }: ComponentProps<"span">) {
   return (
     <span
       data-slot="item-description"
       className={cn("text-body-sm break-words text-muted-foreground", className)}
       {...props}
-    />
+    >
+      {frTypo(children)}
+    </span>
   );
 }
 

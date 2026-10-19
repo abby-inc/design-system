@@ -1,7 +1,7 @@
 import type { ComponentProps, ReactNode } from "react";
 import { Check } from "lucide-react";
 import { cva } from "class-variance-authority";
-import { cn } from "@/lib/utils";
+import { cn, frTypo } from "@/lib/utils";
 
 // Pastille alignée en haut (décision du 19/10) : elle reste face à la première ligne d'un titre long.
 const stepVariants = cva("flex w-full min-w-0 items-start gap-3 rounded-lg p-4", {
@@ -58,6 +58,9 @@ export function ProcessStep({
   className,
   ...props
 }: ProcessStepProps) {
+  // Typographie française (frTypo) sur les textes passés en props.
+  title = frTypo(title);
+  description = frTypo(description);
   return (
     <li
       data-slot="process-step"

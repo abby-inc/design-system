@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
-import { cn } from "@/lib/utils";
+import { cn, frTypo } from "@/lib/utils";
 
 type NavigationHeaderProps = Omit<ComponentProps<"header">, "title"> & {
   /** app : écran mobile (393 px). web : en-tête de page desktop, qui passe à la ligne quand la place manque. */
@@ -53,6 +53,9 @@ export function NavigationHeader({
   className,
   ...props
 }: NavigationHeaderProps) {
+  // Typographie française (frTypo) sur les textes passés en props.
+  title = frTypo(title);
+  subtitle = frTypo(subtitle);
   const hasBack = backHref !== undefined || onBack !== undefined;
   // App : boutons ronds de 32 px dessinés, zone de clic invisible portée à 40 × 44 (doigt), sans chevaucher
   // le bouton voisin (écart de 8 px).

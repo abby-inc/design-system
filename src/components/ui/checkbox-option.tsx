@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
-import { cn } from "@/lib/utils";
+import { cn, frTypo } from "@/lib/utils";
 
 type CheckboxOptionProps = Omit<ComponentProps<typeof Checkbox>, "children"> & {
   /** Libellé à la forme affirmative (« Recevoir les actualités »). */
@@ -19,6 +19,8 @@ export function CheckboxOption({
   className,
   ...props
 }: CheckboxOptionProps) {
+  // Typographie française (frTypo) sur les textes passés en props.
+  children = frTypo(children);
   return (
     <label
       className={cn(

@@ -3,7 +3,7 @@ import { CircleCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { cn } from "@/lib/utils";
+import { cn, frTypo } from "@/lib/utils";
 
 type PlanCardProps = Omit<ComponentProps<"div">, "children"> & {
   /** neutral : chaque formule. highlight : la seule formule mise en avant, avec son badge. */
@@ -41,6 +41,8 @@ export function PlanCard({
   className,
   ...props
 }: PlanCardProps) {
+  // Typographie française (frTypo) sur les textes passés en props.
+  name = frTypo(name);
   const highlight = tone === "highlight";
   // Texte secondaire : muted-foreground sur Neutral, highlight-soft-foreground sur le fond rose (comme le Figma).
   const secondary = highlight ? "text-highlight-soft-foreground" : "text-muted-foreground";

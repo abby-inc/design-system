@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cva } from "class-variance-authority";
-import { cn } from "@/lib/utils";
+import { cn, frTypo } from "@/lib/utils";
 
 const separatorVariants = cva("flex shrink-0 items-center", {
   variants: {
@@ -41,6 +41,8 @@ export function Separator({
   className,
   ...props
 }: SeparatorProps) {
+  // Typographie française (frTypo) sur les textes passés en props.
+  label = frTypo(label);
   const line = cn("flex-1", orientation === "horizontal" ? "h-px" : "w-px", lineTone[tone]);
   return (
     <div

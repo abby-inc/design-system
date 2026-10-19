@@ -5,7 +5,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { ActionBar } from "@/components/ui/action-bar";
 import { IconButton } from "@/components/ui/icon-button";
-import { cn } from "@/lib/utils";
+import { cn, frTypo } from "@/lib/utils";
 
 /**
  * Voile commun à Dialog, Sheet et Modal Stack : color/overlay sous la surcouche, la page derrière ne réagit plus.
@@ -104,20 +104,30 @@ export function DialogContent({
 }
 
 /** La question (« Supprimer cette facture ? »). Relié au dialogue par aria-labelledby. Obligatoire. */
-export function DialogTitle({ className, ...props }: ComponentProps<typeof DialogPrimitive.Title>) {
+export function DialogTitle({ className, children, ...props }: ComponentProps<typeof DialogPrimitive.Title>) {
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
       // Place pour la croix (32 px + écart) : le titre ne passe jamais dessous.
       className={cn("pr-10 text-heading-md text-foreground", className)}
       {...props}
-    />
+    >
+      {frTypo(children)}
+    </DialogPrimitive.Title>
   );
 }
 
 /** Une phrase qui explique ce que fait le dialogue. Reliée par aria-describedby. */
-export function DialogDescription({ className, ...props }: ComponentProps<typeof DialogPrimitive.Description>) {
-  return <DialogPrimitive.Description className={cn("text-body-sm text-muted-foreground", className)} {...props} />;
+export function DialogDescription({
+  className,
+  children,
+  ...props
+}: ComponentProps<typeof DialogPrimitive.Description>) {
+  return (
+    <DialogPrimitive.Description className={cn("text-body-sm text-muted-foreground", className)} {...props}>
+      {frTypo(children)}
+    </DialogPrimitive.Description>
+  );
 }
 
 /** Contenu libre : un Field, une liste courte. */

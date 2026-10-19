@@ -1,5 +1,5 @@
 import type { ComponentProps, ReactNode } from "react";
-import { cn } from "@/lib/utils";
+import { cn, frTypo } from "@/lib/utils";
 
 type TestimonialProps = Omit<ComponentProps<"figure">, "children"> & {
   /** La citation, sans guillemets : le composant les ajoute. Courte, vraie, au présent. */
@@ -17,6 +17,9 @@ type TestimonialProps = Omit<ComponentProps<"figure">, "children"> & {
  * Couleurs media-* : identiques en clair et en sombre, la photo ne change pas avec le thème.
  */
 export function Testimonial({ quote, author, image, className, ...props }: TestimonialProps) {
+  // Typographie française (frTypo) sur les textes passés en props.
+  quote = frTypo(quote);
+  author = frTypo(author);
   return (
     <figure
       data-slot="testimonial"

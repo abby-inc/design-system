@@ -1,7 +1,7 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cva } from "class-variance-authority";
 import { Spinner } from "@/components/ui/spinner";
-import { cn } from "@/lib/utils";
+import { cn, frTypo } from "@/lib/utils";
 
 export const badgeVariants = cva(
   "inline-flex max-w-full shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-transparent text-label-sm [&_svg]:icon-xs [&_svg]:shrink-0",
@@ -57,6 +57,8 @@ export function Badge({
   children,
   ...props
 }: BadgeProps) {
+  // Typographie française (frTypo) sur les textes passés en props.
+  children = frTypo(children);
   return (
     <span className={cn(badgeVariants({ variant, tone, size }), className)} {...props}>
       {/* Le libellé (« Envoi… ») dit déjà l'état : spinner décoratif. */}

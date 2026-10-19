@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 import { cva } from "class-variance-authority";
-import { cn } from "@/lib/utils";
+import { cn, frTypo } from "@/lib/utils";
 
 /*
  * Inspiré de shadcn/ui : un état vide en parties à assembler, centrées.
@@ -56,14 +56,23 @@ export function EmptyContent({ className, ...props }: ComponentProps<"div">) {
 export function EmptyTitle({
   as: Heading = "h3",
   className,
+  children,
   ...props
 }: ComponentProps<"h3"> & { as?: "h2" | "h3" | "h4" }) {
-  return <Heading data-slot="empty-title" className={cn("text-label-lg text-foreground", className)} {...props} />;
+  return (
+    <Heading data-slot="empty-title" className={cn("text-label-lg text-foreground", className)} {...props}>
+      {frTypo(children)}
+    </Heading>
+  );
 }
 
 /** Comment commencer, en une phrase. */
-export function EmptyDescription({ className, ...props }: ComponentProps<"p">) {
-  return <p data-slot="empty-description" className={cn("text-body-sm text-muted-foreground", className)} {...props} />;
+export function EmptyDescription({ className, children, ...props }: ComponentProps<"p">) {
+  return (
+    <p data-slot="empty-description" className={cn("text-body-sm text-muted-foreground", className)} {...props}>
+      {frTypo(children)}
+    </p>
+  );
 }
 
 /** Boutons : un seul Primary, éventuellement un second en Outline. */

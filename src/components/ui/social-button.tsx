@@ -4,7 +4,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { buttonBase } from "@/components/ui/button";
 import { SocialIcon } from "@/components/ui/social-icon";
 import type { SocialIconName } from "@/components/ui/asset-names";
-import { cn } from "@/lib/utils";
+import { cn, frTypo } from "@/lib/utils";
 
 const LOGO_SIZE = { xs: 12, sm: 16, md: 18, lg: 20 } as const;
 
@@ -49,7 +49,8 @@ export function SocialButton({
   children,
   ...props
 }: SocialButtonProps) {
-  const label = children ?? `Continuer avec ${providerName(provider)}`;
+  // Typographie française (frTypo) sur le libellé.
+  const label = frTypo(children ?? `Continuer avec ${providerName(provider)}`);
   return (
     <button
       type="button"
