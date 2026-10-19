@@ -55,7 +55,7 @@ export function ModalStackContent({
         aria-modal="true"
         onOpenAutoFocus={focusContentOnOpen(onOpenAutoFocus)}
         className={cn(
-          "fixed inset-x-0 bottom-0 z-modal flex flex-col overflow-hidden rounded-t-2xl bg-background pt-3 text-foreground shadow-lg outline-none",
+          "fixed inset-x-0 bottom-0 z-modal flex flex-col overflow-hidden rounded-t-3xl bg-popover text-popover-foreground [--color-background:var(--color-popover)] overlay-motion pt-3 shadow-lg outline-none",
           "top-[calc(env(safe-area-inset-top)_+_--spacing(3))]",
           // En sombre, l'ombre ne se voit plus sur le voile : un filet border (à l'extérieur, jamais recouvert par un fond intérieur) garde le bord.
           "dark:ring-1 dark:ring-border",

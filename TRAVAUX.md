@@ -37,6 +37,19 @@ Templates et Métier : plus tard, pas dans cette vague.
 
 L'utilisateur peut changer l'ordre ou l'état à tout moment ; sa parole prime sur ce fichier.
 
+## Décisions transverses (Romain, 19/10/2026) : appliquées
+
+1. Zone sûre du bas : la plus grande valeur entre 16 px et la zone sûre (pas l'addition du Figma). Déjà le cas dans le code ; à reporter dans le Figma.
+2. Bascule de mise en page selon le conteneur (container queries), pas l'écran : Field horizontal, Form Row.
+3. Médias, pastilles et actions alignés en haut sur un titre de plusieurs lignes (Item, Process Step).
+4. Surcouches (Dialog, Sheet, Modal Stack) en radius-3xl.
+5. Surcouches en sombre sur `popover` (un cran plus clair que la page).
+6. Refusé : pas de bordure plus marquée en sombre.
+7. « Réduire les animations » : les surcouches gardent un fondu court (150 ms).
+8. Token `--ease-drawer` (courbe tiroir iOS) pour Sheet et Modal Stack, à reprendre dans la spec Expo.
+9. Constantes `focusActive` et `focusWithinChoice` dans focus.ts.
+10. Espaces insécables automatiques dans « … » et avant « : ? ! » (utilitaire `frTypo`), appliqué dans Label, Hint, Button et Alert.
+
 ## Décisions en attente d'application
 
 - **Focus : halo gris façon shadcn (utilisateur, 16/10, remplace le marine)** : halo de 3 px sans écart, `ring` = grey-400 à 50 % en clair et en sombre, **plus bordure `focus-border`** (grey-400 clair / grey-500 sombre) comme shadcn (utilisateur, 16/10), sauf Checkbox et Radio qui gardent leur bordure de repos (halo seul). Contraste 1,5:1 (clair) et 2,8:1 (sombre), sous les 3:1 recommandés : **choix assumé par l'utilisateur**. Erreur / destructive inchangés : `ring-destructive` = red-600 (clair) / red-400 (sombre) à 70 %, bordure rouge gardée. Construction : appliquer, puis repasser les composants « À relire ».

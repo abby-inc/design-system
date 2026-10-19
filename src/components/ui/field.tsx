@@ -147,30 +147,32 @@ export function Field({
 
   // Hauteur de la première ligne du contrôle, pour centrer le libellé dessus en horizontal :
   // 42 px (champ), 24 px (option), 16 px (curseur).
-  const firstLine = hasSlider ? "sm:min-h-4" : group ? "sm:min-h-6" : "sm:min-h-10.5";
+  const firstLine = hasSlider ? "@sm:min-h-4" : group ? "@sm:min-h-6" : "@sm:min-h-10.5";
 
   return (
     <div
       role={groupRole ? "group" : undefined}
       aria-labelledby={groupRole ? labelId : undefined}
       aria-describedby={groupRole ? describedBy : undefined}
-      className={cn(
-        "flex min-w-0 flex-col gap-2",
-        horizontal && "sm:flex-row sm:items-start sm:gap-1",
-        className,
-      )}
+      // Horizontal : la bascule suit la largeur du Field (container query, décision du 19/10), pas celle de
+      // l'écran : libellé à gauche dès 384 px de place, empilé en dessous (carte étroite, Sheet, colonne).
+      className={cn("min-w-0", horizontal && "@container", className)}
       {...props}
     >
-      <div className={cn("flex min-w-0 break-words", horizontal && ["sm:w-30 sm:shrink-0 sm:items-center", firstLine], dim)}>
-        {labelNode}
-      </div>
-      <div className={cn("contents", horizontal && "sm:flex sm:min-w-0 sm:flex-1 sm:flex-col sm:gap-2")}>
-        {group ? <div className="flex flex-col gap-2">{elements.map(wire)}</div> : elements[0] && wire(elements[0])}
-        {message && (
-          <Hint id={messageId} invalid={Boolean(error)} className={cn(dim)}>
-            {message}
-          </Hint>
-        )}
+      <div className={cn("flex min-w-0 flex-col gap-2", horizontal && "@sm:flex-row @sm:items-start @sm:gap-1")}>
+        <div
+          className={cn("flex min-w-0 break-words", horizontal && ["@sm:w-30 @sm:shrink-0 @sm:items-center", firstLine], dim)}
+        >
+          {labelNode}
+        </div>
+        <div className={cn("contents", horizontal && "@sm:flex @sm:min-w-0 @sm:flex-1 @sm:flex-col @sm:gap-2")}>
+          {group ? <div className="flex flex-col gap-2">{elements.map(wire)}</div> : elements[0] && wire(elements[0])}
+          {message && (
+            <Hint id={messageId} invalid={Boolean(error)} className={cn(dim)}>
+              {message}
+            </Hint>
+          )}
+        </div>
       </div>
     </div>
   );

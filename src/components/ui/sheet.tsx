@@ -61,7 +61,7 @@ export function SheetContent({
         aria-modal="true"
         onOpenAutoFocus={focusContentOnOpen(onOpenAutoFocus)}
         className={cn(
-          "fixed z-modal flex flex-col overflow-hidden rounded-3xl bg-background text-foreground shadow-lg outline-none",
+          "fixed z-modal flex flex-col overflow-hidden rounded-3xl bg-popover text-popover-foreground [--color-background:var(--color-popover)] overlay-motion shadow-lg outline-none",
           // En sombre, l'ombre ne se voit plus sur le voile : un filet border (à l'extérieur, jamais recouvert par un fond intérieur) garde le bord de la feuille.
           "dark:ring-1 dark:ring-border",
           side === "bottom"

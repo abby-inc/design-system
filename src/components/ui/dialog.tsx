@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
  * Entre en fondu (duration-slow), sort plus vite (duration-fast).
  */
 export const overlayClass =
-  "fixed inset-0 z-overlay bg-overlay data-[state=open]:animate-overlay-in data-[state=closed]:animate-overlay-out";
+  "overlay-motion fixed inset-0 z-overlay bg-overlay data-[state=open]:animate-overlay-in data-[state=closed]:animate-overlay-out";
 
 /**
  * Variante du voile pour Sheet et Modal Stack : il part à la même vitesse que la feuille (duration-normal),
@@ -76,7 +76,7 @@ export function DialogContent({
         aria-modal="true"
         onOpenAutoFocus={focusContentOnOpen(onOpenAutoFocus)}
         className={cn(
-          "fixed top-1/2 left-1/2 z-modal flex w-[calc(100%_-_--spacing(8))] max-w-110 -translate-1/2 flex-col overflow-hidden rounded-2xl bg-background text-foreground shadow-lg outline-none",
+          "fixed top-1/2 left-1/2 z-modal flex w-[calc(100%_-_--spacing(8))] max-w-110 -translate-1/2 flex-col overflow-hidden rounded-3xl bg-popover text-popover-foreground [--color-background:var(--color-popover)] overlay-motion shadow-lg outline-none",
           // En sombre, l'ombre ne se voit plus sur le voile : un filet border (à l'extérieur, jamais recouvert par un fond intérieur) garde le bord de la carte.
           "dark:ring-1 dark:ring-border",
           "max-h-[calc(100dvh_-_--spacing(8))]",

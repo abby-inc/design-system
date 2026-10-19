@@ -394,6 +394,9 @@
   --ease-*: initial;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  /* Décision du 19/10 : courbe « tiroir » d'iOS (feuilles, Modal Stack), départ vif et arrivée très douce.
+     Même valeur dans la spec Expo. */
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --default-transition-duration: 150ms; /* = fast : transition-colors sans durée explicite */
   --default-transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1); /* = ease-out */
   /* Appui : le composant se réduit pendant qu'on appuie (classes pressable / pressable-subtle, plus bas).
@@ -409,10 +412,10 @@
   --animate-overlay-out: overlay-out var(--transition-duration-fast) var(--ease-out) forwards;
   --animate-dialog-in: dialog-in var(--transition-duration-slow) var(--ease-out);
   --animate-dialog-out: dialog-out var(--transition-duration-fast) var(--ease-out) forwards;
-  --animate-sheet-bottom-in: sheet-bottom-in var(--transition-duration-slow) var(--ease-out);
-  --animate-sheet-bottom-out: sheet-bottom-out var(--transition-duration-normal) var(--ease-out) forwards;
-  --animate-sheet-right-in: sheet-right-in var(--transition-duration-slow) var(--ease-out);
-  --animate-sheet-right-out: sheet-right-out var(--transition-duration-normal) var(--ease-out) forwards;
+  --animate-sheet-bottom-in: sheet-bottom-in var(--transition-duration-slow) var(--ease-drawer);
+  --animate-sheet-bottom-out: sheet-bottom-out var(--transition-duration-normal) var(--ease-drawer) forwards;
+  --animate-sheet-right-in: sheet-right-in var(--transition-duration-slow) var(--ease-drawer);
+  --animate-sheet-right-out: sheet-right-out var(--transition-duration-normal) var(--ease-drawer) forwards;
 
   @keyframes overlay-in {
     from {
@@ -492,6 +495,14 @@
   ::after {
     animation-duration: 0s !important;
     transition-duration: 0s !important;
+  }
+  /* Décision du 19/10 : les surcouches (classe overlay-motion) gardent un fondu court, sans mouvement, pour
+     qu'on voie ce qui apparaît. Plus spécifique que la règle ci-dessus, elle l'emporte. */
+  .overlay-motion[data-state="open"] {
+    animation: overlay-in var(--transition-duration-fast) var(--ease-out) !important;
+  }
+  .overlay-motion[data-state="closed"] {
+    animation: overlay-out var(--transition-duration-fast) var(--ease-out) forwards !important;
   }
 }
 

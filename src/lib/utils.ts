@@ -26,3 +26,20 @@ const twMerge = extendTailwindMerge({
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
+
+/**
+ * Typographie française (décision du 19/10) : espace insécable dans « … » et avant « : », espace fine
+ * insécable avant « ; ? ! ». Ainsi « oublié ? » ou « Délai : » ne se coupent jamais en fin de ligne.
+ * Ne touche que le texte brut (chaîne ou tableau de chaînes) : un élément React passe tel quel.
+ */
+export function frTypo<T>(node: T): T {
+  if (typeof node === "string") {
+    return node
+      .replace(/« +/g, "« ")
+      .replace(/ +»/g, " »")
+      .replace(/ +:/g, " :")
+      .replace(/ +([;?!])/g, " $1") as T;
+  }
+  if (Array.isArray(node)) return node.map((child) => frTypo(child)) as T;
+  return node;
+}

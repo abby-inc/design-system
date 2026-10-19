@@ -50,3 +50,21 @@ export const focusWithinTriggerDestructive =
 export const focusPeer = "peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring";
 
 export const focusPeerDestructive = "peer-focus-visible:ring-ring-destructive";
+
+/**
+ * Ligne de choix (Item asChild sur un <label>) : le halo entoure toute la ligne quand son contrôle (Radio,
+ * Checkbox) a le focus clavier ; bordure focus-border tant que la ligne n'est pas cochée (cochée, elle garde sa
+ * bordure primary). Le halo du contrôle s'efface : un seul halo à la fois.
+ */
+export const focusWithinChoice =
+  "has-[input:focus-visible]:ring-[3px] has-[input:focus-visible]:ring-ring has-[input:focus-visible]:not-has-[input:checked]:inset-ring-focus-border [&_input:focus-visible+span]:ring-0!";
+
+/** Même règle pour une carte de choix (ItemChoice) : seul le contrôle de sa ligne (>label input) compte. */
+export const focusWithinChoiceCard =
+  "has-[>label_input:focus-visible]:ring-[3px] has-[>label_input:focus-visible]:ring-ring has-[>label_input:focus-visible]:not-has-[>label_input:checked]:inset-ring-focus-border [&>label_input:focus-visible+span]:ring-0!";
+
+/**
+ * Élément dessiné qui porte un focus « actif » sans le recevoir lui-même (case active d'Input OTP, dont le vrai
+ * champ est invisible) : halo et bordure, posés par le composant quand l'élément est actif.
+ */
+export const focusActive = "ring-[3px] ring-ring inset-ring-focus-border";

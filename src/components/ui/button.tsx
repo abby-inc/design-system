@@ -3,7 +3,7 @@ import { Slot, Slottable } from "@radix-ui/react-slot";
 import { cva } from "class-variance-authority";
 import { Spinner } from "@/components/ui/spinner";
 import { focusRing, focusRingDestructive } from "@/components/ui/focus";
-import { cn } from "@/lib/utils";
+import { cn, frTypo } from "@/lib/utils";
 
 /**
  * Base commune à Button, Icon Button et Social Button : pilule, focus du design system
@@ -111,7 +111,7 @@ export function Button({
       {...props}
     >
       {loading ? <Spinner label={false} /> : iconLeft}
-      <Slottable>{children}</Slottable>
+      <Slottable>{frTypo(children)}</Slottable>
       {iconRight}
     </Comp>
   );

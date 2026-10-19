@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 import { CircleAlert, Info } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, frTypo } from "@/lib/utils";
 
 type HintProps = ComponentProps<"p"> & {
   /** Erreur : icône circle-alert et texte destructive. Sinon aide : icône info et texte muted-foreground. */
@@ -24,7 +24,7 @@ export function Hint({ invalid = false, className, children, ...props }: HintPro
       {...props}
     >
       <Icon aria-hidden className="mt-px icon-sm shrink-0" />
-      <span>{children}</span>
+      <span>{frTypo(children)}</span>
     </p>
   );
 }

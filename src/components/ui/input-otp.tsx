@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useState, type ComponentProps } from "react";
+import { focusActive } from "@/components/ui/focus";
 import { cn } from "@/lib/utils";
 
 type InputOtpProps = Omit<
@@ -107,7 +108,7 @@ export function InputOtp({
                 "inset-ring inset-ring-input peer-enabled:peer-hover:inset-ring-input-hover",
                 invalid && "inset-ring-destructive peer-enabled:peer-hover:inset-ring-destructive-hover",
                 // Même halo que les autres champs, sur la case où va le prochain chiffre.
-                isActive && "ring-[3px] ring-ring inset-ring-focus-border peer-hover:inset-ring-focus-border",
+                isActive && [focusActive, "peer-hover:inset-ring-focus-border"],
                 isActive && invalid && "ring-ring-destructive inset-ring-destructive peer-hover:inset-ring-destructive",
               )}
             >

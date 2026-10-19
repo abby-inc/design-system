@@ -3,7 +3,8 @@ import { Check } from "lucide-react";
 import { cva } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
-const stepVariants = cva("flex w-full min-w-0 items-center gap-3 rounded-lg p-4", {
+// Pastille alignée en haut (décision du 19/10) : elle reste face à la première ligne d'un titre long.
+const stepVariants = cva("flex w-full min-w-0 items-start gap-3 rounded-lg p-4", {
   variants: {
     state: {
       done: "",
@@ -69,7 +70,8 @@ export function ProcessStep({
       <span aria-hidden className={bulletVariants({ state })}>
         {state === "done" ? <Check className="icon-sm" /> : number}
       </span>
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5 break-words">
+      {/* pt-1.25 : la première ligne du titre (18 px) centrée sur la pastille (28 px). */}
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5 pt-1.25 break-words">
         <span className="text-label-md text-foreground">
           <span className="sr-only">{STATE_LABEL[state]} : </span>
           {title}

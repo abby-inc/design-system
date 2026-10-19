@@ -41,13 +41,15 @@ export function focusFirstInvalid(form: HTMLFormElement) {
 
 /**
  * Ligne de 2 (parfois 3) champs courts qui vont ensemble : Prénom + Nom, Code postal + Ville. Ils se partagent la
- * largeur à parts égales, 16 px entre eux, et s'empilent sur un écran de moins de 640 px.
+ * largeur à parts égales, 16 px entre eux, et s'empilent quand la ligne a moins de 384 px : la bascule suit la
+ * place de la ligne (container query, décision du 19/10), pas l'écran, donc elle marche aussi dans une Sheet.
  */
-export function FormRow({ className, ...props }: ComponentProps<"div">) {
+export function FormRow({ className, children, ...props }: ComponentProps<"div">) {
   return (
-    <div
-      className={cn("flex min-w-0 flex-col gap-6 sm:flex-row sm:items-start sm:gap-4 sm:*:min-w-0 sm:*:flex-1", className)}
-      {...props}
-    />
+    <div className={cn("@container min-w-0", className)} {...props}>
+      <div className="flex min-w-0 flex-col gap-6 @sm:flex-row @sm:items-start @sm:gap-4 @sm:*:min-w-0 @sm:*:flex-1">
+        {children}
+      </div>
+    </div>
   );
 }

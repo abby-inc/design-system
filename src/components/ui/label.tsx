@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
 import { CircleHelp } from "lucide-react";
 import { focusRing } from "@/components/ui/focus";
-import { cn } from "@/lib/utils";
+import { cn, frTypo } from "@/lib/utils";
 
 type LabelProps = ComponentProps<"label"> & {
   /** semibold : libellé d'un champ (défaut, label-md). regular : libellé d'une option, case ou radio (body-sm). */
@@ -38,7 +38,7 @@ export function Label({
         )}
         {...props}
       >
-        {children}
+        {frTypo(children)}
         {required && <span aria-hidden> *</span>}
       </label>
       {help && <HelpButton help={help} />}

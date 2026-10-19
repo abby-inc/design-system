@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cva } from "class-variance-authority";
-import { focusRing } from "@/components/ui/focus";
+import { focusRing, focusWithinChoice, focusWithinChoiceCard } from "@/components/ui/focus";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 
@@ -13,9 +13,12 @@ import { cn } from "@/lib/utils";
  * - choix : asChild avec un <label> qui contient un Radio ou une Checkbox. La ligne passe en
  *   « Selected » (bordure primary) dès que son contrôle est coché : les deux signaux ne peuvent pas se contredire.
  * Toutes les parties sont des <span> : elles restent valides dans un <label>, un <a> ou un <button>.
+ * Alignement en haut (décision du 19/10) : sur un titre de plusieurs lignes, média et actions restent face à la
+ * première ligne. ItemMedia et ItemActions font au moins 18 px (une ligne de titre) : un Radio ou une Checkbox
+ * de 16 px s'y centre sur cette ligne.
  */
 const itemVariants = cva(
-  "group/item flex w-full min-w-0 items-center gap-4 rounded-2xl p-4 text-left text-foreground",
+  "group/item flex w-full min-w-0 items-start gap-4 rounded-2xl p-4 text-left text-foreground",
   {
     variants: {
       variant: {
@@ -40,10 +43,7 @@ const interactive = cn(
   "**:has-[>input:disabled]:opacity-100!",
   // Focus : le halo entoure toute la ligne, qu'elle ait le focus elle-même (lien, bouton) ou par son contrôle (label).
   focusRing,
-  "has-[input:focus-visible]:ring-[3px] has-[input:focus-visible]:ring-ring",
-  "has-[input:focus-visible]:not-has-[input:checked]:inset-ring-focus-border",
-  // Un seul halo : celui du contrôle (Radio, Checkbox) s'efface au profit de celui de la ligne.
-  "[&_input:focus-visible+span]:ring-0!",
+  focusWithinChoice,
   // Choisie (contrôle coché) : bordure primary de 1 px.
   "has-[input:checked]:inset-ring has-[input:checked]:inset-ring-primary",
 );
@@ -85,7 +85,7 @@ export function ItemMedia({ className, ...props }: ComponentProps<"span">) {
   return (
     <span
       data-slot="item-media"
-      className={cn("flex shrink-0 items-center justify-center gap-4", className)}
+      className={cn("flex min-h-4.5 shrink-0 items-center justify-center gap-4", className)}
       {...props}
     />
   );
@@ -125,7 +125,7 @@ export function ItemActions({ className, ...props }: ComponentProps<"span">) {
   return (
     <span
       data-slot="item-actions"
-      className={cn("flex shrink-0 items-center gap-4 [&>svg]:icon-xl", className)}
+      className={cn("flex min-h-4.5 shrink-0 items-center gap-4 [&>svg]:icon-xl", className)}
       {...props}
     />
   );
@@ -166,10 +166,7 @@ export function ItemChoice({
         choiceByVariant[variant],
         // Choisie : bordure primary de 1 px. Focus clavier sur le contrôle de la ligne : halo sur toute la carte.
         "has-[>label_input:checked]:inset-ring has-[>label_input:checked]:inset-ring-primary",
-        "has-[>label_input:focus-visible]:ring-[3px] has-[>label_input:focus-visible]:ring-ring",
-        "has-[>label_input:focus-visible]:not-has-[>label_input:checked]:inset-ring-focus-border",
-        // Un seul halo : celui du Radio (ou de la Checkbox) s'efface au profit de celui de la carte.
-        "[&>label_input:focus-visible+span]:ring-0!",
+        focusWithinChoiceCard,
         // Désactivé : l'opacité est portée par la carte, pas une seconde fois par le contrôle de la ligne.
         "has-[>label_input:disabled]:opacity-disabled [&>label_*:has(>input:disabled)]:opacity-100!",
         className,
@@ -185,7 +182,7 @@ export function ItemChoiceRow({ className, ...props }: ComponentProps<"label">) 
     <label
       data-slot="item-choice-row"
       className={cn(
-        "flex w-full min-w-0 cursor-pointer items-center gap-4 p-4 text-left has-[input:disabled]:cursor-not-allowed",
+        "flex w-full min-w-0 cursor-pointer items-start gap-4 p-4 text-left has-[input:disabled]:cursor-not-allowed",
         className,
       )}
       {...props}

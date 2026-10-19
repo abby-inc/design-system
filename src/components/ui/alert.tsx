@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { cva } from "class-variance-authority";
 import { IconButton } from "@/components/ui/icon-button";
-import { cn } from "@/lib/utils";
+import { cn, frTypo } from "@/lib/utils";
 
 type Tone =
   "neutral" | "info" | "success" | "warning" | "destructive" | "highlight";
@@ -144,14 +144,14 @@ export function Alert({
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         {title && (
           <p className={cn("text-label-md", neutral && "text-foreground")}>
-            {title}
+            {frTypo(title)}
           </p>
         )}
         {description && (
           <div
             className={cn("text-body-sm", neutral && "text-muted-foreground")}
           >
-            {description}
+            {frTypo(description)}
           </div>
         )}
       </div>
