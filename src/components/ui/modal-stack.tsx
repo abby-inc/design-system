@@ -28,6 +28,8 @@ type ModalStackContentProps = Omit<ComponentProps<typeof DialogPrimitive.Content
   closeLabel?: string;
   /** Voile color/overlay derrière (défaut : true). */
   showOverlay?: boolean;
+  /** Où monter la modale (défaut : body). La doc s'en sert pour l'ouvrir dans un cadre de téléphone. */
+  container?: HTMLElement | null;
 };
 
 /**
@@ -39,13 +41,14 @@ export function ModalStackContent({
   title,
   closeLabel = "Fermer",
   showOverlay = true,
+  container,
   onOpenAutoFocus,
   className,
   children,
   ...props
 }: ModalStackContentProps) {
   return (
-    <DialogPrimitive.Portal>
+    <DialogPrimitive.Portal container={container}>
       {showOverlay && <DialogPrimitive.Overlay className={overlaySheetClass} />}
       <DialogPrimitive.Content
         // Radix ne pose pas aria-modal : la page derrière est inerte, on le dit aux lecteurs d'écran.
