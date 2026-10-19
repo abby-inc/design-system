@@ -63,6 +63,7 @@ export function ModalStackContent({
       >
         <NavigationHeader
           type="stack"
+          compact
           as="h2"
           // L'en-tête n'est pas en haut de l'écran : pas de zone sûre ici, la modale s'arrête déjà dessous.
           className="pt-2"

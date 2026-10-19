@@ -8,8 +8,9 @@ import { Item, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "@/comp
 import { NavigationHeader } from "@/components/ui/navigation-header";
 
 const USAGE = [
-  ["Page principale (app)", "platform app · type principal : barre (retour, actions) et grand titre dessous, qui se replie en barre stack au défilement."],
-  ["Page empilée (app)", "type stack : retour, titre centré, une action à droite."],
+  ["Page d'un onglet (app)", "platform app · type principal : grand titre et actions sur la même ligne, sans retour (Facturation, Compte…)."],
+  ["Page empilée (app)", "type stack : barre retour + actions, grand titre dessous qui se replie dans la barre au défilement (détail d'une facture)."],
+  ["En-tête de modale (app)", "type stack compact : barre seule, titre centré (Modal Stack)."],
   ["Page web", "platform web · type principal (icône, titre, actions) ou secondary (lien Retour au-dessus)."],
   ["Parcours (app)", "Type Stepper : en réserve dans le Figma (pas de progression dans l'onboarding), pas encore construit."],
   ["Ne pas utiliser pour", "Le titre d'un écran de parcours web → Page Header."],
@@ -18,22 +19,29 @@ const USAGE = [
 const A11Y = [
   ["Niveau", "Le titre est le h1 de la page (prop as pour un autre niveau). Dans cette page de doc, les aperçus utilisent h3."],
   ["Retour", "Sur app, un Icon Button dont le nom accessible est « Retour » (backLabel). Sur web, le mot est affiché."],
-  ["Actions", "Ordre de lecture : retour, titre, puis actions (app principal : retour, actions, puis titre, comme iOS). Chaque Icon Button porte son aria-label."],
+  ["Actions", "Ordre de lecture : titre puis actions (app stack : retour, actions, puis titre, comme iOS). Chaque Icon Button porte son aria-label."],
   ["Défilement", "Le petit titre qui apparaît dans la barre est caché aux lecteurs d'écran : le grand titre reste le seul titre. Avec « réduire les animations », il apparaît sans glisser."],
   ["Zone sûre", "Sur app, l'en-tête descend sous l'encoche du téléphone (env(safe-area-inset-top)), à condition que la page déclare viewport-fit=cover."],
   ["Doigt", "Sur app, boutons ronds dessinés à 32 px, zone de clic invisible portée à 40 × 44 sans chevaucher le bouton voisin."],
 ];
 
-const INVOICES = Array.from({ length: 12 }, (_, i) => ({
-  number: `F-2026-${String(42 - i).padStart(3, "0")}`,
-  client: ["Atelier Dupont", "Boulangerie Martin", "Studio Lumière", "Garage Leroy"][i % 4],
-}));
+const LINES = [
+  { label: "Client", value: "Jean-Philippe Demart" },
+  { label: "Délai de paiement", value: "30 jours" },
+  { label: "Date d'émission", value: "06/10/2026" },
+  { label: "Date d'échéance", value: "05/11/2026" },
+  { label: "Montant HT", value: "0,00 €" },
+  { label: "TVA", value: "Non applicable, art. 293 B du CGI" },
+  { label: "Montant TTC", value: "0,00 €" },
+  { label: "Moyen de paiement", value: "Virement" },
+];
 
 const PROPS = [
   ["platform", "app (défaut) · web"],
-  ["type", "App : principal (défaut) · stack. Web : principal · secondary"],
-  ["title · subtitle", "Textes ; subtitle facultatif, absent en stack"],
-  ["backHref · onBack", "Retour : lien ou action. Facultatif en app principal, attendu en stack et web secondary"],
+  ["type", "App : principal (défaut, sans retour) · stack. Web : principal · secondary"],
+  ["compact", "App stack : barre seule, titre centré, sans grand titre ni repli (Modal Stack)"],
+  ["title · subtitle", "Textes ; subtitle facultatif, sous le grand titre (absent en stack compact)"],
+  ["backHref · onBack", "Retour : lien ou action. En app stack et web secondary, jamais en app principal"],
   ["backLabel", "Nom du retour (défaut : « Retour »)"],
   ["leading", "App stack : remplace le retour par un autre bouton à gauche (la croix d'une Modal Stack)"],
   ["actions", "Icon Button (app) ou Button (web)"],
@@ -57,7 +65,7 @@ export default function NavigationHeaderPage() {
         description: "App : principal et stack. Web : principal et secondary.",
         children: (
           <div className="flex flex-col gap-8">
-            <Subsection title="App · Principal">
+            <Subsection title="App · Principal" description="La page d'un onglet : grand titre et actions sur la même ligne, pas de retour.">
               <Preview
                 code={`<NavigationHeader
   title="Factures"
@@ -73,36 +81,51 @@ export default function NavigationHeaderPage() {
                     actions={<IconButton variant="secondary" size="sm" aria-label="Rechercher" icon={<Search />} />}
                   />
                 </Phone>
-                <Phone>
-                  <NavigationHeader
-                    as="h3"
-                    backHref="#"
-                    title="Paramètres"
-                    actions={<IconButton variant="secondary" size="sm" aria-label="Plus d'options" icon={<Ellipsis />} />}
-                  />
-                </Phone>
               </Preview>
             </Subsection>
-            <Subsection title="App · Stack" description="Retour, titre centré, une action à droite.">
+            <Subsection
+              title="App · Stack"
+              description="Une page empilée : retour et actions dans la barre, grand titre dessous. Faites défiler : quand le grand titre passe sous la barre, il réapparaît en petit au centre et un filet sépare la barre du contenu."
+            >
               <Preview
                 code={`<NavigationHeader
   type="stack"
   backHref="/factures"
   title="Facture F-2026-042"
+  subtitle="Brouillon"
   actions={<IconButton variant="secondary" size="sm" aria-label="Plus d'options" icon={<Ellipsis />} />}
 />`}
               >
-                <Phone>
+                <div className="mx-auto h-110 w-full max-w-98 overflow-y-auto rounded-2xl border border-border">
                   <NavigationHeader
                     as="h3"
                     type="stack"
                     backHref="#"
                     title="Facture F-2026-042"
+                    subtitle="Brouillon"
                     actions={<IconButton variant="secondary" size="sm" aria-label="Plus d'options" icon={<Ellipsis />} />}
                   />
-                </Phone>
+                  <ItemGroup asChild className="px-4 pb-4">
+                    <ul>
+                      {LINES.map((line) => (
+                        <li key={line.label}>
+                          <Item variant="outline">
+                            <ItemContent>
+                              <ItemTitle>{line.label}</ItemTitle>
+                              <ItemDescription>{line.value}</ItemDescription>
+                            </ItemContent>
+                          </Item>
+                        </li>
+                      ))}
+                    </ul>
+                  </ItemGroup>
+                </div>
+              </Preview>
+            </Subsection>
+            <Subsection title="App · Stack compact" description="Barre seule, titre centré : l'en-tête d'une Modal Stack.">
+              <Preview code={`<NavigationHeader type="stack" compact backHref="/clients" title="Nouveau client" />`}>
                 <Phone>
-                  <NavigationHeader as="h3" type="stack" backHref="#" title="Nouveau client" />
+                  <NavigationHeader as="h3" type="stack" compact backHref="#" title="Nouveau client" />
                 </Phone>
               </Preview>
             </Subsection>
@@ -157,35 +180,14 @@ export default function NavigationHeaderPage() {
       }}
       states={{
         description:
-          "App principal : faites défiler l'écran. Quand le grand titre passe sous la barre, il réapparaît en petit au centre (comme en stack) et un filet sépare la barre du contenu ; il se replie dans l'autre sens au retour en haut. App stack : le titre reste centré et passe à la ligne s'il est trop long. Web : la rangée passe à la ligne quand la place manque, les actions sous le titre.",
+          "App stack : au défilement, le grand titre se replie dans la barre (voir Variantes). En stack compact, le titre reste centré et passe à la ligne s'il est trop long. Web : la rangée passe à la ligne quand la place manque, les actions sous le titre.",
         children: (
           <Preview>
-            <div className="mx-auto h-110 w-full max-w-98 overflow-y-auto rounded-2xl border border-border">
-              <NavigationHeader
-                as="h3"
-                title="Factures"
-                subtitle="12 en attente"
-                actions={<IconButton variant="secondary" size="sm" aria-label="Rechercher" icon={<Search />} />}
-              />
-              <ItemGroup asChild className="px-4 pb-4">
-                <ul>
-                  {INVOICES.map((invoice) => (
-                    <li key={invoice.number}>
-                      <Item variant="outline">
-                        <ItemContent>
-                          <ItemTitle>{invoice.number}</ItemTitle>
-                          <ItemDescription>{invoice.client}</ItemDescription>
-                        </ItemContent>
-                      </Item>
-                    </li>
-                  ))}
-                </ul>
-              </ItemGroup>
-            </div>
             <Phone>
               <NavigationHeader
                 as="h3"
                 type="stack"
+                compact
                 backHref="#"
                 title="Facture F-2026-042 · Atelier Dupont et associés"
                 actions={

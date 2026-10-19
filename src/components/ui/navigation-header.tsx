@@ -10,25 +10,28 @@ type NavigationHeaderProps = Omit<ComponentProps<"header">, "title"> & {
   /** app : écran mobile (393 px). web : en-tête de page desktop, qui passe à la ligne quand la place manque. */
   platform?: "app" | "web";
   /**
-   * App : principal (grand titre, actions) · stack (retour, titre centré, action à droite).
+   * App : principal (page d'un onglet : grand titre et actions sur une ligne, sans retour) · stack (page
+   * empilée : barre retour + actions, grand titre dessous qui se replie dans la barre au défilement).
    * Web : principal (icône, titre, actions) · secondary (lien Retour au-dessus du titre).
    */
   type?: "principal" | "stack" | "secondary";
   /** Le nom de la page (« Factures »), pas une phrase. */
   title: ReactNode;
-  /** Un complément utile (« 12 en attente »). Absent en stack. */
+  /** Un complément utile (« 12 en attente »), sous le grand titre. Absent en stack compact. */
   subtitle?: ReactNode;
   /** Web principal : icône avant le titre (lucide, 24 px). */
   icon?: ReactNode;
   /** Actions à droite : Icon Button sur app, Button sur web. Lues après le titre. */
   actions?: ReactNode;
-  /** Retour : lien (href) ou action (onBack). Toujours là en stack et web secondary, facultatif en app principal. */
+  /** Retour : lien (href) ou action (onBack). En stack et web secondary ; jamais en app principal. */
   backHref?: string;
   onBack?: () => void;
   /** Nom du retour, lu par les lecteurs d'écran sur app, affiché sur web (défaut : « Retour »). */
   backLabel?: string;
   /** App stack : remplace le retour par un autre bouton à gauche (la croix d'une Modal Stack). */
   leading?: ReactNode;
+  /** App stack : barre seule, titre centré, sans grand titre ni repli (en-tête d'une Modal Stack). */
+  compact?: boolean;
   /** Niveau du titre : h1 par défaut, un seul par page. */
   as?: "h1" | "h2" | "h3";
 };
@@ -45,6 +48,7 @@ export function NavigationHeader({
   onBack,
   backLabel = "Retour",
   leading,
+  compact = false,
   as: Heading = "h1",
   className,
   ...props
@@ -88,35 +92,51 @@ export function NavigationHeader({
   const subtitleNode = subtitle && <p className="text-body-sm text-muted-foreground">{subtitle}</p>;
 
   if (platform === "app" && type === "stack") {
+    const left = (
+      <div className={cn("flex min-h-8 min-w-8 items-center", leading != null && touchChildren)}>{leading ?? back}</div>
+    );
+    const right = (
+      <div className={cn("flex min-h-8 min-w-8 items-center justify-end gap-2", touchChildren)}>{actions}</div>
+    );
+    if (compact) {
+      return (
+        <header className={cn(barGrid, className)} {...props}>
+          {left}
+          <Heading className="text-center text-label-lg break-words text-foreground">{title}</Heading>
+          {right}
+        </header>
+      );
+    }
     return (
-      <header
-        className={cn(
-          barGrid,
-          className,
-        )}
+      <CollapsingStack
+        left={left}
+        right={right}
+        title={title}
+        subtitle={subtitleNode}
+        Heading={Heading}
+        className={className}
         {...props}
-      >
-        <div className={cn("flex min-h-8 min-w-8 items-center", leading != null && touchChildren)}>
-          {leading ?? back}
-        </div>
-        <Heading className="text-center text-label-lg break-words text-foreground">{title}</Heading>
-        <div className={cn("flex min-h-8 min-w-8 items-center justify-end gap-2", touchChildren)}>{actions}</div>
-      </header>
+      />
     );
   }
 
   if (platform === "app") {
+    // Page d'un onglet : grand titre et actions sur la même ligne, sans retour. Actions centrées sur la ligne
+    // du titre (36 px), pas sur le bloc titre + sous-titre.
     return (
-      <AppPrincipal
-        back={back}
-        title={title}
-        subtitle={subtitleNode}
-        actions={actions}
-        Heading={Heading}
-        className={className}
-        touchChildren={touchChildren}
+      <header
+        className={cn(
+          "flex w-full items-start gap-4 bg-background px-4 pt-[calc(--spacing(2)+env(safe-area-inset-top))] pb-2",
+          className,
+        )}
         {...props}
-      />
+      >
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <Heading className="text-heading-lg text-foreground">{title}</Heading>
+          {subtitleNode}
+        </div>
+        {actions && <div className={cn("flex h-9 shrink-0 items-center gap-2", touchChildren)}>{actions}</div>}
+      </header>
     );
   }
 
@@ -144,33 +164,31 @@ export function NavigationHeader({
 }
 
 // Titre centré : deux colonnes latérales de même largeur (au moins la place de leurs boutons). Partagé par
-// stack et par la barre de app principal, pour que le titre replié tombe exactement à la place du titre stack.
+// le stack compact et la barre du stack, pour que le titre replié tombe exactement à la même place.
 const barGrid =
   "grid w-full grid-cols-[minmax(max-content,1fr)_minmax(0,auto)_minmax(max-content,1fr)] items-center gap-4 bg-background px-4 pt-[calc(--spacing(2)+env(safe-area-inset-top))] pb-2";
 
 /**
- * App principal, comme iOS : une barre collante (retour, petit titre, actions) et le grand titre dessous, qui
- * défile avec la page. Quand le grand titre passe sous la barre, la barre devient une barre stack : le petit
- * titre apparaît au centre et un filet la sépare du contenu. Au retour en haut, l'inverse.
- * Ordre de lecture : retour, actions, titre (comme iOS). Le petit titre est caché aux lecteurs d'écran : le
- * grand titre reste le seul titre de la page.
+ * App stack, comme iOS : une barre collante (retour, petit titre, actions) et le grand titre dessous, qui
+ * défile avec la page. Quand le grand titre passe sous la barre, le petit titre apparaît au centre et un filet
+ * sépare la barre du contenu. Au retour en haut, l'inverse.
+ * Ordre de lecture : retour, actions, titre. Le petit titre est caché aux lecteurs d'écran : le grand titre
+ * reste le seul titre de la page.
  */
-function AppPrincipal({
-  back,
+function CollapsingStack({
+  left,
+  right,
   title,
   subtitle,
-  actions,
   Heading,
   className,
-  touchChildren,
   ...props
 }: Omit<ComponentProps<"header">, "title"> & {
-  back: ReactNode;
+  left: ReactNode;
+  right: ReactNode;
   title: ReactNode;
   subtitle: ReactNode;
-  actions: ReactNode;
   Heading: "h1" | "h2" | "h3";
-  touchChildren: string;
 }) {
   const barRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLDivElement>(null);
@@ -202,9 +220,10 @@ function AppPrincipal({
           barGrid,
           "sticky top-0 z-sticky transition-[box-shadow] duration-fast ease-out motion-reduce:transition-none",
           collapsed && "shadow-[inset_0_-1px_0_var(--color-border)]",
+          className,
         )}
       >
-        <div className="flex min-h-8 min-w-8 items-center">{back}</div>
+        {left}
         <span
           aria-hidden
           className={cn(
@@ -214,9 +233,9 @@ function AppPrincipal({
         >
           {title}
         </span>
-        <div className={cn("flex min-h-8 min-w-8 items-center justify-end gap-2", touchChildren)}>{actions}</div>
+        {right}
       </div>
-      <div ref={titleRef} className={cn("flex flex-col gap-1 bg-background px-4 pt-1 pb-2", className)}>
+      <div ref={titleRef} className="flex flex-col gap-1 bg-background px-4 pt-1 pb-2">
         <Heading className="text-heading-lg text-foreground">{title}</Heading>
         {subtitle}
       </div>
