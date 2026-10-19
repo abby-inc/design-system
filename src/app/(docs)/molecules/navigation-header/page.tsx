@@ -4,10 +4,11 @@ import { Preview } from "@/components/docs/preview";
 import { Subsection } from "@/components/docs/section";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
+import { Item, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "@/components/ui/item";
 import { NavigationHeader } from "@/components/ui/navigation-header";
 
 const USAGE = [
-  ["Page principale (app)", "platform app · type principal : grand titre, actions à droite."],
+  ["Page principale (app)", "platform app · type principal : barre (retour, actions) et grand titre dessous, qui se replie en barre stack au défilement."],
   ["Page empilée (app)", "type stack : retour, titre centré, une action à droite."],
   ["Page web", "platform web · type principal (icône, titre, actions) ou secondary (lien Retour au-dessus)."],
   ["Parcours (app)", "Type Stepper : en réserve dans le Figma (pas de progression dans l'onboarding), pas encore construit."],
@@ -17,10 +18,16 @@ const USAGE = [
 const A11Y = [
   ["Niveau", "Le titre est le h1 de la page (prop as pour un autre niveau). Dans cette page de doc, les aperçus utilisent h3."],
   ["Retour", "Sur app, un Icon Button dont le nom accessible est « Retour » (backLabel). Sur web, le mot est affiché."],
-  ["Actions", "Ordre de lecture : retour, titre, puis actions. Chaque Icon Button porte son aria-label."],
+  ["Actions", "Ordre de lecture : retour, titre, puis actions (app principal : retour, actions, puis titre, comme iOS). Chaque Icon Button porte son aria-label."],
+  ["Défilement", "Le petit titre qui apparaît dans la barre est caché aux lecteurs d'écran : le grand titre reste le seul titre. Avec « réduire les animations », il apparaît sans glisser."],
   ["Zone sûre", "Sur app, l'en-tête descend sous l'encoche du téléphone (env(safe-area-inset-top)), à condition que la page déclare viewport-fit=cover."],
   ["Doigt", "Sur app, boutons ronds dessinés à 32 px, zone de clic invisible portée à 40 × 44 sans chevaucher le bouton voisin."],
 ];
+
+const INVOICES = Array.from({ length: 12 }, (_, i) => ({
+  number: `F-2026-${String(42 - i).padStart(3, "0")}`,
+  client: ["Atelier Dupont", "Boulangerie Martin", "Studio Lumière", "Garage Leroy"][i % 4],
+}));
 
 const PROPS = [
   ["platform", "app (défaut) · web"],
@@ -150,9 +157,31 @@ export default function NavigationHeaderPage() {
       }}
       states={{
         description:
-          "App stack : le titre reste centré et passe à la ligne s'il est trop long. Web : la rangée passe à la ligne quand la place manque, les actions sous le titre.",
+          "App principal : faites défiler l'écran. Quand le grand titre passe sous la barre, il réapparaît en petit au centre (comme en stack) et un filet sépare la barre du contenu ; il se replie dans l'autre sens au retour en haut. App stack : le titre reste centré et passe à la ligne s'il est trop long. Web : la rangée passe à la ligne quand la place manque, les actions sous le titre.",
         children: (
           <Preview>
+            <div className="mx-auto h-110 w-full max-w-98 overflow-y-auto rounded-2xl border border-border">
+              <NavigationHeader
+                as="h3"
+                title="Factures"
+                subtitle="12 en attente"
+                actions={<IconButton variant="secondary" size="sm" aria-label="Rechercher" icon={<Search />} />}
+              />
+              <ItemGroup asChild className="px-4 pb-4">
+                <ul>
+                  {INVOICES.map((invoice) => (
+                    <li key={invoice.number}>
+                      <Item variant="outline">
+                        <ItemContent>
+                          <ItemTitle>{invoice.number}</ItemTitle>
+                          <ItemDescription>{invoice.client}</ItemDescription>
+                        </ItemContent>
+                      </Item>
+                    </li>
+                  ))}
+                </ul>
+              </ItemGroup>
+            </div>
             <Phone>
               <NavigationHeader
                 as="h3"

@@ -1,4 +1,6 @@
-import type { ComponentProps, ReactNode } from "react";
+"use client";
+
+import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
@@ -86,11 +88,10 @@ export function NavigationHeader({
   const subtitleNode = subtitle && <p className="text-body-sm text-muted-foreground">{subtitle}</p>;
 
   if (platform === "app" && type === "stack") {
-    // Titre centré : deux colonnes latérales de même largeur (au moins la place de leurs boutons).
     return (
       <header
         className={cn(
-          "grid w-full grid-cols-[minmax(max-content,1fr)_minmax(0,auto)_minmax(max-content,1fr)] items-center gap-4 bg-background px-4 pt-[calc(--spacing(2)+env(safe-area-inset-top))] pb-2",
+          barGrid,
           className,
         )}
         {...props}
@@ -106,42 +107,16 @@ export function NavigationHeader({
 
   if (platform === "app") {
     return (
-      <header
-        className={cn(
-          "flex w-full flex-col gap-3 bg-background px-4 pt-[calc(--spacing(2)+env(safe-area-inset-top))] pb-2",
-          className,
-        )}
+      <AppPrincipal
+        back={back}
+        title={title}
+        subtitle={subtitleNode}
+        actions={actions}
+        Heading={Heading}
+        className={className}
+        touchChildren={touchChildren}
         {...props}
-      >
-        {/*
-          Avec un retour : retour et actions partagent la rangée du haut (la future barre stack quand le titre
-          défile), le grand titre dessous. Sans retour : actions centrées sur la ligne du titre (36 px).
-          Grille : l'ordre de lecture reste retour, titre, actions, quel que soit le placement.
-        */}
-        <div
-          className={cn(
-            "grid grid-cols-[minmax(0,1fr)_auto] gap-x-4",
-            back ? "gap-y-3 [grid-template-areas:'back_actions'_'title_title']" : "[grid-template-areas:'title_actions']",
-          )}
-        >
-          {back && <div className="flex items-center [grid-area:back]">{back}</div>}
-          <div className="flex min-w-0 flex-col gap-1 [grid-area:title]">
-            <Heading className="text-heading-lg text-foreground">{title}</Heading>
-            {subtitleNode}
-          </div>
-          {actions && (
-            <div
-              className={cn(
-                "flex shrink-0 items-center gap-2 [grid-area:actions]",
-                back ? "self-center" : "h-9 self-start",
-                touchChildren,
-              )}
-            >
-              {actions}
-            </div>
-          )}
-        </div>
-      </header>
+      />
     );
   }
 
@@ -166,4 +141,94 @@ export function NavigationHeader({
       </div>
     </header>
   );
+}
+
+// Titre centré : deux colonnes latérales de même largeur (au moins la place de leurs boutons). Partagé par
+// stack et par la barre de app principal, pour que le titre replié tombe exactement à la place du titre stack.
+const barGrid =
+  "grid w-full grid-cols-[minmax(max-content,1fr)_minmax(0,auto)_minmax(max-content,1fr)] items-center gap-4 bg-background px-4 pt-[calc(--spacing(2)+env(safe-area-inset-top))] pb-2";
+
+/**
+ * App principal, comme iOS : une barre collante (retour, petit titre, actions) et le grand titre dessous, qui
+ * défile avec la page. Quand le grand titre passe sous la barre, la barre devient une barre stack : le petit
+ * titre apparaît au centre et un filet la sépare du contenu. Au retour en haut, l'inverse.
+ * Ordre de lecture : retour, actions, titre (comme iOS). Le petit titre est caché aux lecteurs d'écran : le
+ * grand titre reste le seul titre de la page.
+ */
+function AppPrincipal({
+  back,
+  title,
+  subtitle,
+  actions,
+  Heading,
+  className,
+  touchChildren,
+  ...props
+}: Omit<ComponentProps<"header">, "title"> & {
+  back: ReactNode;
+  title: ReactNode;
+  subtitle: ReactNode;
+  actions: ReactNode;
+  Heading: "h1" | "h2" | "h3";
+  touchChildren: string;
+}) {
+  const barRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLDivElement>(null);
+  const [collapsed, setCollapsed] = useState(false);
+
+  useEffect(() => {
+    const bar = barRef.current;
+    const titleBlock = titleRef.current;
+    if (!bar || !titleBlock) return;
+    const root = scrollParent(titleBlock);
+    // Replié quand le grand titre est entièrement passé sous la barre (et pas quand il est plus bas, hors écran).
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        const top = entry.rootBounds?.top ?? 0;
+        setCollapsed(!entry.isIntersecting && entry.boundingClientRect.top < top + bar.offsetHeight);
+      },
+      { root, rootMargin: `-${bar.offsetHeight}px 0px 0px 0px` },
+    );
+    observer.observe(titleBlock);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    // contents : la barre colle au conteneur qui défile, pas à l'en-tête lui-même (sinon elle partirait avec lui).
+    <header data-state={collapsed ? "collapsed" : "expanded"} className="contents" {...props}>
+      <div
+        ref={barRef}
+        className={cn(
+          barGrid,
+          "sticky top-0 z-sticky transition-[box-shadow] duration-fast ease-out motion-reduce:transition-none",
+          collapsed && "shadow-[inset_0_-1px_0_var(--color-border)]",
+        )}
+      >
+        <div className="flex min-h-8 min-w-8 items-center">{back}</div>
+        <span
+          aria-hidden
+          className={cn(
+            "text-center text-label-lg break-words text-foreground transition-[opacity,translate] duration-fast ease-out motion-reduce:translate-y-0 motion-reduce:transition-none",
+            collapsed ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-1 opacity-0",
+          )}
+        >
+          {title}
+        </span>
+        <div className={cn("flex min-h-8 min-w-8 items-center justify-end gap-2", touchChildren)}>{actions}</div>
+      </div>
+      <div ref={titleRef} className={cn("flex flex-col gap-1 bg-background px-4 pt-1 pb-2", className)}>
+        <Heading className="text-heading-lg text-foreground">{title}</Heading>
+        {subtitle}
+      </div>
+    </header>
+  );
+}
+
+/** Premier ancêtre qui défile verticalement ; null : la fenêtre. */
+function scrollParent(node: HTMLElement): HTMLElement | null {
+  for (let el = node.parentElement; el; el = el.parentElement) {
+    const { overflowY } = getComputedStyle(el);
+    if ((overflowY === "auto" || overflowY === "scroll") && el.scrollHeight > el.clientHeight) return el;
+  }
+  return null;
 }
