@@ -126,8 +126,9 @@ export function CardHeader({ className, ...props }: ComponentProps<"div">) {
         "grid auto-rows-min items-start gap-x-3 gap-y-1 px-(--card-p) pt-(--card-p) last:pb-(--card-p)",
         // minmax(0, 1fr) : un titre long passe à la ligne au lieu de pousser CardAction hors de la carte.
         "has-data-[slot=card-action]:grid-cols-[minmax(0,1fr)_auto]",
-        // CardAction couvre titre et description ; sans description, une seule ligne (pas d'écart en trop).
-        "[&:has([data-slot=card-description])>[data-slot=card-action]]:row-span-2",
+        // CardAction couvre titre et description (ligne 1, sur 2 lignes) ; sans description, la ligne 1 seule.
+        // Écrit en une règle (grid-row: 1 / span 2) : un row-span seul effacerait la ligne de départ.
+        "[&:has([data-slot=card-description])>[data-slot=card-action]]:row-[1/span_2]",
         "group-data-divided/card:border-b group-data-divided/card:border-(--card-divider) group-data-divided/card:pb-(--card-p)",
         className,
       )}
@@ -169,7 +170,7 @@ export function CardAction({ className, ...props }: ComponentProps<"div">) {
     <div
       data-slot="card-action"
       className={cn(
-        "col-start-2 row-span-1 row-start-1 self-start justify-self-end",
+        "col-start-2 row-start-1 self-start justify-self-end",
         passThrough,
         className,
       )}
