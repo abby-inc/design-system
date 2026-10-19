@@ -54,6 +54,10 @@ const PROPS = [
   ["ItemTitle · ItemDescription", "Titre (label-md) et détail (body-sm, texte secondaire)"],
   ["ItemActions", "Emplacement de droite : chevron, Radio, Badge, Button, texte court (il ne rétrécit pas)"],
   ["ItemGroup", "Pile de lignes espacées de 8 px (asChild pour la rendre en <ul>)"],
+  [
+    "ItemChoice · ItemChoiceRow · ItemReveal",
+    "Choix qui révèle un champ : la carte (variant outline par défaut), la ligne cliquable (<label>), puis le contenu sous un séparateur (open : affiché quand la ligne est choisie)",
+  ],
   ["Choisie", "Automatique : la ligne prend la bordure primary quand son Radio ou sa Checkbox est coché"],
 ];
 
@@ -230,7 +234,7 @@ export default function ItemPage() {
         {
           title: "Contenu sous le choix",
           description:
-            "Un champ qui n'apparaît que pour la ligne choisie (ex. greffe sous RCS) se place juste sous elle, aligné sur son titre : un <label> ne peut pas contenir un second champ. Le groupe est alors un simple fieldset avec sa légende (pas un RadioGroup, qui ne doit contenir que des boutons radio).",
+            "Un champ qui n'apparaît que pour la ligne choisie (ex. greffe sous RCS) s'ouvre dans la même carte, sous un séparateur, sur toute sa largeur. Utilisez ItemChoice : la carte porte la bordure, la ligne reste un <label> cliquable (un <label> ne peut pas contenir un second champ), ItemReveal s'ouvre en douceur ; fermé, ses champs sont désactivés : hors d'atteinte du clavier et absents du formulaire envoyé. Le groupe est un simple fieldset avec sa légende (pas un RadioGroup, qui ne doit contenir que des boutons radio).",
           children: (
             <Preview>
               <RevealDemo />

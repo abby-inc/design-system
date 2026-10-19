@@ -2,6 +2,7 @@ import type { ComponentProps } from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cva } from "class-variance-authority";
 import { focusRing } from "@/components/ui/focus";
+import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 
 /*
@@ -127,6 +128,96 @@ export function ItemActions({ className, ...props }: ComponentProps<"span">) {
       className={cn("flex shrink-0 items-center gap-4 [&>svg]:icon-xl", className)}
       {...props}
     />
+  );
+}
+
+/*
+ * Choix qui révèle un contenu (ex. greffe sous RCS) : un <label> ne peut pas contenir un second champ, donc
+ * la carte (ItemChoice, un div) porte la bordure et les états, la ligne (ItemChoiceRow, le <label>) reste
+ * cliquable sur toute sa surface, et le contenu (ItemReveal) s'ouvre dessous, dans la même carte.
+ * Les états ne regardent que le contrôle de la ligne (>label input) : le champ révélé garde son propre focus.
+ * Pas d'appui (pressable) : :active remonterait depuis le champ révélé et ferait bouger toute la carte.
+ */
+// Survol limité aux appareils qui survolent (comme hover: dans Item) : après un tap, pas de fond qui reste.
+const choiceByVariant = {
+  default:
+    "bg-background [@media(hover:hover)]:has-[>label:hover]:not-has-[>label_input:disabled]:bg-card-hover has-[>label_input:checked]:bg-card-hover",
+  outline:
+    "bg-background inset-ring inset-ring-border [@media(hover:hover)]:has-[>label:hover]:not-has-[>label_input:disabled]:bg-card-hover",
+  muted:
+    "bg-muted [@media(hover:hover)]:has-[>label:hover]:not-has-[>label_input:disabled]:bg-muted-hover has-[>label_input:checked]:bg-muted-hover",
+} as const;
+
+/**
+ * Carte d'une ligne de choix qui révèle un contenu. Enfants directs : ItemChoiceRow, puis ItemReveal
+ * (les états lisent le contrôle de la ligne en enfant direct : ne pas l'envelopper).
+ * Variante outline par défaut (celle des choix), contre default pour Item.
+ */
+export function ItemChoice({
+  variant = "outline",
+  className,
+  ...props
+}: ComponentProps<"div"> & { variant?: "default" | "outline" | "muted" }) {
+  return (
+    <div
+      data-slot="item-choice"
+      className={cn(
+        "flex w-full min-w-0 flex-col rounded-2xl text-foreground transition-[background-color,box-shadow] duration-fast",
+        choiceByVariant[variant],
+        // Choisie : bordure primary de 1 px. Focus clavier sur le contrôle de la ligne : halo sur toute la carte.
+        "has-[>label_input:checked]:inset-ring has-[>label_input:checked]:inset-ring-primary",
+        "has-[>label_input:focus-visible]:ring-[3px] has-[>label_input:focus-visible]:ring-ring",
+        "has-[>label_input:focus-visible]:not-has-[>label_input:checked]:inset-ring-focus-border",
+        // Un seul halo : celui du Radio (ou de la Checkbox) s'efface au profit de celui de la carte.
+        "[&>label_input:focus-visible+span]:ring-0!",
+        // Désactivé : l'opacité est portée par la carte, pas une seconde fois par le contrôle de la ligne.
+        "has-[>label_input:disabled]:opacity-disabled [&>label_*:has(>input:disabled)]:opacity-100!",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+/** La ligne cliquable d'un ItemChoice : un <label> qui contient ItemMedia (Radio ou Checkbox) et ItemContent. */
+export function ItemChoiceRow({ className, ...props }: ComponentProps<"label">) {
+  return (
+    <label
+      data-slot="item-choice-row"
+      className={cn(
+        "flex w-full min-w-0 cursor-pointer items-center gap-4 p-4 text-left has-[input:disabled]:cursor-not-allowed",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+/**
+ * Contenu révélé sous la ligne quand elle est choisie, après un séparateur, sur toute la largeur de la carte.
+ * Fermé, il est inerte (ni focus, ni lecteur d'écran) et ses champs sont désactivés : ils ne partent pas
+ * avec le formulaire et leur validation (required) ne bloque pas l'envoi. Il se ferme plus vite qu'il ne s'ouvre.
+ * className va au bloc de contenu (pile de 8 px) ; les autres props à l'enveloppe animée.
+ */
+export function ItemReveal({ open, className, children, ...props }: ComponentProps<"div"> & { open: boolean }) {
+  return (
+    <div
+      data-slot="item-reveal"
+      data-state={open ? "open" : "closed"}
+      inert={!open}
+      className={cn(
+        "grid transition-[grid-template-rows,opacity] ease-out motion-reduce:transition-none",
+        open ? "grid-rows-[1fr] opacity-100 duration-normal" : "grid-rows-[0fr] opacity-0 duration-fast",
+      )}
+      {...props}
+    >
+      <div className="min-h-0 overflow-hidden">
+        <Separator spacing="none" className="px-4" />
+        <fieldset disabled={!open} className="contents">
+          <div className={cn("flex flex-col gap-2 p-4", className)}>{children}</div>
+        </fieldset>
+      </div>
+    </div>
   );
 }
 
