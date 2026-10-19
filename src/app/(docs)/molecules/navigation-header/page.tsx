@@ -85,7 +85,7 @@ export default function NavigationHeaderPage() {
             </Subsection>
             <Subsection
               title="App · Stack"
-              description="Une page empilée : retour et actions dans la barre, grand titre dessous. Faites défiler : quand le grand titre passe sous la barre, il réapparaît en petit au centre et un filet sépare la barre du contenu."
+              description="Une page empilée : retour et actions dans la barre, grand titre dessous. Faites défiler : quand le grand titre passe sous la barre, il réapparaît en petit au centre et un dégradé fond le contenu sous la barre."
             >
               <Preview
                 code={`<NavigationHeader

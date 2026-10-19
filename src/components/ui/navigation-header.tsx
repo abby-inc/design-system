@@ -193,8 +193,8 @@ const stackStyles = {
 
 /**
  * Stack (app stack et web secondary), comme iOS : une barre collante (retour, petit titre, actions) et le grand titre dessous, qui
- * défile avec la page. Quand le grand titre passe sous la barre, le petit titre apparaît au centre et un filet
- * sépare la barre du contenu. Au retour en haut, l'inverse.
+ * défile avec la page. Quand le grand titre passe sous la barre, le petit titre apparaît au centre et un dégradé
+ * fond le contenu sous la barre. Au retour en haut, l'inverse.
  * Ordre de lecture : retour, actions, titre. Le petit titre est caché aux lecteurs d'écran : le grand titre
  * reste le seul titre de la page.
  */
@@ -243,8 +243,11 @@ function CollapsingStack({
         ref={barRef}
         className={cn(
           stackStyles[platform].bar,
-          "sticky top-0 z-sticky transition-[box-shadow] duration-fast ease-out motion-reduce:transition-none",
-          collapsed && "shadow-[inset_0_-1px_0_var(--color-border)]",
+          // Replié : un dégradé du fond vers le transparent, sous la barre, fond le contenu qui passe dessous.
+          "sticky top-0 z-sticky",
+          "after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-6 after:bg-linear-to-b after:from-background after:to-transparent",
+          "after:transition-opacity after:duration-fast after:ease-out motion-reduce:after:transition-none",
+          collapsed ? "after:opacity-100" : "after:opacity-0",
           className,
         )}
       >
