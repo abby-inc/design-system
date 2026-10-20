@@ -1,0 +1,67 @@
+/* Mouvement de l'onboarding (proto) : courts, ease-out, transform et opacity seulement. Durées et courbes des tokens.
+   « Réduire les animations » : fondu court sans déplacement (fin de fichier), Billy ne flotte plus. */
+
+@keyframes ob-monte {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* --ob-sens : 1 vient de la droite (écran suivant), -1 de la gauche (écran précédent). */
+@keyframes ob-glisse {
+  from { opacity: 0; transform: translateX(calc(var(--ob-sens, 1) * 24px)); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes ob-fondu {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes ob-pop {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: none; }
+}
+
+/* --ob-i : rang de l'élément, pour un léger décalage (60 ms) entre les pièces d'une vitrine. */
+.ob-monte {
+  animation: ob-monte var(--transition-duration-slow) var(--ease-out) both;
+  animation-delay: calc(var(--ob-i, 0) * 60ms);
+}
+
+/* Une seule montée : dans un écran qui monte déjà, les pièces décalées apparaissent en fondu (pas 16 px cumulés). */
+.ob-monte .ob-monte {
+  animation-name: ob-fondu;
+}
+
+.ob-glisse {
+  animation: ob-glisse var(--transition-duration-normal) var(--ease-out) both;
+}
+
+.ob-pop {
+  animation: ob-pop var(--transition-duration-slow) var(--ease-out) both;
+  transform-origin: 50% 100%;
+}
+
+/* Billy flotte doucement (chargement, attente) : 4 px, 3 s, en boucle. Arrêté par « réduire les animations ». */
+@keyframes ob-flotte {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+.ob-flotte {
+  animation: ob-flotte 3s var(--ease-in-out) infinite;
+}
+
+/* Plus précis que la règle globale de tokens.css (durée 0) : on garde un fondu de 150 ms pour voir ce qui change,
+   sans déplacement ; l'attente en boucle s'arrête. */
+@media (prefers-reduced-motion: reduce) {
+  .ob-monte,
+  .ob-glisse,
+  .ob-pop {
+    animation-name: ob-fondu;
+    animation-duration: 150ms !important;
+  }
+  .ob-flotte {
+    animation: none !important;
+  }
+}

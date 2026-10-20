@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { Sidebar } from "@/components/docs/sidebar";
+import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/docs/theme-toggle";
 import { UserMenu } from "@/components/docs/user-menu";
 
@@ -13,6 +14,9 @@ export default function DocsLayout({ children }: LayoutProps<"/">) {
           Abby Design System
         </Link>
         <div className="flex items-center gap-1">
+          <Button asChild variant="ghost" size="sm">
+            <Link href="/revamp/onboarding">Onboarding</Link>
+          </Button>
           <ThemeToggle />
           {/* La session est lue à la requête : elle arrive en streaming. */}
           <Suspense fallback={null}>

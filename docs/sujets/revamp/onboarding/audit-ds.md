@@ -1,0 +1,74 @@
+# Audit design system · Onboarding
+
+Comparaison du livré avec le DS (`src/components/ui/` et `tokens.css`). Relevé depuis J1, complété par la review du 2026-10-20, rangé en trois groupes et renuméroté dans l'ordre le 2026-10-20. **Le DS n'a pas été modifié.** Décisions de Romain le 2026-10-20 (page visuelle) : 10 chantiers DS à ouvrir (points 1 à 10), 2 reportés (11 Table, 12 Carousel), 5 fermés (13 à 17), 1 ignoré (19 Rating), 8 pour plus tard (20 à 27).
+
+Version visuelle, avec l'impact de chaque choix et l'enregistrement des décisions : https://claude.ai/artifact/Ca79ZzPKzSGkzhcK1NBrF4
+
+## 1. À faire dans le DS (points 1 à 12)
+Besoins qui reviendront dans d'autres sujets, du plus simple au plus gros.
+
+### Simples : une prop, un token, une règle
+| # | Type | Élément | Constat | Proposition | Décision Romain |
+|---|---|---|---|---|---|
+| 1 | Composant modifié | `frTypo` et « e-mail » | Dans un titre étroit, « adresse e-mail » se coupe au tiret (« e- / mail »). | Tiret insécable dans « e-mail » | ✅ oui (2026-10-20) |
+| 2 | Composant modifié | `EmptyTitle` | N'accepte que h2 à h4 : un écran dont l'état vide est le contenu principal n'a pas de h1. | Ajouter h1 à `as` | ✅ oui (2026-10-20) |
+| 3 | Incohérence | `Logo` en thème sombre | Le mot « abby » marine est presque invisible en sombre (accueil, paiement). Contourné par `_components/logo-abby.tsx`. | Déclinaison claire du logo (mot et mascotte) pour le sombre | ✅ oui (2026-10-20) |
+| 4 | Composant modifié | `Input` mot de passe | Œil composé à la main, réuni dans `_components/champ-mot-de-passe.tsx` (six champs). | Prop `revealable` sur Input, ou `InputPassword` | ✅ oui (2026-10-20) |
+| 5 | Nouveau rôle | Fond canvas fixe | Le panneau d'illustration garde son beige clair en sombre : primitive `--beige-100` utilisée faute de rôle. | Rôle `canvas-fixed` identique dans les deux thèmes | ✅ oui (2026-10-20) |
+| 6 | Incohérence | Mouvement réduit | `tokens.css` coupe toutes les animations (0 s) ; le proto garde un fondu de 150 ms sans déplacement. | Fondu court dans la règle globale | ✅ oui (2026-10-20) |
+| 7 | Composant modifié | `Dialog` large | Comparatif et paiement en Dialog élargie à la main (`max-w-300`, `max-w-238`). | Tailles `lg` et `full` | ✅ oui (2026-10-20) |
+
+### Gros : nouveau composant ou échelle
+| # | Type | Élément | Constat | Proposition | Décision Romain |
+|---|---|---|---|---|---|
+| 8 | Nouveau composant | Confirmation adaptative (`_components/confirmation.tsx`) | Même décision en Dialog sur ordinateur et en Sheet sur mobile, refaite à chaque écran. | « Responsive Dialog » qui choisit seul | ✅ oui (2026-10-20) |
+| 9 | Composant modifié | Tailles de `Mascotte` et `Picto` | Tailles libres en px (Billy : 64 à 405 ; pictos : 84 à 205). | Échelle nommée (sm, md, lg, xl, hero) | ✅ oui (2026-10-20) |
+| 10 | Nouveau composant | Templates Auth, Step, Offer (`_components/ecran.tsx`) | Gabarit local : logo, colonne de 400 ou 560 px, Action Bar web ou app, panneau d'illustration, retour selon le parcours (15). Le groupe Templates de `nav.ts` est vide. | Créer les templates Auth, Step et Offer | ✅ oui (2026-10-20) |
+| 11 | Nouveau composant | Table de comparaison (6.2) | Comparatif composé avec Item, coches annoncées à la main pour le lecteur d'écran. | « Comparison Table » (web) et lecture compacte (mobile) | ⏸ reporté (2026-10-20) |
+| 12 | Nouveau composant | Carousel (découverte, formules) | `CarouselDots` est décoratif ; balayage, flèches, clavier et annonce composés à la main, deux fois (découverte et formules, point 13). | « Carousel » : balayage, précédent et suivant, annonce, sans avance automatique | ⏸ reporté (2026-10-20) |
+
+## 2. À fermer ou fusionner (points 13 à 18)
+| # | Élément | Pourquoi le fermer | Décision Romain |
+|---|---|---|---|
+| 13 | Carrousel de formules (app) | Même besoin que le Carousel (12) : fusionné dedans. | ✅ fermé (2026-10-20) |
+| 14 | `Logo` en sombre, deuxième cas | Doublon du point 3 (logo sombre). | ✅ fermé (2026-10-20) |
+| 15 | Gabarit : destination de retour | Fait partie des templates (point 10). | ✅ fermé (2026-10-20) |
+| 16 | Œil du mot de passe, composant local unique | Doublon du point 4 (Input reveal). | ✅ fermé (2026-10-20) |
+| 17 | Barre de proto (`_proto/shell.tsx`) | Outil de proto, pas un composant produit. À sortir en kit `src/app/(protos)/_kit/` pour l'intérieur de l'app, hors DS. | ✅ fermé (2026-10-20) |
+| 18 | Progress | Barre retirée avec les variantes, le Figma n'a pas de progression. Plus de besoin. | ✅ clos |
+
+## 3. Plus tard ou à ignorer (points 19 à 27)
+| # | Élément | Constat | Ce qui le débloquerait | Décision Romain |
+|---|---|---|---|---|
+| 19 | Notes des stores (« Rating ») | Web : notes dans l'image ; app : `Badge` avec libellé caché. | Notes confirmées (M12) et un deuxième écran qui les affiche | ✖ ignoré (2026-10-20) |
+| 20 | Résultat d'entreprise | `Item` : raison sociale, forme, adresse, activité, SIRET. | Le même besoin dans clients ou fournisseurs | ⏸ plus tard (2026-10-20) |
+| 21 | Suggestion de recherche (4.1) | Specs : « dans le champ » ; rendue en bouton sous le champ. | Décision PM sur l'emplacement | ⏸ plus tard (2026-10-20) |
+| 22 | Illustrations | Exports WebP du Figma, chargés en différé. | Une bibliothèque d'illustrations dans le DS | ⏸ plus tard (2026-10-20) |
+| 23 | `Testimonial` vs Figma Offre | Composant en typo de marque italique, maquette en Averta Bold. | Aligner le Figma ou ajouter une variante | ⏸ plus tard (2026-10-20) |
+| 24 | `PageHeader` grande taille | Titre de l'Offre et des Formules agrandi par des spans. | Un deuxième écran avec un grand titre | ⏸ plus tard (2026-10-20) |
+| 25 | `Mascotte` animée | Entrée et flottement par classes locales. | Le sujet « Animations de la mascotte » | ⏸ plus tard (2026-10-20) |
+| 26 | `PlanCard` : ligne de renvoi | « Tout de Start › » glissé dans `features`, coche imposée. | Revue du Figma de PlanCard | ⏸ plus tard (2026-10-20) |
+| 27 | `InputPhone` en Modal Stack (app) | Composé en local (`_components/telephone-app.tsx`). | Le DS de l'app native (Expo), séparé du DS web | ⏸ plus tard (2026-10-20) |
+
+Types : nouveau composant · composant modifié (variante, prop, état) · token détourné (valeur en dur, rôle utilisé hors usage) · incohérence (même besoin traité différemment ailleurs).
+
+Hors ces points, aucun token détourné : couleurs, textes, rayons et ombres passent par les rôles sémantiques. Exception assumée : le chrome du proto (`_proto/picker.css`).
+
+Ancienne numérotation (rapport `review.md`) : 1→10, 2→8, 3→19, 4→2, 5→20, 6→21, 7→17, 8→3, 9→1, 10→18, 11→22, 12→23, 13→5, 14→4, 15→24, 16→25, 17→11, 18→7, 19→26, 20→27, 21→13, 22→12, 23→9, 24→14, 25→15, 26→16, 27→6.
+
+## Exécution
+Une fois les décisions prises, pour chaque « créer » ou « modifier » :
+- **B code** : composant dans `src/components/ui/`, page de doc `ComponentDoc`, ligne dans `nav.ts`, deux thèmes vérifiés.
+
+## Plan d'exécution (proposé, à lancer)
+| Lot | Points | Fichiers du DS touchés | Puis dans le proto |
+|---|---|---|---|
+| A · règles et tokens | 1 « e-mail » insécable, 5 rôle canvas fixe, 6 fondu court | `lib/utils.ts` (frTypo), `styles/tokens.css` | retirer `bg-[var(--beige-100)]` et la règle de `mouvement.css` |
+| B · props simples | 2 EmptyTitle h1, 3 Logo sombre, 4 Input avec l'œil, 7 Dialog lg et full | `empty.tsx`, `logo.tsx` (+ asset clair), `input.tsx`, `dialog.tsx` | supprimer `logo-abby.tsx` et `champ-mot-de-passe.tsx`, retirer les largeurs en dur |
+| C · nouveaux composants | 8 Responsive Dialog, 9 échelle Mascotte et Picto | `responsive-dialog.tsx` (nouveau), `mascotte.tsx`, `picto.tsx` | remplacer `confirmation.tsx` et les tailles en px |
+| D · templates | 10 Auth, Step, Offer | `templates/*` (nouveau groupe dans `nav.ts`) | le gabarit `ecran.tsx` devient une utilisation des templates |
+
+Chaque composant : page de doc `ComponentDoc`, deux thèmes vérifiés, ligne dans `TRAVAUX.md` (par la coordination).
+
+Fait :
+- [ ]
