@@ -81,6 +81,7 @@ export const NAV: NavGroup[] = [
     description: "Des écrans types : Auth, Step, Offer, Paywall, Success.",
     items: [
       { href: "/templates/auth", label: "Auth", text: "Inscription et connexion : logo, titre centré, Auth Form, illustration." },
+      { href: "/templates/step", label: "Step", text: "Étape de parcours : titre à gauche, contenu, Précédent et Continuer." },
     ],
   },
   { title: "Métier", description: "Les composants propres à Abby.", items: [] },

@@ -5,7 +5,7 @@ import {
   BackButton,
   BackIconButton,
   hasBack,
-  hasIllustration,
+  isShown,
   WebScreen,
   type TemplateBack,
   type TemplatePlatform,
@@ -50,7 +50,7 @@ export function AuthTemplate({
   if (platform === "app") {
     return (
       <div className={cn("flex min-h-dvh w-full flex-col bg-background", className)}>
-        {hasIllustration(illustration) ? (
+        {isShown(illustration) ? (
           // Figma Auth / App : panneau plein cadre en haut, retour, grand logo, puis l'illustration.
           <div className="flex shrink-0 flex-col gap-4 bg-illustration px-4 pt-[calc(--spacing(2)+env(safe-area-inset-top))] pb-6 text-illustration-foreground">
             {/* Outline : le gris de Secondary disparaît sur le fond illustration. */}
@@ -69,7 +69,7 @@ export function AuthTemplate({
           className={cn(
             "flex flex-1 flex-col gap-6 px-4 pt-6 pb-[max(--spacing(4),env(safe-area-inset-bottom))]",
             // Rien au-dessus (ni panneau ni retour) : le titre descend sous la barre d'état.
-            !hasIllustration(illustration) && !hasBack(back) && "pt-[calc(--spacing(6)+env(safe-area-inset-top))]",
+            !isShown(illustration) && !hasBack(back) && "pt-[calc(--spacing(6)+env(safe-area-inset-top))]",
           )}
         >
           {header}

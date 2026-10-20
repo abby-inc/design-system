@@ -24,8 +24,8 @@ export type TemplateBack = {
 
 export type TemplatePlatform = "web" | "app";
 
-/** Une illustration à afficher : ni absente, ni false (illustration={condition && <Image />}). */
-export const hasIllustration = (illustration: ReactNode) => illustration != null && illustration !== false;
+/** Un emplacement à afficher : ni absent, ni false (illustration={condition && <Image />}, actions={false}). */
+export const isShown = (node: ReactNode) => node != null && node !== false;
 
 export const hasBack = ({ backHref, onBack }: TemplateBack) => backHref !== undefined || onBack !== undefined;
 
@@ -138,7 +138,7 @@ export function WebScreen({
   className?: string;
   children: ReactNode;
 }) {
-  const split = hasIllustration(illustration);
+  const split = isShown(illustration);
   return (
     <div className={cn("@container flex min-h-dvh w-full flex-col bg-background", className)}>
       <div className={cn("relative flex flex-1 flex-col", split && "@5xl:grid @5xl:grid-cols-2")}>
