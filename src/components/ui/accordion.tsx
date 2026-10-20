@@ -83,11 +83,13 @@ export function Accordion({
           />
         </button>
       </Heading>
-      {/* Hauteur animée de 0 à son contenu (grille 0fr → 1fr) ; fermé, le contenu est hors de portée du clavier et des lecteurs d'écran. */}
+      {/* Hauteur animée de 0 à son contenu (grille 0fr → 1fr), avec un fondu comme Item Reveal : avec « réduire les
+          animations », la hauteur saute et seul le fondu reste. Fermé, le contenu est hors de portée du clavier et
+          des lecteurs d'écran. */}
       <div
         className={cn(
-          "grid transition-[grid-template-rows] duration-normal ease-out",
-          open ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
+          "grid transition-[grid-template-rows,opacity] duration-normal ease-out",
+          open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
         )}
       >
         <div

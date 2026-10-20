@@ -12,7 +12,7 @@ const USAGE = [
 
 const A11Y = [
   ["Annonce", "Le Spinner est annoncé « Chargement » aux lecteurs d'écran (logiciels qui lisent la page à voix haute) ; label change ce texte. Dans un bouton, il est décoratif : le bouton annonce déjà qu'il est occupé."],
-  ["Mouvement", "Si la personne a choisi « Réduire les animations » sur son appareil, le Spinner ne tourne plus : il reste affiché, fixe."],
+  ["Mouvement", "Si la personne a choisi « Réduire les animations » sur son appareil, le Spinner ne tourne plus : il pulse lentement."],
 ];
 
 const PROPS = [
