@@ -173,6 +173,13 @@
   --color-surface-subtle: var(--grey-50);
   --color-canvas: var(--beige-100);
   --color-canvas-border: var(--beige-200);
+  /* Ajout (décision du 20/10, onboarding) : fond qui ne suit pas le thème, pour un panneau d'illustration
+     dont les images restent claires. Identique en clair et en sombre : pas de valeur dans .dark.
+     On n'y pose que des images, et du texte en illustration-foreground porté par le conteneur : ni composant
+     ni autre rôle, qui prendraient leurs valeurs sombres (muted-foreground 2,1:1, border invisible).
+     Pour un fond beige ordinaire : canvas. */
+  --color-illustration: var(--beige-100);
+  --color-illustration-foreground: var(--marine-800);
   --color-overlay: #1c294366;  /* marine-800 à 40 % */
   /* Ajout (Testimonial) : texte, voile et fond de repli posés sur une photo. Valeurs du Figma (texte blanc,
      dégradé black, fond marine-800), identiques en clair et en sombre : la photo ne change pas avec le thème. */
