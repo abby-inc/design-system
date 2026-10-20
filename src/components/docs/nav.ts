@@ -82,6 +82,7 @@ export const NAV: NavGroup[] = [
     items: [
       { href: "/templates/auth", label: "Auth", text: "Inscription et connexion : logo, titre centré, Auth Form, illustration." },
       { href: "/templates/step", label: "Step", text: "Étape de parcours : titre à gauche, contenu, Précédent et Continuer." },
+      { href: "/templates/offer", label: "Offer", text: "Offre de fin de parcours : titre de marque, trois blocs, deux actions." },
     ],
   },
   { title: "Métier", description: "Les composants propres à Abby.", items: [] },
