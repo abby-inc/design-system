@@ -76,6 +76,12 @@ export const NAV: NavGroup[] = [
       { href: "/organismes/sheet", label: "Sheet", text: "Panneau par le bas sur mobile, à droite sur desktop." },
     ],
   },
-  { title: "Templates", description: "Des écrans types : Auth, Step, Offer, Paywall, Success.", items: [] },
+  {
+    title: "Templates",
+    description: "Des écrans types : Auth, Step, Offer, Paywall, Success.",
+    items: [
+      { href: "/templates/auth", label: "Auth", text: "Inscription et connexion : logo, titre centré, Auth Form, illustration." },
+    ],
+  },
   { title: "Métier", description: "Les composants propres à Abby.", items: [] },
 ];
