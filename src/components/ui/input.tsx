@@ -141,6 +141,9 @@ export function Input({
           <X aria-hidden />
         </button>
       )}
+      {append && <span className="shrink-0 text-muted-foreground">{append}</span>}
+      {iconRight}
+      {/* L'œil tout à droite, après le texte fixe et l'icône (décision de Romain du 20/10). */}
       {revealable && (
         <button
           type="button"
@@ -162,8 +165,6 @@ export function Input({
           {revealed ? <EyeOff aria-hidden /> : <Eye aria-hidden />}
         </button>
       )}
-      {append && <span className="shrink-0 text-muted-foreground">{append}</span>}
-      {iconRight}
     </div>
   );
 }
