@@ -30,6 +30,8 @@ export function cn(...inputs: ClassValue[]) {
 /**
  * Typographie française (décision du 19/10) : espace insécable dans « … » et avant « : », espace fine
  * insécable avant « ; ? ! ». Ainsi « oublié ? » ou « Délai : » ne se coupent jamais en fin de ligne.
+ * Trait d'union insécable (U+2011) dans « e-mail », « E-mail », « e-mails » (décision du 20/10) : jamais
+ * « e- / mail » dans un titre étroit. Une adresse ou une URL (« e-mail@… », « /e-mail ») reste intacte.
  * Ne touche que le texte brut (chaîne ou tableau de chaînes) : un élément React passe tel quel.
  */
 export function frTypo<T>(node: T): T {
@@ -38,7 +40,8 @@ export function frTypo<T>(node: T): T {
       .replace(/« +/g, "« ")
       .replace(/ +»/g, " »")
       .replace(/ +:/g, " :")
-      .replace(/ +([;?!])/g, " $1") as T;
+      .replace(/ +([;?!])/g, " $1")
+      .replace(/(?<![\p{L}./])(e)-(mails?)(?![\p{L}@])/giu, "$1‑$2") as T;
   }
   if (Array.isArray(node)) return node.map((child) => frTypo(child)) as T;
   return node;

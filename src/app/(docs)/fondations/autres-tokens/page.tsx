@@ -16,7 +16,7 @@ const PRESS = [
 ];
 
 const RULES = [
-  ["Mouvement réduit", "« Réduire les animations » du système respecté : durée à 0, sans fondu forcé, et pas d'effet d'appui. Géré globalement dans tokens.css."],
+  ["Mouvement réduit", "« Réduire les animations » du système respecté : tout devient un fondu d'opacité de 150 ms, sans glisser, grandir, tourner ni rebondir, et sans effet d'appui. Le Spinner pulse au lieu de tourner. Géré globalement dans tokens.css : une nouvelle animation qui déplace y ajoute sa version en fondu."],
   [
     "Appui",
     "Tout ce qui se clique comme un bouton se réduit légèrement pendant l'appui, avec la même classe partout. Jamais sur un champ de saisie, une case à cocher ou un lien dans le texte.",

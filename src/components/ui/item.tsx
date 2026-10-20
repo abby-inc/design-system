@@ -203,7 +203,7 @@ export function ItemReveal({ open, className, children, ...props }: ComponentPro
       data-state={open ? "open" : "closed"}
       inert={!open}
       className={cn(
-        "grid transition-[grid-template-rows,opacity] ease-out motion-reduce:transition-none",
+        "grid transition-[grid-template-rows,opacity] ease-out",
         open ? "grid-rows-[1fr] opacity-100 duration-normal" : "grid-rows-[0fr] opacity-0 duration-fast",
       )}
       {...props}

@@ -60,7 +60,7 @@ const A11Y = [
   ],
   [
     "Mouvement",
-    "Monte par le bas (ou glisse depuis la droite) en 300 ms, repart en 200 ms. Coupé si « Réduire les animations » est activé.",
+    "Monte par le bas (ou glisse depuis la droite) en 300 ms, repart en 200 ms. Avec « Réduire les animations », fondu de 150 ms sans glisser.",
   ],
 ];
 

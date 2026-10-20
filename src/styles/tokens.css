@@ -173,6 +173,13 @@
   --color-surface-subtle: var(--grey-50);
   --color-canvas: var(--beige-100);
   --color-canvas-border: var(--beige-200);
+  /* Ajout (décision du 20/10, onboarding) : fond qui ne suit pas le thème, pour un panneau d'illustration
+     dont les images restent claires. Identique en clair et en sombre : pas de valeur dans .dark.
+     On n'y pose que des images, et du texte en illustration-foreground porté par le conteneur : ni composant
+     ni autre rôle, qui prendraient leurs valeurs sombres (muted-foreground 2,1:1, border invisible).
+     Pour un fond beige ordinaire : canvas. */
+  --color-illustration: var(--beige-100);
+  --color-illustration-foreground: var(--marine-800);
   --color-overlay: #1c294366;  /* marine-800 à 40 % */
   /* Ajout (Testimonial) : texte, voile et fond de repli posés sur une photo. Valeurs du Figma (texte blanc,
      dégradé black, fond marine-800), identiques en clair et en sombre : la photo ne change pas avec le thème. */
@@ -386,7 +393,7 @@
   /* Mouvement — Figma page Autres tokens. duration-fast survol, focus, petits changements d'état ;
      duration-normal ouverture d'une liste, d'un Accordion ; duration-slow Sheet, Dialog, Modal Stack qui entrent.
      ease-out ce qui entre ou apparaît ; ease-in-out ce qui se déplace d'un point à un autre.
-     « Réduire les animations » du système : durée à 0 (règle plus bas). */
+     « Réduire les animations » du système : fondu de 150 ms sans déplacement (règle plus bas). */
   --transition-duration-*: initial;
   --transition-duration-fast: 150ms;
   --transition-duration-normal: 200ms;
@@ -417,49 +424,6 @@
   --animate-sheet-right-in: sheet-right-in var(--transition-duration-slow) var(--ease-drawer);
   --animate-sheet-right-out: sheet-right-out var(--transition-duration-normal) var(--ease-drawer) forwards;
 
-  @keyframes overlay-in {
-    from {
-      opacity: 0;
-    }
-  }
-  @keyframes overlay-out {
-    to {
-      opacity: 0;
-    }
-  }
-  @keyframes dialog-in {
-    from {
-      opacity: 0;
-      scale: 0.96;
-    }
-  }
-  @keyframes dialog-out {
-    to {
-      opacity: 0;
-      scale: 0.98;
-    }
-  }
-  @keyframes sheet-bottom-in {
-    from {
-      translate: 0 calc(100% + var(--spacing) * 4);
-    }
-  }
-  @keyframes sheet-bottom-out {
-    to {
-      translate: 0 calc(100% + var(--spacing) * 4);
-    }
-  }
-  @keyframes sheet-right-in {
-    from {
-      translate: calc(100% + var(--spacing) * 4) 0;
-    }
-  }
-  @keyframes sheet-right-out {
-    to {
-      translate: calc(100% + var(--spacing) * 4) 0;
-    }
-  }
-
   /* Superposition — z-sticky en-tête collé au défilement, z-header Navigation Header, z-overlay voile
      bg-overlay, z-modal Dialog / Sheet / Modal Stack, z-popover Dropdown Menu (même niveau que modal :
      ouvert depuis une fenêtre, il passe au-dessus par ordre du DOM), z-toast notifications. */
@@ -488,16 +452,72 @@
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
-/* « Réduire les animations » du système : durée à 0, sans fondu forcé. */
+/* Keyframes des surcouches (hors de @theme : Tailwind y écrirait ses keyframes après le bloc « réduire les
+   animations » ci-dessous, qui ne pourrait plus les remplacer). */
+@keyframes overlay-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes overlay-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+@keyframes dialog-out {
+  to {
+    opacity: 0;
+    scale: 0.98;
+  }
+}
+@keyframes sheet-bottom-in {
+  from {
+    translate: 0 calc(100% + var(--spacing) * 4);
+  }
+}
+@keyframes sheet-bottom-out {
+  to {
+    translate: 0 calc(100% + var(--spacing) * 4);
+  }
+}
+@keyframes sheet-right-in {
+  from {
+    translate: calc(100% + var(--spacing) * 4) 0;
+  }
+}
+@keyframes sheet-right-out {
+  to {
+    translate: calc(100% + var(--spacing) * 4) 0;
+  }
+}
+
+/*
+ * « Réduire les animations » du système (décision du 20/10, étend la décision 7 du 19/10 à tout le DS) :
+ * ce qui apparaît ou change garde un fondu d'opacité de 150 ms, pour qu'on le voie ; rien ne glisse, ne grandit,
+ * ne tourne ni ne rebondit.
+ * - Transitions : seules les couleurs, l'opacité et l'ombre s'animent ; position, taille, échelle et rotation
+ *   sautent directement à leur valeur finale.
+ * - Animations : 150 ms, une seule fois. Les keyframes qui déplacent sont redéfinies plus bas, opacité seule.
+ *   Une nouvelle animation du DS qui déplace ou agrandit doit avoir ici sa version en fondu.
+ * - Exception : le Spinner (spinner-motion) pulse au lieu de tourner.
+ */
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
   ::after {
-    animation-duration: 0s !important;
-    transition-duration: 0s !important;
+    scroll-behavior: auto !important;
+    transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke,
+      opacity, box-shadow, visibility, filter, backdrop-filter !important;
+    animation-duration: var(--transition-duration-fast) !important;
+    animation-iteration-count: 1 !important;
   }
-  /* Décision du 19/10 : les surcouches (classe overlay-motion) gardent un fondu court, sans mouvement, pour
-     qu'on voie ce qui apparaît. Plus spécifique que la règle ci-dessus, elle l'emporte. */
+  /* Décision 7 (19/10) : les surcouches (classe overlay-motion) entrent et sortent en fondu de 150 ms. */
   .overlay-motion[data-state="open"] {
     animation: overlay-in var(--transition-duration-fast) var(--ease-out) !important;
   }
@@ -507,6 +527,45 @@
   /* Audit du 19/10 : le Spinner ne tourne plus mais pulse doucement, pour dire encore « ça charge ». */
   .spinner-motion {
     animation: spinner-pulse 2s var(--ease-in-out) infinite !important;
+  }
+  /* Animations de Tailwind qui tournent, rebondissent ou grandissent : coupées (un tour en 150 ms serait un à-coup). */
+  .animate-spin:not(.spinner-motion),
+  .animate-bounce,
+  .animate-ping {
+    animation-name: none !important;
+  }
+
+  /* Keyframes du DS en fondu seul : déclarées après celles du haut, elles les remplacent quand le média
+     s'applique. Une classe utilitaire marquée ! (important) dans une couche battrait la règle globale. */
+  @keyframes dialog-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes dialog-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes sheet-bottom-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes sheet-bottom-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes sheet-right-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes sheet-right-out {
+    to {
+      opacity: 0;
+    }
   }
 }
 

@@ -17,7 +17,7 @@ const A11Y = [
   ["Fermer", "La croix (« Fermer ») reste visible en haut à gauche pendant le défilement ; Échap ferme la modale la plus haute."],
   ["Focus", "À l'ouverture, sur la modale elle-même (son titre est lu) ; Tab mène à la croix. Piégé dans la modale ; rendu à l'élément d'origine à la fermeture. Avec deux modales empilées, la fermeture de la seconde rend le focus dans la première."],
   ["Zone sûre", "La modale s'arrête 12 px sous l'encoche ; le pied (ou le contenu sans pied) réserve la barre d'accueil."],
-  ["Mouvement", "Monte par le bas en 300 ms, redescend en 200 ms. Coupé si « Réduire les animations » est activé."],
+  ["Mouvement", "Monte par le bas en 300 ms, redescend en 200 ms. Avec « Réduire les animations », fondu de 150 ms sans glisser."],
 ];
 
 const PROPS = [

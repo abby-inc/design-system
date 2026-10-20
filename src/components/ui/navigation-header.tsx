@@ -249,7 +249,7 @@ function CollapsingStack({
           // Replié : un dégradé du fond vers le transparent, sous la barre, fond le contenu qui passe dessous.
           "sticky top-0 z-sticky",
           "after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-6 after:bg-linear-to-b after:from-background after:to-transparent",
-          "after:transition-opacity after:duration-fast after:ease-out motion-reduce:after:transition-none",
+          "after:transition-opacity after:duration-fast after:ease-out",
           collapsed ? "after:opacity-100" : "after:opacity-0",
           className,
         )}
@@ -258,7 +258,7 @@ function CollapsingStack({
         <span
           aria-hidden
           className={cn(
-            "text-center text-label-lg break-words text-foreground transition-[opacity,translate] duration-fast ease-out motion-reduce:translate-y-0 motion-reduce:transition-none",
+            "text-center text-label-lg break-words text-foreground transition-[opacity,translate] duration-fast ease-out motion-reduce:translate-y-0",
             collapsed ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-1 opacity-0",
           )}
         >

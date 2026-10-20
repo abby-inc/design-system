@@ -14,7 +14,7 @@ const A11Y = [
   ["Clavier", "Tab va sur l'en-tête ; Entrée ou Espace ouvre et ferme. Fermé, le contenu est sauté par Tab."],
   ["Focus", "Halo gris autour de l'en-tête, au clavier."],
   ["Zone de clic", "36 px de haut autour de l'en-tête de 20 px, sans rien changer à l'écran. Garder 16 px au moins entre deux Accordion."],
-  ["Mouvement", "L'ouverture glisse en 200 ms ; avec « Réduire les animations » sur l'appareil, elle est immédiate."],
+  ["Mouvement", "L'ouverture glisse et fond en 200 ms ; avec « Réduire les animations » sur l'appareil, le contenu apparaît en fondu, sans glisser."],
 ];
 
 const PROPS = [
