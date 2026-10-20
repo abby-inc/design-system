@@ -1,7 +1,8 @@
 import { FoundationDoc } from "@/components/docs/doc-page";
 import { Section } from "@/components/docs/section";
-import { Mascotte, MASCOTTE_COLORS, MASCOTTE_EXPRESSIONS } from "@/components/ui/mascotte";
-import { Picto, PICTO_COLORS, PICTOS } from "@/components/ui/picto";
+import { DocTable } from "@/components/docs/doc-table";
+import { Mascotte, MASCOTTE_COLORS, MASCOTTE_EXPRESSIONS, MASCOTTE_SIZES } from "@/components/ui/mascotte";
+import { Picto, PICTO_COLORS, PICTO_SIZES, PICTOS } from "@/components/ui/picto";
 import { cn } from "@/lib/utils";
 
 const RULES = [
@@ -9,7 +10,16 @@ const RULES = [
   ["Une mascotte par écran", "Seulement aux moments qui comptent : réussite, erreur, écran vide."],
   ["Coloris selon le fond", "Cyan et Rose sur fond clair, Crème sur fond foncé, Fluo pour un accent rare."],
   ["Couleurs liées", "Les dessins reprennent les primitives (cyan, bubblegum, beige, fluo) : ne pas les recolorer."],
-  ["Taille libre", "Cadre fixe, dessin centré : size redimensionne sans déformer."],
+  ["Échelle nommée", "size prend sm, md, lg, xl ou hero. Un nombre en px reste possible pour un cas que l'échelle ne couvre pas, sans en faire une habitude."],
+];
+
+// Usages repris mot pour mot des JSDoc de mascotte.tsx et picto.tsx.
+const SIZE_ROWS = [
+  ["sm", MASCOTTE_SIZES.sm, "ligne, résultat de recherche", PICTO_SIZES.sm, "état vide"],
+  ["md", MASCOTTE_SIZES.md, "état vide (défaut)", PICTO_SIZES.md, "état vide (défaut)"],
+  ["lg", MASCOTTE_SIZES.lg, "écran de réussite", PICTO_SIZES.lg, "panneau, écran d'attente"],
+  ["xl", MASCOTTE_SIZES.xl, "panneau", PICTO_SIZES.xl, "panneau, écran d'attente"],
+  ["hero", MASCOTTE_SIZES.hero, "grand visuel d'écran (651 px de large, ordinateur)", PICTO_SIZES.hero, "grand visuel d'écran"],
 ];
 
 const COLOR_LABELS: Record<string, string> = { cyan: "Cyan", rose: "Rose", creme: "Crème", fluo: "Fluo" };
@@ -35,7 +45,7 @@ export default function IllustrationsPage() {
         description={
           <>
             Onze dessins, quatre coloris. À poser dans un bloc vide, un état sans contenu, un écran d&apos;attente.{" "}
-            <code className="font-mono">{'<Picto name="calendar" color="cyan" size={96} />'}</code>
+            <code className="font-mono">{'<Picto name="calendar" color="cyan" size="md" />'}</code>
           </>
         }
       >
@@ -60,7 +70,7 @@ export default function IllustrationsPage() {
                   {PICTO_COLORS.map((color) => (
                     <td key={color} className="p-1">
                       <div className={cn("rounded-md p-2", swatchBg(color))}>
-                        <Picto name={name} color={color} size={64} alt={`${name} ${COLOR_LABELS[color]}`} />
+                        <Picto name={name} color={color} size="sm" alt={`${name} ${COLOR_LABELS[color]}`} />
                       </div>
                     </td>
                   ))}
@@ -77,7 +87,7 @@ export default function IllustrationsPage() {
           <>
             Abby, en dix expressions et deux coloris. Elle parle à la place d&apos;un texte d&apos;état : elle sourit
             quand c&apos;est réussi, s&apos;inquiète quand ça bloque, dort quand il n&apos;y a rien à voir. Une seule par
-            écran. <code className="font-mono">{'<Mascotte expression="souriant" color="rose" size={96} />'}</code>
+            écran. <code className="font-mono">{'<Mascotte expression="souriant" color="rose" size="md" />'}</code>
           </>
         }
       >
@@ -105,7 +115,7 @@ export default function IllustrationsPage() {
                         <Mascotte
                           expression={expression}
                           color={color}
-                          size={64}
+                          size="sm"
                           alt={`Mascotte ${expression} ${COLOR_LABELS[color]}`}
                         />
                       </div>
@@ -115,6 +125,32 @@ export default function IllustrationsPage() {
               ))}
             </tbody>
           </table>
+        </div>
+      </Section>
+
+      <Section
+        title="Tailles"
+        description={
+          <>
+            Cinq tailles communes aux deux, mêmes pas jusqu&apos;à xl ; hero diffère, la mascotte remplit un panneau
+            d&apos;écran. <code className="font-mono">{'<Mascotte expression="fier" color="rose" size="lg" />'}</code>
+          </>
+        }
+      >
+        <DocTable
+          head={["size", "Mascotte, hauteur (px)", "Mascotte, usage", "Picto, côté (px)", "Picto, usage"]}
+          rows={SIZE_ROWS}
+        />
+        <div className="flex flex-wrap items-end gap-6 overflow-x-auto">
+          {(["sm", "md", "lg", "xl"] as const).map((size) => (
+            <div key={size} className="flex flex-col items-center gap-2">
+              <div className="flex items-end gap-2 rounded-md bg-surface-subtle p-2">
+                <Picto name="calendar" size={size} />
+                <Mascotte expression="souriant" color="rose" size={size} />
+              </div>
+              <code className="font-mono text-label-sm">{size}</code>
+            </div>
+          ))}
         </div>
       </Section>
     </FoundationDoc>
