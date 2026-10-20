@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
-import { X } from "lucide-react";
+import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { Eye, EyeOff, X } from "lucide-react";
 import { inputVariants } from "@/components/ui/field-styles";
 import { focusRing } from "@/components/ui/focus";
 import { cn } from "@/lib/utils";
@@ -19,6 +19,11 @@ type InputProps = Omit<ComponentProps<"input">, "size" | "prefix"> & {
   clearable?: boolean;
   /** Appelé après l'effacement ; obligatoire pour vider un champ contrôlé (value). */
   onClear?: () => void;
+  /**
+   * Mot de passe : le champ est masqué (type password) et un œil à droite affiche ou masque la saisie.
+   * Remplace type. Garder autoComplete (« current-password » ou « new-password »).
+   */
+  revealable?: boolean;
   /** Texte fixe collé avant la saisie : « https:// », « +33 ». */
   prepend?: ReactNode;
   /** Texte fixe collé après la saisie : « € », « jours ». */
@@ -36,6 +41,7 @@ export function Input({
   append,
   clearable = false,
   onClear,
+  revealable = false,
   wrapperClassName,
   className,
   ref,
@@ -48,6 +54,10 @@ export function Input({
   const [filled, setFilled] = useState(() => String(props.defaultValue ?? "") !== "");
   const hasValue = controlled ? String(props.value ?? "") !== "" : filled;
   const showClear = clearable && hasValue && !props.disabled && !props.readOnly;
+  const [revealed, setRevealed] = useState(false);
+  // L'œil désigne le champ qu'il pilote (aria-controls) : un id est posé s'il n'y en a pas.
+  const fallbackId = useId();
+  const inputId = props.id ?? (revealable ? fallbackId : undefined);
 
   // Resynchronise « rempli » quand la valeur change sans saisie : remise à zéro du formulaire, autoremplissage.
   useEffect(() => {
@@ -56,7 +66,11 @@ export function Input({
     const sync = () => setFilled(node.value !== "");
     sync();
     const form = node.form;
-    const onReset = () => setTimeout(sync);
+    // Un formulaire remis à zéro masque aussi le mot de passe.
+    const onReset = () => setTimeout(() => {
+      sync();
+      setRevealed(false);
+    });
     form?.addEventListener("reset", onReset);
     node.addEventListener("change", sync);
     return () => {
@@ -97,8 +111,11 @@ export function Input({
           else if (ref) ref.current = node;
         }}
         aria-invalid={invalid || undefined}
+        id={inputId}
         className={cn(
           "min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed",
+          // Edge ajoute son propre œil et sa croix : un seul de chaque, ceux du DS.
+          "[&::-ms-clear]:hidden [&::-ms-reveal]:hidden",
           className,
         )}
         onChange={(event) => {
@@ -111,6 +128,7 @@ export function Input({
           onFocus?.(event);
         }}
         {...props}
+        {...(revealable && { type: revealed ? "text" : "password" })}
       />
       {showClear && (
         <button
@@ -121,6 +139,27 @@ export function Input({
           className={cn("-m-1 shrink-0 cursor-pointer rounded-full p-1 transition-colors duration-fast hover:[&_svg]:text-foreground", focusRing)}
         >
           <X aria-hidden />
+        </button>
+      )}
+      {revealable && (
+        <button
+          type="button"
+          // Le nom dit ce que fait le bouton ; le focus reste dessus après le clic, pour basculer à nouveau.
+          aria-label={revealed ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+          title={revealed ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+          aria-controls={inputId}
+          disabled={props.disabled}
+          onClick={(event) => {
+            setRevealed(!revealed);
+            // Safari ne donne pas le focus à un bouton cliqué : on le pose, pour basculer à nouveau au clavier.
+            event.currentTarget.focus();
+          }}
+          className={cn(
+            "-m-1 shrink-0 cursor-pointer rounded-full p-1 transition-colors duration-fast hover:[&_svg]:text-foreground disabled:cursor-not-allowed",
+            focusRing,
+          )}
+        >
+          {revealed ? <EyeOff aria-hidden /> : <Eye aria-hidden />}
         </button>
       )}
       {append && <span className="shrink-0 text-muted-foreground">{append}</span>}

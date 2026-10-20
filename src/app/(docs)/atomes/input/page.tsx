@@ -16,6 +16,7 @@ const A11Y = [
   ["Erreur", "Un champ en erreur est annoncé comme tel aux lecteurs d'écran (logiciels qui lisent la page à voix haute), avec le message qui dit quoi corriger."],
   ["Clavier", "On arrive dans le champ avec la touche Tab : un halo gris apparaît autour (rouge en erreur)."],
   ["Effacer", "Le bouton croix est atteignable au clavier (Tab) et s'appelle « Effacer » pour les lecteurs d'écran ; après l'effacement, le curseur revient dans le champ."],
+  ["Mot de passe", "L'œil est un bouton atteignable au clavier, nommé « Afficher le mot de passe » puis « Masquer le mot de passe » ; le focus reste dessus après l'appui. autoComplete est conservé : le gestionnaire de mots de passe reconnaît toujours le champ."],
   ["Taille", "Une seule taille, 42 px de haut ; au doigt, la ligne entière du champ est la zone à toucher."],
 ];
 
@@ -24,6 +25,7 @@ const PROPS = [
   ["iconLeft / iconRight", "Une icône lucide-react, en gris, décorative (ne se clique pas)"],
   ["clearable", "Bouton « Effacer » à droite, visible quand le champ n'est pas vide"],
   ["onClear", "Appelé après l'effacement ; obligatoire si la valeur est pilotée (value)"],
+  ["revealable", "Mot de passe : saisie masquée, œil à droite pour l'afficher. Remplace type ; garder autoComplete (current-password, new-password)"],
   ["prepend / append", "Texte fixe avant ou après la saisie : « https:// », « € »"],
   ["placeholder · disabled · type…", "Comme un champ HTML"],
   ["wrapperClassName", "Classe du cadre (largeur) ; className va au champ"],
@@ -58,6 +60,19 @@ export default function InputPage() {
         ),
       }}
       extras={[
+        {
+          title: "Mot de passe",
+          description:
+            "revealable masque la saisie et ajoute l'œil : on vérifie ce qu'on a tapé sans le retaper. autoComplete dit au navigateur s'il faut proposer le mot de passe enregistré (current-password) ou en créer un (new-password).",
+          children: (
+            <Preview code={`<Input revealable autoComplete="current-password" />`}>
+              <div className="grid w-full max-w-md gap-3">
+                <Input revealable autoComplete="current-password" placeholder="Mot de passe" aria-label="Mot de passe" />
+                <Input revealable autoComplete="new-password" defaultValue="abby-2026" aria-label="Nouveau mot de passe" />
+              </div>
+            </Preview>
+          ),
+        },
         {
           title: "Avec un message",
           description: "Le message d'aide ou d'erreur se place sous le champ, avec Hint.",
@@ -99,6 +114,7 @@ export default function InputPage() {
         { do: "Un libellé au-dessus et un exemple en gris dans le champ.", dont: "Le placeholder à la place du libellé : il disparaît dès qu'on tape." },
         { do: "« € » en texte fixe après un montant.", dont: "Demander de taper le symbole €." },
         { do: "Un message d'erreur qui dit quoi faire.", dont: "Le rouge seul, sans message." },
+        { do: "revealable pour un mot de passe.", dont: "Un œil composé à la main en append : nom, focus et type à refaire." },
         { do: "clearable pour une croix qui efface.", dont: "Une croix en iconRight : elle ne fait rien quand on clique." },
       ]}
       a11y={A11Y}
