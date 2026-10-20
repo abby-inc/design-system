@@ -34,9 +34,9 @@ Source : `docs/sujets/revamp/onboarding/audit-ds.md` (points 1 à 10, décidés 
 
 | Lot | Chantiers | Fichiers | État |
 |---|---|---|---|
-| **A · Règles, tokens et échelles** | 1 « e-mail » insécable (frTypo) · 5 rôle `canvas-fixed` identique en clair et sombre · 6 « réduire les animations » : fondu de 150 ms sans déplacement pour tout le DS (étend la décision 7) · 9 échelle nommée Mascotte et Picto (sm, md, lg, xl, hero) | `lib/utils.ts`, `styles/tokens.css`, `mascotte.tsx`, `picto.tsx` | En cours |
-| **B · Props et Dialog** | 2 EmptyTitle en h1 · 3 Logo lisible en sombre (asset clair) · 4 Input mot de passe avec l'œil · 7 Dialog `lg` et `full` · 8 Responsive Dialog (Dialog sur ordinateur, Sheet par le bas sur mobile) | `empty.tsx`, `logo.tsx` + asset, `input.tsx`, `dialog.tsx`, `responsive-dialog.tsx` (nouveau) | En cours |
-| **Templates** (après fusion de A et B) | 10 Auth, Step, Offer, avec destination de retour explicite ; premier contenu du groupe Templates de `nav.ts` | `templates/*` (nouveau) | À faire |
+| **A · Règles, tokens et échelles** | 1 « e-mail » insécable (frTypo) · 5 rôle `canvas-fixed` identique en clair et sombre · 6 « réduire les animations » : fondu de 150 ms sans déplacement pour tout le DS (étend la décision 7) · 9 échelle nommée Mascotte et Picto (sm, md, lg, xl, hero) | `lib/utils.ts`, `styles/tokens.css`, `mascotte.tsx`, `picto.tsx` | Fusionné le 20/10 (04eb2fa). Rôle renommé `illustration` (+ `illustration-foreground`), panneau clair gardé en sombre ; Accordion en fondu ; échelle sm 64, md 96, lg 128, xl 160, hero 400 (Mascotte) / 200 (Picto). |
+| **B · Props et Dialog** | 2 EmptyTitle en h1 · 3 Logo lisible en sombre (asset clair) · 4 Input mot de passe avec l'œil · 7 Dialog `lg` et `full` · 8 Responsive Dialog (Dialog sur ordinateur, Sheet par le bas sur mobile) | `empty.tsx`, `logo.tsx`, `input.tsx`, `dialog.tsx`, `responsive-dialog.tsx` (nouveau) | Fusionné le 20/10 (a90cef2). Logo : le mot suit `foreground` (exception notée sur la page Assets) ; Input `revealable`, œil à droite ; Dialog 440 / `lg` 960 / `full` 1200 ; Responsive Dialog en une taille. Reste un P2 : le pied d'un grand Dialog défile avec le contenu. EmptyTitle h1 gardé en 16 px. |
+| **Templates** (après fusion de A et B) | 10 Auth, Step, Offer, avec destination de retour explicite ; premier contenu du groupe Templates de `nav.ts` | `templates/*` (nouveau) | En cours |
 
 ## Cycle d'un composant
 
@@ -115,6 +115,7 @@ L'utilisateur peut changer l'ordre ou l'état à tout moment ; sa parole prime s
 | Modal Stack | 4315:17752 | Validé (lot C, fusionné le 16/10) | Validé par design-reviewer, lint et build OK. Questions de goût : voir « Questions pour le designer », lot C. |
 | Payment Form | 4339:18377 (set 4334:18575) | Validé (lot A, fusionné le 16/10) | Validé par design-reviewer, lint et build OK. Questions de goût : voir « Questions pour le designer », lot A. Données de carte en clair dans l'état React : à remonter à la tech (PCI DSS). |
 | Sheet | 1953:9029 | Validé (lot C, fusionné le 16/10) | Validé par design-reviewer, lint et build OK. Questions de goût : voir « Questions pour le designer », lot C. |
+| Responsive Dialog | (proto onboarding) | Validé (vague onboarding, lot B, fusionné le 20/10) | Dialog sur desktop, Sheet par le bas sous `md`. Relu 15/20 et 32/40, P1 corrigé (pied en fragment). |
 
 ### Templates et Métier
 

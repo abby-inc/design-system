@@ -33,7 +33,7 @@ const A11Y = [
   ["Rôle", "role=\"dialog\" et aria-modal ; le titre est relié par aria-labelledby, la description par aria-describedby. DialogTitle est obligatoire."],
   ["Focus", "À l'ouverture, sur la fenêtre elle-même : son titre est lu, et Entrée ne lance aucune action par mégarde ; Tab mène au premier élément. Piégé dans le dialogue, rendu au déclencheur à la fermeture."],
   ["Fermeture", "Échap, la croix (« Fermer ») et un clic sur le voile ferment. Le reste de la page est inerte tant que le dialogue est ouvert."],
-  ["Mouvement", "Fondu et léger zoom à l'ouverture (300 ms), sortie plus rapide (150 ms). Coupés si « Réduire les animations » est activé."],
+  ["Mouvement", "Fondu et léger zoom à l'ouverture (300 ms), sortie plus rapide (150 ms). Avec « Réduire les animations », fondu de 150 ms sans zoom."],
 ];
 
 const PROPS = [
