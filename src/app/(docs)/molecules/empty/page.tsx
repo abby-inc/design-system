@@ -17,7 +17,7 @@ const USAGE = [
 const A11Y = [
   [
     "Titre",
-    "EmptyTitle est un h3 par défaut : le régler (as) sur le niveau de titre de la zone, pour que les lecteurs d'écran (logiciels qui lisent la page à voix haute) la trouvent.",
+    "EmptyTitle est un h3 par défaut : le régler (as) sur le niveau de titre de la zone, pour que les lecteurs d'écran (logiciels qui lisent la page à voix haute) la trouvent. h1 quand l'état vide est tout le contenu d'un écran qui n'a pas d'autre titre : une page a toujours un h1, et un seul.",
   ],
   ["Illustration", "Décorative : Decorative Icon, Picto et Mascotte sont cachés aux lecteurs d'écran (alt vide)."],
   ["Action", "Un seul bouton principal, au libellé explicite (« Créer une facture », pas « Créer »)."],
@@ -31,7 +31,7 @@ const PROPS = [
   ["variant", "ghost (défaut) · outline · soft · dashed"],
   ["EmptyMedia", "Illustration : Decorative Icon, Picto ou Mascotte. Facultative : sans elle, le titre ouvre le bloc"],
   ["EmptyContent", "Titre et phrase, centrés, 448 px de large au plus"],
-  ["EmptyTitle", 'Ce qui manque, h3 par défaut (as="h2" | "h3" | "h4")'],
+  ["EmptyTitle", 'Ce qui manque, h3 par défaut (as="h1" | "h2" | "h3" | "h4")'],
   ["EmptyDescription", "Comment commencer, en une phrase"],
   ["EmptyActions", "Un Button Primary, éventuellement un second en Outline (facultatif)"],
   ["Lien secondaire", 'Un Button variant="link" placé après EmptyActions'],

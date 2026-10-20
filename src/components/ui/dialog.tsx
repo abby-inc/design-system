@@ -53,16 +53,25 @@ type DialogContentProps = ComponentProps<typeof DialogPrimitive.Content> & {
   closeLabel?: string;
   /** Voile color/overlay derrière la carte (défaut : true). */
   showOverlay?: boolean;
+  /**
+   * md (défaut) : 440 px, une décision courte. lg : 960 px, un contenu riche (paiement, détail).
+   * full : 1200 px au plus, presque toute la fenêtre (comparatif, tableau).
+   */
+  size?: "md" | "lg" | "full";
 };
 
+/** Largeur maximale de la carte ; elle garde 16 px de marge de chaque côté sur les petites fenêtres. */
+const DIALOG_SIZES = { md: "max-w-110", lg: "max-w-240", full: "max-w-300" } as const;
+
 /**
- * La carte du dialogue (Figma : 440 px, padding 24, écart 16, radius-2xl, shadow-lg), centrée sur le voile.
+ * La carte du dialogue (Figma : 440 px en md, padding 24, écart 16, radius-2xl, shadow-lg), centrée sur le voile.
  * Focus piégé dedans ; Échap et la croix ferment ; le focus revient au déclencheur.
  */
 export function DialogContent({
   showClose = true,
   closeLabel = "Fermer",
   showOverlay = true,
+  size = "md",
   onOpenAutoFocus,
   className,
   children,
@@ -76,9 +85,10 @@ export function DialogContent({
         aria-modal="true"
         onOpenAutoFocus={focusContentOnOpen(onOpenAutoFocus)}
         className={cn(
-          "fixed top-1/2 left-1/2 z-modal flex w-[calc(100%_-_--spacing(8))] max-w-110 -translate-1/2 flex-col overflow-hidden rounded-3xl bg-popover text-popover-foreground [--color-background:var(--color-popover)] overlay-motion shadow-lg outline-none",
+          "fixed top-1/2 left-1/2 z-modal flex w-[calc(100%_-_--spacing(8))] -translate-1/2 flex-col overflow-hidden rounded-3xl bg-popover text-popover-foreground [--color-background:var(--color-popover)] overlay-motion shadow-lg outline-none",
           // En sombre, l'ombre ne se voit plus sur le voile : un filet border (à l'extérieur, jamais recouvert par un fond intérieur) garde le bord de la carte.
           "dark:ring-1 dark:ring-border",
+          DIALOG_SIZES[size],
           "max-h-[calc(100dvh_-_--spacing(8))]",
           "data-[state=open]:animate-dialog-in data-[state=closed]:animate-dialog-out",
           className,

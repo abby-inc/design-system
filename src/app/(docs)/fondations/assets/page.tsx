@@ -6,11 +6,11 @@ import { BrandGrid } from "@/components/ui/brand-grid";
 import { Logo } from "@/components/ui/logo";
 
 const RULES = [
-  ["Ne pas toucher", "Ni recoloré, ni déformé, ni lié aux variables de couleur : le rendu est imposé par la charte de chaque marque. Seule exception à « toujours un rôle de couleur »."],
+  ["Ne pas toucher", "Ni recoloré, ni déformé, ni lié aux variables de couleur : le rendu est imposé par la charte de chaque marque. Seule exception à « toujours un rôle de couleur ». Exception à l'exception : le mot du logo Abby suit foreground (décision de Romain du 20/10)."],
   ["Ajouter sur besoin", "Un asset entre quand un écran le réclame, pas avant."],
   ["Drapeaux", "Préférer le sélecteur natif quand la plateforme en fournit un."],
   ["Store Badge", "Déclinaison officielle de chaque store, jamais recomposée."],
-  ["Thème sombre", "Les logos noirs (Apple, X, GitHub…) passent en blanc en sombre et les icônes Neutral prennent la couleur du texte ; le logo Abby n'a pas encore de version claire : à poser sur fond clair."],
+  ["Thème sombre", "Les logos noirs (Apple, X, GitHub…) passent en blanc en sombre et les icônes Neutral prennent la couleur du texte ; le mot du logo Abby prend la couleur du texte (foreground : marine en clair, clair en sombre), la mascotte garde ses couleurs."],
 ];
 
 const CATALOGUE = [
@@ -36,7 +36,7 @@ export default function AssetsPage() {
       title="Assets"
       intro={
         <>
-          Logos et éléments de marque, les nôtres et ceux des autres : posés tels quels, jamais recolorés. Fichiers SVG
+          Logos et éléments de marque, les nôtres et ceux des autres : posés tels quels, jamais recolorés, sauf le mot du logo Abby qui suit le thème. Fichiers SVG
           exportés du Figma dans public/assets/.
         </>
       }
@@ -46,14 +46,17 @@ export default function AssetsPage() {
         <DocTable head={["Composant", "Usage"]} rows={CATALOGUE} />
       </Section>
 
-      <Section title="Logo" description="Avec ou sans mascotte, large (110 px) ou small (62 px).">
-        <div className="flex flex-wrap items-end gap-10 rounded-2xl border border-border bg-[var(--white)] p-8">
+      <Section
+        title="Logo"
+        description="Avec ou sans mascotte, large (110 px) ou small (62 px). Le mot suit le thème (foreground), la mascotte garde ses couleurs."
+      >
+        <div className="flex flex-wrap items-end gap-10 rounded-2xl border border-border bg-background p-8">
           <Logo />
           <Logo mascotte={false} />
           <Logo size="small" />
           <Logo size="small" mascotte={false} />
         </div>
-        <Code>{`<Logo />  <Logo mascotte={false} size="small" />`}</Code>
+        <Code>{`<Logo />  <Logo mascotte={false} size="small" />  <Logo alt="" /> (décoratif, à côté du nom écrit)`}</Code>
       </Section>
 
       <Section title="Trame" description="Carreaux de 154 × 48 en canvas-border, sur bg-canvas. Suit le thème.">

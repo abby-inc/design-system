@@ -52,13 +52,16 @@ export function EmptyContent({ className, ...props }: ComponentProps<"div">) {
   );
 }
 
-/** Ce qui manque (« Aucune facture pour l'instant »). Un h3 par défaut, à régler selon le niveau de titre de la page. */
+/**
+ * Ce qui manque (« Aucune facture pour l'instant »). Un h3 par défaut, à régler selon le niveau de titre de la page :
+ * h1 quand l'état vide est le contenu principal d'un écran sans autre titre.
+ */
 export function EmptyTitle({
   as: Heading = "h3",
   className,
   children,
   ...props
-}: ComponentProps<"h3"> & { as?: "h2" | "h3" | "h4" }) {
+}: ComponentProps<"h3"> & { as?: "h1" | "h2" | "h3" | "h4" }) {
   return (
     <Heading data-slot="empty-title" className={cn("text-label-lg text-foreground", className)} {...props}>
       {frTypo(children)}
