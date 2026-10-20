@@ -36,7 +36,7 @@ Source : `docs/sujets/revamp/onboarding/audit-ds.md` (points 1 à 10, décidés 
 |---|---|---|---|
 | **A · Règles, tokens et échelles** | 1 « e-mail » insécable (frTypo) · 5 rôle `canvas-fixed` identique en clair et sombre · 6 « réduire les animations » : fondu de 150 ms sans déplacement pour tout le DS (étend la décision 7) · 9 échelle nommée Mascotte et Picto (sm, md, lg, xl, hero) | `lib/utils.ts`, `styles/tokens.css`, `mascotte.tsx`, `picto.tsx` | Fusionné le 20/10 (04eb2fa). Rôle renommé `illustration` (+ `illustration-foreground`), panneau clair gardé en sombre ; Accordion en fondu ; échelle sm 64, md 96, lg 128, xl 160, hero 400 (Mascotte) / 200 (Picto). |
 | **B · Props et Dialog** | 2 EmptyTitle en h1 · 3 Logo lisible en sombre (asset clair) · 4 Input mot de passe avec l'œil · 7 Dialog `lg` et `full` · 8 Responsive Dialog (Dialog sur ordinateur, Sheet par le bas sur mobile) | `empty.tsx`, `logo.tsx`, `input.tsx`, `dialog.tsx`, `responsive-dialog.tsx` (nouveau) | Fusionné le 20/10 (a90cef2). Logo : le mot suit `foreground` (exception notée sur la page Assets) ; Input `revealable`, œil à droite ; Dialog 440 / `lg` 960 / `full` 1200 ; Responsive Dialog en une taille. Reste un P2 : le pied d'un grand Dialog défile avec le contenu. EmptyTitle h1 gardé en 16 px. |
-| **Templates** (après fusion de A et B) | 10 Auth, Step, Offer, avec destination de retour explicite ; premier contenu du groupe Templates de `nav.ts` | `templates/*` (nouveau) | En cours |
+| **Templates** (après fusion de A et B) | 10 Auth, Step, Offer, avec destination de retour explicite ; premier contenu du groupe Templates de `nav.ts` | `templates/*` (nouveau) | Fusionné le 20/10 (93dff99). Socle `template-layout.tsx` ; outils de doc `desktop-frame.tsx` et `phone-frame` `bare`. Restent des P2 (titre à mot très long dans Page Header, ordre des blocs d'Offer sur mobile, `headerActions` sans effet sur web) et 8 questions de goût. |
 
 ## Cycle d'un composant
 
@@ -121,7 +121,8 @@ L'utilisateur peut changer l'ordre ou l'état à tout moment ; sa parole prime s
 
 | Composant | Page Figma | État | Retours |
 |---|---|---|---|
-| Auth · Step · Offer · Paywall · Success | 4271:18988… | À faire | |
+| Auth · Step · Offer | 4271:18988… | Validé (vague onboarding, fusionné le 20/10) | Relus 14 à 17/20 et 31 à 34/40, P0 et P1 corrigés. Voir la vague onboarding. |
+| Paywall · Success | 4271:18988… | À faire | |
 | Company | 4190:16973 | À faire | |
 
 Les pages « En réserve » du Figma (Stepper, Avatar, Switch, Tooltip…) ne sont pas au programme tant que l'utilisateur ne les demande pas.
