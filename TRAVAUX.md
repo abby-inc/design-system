@@ -28,6 +28,16 @@ Fichiers partagés (`src/styles/tokens.css`, `nav.ts`, `AGENTS.md`) : ajouts cib
 
 Templates et Métier : plus tard, pas dans cette vague.
 
+## Vague « onboarding » (Romain, 20/10/2026)
+
+Source : `docs/sujets/revamp/onboarding/audit-ds.md` (points 1 à 10, décidés le 20/10). Points 11 (Comparison Table) et 12 (Carousel) reportés. Même règle que la vague du 16/10 : un worktree par lot, relecture `design-reviewer` dans le lot, la coordination fusionne et seule édite ce fichier. Ne pas toucher au proto `src/app/(protos)/revamp/onboarding/` : la session « Onboarding avec design system » remplace elle-même ses contournements après chaque fusion.
+
+| Lot | Chantiers | Fichiers | État |
+|---|---|---|---|
+| **A · Règles, tokens et échelles** | 1 « e-mail » insécable (frTypo) · 5 rôle `canvas-fixed` identique en clair et sombre · 6 « réduire les animations » : fondu de 150 ms sans déplacement pour tout le DS (étend la décision 7) · 9 échelle nommée Mascotte et Picto (sm, md, lg, xl, hero) | `lib/utils.ts`, `styles/tokens.css`, `mascotte.tsx`, `picto.tsx` | En cours |
+| **B · Props et Dialog** | 2 EmptyTitle en h1 · 3 Logo lisible en sombre (asset clair) · 4 Input mot de passe avec l'œil · 7 Dialog `lg` et `full` · 8 Responsive Dialog (Dialog sur ordinateur, Sheet par le bas sur mobile) | `empty.tsx`, `logo.tsx` + asset, `input.tsx`, `dialog.tsx`, `responsive-dialog.tsx` (nouveau) | En cours |
+| **Templates** (après fusion de A et B) | 10 Auth, Step, Offer, avec destination de retour explicite ; premier contenu du groupe Templates de `nav.ts` | `templates/*` (nouveau) | À faire |
+
 ## Cycle d'un composant
 
 1. **À faire** → la Construction le prend : état **En cours**.
