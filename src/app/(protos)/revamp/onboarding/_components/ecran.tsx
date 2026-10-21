@@ -81,8 +81,14 @@ export function Ecran({
   const onBack = destination ? () => aller(destination as CheminApp) : undefined;
   // Les templates remettent les boutons dans l'ordre de l'app : un pied déjà écrit dans cet ordre est retourné d'abord.
   const boutons = app && actionsApp ? aPlat(actionsApp).reverse() : actions;
-  // Les illustrations sont dessinées en 592 × 672 : le cadre les met à l'échelle du panneau du template.
-  const panneau = illustration ? <CadreIllustration>{illustration}</CadreIllustration> : undefined;
+  // Les illustrations sont des collages WebP de 592 × 672 au texte marine : le cadre les met à l'échelle du panneau
+  // du template, sur un beige clair fixe (le rôle illustration suit le thème depuis le 21/10, ces images non). Primitive
+  // gardée en local, en attendant que les collages deviennent des composants (coordination, 21/10).
+  const panneau = illustration ? (
+    <div className="size-full bg-[var(--beige-100)]">
+      <CadreIllustration>{illustration}</CadreIllustration>
+    </div>
+  ) : undefined;
 
   if (gabarit === "libre") {
     // Web : repère main porté ici, comme dans les templates ; app : par le cadre du proto.
