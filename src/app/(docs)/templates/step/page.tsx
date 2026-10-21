@@ -47,7 +47,7 @@ export default function StepTemplatePage() {
       usage={USAGE}
       variants={{
         description:
-          "Web : la mise en page suit la largeur du conteneur. Moins de 768 px : logo en haut, colonne pleine largeur, boutons alignés à droite sous le contenu. À partir de 768 px : colonne centrée sous le logo. App : retour en haut, grand titre qui se replie au défilement, boutons collés en bas.",
+          "Web : la mise en page suit la largeur du conteneur. Moins de 768 px : logo en haut, colonne pleine largeur, boutons alignés à droite sous le contenu. À partir de 768 px : colonne centrée sous le logo. À partir de 1152 px, avec illustration : deux moitiés, colonne centrée horizontalement et verticalement. App : retour en haut, grand titre qui se replie au défilement, boutons collés en bas.",
         children: (
           <div className="flex flex-col gap-6">
             <StepDesktopDemo />
