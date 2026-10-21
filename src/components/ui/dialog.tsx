@@ -55,14 +55,13 @@ type DialogContentProps = ComponentProps<typeof DialogPrimitive.Content> & {
   showOverlay?: boolean;
   /**
    * md (défaut) : 440 px, une décision courte. lg : 960 px, un contenu riche (paiement, détail).
-   * xl : 1200 px au plus, presque toute la fenêtre (comparatif, tableau). full : ancien nom de xl, gardé le temps
-   * que le proto onboarding passe à xl (renommé le 21/10 : la fenêtre ne remplit pas l'écran).
+   * xl : 1200 px au plus, presque toute la fenêtre (comparatif, tableau).
    */
-  size?: "md" | "lg" | "xl" | "full";
+  size?: "md" | "lg" | "xl";
 };
 
 /** Largeur maximale de la carte ; elle garde 16 px de marge de chaque côté sur les petites fenêtres. */
-const DIALOG_SIZES = { md: "max-w-110", lg: "max-w-240", xl: "max-w-300", full: "max-w-300" } as const;
+const DIALOG_SIZES = { md: "max-w-110", lg: "max-w-240", xl: "max-w-300" } as const;
 
 /**
  * La carte du dialogue (Figma : 440 px en md, padding 24, écart 16, radius-2xl, shadow-lg), centrée sur le voile.
