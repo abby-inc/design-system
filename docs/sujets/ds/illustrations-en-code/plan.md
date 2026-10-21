@@ -81,3 +81,13 @@ Captures :
 4. **Collages de l'onboarding : oui**, à reconstruire en composants (texte réel, cartes en Card, notes en Badge) quand ils passeront au panneau du DS (`captures/6-collages-onboarding.png`). Hors de ce lot : le proto n'est pas modifié.
 
 Point d'audit DS : `illustration` et `canvas` ont désormais les mêmes valeurs dans les deux thèmes. Garder deux rôles (sens différent) ou fusionner.
+
+## 5. Migration faite (21/10)
+
+- **Données** : `src/components/ui/picto-art.ts` (11 pictos, 56 Ko) et `mascotte-art.ts` (10 expressions, 112 Ko), générés par `build.mjs` (qui appelle `convert.mjs`) depuis les SVG du coloris cyan (pictos) et rose (Mascotte). Le script vérifie que les 64 fichiers ont les mêmes tracés et les mêmes rôles que leur source : aucun écart.
+- **Partage line / detail** : detail = yeux et bouche ; contours, pattes, ondes de signal, Z du sommeil, cases du calendrier restent en line. Indices dans `build.mjs`.
+- **Composants** : `Illustration` (socle, prend `art`) ; `Picto` et `Mascotte` gardent leur API (`name` ou `expression`, `color`, `size`, `alt`) et rendent un `<svg>` au lieu d'un `<img>`. La page `molecules/card` utilise `Mascotte`. La page pilote est retirée ; la page Illustrations gagne les règles « Couleurs liées » et « Thème ».
+- **Vérification au pixel** : 64 combinaisons × clair et sombre = 128 comparaisons à 96 px, original `<img>` contre composant. 88 identiques ; les autres sous 0,22 % des pixels (20 px au pire, calendar fluo et crème), de l'anticrénelage dû aux écarts de coordonnées (< 0,001) entre les fichiers de coloris.
+- **Fichiers** : les 64 SVG de `public/illustrations/` sont supprimés, et `/illustrations` sort de l'exclusion du proxy.
+- **Captures** : `captures/7-migration-avant-{clair,sombre}.png` et `8-migration-apres-{clair,sombre}.png`.
+- **Poids** : les tracés partent dans le bundle quand un composant client importe Picto (picto-art) ou Mascotte (mascotte-art) ; dans un composant serveur, seulement dans le HTML.

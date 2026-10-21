@@ -1,7 +1,8 @@
-import type { ComponentProps } from "react";
-import { cn } from "@/lib/utils";
+import { Illustration, type IllustrationProps } from "@/components/ui/illustration";
+import { PICTO_ART } from "@/components/ui/picto-art";
 
-// Pictos du Figma (page Illustrations, dessins Buzzman), exportés en SVG dans public/illustrations/picto/.
+// Pictos du Figma (page Illustrations, dessins Buzzman), dessinés en code (picto-art.ts) : leurs couleurs suivent
+// les rôles illustration-*.
 export const PICTOS = [
   "calendar",
   "folder",
@@ -28,28 +29,17 @@ export type PictoColor = (typeof PICTO_COLORS)[number];
 export const PICTO_SIZES = { sm: 64, md: 96, lg: 128, xl: 160, hero: 200 } as const;
 export type PictoSize = keyof typeof PICTO_SIZES;
 
-type PictoProps = Omit<ComponentProps<"img">, "src" | "width" | "height"> & {
+type PictoProps = Omit<IllustrationProps, "art" | "color" | "width" | "height" | "alt"> & {
   name: PictoName;
   color?: PictoColor;
   /** Taille de l'échelle (sm à hero) ou côté en px : cadre carré, le dessin suit. */
   size?: PictoSize | number;
+  /** Nom lu par les lecteurs d'écran. Vide (défaut) : décoratif. */
+  alt?: string;
 };
 
 /** Picto : illustre un état ou un sujet (bloc vide, écran d'attente). Jamais à la place d'une icône d'interface. */
 export function Picto({ name, color = "cyan", size = "md", alt = "", className, ...props }: PictoProps) {
   const side = typeof size === "number" ? size : PICTO_SIZES[size];
-  return (
-    // eslint-disable-next-line @next/next/no-img-element -- SVG statique
-    <img
-      src={`/illustrations/picto/${name}-${color}.svg`}
-      width={side}
-      height={side}
-      alt={alt}
-      // Illustration souvent sous la ligne de flottaison (écran vide, liste) : chargée à l'approche.
-      loading="lazy"
-      decoding="async"
-      className={cn("shrink-0", className)}
-      {...props}
-    />
-  );
+  return <Illustration art={PICTO_ART[name]} color={color} width={side} height={side} alt={alt} className={className} {...props} />;
 }

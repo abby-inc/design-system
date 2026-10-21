@@ -9,7 +9,8 @@ const RULES = [
   ["Pas une icône", "Une illustration illustre un état ou un sujet ; une action garde son icône Lucide."],
   ["Une mascotte par écran", "Seulement aux moments qui comptent : réussite, erreur, écran vide."],
   ["Coloris selon le fond", "Cyan et Rose sur fond clair, Crème sur fond foncé, Fluo pour un accent rare."],
-  ["Couleurs liées", "Les dessins reprennent les primitives (cyan, bubblegum, beige, fluo) : ne pas les recolorer."],
+  ["Couleurs liées", "Les dessins sont en code et lisent les rôles illustration-* (trait, blancs, aplat du coloris) : ne pas les recolorer à la main."],
+  ["Thème", "En sombre, les dessins gardent leurs couleurs (comme un autocollant) : leur halo de couleur les détache du fond."],
   ["Échelle nommée", "size prend sm, md, lg, xl ou hero. Un nombre en px reste possible pour un cas que l'échelle ne couvre pas, sans en faire une habitude."],
 ];
 

@@ -1,10 +1,14 @@
 import type { ComponentProps } from "react";
 import { cva } from "class-variance-authority";
-import { ILLUSTRATION_ART, type IllustrationName, type IllustrationRole } from "@/components/ui/illustration-art";
+import type { IllustrationArt, IllustrationRole } from "@/components/ui/illustration-art";
 import { cn } from "@/lib/utils";
 
-// Pilote (21/10) : un dessin de Picto ou de Mascotte en SVG dans la page, ses couleurs lues dans les rôles
-// illustration-* (tokens.css) au lieu d'un fichier par coloris. À terme, Picto et Mascotte rendent ce composant.
+// Socle de Picto et Mascotte : un dessin en SVG dans la page, ses couleurs lues dans les rôles illustration-*
+// (tokens.css), un seul jeu de tracés pour tous les coloris. Les dessins gardent leurs couleurs en sombre
+// (décision du 21/10, « autocollant ») : leur halo les détache du fond.
+
+export const ILLUSTRATION_COLORS = ["cyan", "rose", "creme", "fluo"] as const;
+export type IllustrationColor = (typeof ILLUSTRATION_COLORS)[number];
 
 /** Le coloris remplit --illustration-fill, que les tracés fill lisent. */
 const illustrationVariants = cva("max-w-none shrink-0", {
@@ -16,7 +20,6 @@ const illustrationVariants = cva("max-w-none shrink-0", {
       fluo: "[--illustration-fill:var(--color-illustration-fluo)]",
     },
   },
-  defaultVariants: { color: "cyan" },
 });
 
 const ROLE_CLASS: Record<IllustrationRole, string> = {
@@ -27,23 +30,21 @@ const ROLE_CLASS: Record<IllustrationRole, string> = {
   fluo: "fill-illustration-fluo",
 };
 
-type IllustrationProps = Omit<ComponentProps<"svg">, "width" | "height" | "viewBox" | "color"> & {
-  name: IllustrationName;
-  color?: "cyan" | "rose" | "creme" | "fluo";
-  /** Hauteur en px ; la largeur suit le cadre du dessin. */
+export type IllustrationProps = Omit<ComponentProps<"svg">, "width" | "height" | "viewBox" | "color"> & {
+  art: IllustrationArt;
+  color: IllustrationColor;
+  width: number;
   height: number;
-  /** Nom lu par les lecteurs d'écran. Vide (défaut) : décorative. */
-  alt?: string;
+  /** Nom lu par les lecteurs d'écran. Vide : décorative. */
+  alt: string;
 };
 
-export function Illustration({ name, color, height, alt = "", className, ...props }: IllustrationProps) {
-  const art = ILLUSTRATION_ART[name];
-  const [, , frameWidth, frameHeight] = art.viewBox.split(" ").map(Number);
+export function Illustration({ art, color, width, height, alt, className, ...props }: IllustrationProps) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
       viewBox={art.viewBox}
-      width={Math.round((height * frameWidth) / frameHeight)}
+      width={width}
       height={height}
       fill="none"
       {...(alt ? { role: "img", "aria-label": alt } : { "aria-hidden": true })}
