@@ -1,70 +1,78 @@
 "use client";
 
-import { Star } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
+import { Field } from "@/components/ui/field";
+import { Form } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Separator } from "@/components/ui/separator";
 import { SocialButton } from "@/components/ui/social-button";
-import { SocialIcon } from "@/components/ui/social-icon";
-import { AuthTemplate } from "@/components/ui/templates/auth-template";
+import { Ecran } from "../../_components/ecran";
 import { useAller } from "../../_lib/aller";
+import { creerCompte, emailValide } from "../../_lib/mocks";
 import { useParcours } from "../../_lib/parcours";
-import "../../_components/mouvement.css";
 
-// App · Accueil (Figma 154:6561), template Auth du DS en version app : panneau d'illustration sur la moitié de
-// l'écran (illustrationSize half, écran sans champ), retour vers la découverte, titre centré, puis Google, Apple,
-// e-mail et connexion. Notes Google et Trustpilot non cliquables (on ne renvoie pas hors de l'onboarding), alignées
-// sur l'illustration web (Google 4,9, Trustpilot 4,5), à confirmer avant partage (M12). Textes de la maquette.
+// App · Créer un compte, façon Revolut (choix de Romain, 22/10) : il remplace l'Accueil illustré et l'écran e-mail
+// séparé. Retour vers la découverte (retourApp), titre à gauche, l'adresse e-mail avec « Continuer », « ou », Google
+// et Apple, puis le lien de connexion. Pas de notes des stores (retour de Romain, 22/10). Sous-titre proposé, à
+// valider. Erreurs de l'e-mail : celles de l'inscription web (specs 3.1).
 export default function Accueil() {
   const aller = useAller();
-  const { modifier } = useParcours();
+  const { parcours, modifier } = useParcours();
+  const [erreur, setErreur] = useState<string>();
+  const [envoi, setEnvoi] = useState(false);
 
-  // Google et Apple fournissent une adresse déjà vérifiée : ni e-mail, ni mot de passe, ni code (M1).
+  // Google et Apple fournissent une adresse déjà vérifiée : ni mot de passe, ni code (M1).
   function avecFournisseur(email: string) {
     modifier({ email, fournisseur: true });
     aller("natif/profil");
   }
 
+  async function envoyer(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!emailValide(parcours.email)) return setErreur("Cette adresse e-mail n’est pas valide");
+    setEnvoi(true);
+    const reponse = await creerCompte(parcours.email);
+    setEnvoi(false);
+    if (reponse === "existe") return setErreur("Un compte existe déjà avec cette adresse. Connectez-vous ou utilisez-en une autre");
+    modifier({ fournisseur: false });
+    aller("natif/mot-de-passe");
+  }
+
   return (
-    <AuthTemplate
-      platform="app"
-      illustrationSize="half"
-      onBack={() => aller("natif/decouverte")}
-      title="Créez votre compte Abby"
-      subtitle="Gérez votre compta et vos factures en 10 minutes par mois."
-      className="ob-monte"
-      illustration={
-        <ul aria-label="Notes des utilisateurs" className="flex gap-3">
-          <li>
-            <Badge variant="outline" iconLeft={<SocialIcon name="Google Colors" size={16} alt="" />}>
-              <span className="sr-only">Google, </span>4,9<span aria-hidden>/5</span>
-              <span className="sr-only"> sur 5</span>
-            </Badge>
-          </li>
-          <li>
-            <Badge variant="outline" iconLeft={<Star aria-hidden className="fill-success text-success" />}>
-              <span className="sr-only">Trustpilot, </span>4,5<span aria-hidden>/5</span>
-              <span className="sr-only"> sur 5</span>
-            </Badge>
-          </li>
-        </ul>
-      }
+    <Ecran
+      titre="Créez votre compte Abby"
+      sousTitre="Commencez avec votre adresse e-mail, ou en un clic avec Google ou Apple."
     >
-      <div className="mt-auto flex flex-col gap-3">
+
+      <Form noValidate onSubmit={envoyer}>
+        <Field label="Adresse e-mail" required error={erreur}>
+          <Input
+            type="email"
+            autoComplete="email"
+            placeholder="Saisissez votre adresse e-mail"
+            value={parcours.email}
+            onChange={(event) => {
+              modifier({ email: event.target.value });
+              setErreur(undefined);
+            }}
+          />
+        </Field>
+        <Button size="lg" type="submit" loading={envoi}>
+          Continuer
+        </Button>
+      </Form>
+
+      <Separator label="ou" spacing="spacious" />
+
+      <div className="flex flex-col gap-3">
         <SocialButton size="lg" provider="Google Colors" onClick={() => avecFournisseur("camille.martin@gmail.com")} />
         <SocialButton size="lg" provider="Apple" onClick={() => avecFournisseur("camille.martin@icloud.com")} />
-        <Button
-          size="lg"
-          onClick={() => {
-            modifier({ fournisseur: false });
-            aller("natif/email");
-          }}
-        >
-          Continuer avec l’adresse e-mail
-        </Button>
-        <Button variant="link" onClick={() => aller("natif/connexion")}>
-          Déjà un compte ? Se connecter
-        </Button>
       </div>
-    </AuthTemplate>
+
+      <Button variant="link" onClick={() => aller("natif/connexion")}>
+        Déjà un compte ? Se connecter
+      </Button>
+    </Ecran>
   );
 }

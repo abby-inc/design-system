@@ -76,6 +76,9 @@ export function Ecran({
   const { parcours } = useParcours();
   const app = usePlateforme() === "app";
   const platform = app ? "app" : "web";
+  // Web : la page du shell est plus basse que la fenêtre (bande de 80 px du dock) ; la racine du template remplit
+  // cette zone au lieu du viewport, sinon le centrage vertical tombe trop bas (min-h-full, doc d'AuthTemplate).
+  const racine = app ? "ob-monte" : "ob-monte min-h-full flex-1";
 
   const destination = app ? (sansRetour ? null : retourApp(pathname, parcours)) : retour;
   const onBack = destination ? () => aller(destination as CheminApp) : undefined;
@@ -118,7 +121,7 @@ export function Ecran({
         titleAccent={titreAccent}
         actions={boutons}
         onBack={onBack}
-        className="ob-monte"
+        className={racine}
       >
         {children}
       </OfferTemplate>
@@ -128,7 +131,7 @@ export function Ecran({
   // Auth sur le web seulement : dans l'app, les écrans d'identification sont des étapes (Figma « Onboarding · App »).
   if (gabarit === "auth" && !app) {
     return (
-      <AuthTemplate title={titre} subtitle={sousTitre} illustration={panneau} onBack={onBack} className="ob-monte">
+      <AuthTemplate title={titre} subtitle={sousTitre} illustration={panneau} onBack={onBack} className={racine}>
         {children}
       </AuthTemplate>
     );
@@ -143,7 +146,7 @@ export function Ecran({
       actions={boutons}
       headerActions={enTete}
       onBack={onBack}
-      className="ob-monte"
+      className={racine}
     >
       {children}
     </StepTemplate>

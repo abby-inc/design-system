@@ -54,7 +54,7 @@ export default function Offre() {
   const quatorze = (
     <Card variant="solid" tone="highlight" style={rang(2)} className="ob-monte">
       <CardHeader>
-        <CardTitle as="h2" className="font-brand text-brand-xl italic">
+        <CardTitle as="h2" className="font-brand text-brand-xl font-black italic">
           14
         </CardTitle>
         <CardDescription>jours de version Business, offerts. Sans engagement, sans carte bancaire.</CardDescription>

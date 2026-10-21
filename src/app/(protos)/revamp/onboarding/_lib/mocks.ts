@@ -51,7 +51,7 @@ export const MOCKS = [
   { id: "M16", sujet: "Recherche indisponible", proto: "« Réessayer » relance la recherche : bouton ajouté, absent des specs." },
   { id: "M17", sujet: "Quitter le paiement", proto: "Une confirmation s’ouvre : « Quitter le paiement ? », Annuler ou Quitter le paiement. Textes non définis." },
   { id: "M10", sujet: "Liens CGU, FAQ et support", proto: "Ils ne mènent nulle part pour l’instant." },
-  { id: "M12", sujet: "Notes des stores", proto: "Les notes (4,9, 4,5, 4,7, 4,7) viennent de la maquette Figma, à confirmer." },
+  { id: "M12", sujet: "Notes des stores", proto: "Web : Google 4,9, Trustpilot 4,5, App Store 4,7, Google Play 4,7 (maquette). À confirmer." },
 ] as const;
 
 export async function creerCompte(email: string): Promise<"ok" | "existe"> {

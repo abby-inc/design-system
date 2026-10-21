@@ -26,6 +26,7 @@ Besoins qui reviendront dans d'autres sujets, du plus simple au plus gros.
 | 10 | Nouveau composant | Templates Auth, Step, Offer (`_components/ecran.tsx`) | Gabarit local : logo, colonne de 400 ou 560 px, Action Bar web ou app, panneau d'illustration, retour selon le parcours (15). Le groupe Templates de `nav.ts` est vide. | Créer les templates Auth, Step et Offer | ✅ oui (2026-10-20) |
 | 11 | Nouveau composant | Table de comparaison (6.2) | Comparatif composé avec Item, coches annoncées à la main pour le lecteur d'écran. | « Comparison Table » (web) et lecture compacte (mobile) | ⏸ reporté (2026-10-20) |
 | 12 | Nouveau composant | Carousel (découverte, formules) | `CarouselDots` est décoratif ; balayage, flèches, clavier et annonce composés à la main, deux fois (découverte et formules, point 13). | « Carousel » : balayage, précédent et suivant, annonce, sans avance automatique | ⏸ reporté (2026-10-20) |
+| 28 | Nouveau composant | Stepper de stories (découverte app) | Trois barres de progression remplies en `bg-highlight` sur une piste `bg-border`, composées à la main dans `natif/decouverte` (choix de Romain, 22/10). Signalé le 2026-10-22. | Composant « Story Progress » (ou variante du futur Carousel, point 12) | ✅ créé : Story Progress du DS, repris le 2026-10-22 |
 
 ## 2. À fermer ou fusionner (points 13 à 18)
 | # | Élément | Pourquoi le fermer | Décision Romain |

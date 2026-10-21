@@ -7,8 +7,7 @@ import type { Parcours } from "./parcours";
 
 export const ECRANS_APP = [
   { chemin: "natif/decouverte", groupe: "Premier lancement", titre: "Découverte (3 écrans)" },
-  { chemin: "natif/accueil", groupe: "Inscription", titre: "Créer son compte" },
-  { chemin: "natif/email", groupe: "Inscription", titre: "Adresse e-mail" },
+  { chemin: "natif/accueil", groupe: "Inscription", titre: "Créer son compte (e-mail, Google, Apple)" },
   { chemin: "natif/mot-de-passe", groupe: "Inscription", titre: "Mot de passe" },
   { chemin: "verification", groupe: "Inscription", titre: "Valider son e-mail (code)" },
   { chemin: "natif/profil", groupe: "Inscription", titre: "Nom et prénom" },
@@ -29,7 +28,7 @@ export type CheminApp = (typeof ECRANS_APP)[number]["chemin"];
 
 /** Écran web vers son équivalent app (destinations des pages partagées, et passage d'une vue à l'autre). */
 const VERS_APP: Record<string, CheminApp> = {
-  inscription: "natif/email",
+  inscription: "natif/accueil",
   profil: "natif/profil",
   confirme: "natif/paye",
   app: "natif/pret",
@@ -43,7 +42,6 @@ const VERS_APP: Record<string, CheminApp> = {
 const VERS_WEB: Record<string, string> = {
   "natif/decouverte": "inscription",
   "natif/accueil": "inscription",
-  "natif/email": "inscription",
   "natif/mot-de-passe": "inscription",
   "natif/profil": "profil",
   "natif/telephone": "profil",
@@ -78,8 +76,7 @@ export function retourApp(path: string, parcours: Parcours): string | null {
   const chemin = sansRacine(path);
   const retours: Record<string, string> = {
     "natif/accueil": "natif/decouverte",
-    "natif/email": "natif/accueil",
-    "natif/mot-de-passe": "natif/email",
+    "natif/mot-de-passe": "natif/accueil",
     verification: "natif/mot-de-passe",
     "natif/profil": parcours.fournisseur ? "natif/accueil" : "verification",
     "natif/telephone": "natif/profil",
