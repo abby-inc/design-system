@@ -24,7 +24,7 @@ const playfair = Playfair_Display({
   variable: "--font-playfair",
   subsets: ["latin"],
   style: "italic",
-  weight: ["400", "700"],
+  weight: ["400", "700", "900"],
 });
 
 const geistMono = Geist_Mono({

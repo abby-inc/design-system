@@ -30,8 +30,10 @@ const SCALE: { className: string; spec: string; sample?: string }[] = [
   { className: "text-body-md", spec: "Regular 16 / 24" },
   { className: "text-body-sm", spec: "Regular 14 / 18" },
   { className: "text-body-xs", spec: "Regular 12 / 16" },
+  { className: "font-brand italic font-black text-brand-xl", spec: "Black Italic 56 / 60 · −1 %", sample: "simplement" },
   { className: "font-brand italic font-bold text-brand-xl", spec: "Bold Italic 56 / 60 · −1 %", sample: "simplement" },
   { className: "font-brand italic text-brand-xl", spec: "Italic 56 / 60 · −1 %", sample: "simplement" },
+  { className: "font-brand italic font-black text-brand-lg", spec: "Black Italic 40 / 44 · −0,5 %", sample: "simplement" },
   { className: "font-brand italic font-bold text-brand-lg", spec: "Bold Italic 40 / 44 · −0,5 %", sample: "simplement" },
   { className: "font-brand italic text-brand-lg", spec: "Italic 40 / 44 · −0,5 %", sample: "simplement" },
   { className: "font-brand italic font-bold text-brand-md", spec: "Bold Italic 28 / 32", sample: "simplement" },
@@ -60,7 +62,7 @@ export default function TypographyPage() {
     >
       <Section
         title="Échelle"
-        description="Taille / interligne en pixels. Les styles brand se composent : font-brand italic text-brand-*, plus font-bold pour la version Bold Italic."
+        description="Taille / interligne en pixels. Les styles brand se composent : font-brand italic text-brand-*, plus font-bold pour la version Bold Italic, ou font-black (900, Playfair seulement) pour l'accent d'un grand titre de marque."
       >
         <div className="flex flex-col divide-y divide-border">
           {SCALE.map((item) => (

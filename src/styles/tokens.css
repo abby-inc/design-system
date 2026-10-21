@@ -355,6 +355,8 @@
   --font-weight-regular: 400;
   --font-weight-semibold: 600;
   --font-weight-bold: 700;
+  /* Black : Playfair seulement (font-brand font-black), pour l'accent italique d'un titre de marque (décision du 21/10). */
+  --font-weight-black: 900;
   /* Espacement — Figma page Spacing & Radius : échelle de 4 px, p-4 = 16 px.
      Pas autorisés : 1 à 6, 8, 10, 12, 16, 20, 24, 28, 32, 36 ; demi-pas 0,5 · 1,5 · 2,5 · 3,5
      seulement à l'intérieur des petits composants. Rythme : 24 entre les blocs d'un écran,
