@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 // à utiliser seul : les écrans prennent AuthTemplate, StepTemplate ou OfferTemplate.
 //
 // Bascule selon le conteneur (décision transverse 2) : la racine est un @container ; en dessous de 768 px (@3xl,
-// même valeur que le point de rupture md), mise en page mobile ; à partir de 1024 px (@5xl), le panneau
+// même valeur que le point de rupture md), mise en page mobile ; à partir de 1152 px (@6xl, décision du 21/10 : un iPad Pro 13 pouces en portrait, 1032 px, reste en tablette), le panneau
 // d'illustration apparaît à côté du contenu.
 
 /** Destination de retour : toujours explicite, jamais l'historique du navigateur. */
@@ -133,7 +133,7 @@ export function WebScreen({
   centered?: boolean;
   /** 32 px entre les blocs sur desktop au lieu de 24 (Step, Offer : Figma). */
   spacious?: boolean;
-  /** Panneau de droite, sur fond illustration, à partir de 1024 px. */
+  /** Panneau de droite, sur fond illustration, à partir de 1152 px. */
   illustration?: ReactNode;
   className?: string;
   children: ReactNode;
@@ -141,7 +141,7 @@ export function WebScreen({
   const split = isShown(illustration);
   return (
     <div className={cn("@container flex min-h-dvh w-full flex-col bg-background", className)}>
-      <div className={cn("relative flex flex-1 flex-col", split && "@5xl:grid @5xl:grid-cols-2")}>
+      <div className={cn("relative flex flex-1 flex-col", split && "@6xl:grid @6xl:grid-cols-2")}>
         <header className={cn("px-4 pt-4", (centered || split) && "@3xl:absolute @3xl:top-0 @3xl:left-0")}>
           <TemplateLogo />
         </header>
@@ -164,7 +164,7 @@ export function WebScreen({
           </div>
         </main>
         {split && (
-          <div className="hidden min-w-0 p-6 @5xl:flex">
+          <div className="hidden min-w-0 p-6 @6xl:flex">
             {/* Fond illustration : identique en clair et en sombre, les illustrations sont dessinées pour lui.
                 L'enfant ne dépasse pas du panneau (image réduite, jamais rognée) ; une illustration composée à taille
                 fixe passe par un cadre qui la met à l'échelle et remplit le panneau (size-full). */}

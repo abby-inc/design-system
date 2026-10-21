@@ -69,7 +69,7 @@ export default function PlanCardPage() {
                 price="89 € HT"
                 mention="puis 22,80 €/mois, sans engagement"
                 features={FEATURES}
-                action={<Choose plan="Création Essentielle" />}
+                action={<Choose plan="Création Essentielle" outline />}
               />
               <PlanCard
                 tone="highlight"

@@ -21,7 +21,7 @@ const USAGE = [
   ["Confirmer une action", "Titre + description + pied (Annuler / Confirmer)."],
   ["Action destructive", "Decorative Icon destructive + bouton Primary destructive."],
   ["Petit formulaire", "DialogBody avec un ou deux champs."],
-  ["Contenu riche à garder sur la page (desktop)", "size lg (paiement, détail) ou full (comparatif, tableau)."],
+  ["Contenu riche à garder sur la page (desktop)", "size lg (paiement, détail) ou xl (comparatif, tableau)."],
   [
     "Ne pas utiliser pour",
     "Mobile → Sheet, ou Responsive Dialog pour une même décision sur desktop et mobile. Un contenu long sur desktop → Sheet latérale ou page dédiée. Un choix dans une liste → Dropdown Menu. Une info non bloquante → Alert.",
@@ -39,7 +39,7 @@ const A11Y = [
 const PROPS = [
   ["Dialog", "open · onOpenChange · defaultOpen (Radix Dialog)"],
   ["DialogTrigger · DialogClose", "asChild sur un Button"],
-  ["DialogContent", "size : md (défaut, 440 px) · lg (960 px) · full (1200 px au plus) · showClose (défaut : true) · closeLabel (défaut : « Fermer ») · showOverlay (défaut : true)"],
+  ["DialogContent", "size : md (défaut, 440 px) · lg (960 px) · xl (1200 px au plus) · showClose (défaut : true) · closeLabel (défaut : « Fermer ») · showOverlay (défaut : true)"],
   ["DialogTitle · DialogDescription", "Textes : heading-md, puis body-sm en muted-foreground. Sans description, passer aria-describedby={undefined} à DialogContent"],
   ["DialogBody", "Emplacement libre"],
   ["DialogFooter", "Action Bar web : boutons alignés à droite, le principal en dernier"],
@@ -140,18 +140,18 @@ export default function DialogPage() {
       }}
       sizes={{
         description:
-          "La taille suit le contenu, pas l'importance. md pour une décision ; lg et full pour un contenu riche qu'on consulte sans quitter la page. Sous la largeur maximale, la carte garde 16 px de chaque côté (elle reste une carte sur mobile : prévoir une autre forme sous 768 px) ; plus haute que l'écran, elle défile, pied compris.",
+          "La taille suit le contenu, pas l'importance. md pour une décision ; lg et xl pour un contenu riche qu'on consulte sans quitter la page. Sous la largeur maximale, la carte garde 16 px de chaque côté (elle reste une carte sur mobile : prévoir une autre forme sous 768 px) ; plus haute que l'écran, elle défile, pied compris.",
         children: (
           <Preview
             code={`<DialogContent>…</DialogContent>            {/* md : 440 px */}
 <DialogContent size="lg">…</DialogContent>  {/* 960 px */}
-<DialogContent size="full">…</DialogContent> {/* 1200 px au plus */}`}
+<DialogContent size="xl">…</DialogContent> {/* 1200 px au plus */}`}
           >
             {(
               [
                 ["md", "md · 440 px", "Envoyer la facture F-2026-042 ?"],
                 ["lg", "lg · 960 px", "Choisir votre moyen de paiement"],
-                ["full", "full · 1200 px", "Comparer les formules"],
+                ["xl", "xl · 1200 px", "Comparer les formules"],
               ] as const
             ).map(([size, label, title]) => (
               <Dialog key={size}>
@@ -197,7 +197,7 @@ export default function DialogPage() {
           dont: "Un long formulaire dans un Dialog : passer sur une page ou une Modal Stack.",
         },
         {
-          do: "size lg ou full pour un contenu riche qu'on consulte sans quitter la page.",
+          do: "size lg ou xl pour un contenu riche qu'on consulte sans quitter la page.",
           dont: "Une largeur posée à la main (className max-w-…) : prendre la taille la plus proche.",
         },
       ]}

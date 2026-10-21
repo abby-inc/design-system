@@ -22,6 +22,7 @@ const PROPS = [
   ["quote", "La citation, sans guillemets (ajoutés par le composant)"],
   ["author", "Auteur et métier"],
   ["image", "URL de la photo de fond (facultative : sans photo, fond marine)"],
+  ["imagePosition", "Point de la photo gardé visible au recadrage (object-position) : « center » par défaut, « 50% 20% » pour un visage en haut"],
   ["className", "Taille : proportions du Figma (368 × 427) par défaut. Pour changer : aspect-* ou aspect-auto min-h-*, jamais de hauteur fixe (h-*) qui couperait la citation"],
 ];
 
