@@ -102,7 +102,7 @@ export default function SheetPage() {
     <SheetDescription>Ses factures restent dans votre historique.</SheetDescription>
     <SheetFooter>
       <Button tone="destructive">Supprimer</Button>
-      <SheetClose asChild><Button variant="ghost">Annuler</Button></SheetClose>
+      <SheetClose asChild><Button variant="secondary">Annuler</Button></SheetClose>
     </SheetFooter>
   </SheetContent>
 </Sheet>

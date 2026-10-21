@@ -57,6 +57,8 @@ export function ModalStackContent({
         className={cn(
           "fixed inset-x-0 bottom-0 z-modal flex flex-col overflow-hidden rounded-t-3xl bg-popover text-popover-foreground [--color-background:var(--color-popover)] overlay-motion pt-3 shadow-lg outline-none",
           "top-[calc(env(safe-area-inset-top)_+_--spacing(3))]",
+          // Tablette (640 px et plus) : 480 px de large, centrée, comme les feuilles (décision du 21/10).
+          "sm:mx-auto sm:max-w-120",
           // En sombre, l'ombre ne se voit plus sur le voile : un filet border (à l'extérieur, jamais recouvert par un fond intérieur) garde le bord.
           "dark:ring-1 dark:ring-border",
           "data-[state=open]:animate-sheet-bottom-in data-[state=closed]:animate-sheet-bottom-out",

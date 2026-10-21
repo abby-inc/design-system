@@ -33,9 +33,10 @@ const PROPS = [
 
 const FEATURES = ["Dossier juridique complet", "Immatriculation auprès du greffe", "Garantie anti-rejet"];
 
-function Choose({ plan }: { plan: string }) {
+/** Décision du 21/10 : dans une grille, bouton Primary sur la seule formule mise en avant, Outline sur les autres. */
+function Choose({ plan, outline = false }: { plan: string; outline?: boolean }) {
   return (
-    <Button>
+    <Button variant={outline ? "outline" : "primary"}>
       Choisir<span className="sr-only"> la formule {plan}</span>
     </Button>
   );
@@ -87,7 +88,7 @@ export default function PlanCardPage() {
         {
           title: "Comparer des formules",
           description:
-            "Côte à côte sur web, empilées sur mobile. Les cartes d'une rangée gardent la même hauteur : la liste s'étire, le bouton reste en bas.",
+            "Côte à côte sur web, empilées sur mobile. Les cartes d'une rangée gardent la même hauteur : la liste s'étire, le bouton reste en bas. Un seul bouton Primary, sur la formule mise en avant (tone highlight) ; Outline sur les autres.",
           children: (
             <Preview>
               <div className="grid w-full gap-4 lg:grid-cols-3">
@@ -96,7 +97,7 @@ export default function PlanCardPage() {
                   price="0 €"
                   mention="Gratuit, pour toujours"
                   features={["Devis et factures illimités", "Suivi du chiffre d'affaires", "Application mobile"]}
-                  action={<Choose plan="Basique" />}
+                  action={<Choose plan="Basique" outline />}
                 />
                 <PlanCard
                   tone="highlight"
@@ -117,7 +118,7 @@ export default function PlanCardPage() {
                   price="19 € HT par mois"
                   mention="Sans engagement"
                   features={["Tout Pro", "Plusieurs utilisateurs", "Export comptable"]}
-                  action={<Choose plan="Business" />}
+                  action={<Choose plan="Business" outline />}
                 />
               </div>
             </Preview>

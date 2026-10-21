@@ -12,6 +12,10 @@ import {
 } from "@/components/ui/templates/template-layout";
 import { cn } from "@/lib/utils";
 
+// Bouton posé sur le fond illustration : fond et texte fixes (clair dans les deux thèmes), comme le panneau.
+const onIllustration =
+  "[--color-background:var(--color-media-foreground)] [--color-foreground:var(--color-illustration-foreground)] [--color-card-hover:var(--color-media-foreground)]";
+
 type AuthTemplateProps = TemplateBack & {
   /** web : page du navigateur, qui suit la largeur de son conteneur. app : écran de l'app native (393 px). */
   platform?: TemplatePlatform;
@@ -24,6 +28,12 @@ type AuthTemplateProps = TemplateBack & {
    * Mascotte, posée sur le fond illustration (clair dans les deux thèmes). Absent : colonne seule, centrée.
    */
   illustration?: ReactNode;
+  /**
+   * App : hauteur du panneau d'illustration (décision du 21/10). content (défaut) : à la hauteur de l'image, pour un
+   * écran avec formulaire (le bouton reste visible clavier ouvert). half : la moitié de l'écran, pour un accueil
+   * sans champ (boutons de connexion seulement), comme le Figma.
+   */
+  illustrationSize?: "content" | "half";
   /** Le corps : un Auth Form (connexion tierce, champs, envoi, bascule, mention légale). */
   children: ReactNode;
   className?: string;
@@ -38,6 +48,7 @@ export function AuthTemplate({
   title,
   subtitle,
   illustration,
+  illustrationSize = "content",
   children,
   backHref,
   onBack,
@@ -52,11 +63,21 @@ export function AuthTemplate({
       <div className={cn("flex min-h-dvh w-full flex-col bg-background", className)}>
         {isShown(illustration) ? (
           // Figma Auth / App : panneau plein cadre en haut, retour, grand logo, puis l'illustration.
-          <div className="flex shrink-0 flex-col gap-4 bg-illustration px-4 pt-[calc(--spacing(2)+env(safe-area-inset-top))] pb-6 text-illustration-foreground">
-            {/* Outline : le gris de Secondary disparaît sur le fond illustration. */}
-            <div className="flex min-h-8 items-center">{hasBack(back) && <BackIconButton {...back} variant="outline" />}</div>
+          <div
+            className={cn(
+              "flex shrink-0 flex-col gap-4 bg-illustration px-4 pt-[calc(--spacing(2)+env(safe-area-inset-top))] pb-6 text-illustration-foreground",
+              illustrationSize === "half" && "min-h-[50dvh]",
+            )}
+          >
+            {/* Outline : le gris de Secondary disparaît sur le fond illustration. Toujours clair, comme son panneau
+                (décision du 21/10) : les couleurs du thème clair sont reposées sur le bouton, même en sombre. */}
+            <div className="flex min-h-8 items-center">
+              {hasBack(back) && <BackIconButton {...back} variant="outline" className={onIllustration} />}
+            </div>
             <Logo mascotte={false} className="text-illustration-foreground" />
-            <div className="flex justify-center">{illustration}</div>
+            <div className={cn("flex justify-center", illustrationSize === "half" && "flex-1 items-center")}>
+              {illustration}
+            </div>
           </div>
         ) : (
           hasBack(back) && (
@@ -80,7 +101,7 @@ export function AuthTemplate({
   }
 
   return (
-    <WebScreen column="narrow" centered illustration={illustration} className={className}>
+    <WebScreen column="narrow" illustration={illustration} className={className}>
       {hasBack(back) && (
         // Au-dessus du titre, aligné sur le bord de la colonne : la flèche tombe sur le bord gauche du formulaire.
         <BackButton {...back} variant="ghost" className="-ml-2 max-w-full self-start px-2 text-left whitespace-normal" />

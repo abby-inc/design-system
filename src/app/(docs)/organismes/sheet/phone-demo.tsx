@@ -38,7 +38,7 @@ export function SheetPhoneDemo() {
                   <Button tone="destructive">Supprimer</Button>
                 </SheetClose>
                 <SheetClose asChild>
-                  <Button variant="ghost">Annuler</Button>
+                  <Button variant="secondary">Annuler</Button>
                 </SheetClose>
               </SheetFooter>
             </SheetContent>

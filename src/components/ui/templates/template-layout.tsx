@@ -148,7 +148,9 @@ export function WebScreen({
         <main
           className={cn(
             "flex min-w-0 flex-1 flex-col px-4 pt-8 pb-6 @3xl:items-center @3xl:px-6",
-            centered || split ? "@3xl:justify-center @3xl:py-16" : "@3xl:pt-6 @3xl:pb-16",
+            // Décision du 21/10 : la colonne reste en haut (le titre ne bouge pas d'un écran à l'autre) ;
+            // centrée verticalement seulement sur demande (centered).
+            centered ? "@3xl:justify-center @3xl:py-16" : split ? "@3xl:pt-16 @3xl:pb-16" : "@3xl:pt-6 @3xl:pb-16",
           )}
         >
           <div

@@ -68,6 +68,8 @@ export function SheetContent({
             ? [
                 // Monte par le bas ; jamais plus haute que l'écran (encoche comprise).
                 "inset-x-2 bottom-2 max-h-[calc(100dvh_-_--spacing(4)_-_env(safe-area-inset-top))]",
+                // Tablette (640 px et plus) : 480 px de large, centrée, comme iPadOS (décision du 21/10).
+                "sm:mx-auto sm:max-w-120",
                 "data-[state=open]:animate-sheet-bottom-in data-[state=closed]:animate-sheet-bottom-out",
               ]
             : [
