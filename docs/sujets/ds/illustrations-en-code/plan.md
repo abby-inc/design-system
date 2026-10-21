@@ -73,11 +73,11 @@ Captures :
   - poids : environ 180 Ko de tracés pour les 21 dessins. Rendus dans un composant serveur, ils ne partent que dans le HTML ; importés dans un composant client, ils entrent dans le bundle : prévoir un module par dessin si un écran client en a besoin ;
   - collages WebP de l'onboarding : texte marine incrusté, illisible sur le panneau sombre (capture 6). Ils ne passent pas en code avec ce système (ce sont des maquettes, pas des dessins vectoriels). Le proto n'est pas touché aujourd'hui (il pose `beige-100` en dur).
 
-## Questions à trancher (Romain, sur capture)
+## Décisions de Romain (21/10)
 
-1. **Le dessin en sombre** : Autocollant (recommandé), Atténué, ou Trait clair ? → `captures/3-sombre-directions.png`. Le Trait clair casse le coloris crème (contour et onglet du dossier disparaissent).
-2. **La couleur du panneau en sombre** : beige-900, comme canvas (recommandé, appliqué), ou night-700, comme card ? → `captures/2-pilote-sombre-panneaux.png`.
-3. **Le bouton retour sur le panneau** : outline ordinaire (appliqué), sans les couleurs claires reposées. → `captures/4-auth-retour-avant.png` contre `5-auth-retour-apres.png`.
-4. **Les collages de l'onboarding** quand ils passeront au panneau du DS : les reconstruire en composants (texte réel, cartes en Card, notes en Badge), en exporter une version sombre, ou leur garder un panneau clair ? → `captures/6-collages-onboarding.png`.
+1. **Dessin en sombre : Autocollant.** Les aplats gardent leurs valeurs claires en sombre (`captures/3-sombre-directions.png`).
+2. **Panneau en sombre : beige-900**, comme canvas (`captures/2-pilote-sombre-panneaux.png`). Appliqué dans `2e1a7da`.
+3. **Bouton retour : la version après**, IconButton outline ordinaire, sans `onIllustration` (`captures/5-auth-retour-apres.png`). Appliqué dans `2e1a7da`.
+4. **Collages de l'onboarding : oui**, à reconstruire en composants (texte réel, cartes en Card, notes en Badge) quand ils passeront au panneau du DS (`captures/6-collages-onboarding.png`). Hors de ce lot : le proto n'est pas modifié.
 
 Point d'audit DS : `illustration` et `canvas` ont désormais les mêmes valeurs dans les deux thèmes. Garder deux rôles (sens différent) ou fusionner.
