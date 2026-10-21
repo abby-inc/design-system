@@ -28,6 +28,20 @@ Fichiers partagés (`src/styles/tokens.css`, `nav.ts`, `AGENTS.md`) : ajouts cib
 
 Templates et Métier : plus tard, pas dans cette vague.
 
+## Décisions du 21/10/2026 (page « Journal du DS Abby »)
+
+Tranchées sur de vraies captures, appliquées le jour même (commit 50861d9) :
+1. Choix obligatoire en erreur : texte des options normal, cercles et message en rouge (inchangé).
+2. Liens texte : toujours soulignés (inchangé).
+3. Sheet et Modal Stack sur tablette (640 px et plus) : 480 px, centrées.
+4. Grille d'offres : Primary sur la seule offre mise en avant, Outline ailleurs (règle de Plan Card et d'Offer).
+5. Auth web : bouton Retour au-dessus du titre quand l'écran a un précédent (inchangé).
+6. Auth web : formulaire en haut, plus centré verticalement.
+7. Auth app : panneau d'illustration selon l'écran, prop `illustrationSize` (content pour un formulaire, half pour un accueil).
+8. Step app : grand titre qui se replie (inchangé).
+9. Retour posé sur le panneau d'illustration : toujours clair, même en sombre.
+Rappel de Romain : dans un Dialog ou une Sheet, « Annuler » est un Button Secondary neutre, à gauche dans le Dialog et en bas dans la Sheet (ordre du web dans le code, inversé seul sur mobile).
+
 ## Vague « onboarding » (Romain, 20/10/2026)
 
 Source : `docs/sujets/revamp/onboarding/audit-ds.md` (points 1 à 10, décidés le 20/10). Points 11 (Comparison Table) et 12 (Carousel) reportés. Même règle que la vague du 16/10 : un worktree par lot, relecture `design-reviewer` dans le lot, la coordination fusionne et seule édite ce fichier. Ne pas toucher au proto `src/app/(protos)/revamp/onboarding/` : la session « Onboarding avec design system » remplace elle-même ses contournements après chaque fusion.
