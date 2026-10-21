@@ -15,10 +15,10 @@ const SUJETS: { name: IllustrationName; file: string; color: "cyan" | "rose" | "
   { name: "mascotte/content", file: "mascotte/content-creme", color: "creme", label: "content crème" },
 ];
 
-/** Panneau sombre : les deux candidats. Le rôle illustration reste clair en sombre tant que ce n'est pas tranché. */
+/** Panneau sombre : l'ancien (clair fixe) et les deux candidats ; beige-900 est la valeur retenue dans tokens.css. */
 export const PANNEAUX = {
-  actuel: "",
-  canvas: "[--color-illustration:var(--beige-900)] [--color-illustration-foreground:var(--grey-100)]",
+  ancien: "[--color-illustration:var(--beige-100)] [--color-illustration-foreground:var(--marine-800)]",
+  canvas: "",
   card: "[--color-illustration:var(--night-700)] [--color-illustration-foreground:var(--grey-100)]",
 } as const;
 
@@ -79,7 +79,10 @@ export function Comparaison() {
         </Cadre>
         <Cadre id="sombre" dark>
           <Rangee fond="Sombre · fond de page" />
-          <Rangee fond="Sombre · panneau actuel (reste clair)" className="bg-illustration text-illustration-foreground" />
+          <Rangee
+            fond="Sombre · ancien panneau (restait clair)"
+            className={cn("bg-illustration text-illustration-foreground", PANNEAUX.ancien)}
+          />
           <Rangee
             fond="Sombre · panneau beige-900 (comme canvas)"
             className={cn("bg-illustration text-illustration-foreground", PANNEAUX.canvas)}
