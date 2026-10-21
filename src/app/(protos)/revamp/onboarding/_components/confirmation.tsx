@@ -2,16 +2,10 @@
 
 import type { ReactNode } from "react";
 import { DecorativeIcon } from "@/components/ui/decorative-icon";
-import {
-  ResponsiveDialog,
-  ResponsiveDialogContent,
-  ResponsiveDialogDescription,
-  ResponsiveDialogFooter,
-  ResponsiveDialogTitle,
-} from "@/components/ui/responsive-dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
 
-// Confirmation bloquante (specs 4.2 « déjà sur Abby », 4.4 « Vous compléterez plus tard ») : Responsive Dialog du
-// DS, Dialog sur ordinateur et Sheet par le bas sur mobile (Figma). Icône sur pastille en tête (Figma).
+// Confirmation bloquante (specs 4.2 « déjà sur Abby », 4.4 « Vous compléterez plus tard ») : Dialog du DS, qui se
+// rend en feuille du bas sous 640 px (Figma). Icône sur pastille en tête (Figma).
 
 type ConfirmationProps = {
   open: boolean;
@@ -26,13 +20,13 @@ type ConfirmationProps = {
 
 export function Confirmation({ open, onOpenChange, titre, description, icone, actions }: ConfirmationProps) {
   return (
-    <ResponsiveDialog open={open} onOpenChange={onOpenChange}>
-      <ResponsiveDialogContent>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
         {icone && <DecorativeIcon icon={icone} />}
-        <ResponsiveDialogTitle>{titre}</ResponsiveDialogTitle>
-        <ResponsiveDialogDescription>{description}</ResponsiveDialogDescription>
-        <ResponsiveDialogFooter>{actions}</ResponsiveDialogFooter>
-      </ResponsiveDialogContent>
-    </ResponsiveDialog>
+        <DialogTitle>{titre}</DialogTitle>
+        <DialogDescription>{description}</DialogDescription>
+        <DialogFooter>{actions}</DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
