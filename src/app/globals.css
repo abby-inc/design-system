@@ -9,3 +9,14 @@ body {
   color: var(--color-foreground);
   font-family: var(--font-sans);
 }
+
+/*
+ * Dropdown Menu en feuille d'actions (mobile) : Radix place le menu par une enveloppe en position fixe, décalée
+ * par transform sous le déclencheur. La feuille, elle, couvre l'écran (son voile compris) : on neutralise
+ * l'enveloppe. Dans un conteneur transformé (cadre de téléphone de la doc), elle couvre ce conteneur.
+ */
+[data-radix-popper-content-wrapper]:has(> [data-presentation="sheet"]) {
+  inset: 0 !important;
+  transform: none !important;
+  min-width: 0 !important;
+}

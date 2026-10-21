@@ -4,7 +4,7 @@ import type { ComponentProps, ReactNode } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { ActionBar } from "@/components/ui/action-bar";
-import { focusContentOnOpen, overlaySheetClass } from "@/components/ui/dialog";
+import { focusContentOnOpen, overlaySheetClass } from "@/components/ui/overlay";
 import { IconButton } from "@/components/ui/icon-button";
 import { NavigationHeader } from "@/components/ui/navigation-header";
 import { cn, frTypo } from "@/lib/utils";

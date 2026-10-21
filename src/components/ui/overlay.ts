@@ -1,0 +1,59 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+import { cn } from "@/lib/utils";
+
+/**
+ * Voile commun à Dialog, Sheet, Modal Stack et Dropdown Menu (forme mobile) : color/overlay sous la surcouche,
+ * la page derrière ne réagit plus. Entre en fondu (duration-slow), sort plus vite (duration-fast).
+ */
+export const overlayClass =
+  "overlay-motion fixed inset-0 z-overlay bg-overlay data-[state=open]:animate-overlay-in data-[state=closed]:animate-overlay-out";
+
+/**
+ * Variante du voile pour les feuilles : il part à la même vitesse que la feuille (duration-normal),
+ * pour qu'elle ne glisse pas sur une page déjà dévoilée.
+ */
+export const overlaySheetClass = cn(
+  overlayClass,
+  "data-[state=closed]:[animation-duration:var(--transition-duration-normal)]",
+);
+
+/**
+ * À l'ouverture, le focus va sur la surcouche elle-même (son titre est lu), pas sur le premier bouton :
+ * Entrée ne peut pas lancer une action (« Supprimer ») par mégarde. Tab mène ensuite au premier élément.
+ * Une surcouche peut passer son propre onOpenAutoFocus (et appeler event.preventDefault()).
+ */
+export function focusContentOnOpen(handler?: (event: Event) => void) {
+  return (event: Event) => {
+    handler?.(event);
+    if (event.defaultPrevented) return;
+    event.preventDefault();
+    (event.target as HTMLElement | null)?.focus({ preventScroll: true });
+  };
+}
+
+/**
+ * Forme d'une surcouche adaptative (Dialog, Dropdown Menu).
+ * auto : suit la fenêtre, feuille du bas sous 640 px (web et app), forme ordinateur au-dessus.
+ * dialog / sheet : forme imposée (la doc s'en sert pour montrer la forme mobile dans un cadre de téléphone).
+ */
+export type Presentation = "auto" | "dialog" | "sheet";
+
+// Point de rupture sm du DS (--breakpoint-sm, 640 px) : règle des surcouches du 21/10.
+const LARGE_QUERY = "(min-width: 40rem)";
+
+function subscribe(onChange: () => void) {
+  const query = window.matchMedia(LARGE_QUERY);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
+/**
+ * true quand la surcouche doit se rendre en feuille du bas. Au rendu serveur, forme ordinateur : la surcouche
+ * est fermée à ce moment-là, la forme se règle avant l'ouverture. L'état ouvert survit au changement de forme.
+ */
+export function useSheetPresentation(presentation: Presentation = "auto") {
+  const large = useSyncExternalStore(subscribe, () => window.matchMedia(LARGE_QUERY).matches, () => true);
+  return presentation === "auto" ? !large : presentation === "sheet";
+}
