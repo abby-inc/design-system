@@ -6,9 +6,11 @@ import { cn } from "@/lib/utils";
 /**
  * Voile commun à Dialog, Sheet, Modal Stack et Dropdown Menu (forme mobile) : color/overlay sous la surcouche,
  * la page derrière ne réagit plus. Entre en fondu (duration-slow), sort plus vite (duration-fast).
+ * Même niveau que la surcouche (z-modal) : c'est l'ordre du DOM qui empile. Une surcouche ouverte par-dessus une
+ * autre (confirmation sur un paiement) pose ainsi son voile au-dessus de la première, pas dessous.
  */
 export const overlayClass =
-  "overlay-motion fixed inset-0 z-overlay bg-overlay data-[state=open]:animate-overlay-in data-[state=closed]:animate-overlay-out";
+  "overlay-motion fixed inset-0 z-modal bg-overlay data-[state=open]:animate-overlay-in data-[state=closed]:animate-overlay-out";
 
 /**
  * Variante du voile pour les feuilles : il part à la même vitesse que la feuille (duration-normal),
