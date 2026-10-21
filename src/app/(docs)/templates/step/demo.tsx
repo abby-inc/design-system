@@ -12,14 +12,14 @@ import { Input } from "@/components/ui/input";
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from "@/components/ui/item";
 import { Picto } from "@/components/ui/picto";
 import {
-  ResponsiveDialog,
-  ResponsiveDialogClose,
-  ResponsiveDialogContent,
-  ResponsiveDialogDescription,
-  ResponsiveDialogFooter,
-  ResponsiveDialogTitle,
-  ResponsiveDialogTrigger,
-} from "@/components/ui/responsive-dialog";
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { StepTemplate } from "@/components/ui/templates/step-template";
 
 const noop = () => {};
@@ -143,7 +143,7 @@ export function StepMobileDemo() {
   );
 }
 
-/** App : « Passer » dans l'en-tête ouvre une Responsive Dialog, forme Sheet, montée dans l'écran du téléphone. */
+/** App : « Passer » dans l'en-tête ouvre une Dialog, forme feuille du bas imposée, montée dans l'écran du téléphone. */
 export function StepAppDemo() {
   return (
     <PhoneFrame bare title="App">
@@ -154,27 +154,27 @@ export function StepAppDemo() {
           subtitle="Votre nom apparaîtra sur vos factures."
           onBack={noop}
           headerActions={
-            <ResponsiveDialog mode="sheet">
-              <ResponsiveDialogTrigger asChild>
+            <Dialog presentation="sheet">
+              <DialogTrigger asChild>
                 <Button variant="ghost" size="sm">
                   Passer
                 </Button>
-              </ResponsiveDialogTrigger>
-              <ResponsiveDialogContent container={screen}>
-                <ResponsiveDialogTitle>Passer cette étape ?</ResponsiveDialogTitle>
-                <ResponsiveDialogDescription>
+              </DialogTrigger>
+              <DialogContent container={screen}>
+                <DialogTitle>Passer cette étape ?</DialogTitle>
+                <DialogDescription>
                   Vous compléterez votre profil plus tard, depuis l&apos;accueil.
-                </ResponsiveDialogDescription>
-                <ResponsiveDialogFooter>
-                  <ResponsiveDialogClose asChild>
+                </DialogDescription>
+                <DialogFooter>
+                  <DialogClose asChild>
                     <Button variant="secondary">Rester</Button>
-                  </ResponsiveDialogClose>
-                  <ResponsiveDialogClose asChild>
+                  </DialogClose>
+                  <DialogClose asChild>
                     <Button>Passer</Button>
-                  </ResponsiveDialogClose>
-                </ResponsiveDialogFooter>
-              </ResponsiveDialogContent>
-            </ResponsiveDialog>
+                  </DialogClose>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
           }
           actions={
             <Button type="submit" form="step-app" size="lg">

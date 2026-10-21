@@ -2,6 +2,7 @@ import { Clock, Trash2 } from "lucide-react";
 import { ComponentDoc } from "@/components/docs/doc-page";
 import { overlayGuide } from "@/components/docs/overlay-guide";
 import { Preview } from "@/components/docs/preview";
+import { DialogPhoneDemo } from "./demo";
 import { Button } from "@/components/ui/button";
 import { DecorativeIcon } from "@/components/ui/decorative-icon";
 import {
@@ -21,28 +22,31 @@ const USAGE = [
   ["Confirmer une action", "Titre + description + pied (Annuler / Confirmer)."],
   ["Action destructive", "Decorative Icon destructive + bouton Primary destructive."],
   ["Petit formulaire", "DialogBody avec un ou deux champs."],
-  ["Contenu riche à garder sur la page (desktop)", "size lg (paiement, détail) ou xl (comparatif, tableau)."],
+  ["Contenu riche à garder sur la page (ordinateur)", "size lg (paiement, détail) ou xl (comparatif, tableau)."],
+  ["Sur mobile", "Rien à faire : sous 640 px, la même Dialog s'affiche en feuille du bas (web et app)."],
   [
     "Ne pas utiliser pour",
-    "Mobile → Sheet, ou Responsive Dialog pour une même décision sur desktop et mobile. Un contenu long sur desktop → Sheet latérale ou page dédiée. Un choix dans une liste → Dropdown Menu. Une info non bloquante → Alert.",
+    "Un sous-parcours sur mobile → Modal Stack. Un contenu long sur ordinateur → Sheet latérale ou page dédiée. Un choix dans une liste → Dropdown Menu. Une info non bloquante → Alert.",
   ],
 ];
 
 
 const A11Y = [
   ["Rôle", "role=\"dialog\" et aria-modal ; le titre est relié par aria-labelledby, la description par aria-describedby. DialogTitle est obligatoire."],
+  ["Deux formes", "Carte et feuille du bas sont le même dialogue : rôle, titre, focus et fermeture ne changent pas avec la forme. Une fenêtre redimensionnée garde la Dialog ouverte."],
+  ["Ordre des boutons", "Écrits une fois, « Annuler » d'abord. Sur mobile, ils sont remis dans l'autre ordre dans le code, pas seulement à l'écran : l'action principale en haut de la pile, « Annuler » en bas, et Tab suit l'ordre visible."],
   ["Focus", "À l'ouverture, sur la fenêtre elle-même : son titre est lu, et Entrée ne lance aucune action par mégarde ; Tab mène au premier élément. Piégé dans le dialogue, rendu au déclencheur à la fermeture."],
   ["Fermeture", "Échap, la croix (« Fermer ») et un clic sur le voile ferment. Le reste de la page est inerte tant que le dialogue est ouvert."],
-  ["Mouvement", "Fondu et léger zoom à l'ouverture (300 ms), sortie plus rapide (150 ms). Avec « Réduire les animations », fondu de 150 ms sans zoom."],
+  ["Mouvement", "Carte : fondu et léger zoom à l'ouverture (300 ms), sortie plus rapide (150 ms). Feuille : montée par le bas. Avec « Réduire les animations », fondu de 150 ms seul."],
 ];
 
 const PROPS = [
-  ["Dialog", "open · onOpenChange · defaultOpen (Radix Dialog)"],
+  ["Dialog", "open · onOpenChange · defaultOpen (Radix Dialog) · presentation : auto (défaut : carte à partir de 640 px, feuille du bas en dessous) · dialog · sheet (impose une forme, par exemple dans un cadre de téléphone)"],
   ["DialogTrigger · DialogClose", "asChild sur un Button"],
-  ["DialogContent", "size : md (défaut, 440 px) · lg (960 px) · xl (1200 px au plus) · showClose (défaut : true) · closeLabel (défaut : « Fermer ») · showOverlay (défaut : true)"],
+  ["DialogContent", "size : md (défaut, 440 px) · lg (960 px) · xl (1200 px au plus) · showClose (défaut : true) · closeLabel (défaut : « Fermer ») · showOverlay (défaut : true) · container (feuille du bas : où la monter, défaut : body). size est sans effet en feuille du bas"],
   ["DialogTitle · DialogDescription", "Textes : heading-md, puis body-sm en muted-foreground. Sans description, passer aria-describedby={undefined} à DialogContent"],
   ["DialogBody", "Emplacement libre"],
-  ["DialogFooter", "Action Bar web : boutons alignés à droite, le principal en dernier"],
+  ["DialogFooter", "Boutons dans l'ordre du web, « Annuler » d'abord. Ordinateur : Action Bar web, alignée à droite. Mobile : Action Bar app, pleine largeur, ordre inversé (le principal en haut)"],
 ];
 
 export default function DialogPage() {
@@ -50,7 +54,7 @@ export default function DialogPage() {
     <ComponentDoc
       group="Organismes"
       title="Dialog"
-      intro="Un dialogue modal sur desktop : une décision courte qui bloque la page."
+      intro="Une décision courte qui bloque la page. Carte centrée sur ordinateur, feuille du bas sur mobile : on l'écrit une fois, elle change de forme seule sous 640 px."
       usage={USAGE}
       variants={{
         description: "Un composant ; les parties présentes choisissent la variante. Ouvrez chaque exemple.",
@@ -140,7 +144,7 @@ export default function DialogPage() {
       }}
       sizes={{
         description:
-          "La taille suit le contenu, pas l'importance. md pour une décision ; lg et xl pour un contenu riche qu'on consulte sans quitter la page. Sous la largeur maximale, la carte garde 16 px de chaque côté (elle reste une carte sur mobile : prévoir une autre forme sous 768 px) ; plus haute que l'écran, elle défile, pied compris.",
+          "La taille suit le contenu, pas l'importance. md pour une décision ; lg et xl pour un contenu riche qu'on consulte sans quitter la page. Sous la largeur maximale, la carte garde 16 px de chaque côté (sous 640 px, elle devient une feuille du bas et la taille ne compte plus) ; plus haute que l'écran, elle défile, pied compris.",
         children: (
           <Preview
             code={`<DialogContent>…</DialogContent>            {/* md : 440 px */}
@@ -178,6 +182,28 @@ export default function DialogPage() {
         ),
       }}
       extras={[
+        {
+          title: "Sur mobile",
+          description:
+            "Sous 640 px (web et app), la même Dialog monte par le bas : la feuille de Sheet, 8 px des bords, croix ronde, zone sûre sous les boutons. Le pied passe en Action Bar app : boutons pleine largeur, l'action principale en haut, « Annuler » en bas. Ici, presentation=\"sheet\" impose la forme dans l'écran du téléphone.",
+          children: (
+            <Preview
+              code={`<Dialog presentation="sheet">  {/* auto par défaut : la forme suit la fenêtre */}
+  <DialogTrigger asChild>…</DialogTrigger>
+  <DialogContent container={screen}>
+    <DialogTitle>Supprimer ce brouillon ?</DialogTitle>
+    <DialogDescription>…</DialogDescription>
+    <DialogFooter>
+      <DialogClose asChild><Button variant="secondary">Annuler</Button></DialogClose>
+      <DialogClose asChild><Button tone="destructive">Supprimer</Button></DialogClose>
+    </DialogFooter>
+  </DialogContent>
+</Dialog>`}
+            >
+              <DialogPhoneDemo />
+            </Preview>
+          ),
+        },
         overlayGuide,
       ]}
       states={{

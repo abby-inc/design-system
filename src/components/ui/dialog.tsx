@@ -1,44 +1,51 @@
 "use client";
 
-import type { ComponentProps } from "react";
+import {
+  Children,
+  Fragment,
+  createContext,
+  isValidElement,
+  useContext,
+  type ComponentProps,
+  type ReactNode,
+} from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { ActionBar } from "@/components/ui/action-bar";
 import { IconButton } from "@/components/ui/icon-button";
+import {
+  focusContentOnOpen,
+  overlayClass,
+  useSheetPresentation,
+  type Presentation,
+} from "@/components/ui/overlay";
+import { SheetContent, SheetFooter } from "@/components/ui/sheet";
 import { cn, frTypo } from "@/lib/utils";
 
-/**
- * Voile commun à Dialog, Sheet et Modal Stack : color/overlay sous la surcouche, la page derrière ne réagit plus.
- * Entre en fondu (duration-slow), sort plus vite (duration-fast).
- */
-export const overlayClass =
-  "overlay-motion fixed inset-0 z-overlay bg-overlay data-[state=open]:animate-overlay-in data-[state=closed]:animate-overlay-out";
+/** true quand la Dialog se rend en feuille du bas (mobile). */
+const SheetModeContext = createContext(false);
+
+type DialogProps = ComponentProps<typeof DialogPrimitive.Root> & {
+  /**
+   * auto (défaut) : carte centrée à partir de 640 px, feuille du bas en dessous (web et app).
+   * dialog / sheet : forme imposée, quelle que soit la fenêtre (la doc s'en sert dans un cadre de téléphone).
+   */
+  presentation?: Presentation;
+};
 
 /**
- * Variante du voile pour Sheet et Modal Stack : il part à la même vitesse que la feuille (duration-normal),
- * pour qu'elle ne glisse pas sur une page déjà dévoilée.
+ * Décision modale. Carte centrée sur ordinateur, feuille du bas sur mobile : la forme suit la fenêtre, l'API ne
+ * change pas. Contrôlé (open / onOpenChange) ou piloté par DialogTrigger ; l'état ouvert survit au changement de
+ * forme (fenêtre redimensionnée).
  */
-export const overlaySheetClass = cn(
-  overlayClass,
-  "data-[state=closed]:[animation-duration:var(--transition-duration-normal)]",
-);
-
-/**
- * À l'ouverture, le focus va sur la surcouche elle-même (son titre est lu), pas sur le premier bouton :
- * Entrée ne peut pas lancer une action (« Supprimer ») par mégarde. Tab mène ensuite au premier élément.
- * Une surcouche peut passer son propre onOpenAutoFocus (et appeler event.preventDefault()).
- */
-export function focusContentOnOpen(handler?: (event: Event) => void) {
-  return (event: Event) => {
-    handler?.(event);
-    if (event.defaultPrevented) return;
-    event.preventDefault();
-    (event.target as HTMLElement | null)?.focus({ preventScroll: true });
-  };
+export function Dialog({ presentation, ...props }: DialogProps) {
+  const sheet = useSheetPresentation(presentation);
+  return (
+    <SheetModeContext value={sheet}>
+      <DialogPrimitive.Root {...props} />
+    </SheetModeContext>
+  );
 }
-
-/** Dialogue modal desktop. Contrôlé (open / onOpenChange) ou piloté par DialogTrigger. */
-export const Dialog = DialogPrimitive.Root;
 
 /** L'élément qui ouvre le dialogue (asChild sur un Button). Le focus y revient à la fermeture. */
 export const DialogTrigger = DialogPrimitive.Trigger;
@@ -56,8 +63,11 @@ type DialogContentProps = ComponentProps<typeof DialogPrimitive.Content> & {
   /**
    * md (défaut) : 440 px, une décision courte. lg : 960 px, un contenu riche (paiement, détail).
    * xl : 1200 px au plus, presque toute la fenêtre (comparatif, tableau).
+   * Sans effet en feuille du bas (mobile) : la feuille prend la largeur de l'écran.
    */
   size?: "md" | "lg" | "xl";
+  /** Forme feuille du bas : où la monter (défaut : body). La doc s'en sert pour l'ouvrir dans un cadre de téléphone. */
+  container?: HTMLElement | null;
 };
 
 /** Largeur maximale de la carte ; elle garde 16 px de marge de chaque côté sur les petites fenêtres. */
@@ -65,6 +75,7 @@ const DIALOG_SIZES = { md: "max-w-110", lg: "max-w-240", xl: "max-w-300" } as co
 
 /**
  * La carte du dialogue (Figma : 440 px en md, padding 24, écart 16, radius-2xl, shadow-lg), centrée sur le voile.
+ * Sur mobile, la feuille du bas de Sheet (16 px de marge intérieure, zone sûre, croix ronde).
  * Focus piégé dedans ; Échap et la croix ferment ; le focus revient au déclencheur.
  */
 export function DialogContent({
@@ -72,11 +83,29 @@ export function DialogContent({
   closeLabel = "Fermer",
   showOverlay = true,
   size = "md",
+  container,
   onOpenAutoFocus,
   className,
   children,
   ...props
 }: DialogContentProps) {
+  const sheet = useContext(SheetModeContext);
+  if (sheet) {
+    return (
+      <SheetContent
+        side="bottom"
+        container={container}
+        showClose={showClose}
+        closeLabel={closeLabel}
+        showOverlay={showOverlay}
+        onOpenAutoFocus={onOpenAutoFocus}
+        className={className}
+        {...props}
+      >
+        {children}
+      </SheetContent>
+    );
+  }
   return (
     <DialogPrimitive.Portal>
       {showOverlay && <DialogPrimitive.Overlay className={overlayClass} />}
@@ -145,7 +174,27 @@ export function DialogBody({ className, ...props }: ComponentProps<"div">) {
   return <div className={cn("flex flex-col gap-4", className)} {...props} />;
 }
 
-/** Les actions : Action Bar web, alignées à droite, l'action principale en dernier. */
-export function DialogFooter({ className, ...props }: ComponentProps<"div">) {
-  return <ActionBar platform="web" className={className} {...props} />;
+/** Les boutons un par un, fragments dépliés : un pied passé en <>…</> s'inverse aussi. */
+function flatten(children: ReactNode): ReactNode[] {
+  return Children.toArray(children).flatMap((child) =>
+    isValidElement<{ children?: ReactNode }>(child) && child.type === Fragment ? flatten(child.props.children) : [child],
+  );
+}
+
+/**
+ * Les actions, écrites une fois dans l'ordre du web : « Annuler » d'abord, l'action principale en dernier.
+ * Ordinateur : Action Bar web, alignée à droite (« Annuler » à gauche). Mobile : Action Bar app, pleine largeur,
+ * les boutons remis dans l'autre ordre (dans le DOM, pas seulement à l'écran) : l'action principale en haut de la
+ * pile, « Annuler » en bas, et Tab suit l'ordre visible.
+ */
+export function DialogFooter({ className, children, ...props }: ComponentProps<"div">) {
+  return useContext(SheetModeContext) ? (
+    <SheetFooter className={className} {...props}>
+      {flatten(children).reverse()}
+    </SheetFooter>
+  ) : (
+    <ActionBar platform="web" className={className} {...props}>
+      {children}
+    </ActionBar>
+  );
 }

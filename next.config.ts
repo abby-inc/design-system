@@ -5,8 +5,12 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   // Anciennes URLs : les composants sont rangés par niveau (atomes, molécules…) comme le Figma.
+  // Responsive Dialog (retirée le 21/10) : Dialog change seule de forme sous 640 px.
   redirects() {
-    return [{ source: "/composants/:slug", destination: "/atomes/:slug", permanent: true }];
+    return [
+      { source: "/composants/:slug", destination: "/atomes/:slug", permanent: true },
+      { source: "/organismes/responsive-dialog", destination: "/organismes/dialog", permanent: true },
+    ];
   },
   turbopack: {
     rules: {

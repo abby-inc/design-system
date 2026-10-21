@@ -73,7 +73,6 @@ export const NAV: NavGroup[] = [
       { href: "/organismes/dropdown-menu", label: "Dropdown Menu", text: "Menu d'actions ancré sous un bouton, sur desktop." },
       { href: "/organismes/modal-stack", label: "Modal Stack", text: "Modale presque plein écran du mobile, empilable." },
       { href: "/organismes/payment-form", label: "Payment Form", text: "Le panneau de paiement du Paywall : prix, code promo, Google Pay, PayPal ou carte." },
-      { href: "/organismes/responsive-dialog", label: "Responsive Dialog", text: "Décision qui bloque : Dialog sur desktop, Sheet par le bas sur mobile." },
       { href: "/organismes/sheet", label: "Sheet", text: "Panneau par le bas sur mobile, à droite sur desktop." },
     ],
   },
