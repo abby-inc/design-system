@@ -6,11 +6,14 @@ const RULE = [
   ["Sheet", "Panneau à droite", "Feuille du bas"],
   ["Modal Stack", "Non utilisée", "Plein écran empilé"],
   ["Dropdown Menu", "Liste sous le bouton", "Feuille d'actions"],
+  ["Select", "Liste sous le champ", "Feuille du bas, titre = libellé du champ, lignes de 52 px"],
+  ["Combobox, Multi Combobox", "Liste sous le champ, recherche en tête", "Feuille du bas, recherche en tête, liste dessous"],
 ];
 
 // Tableau « Quelle superposition ? » du Figma, partagé par Dialog, Sheet, Dropdown Menu et Modal Stack.
+// « Choisir dans une liste » suit la règle du 21/10 : Select et Combobox passent en feuille du bas.
 const ROWS = [
-  ["Choisir dans une liste", "Dropdown Menu", "Dropdown Menu (7 options ou moins) ou Modal Stack (plus, ou recherche)"],
+  ["Choisir dans une liste", "Select (Combobox avec recherche)", "Select ou Combobox (feuille du bas)"],
   ["Menu d'actions", "Dropdown Menu", "Dropdown Menu (feuille d'actions)"],
   ["Décision qui bloque", "Dialog", "Dialog (feuille du bas)"],
   ["Contenu court lié à la page", "Sheet latérale", "Sheet"],
@@ -22,7 +25,7 @@ export const overlayGuide = {
   title: "Quelle superposition ?",
   description: (
     <>
-      Dialog et Dropdown Menu changent seuls de forme sous 640 px (web et app) : on les écrit une fois, la prop
+      Dialog, Dropdown Menu, Select et Combobox changent seuls de forme sous 640 px (web et app) : on les écrit une fois, la prop
       presentation n&apos;impose une forme que pour un cas précis. Sheet et Modal Stack restent des formes mobiles.
     </>
   ),

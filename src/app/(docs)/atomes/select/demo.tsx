@@ -1,7 +1,9 @@
 "use client";
 
 import { Building2 } from "lucide-react";
+import { PhoneFrame } from "@/components/docs/phone-frame";
 import { Combobox, MultiCombobox, type ComboboxOption } from "@/components/ui/combobox";
+import { Field } from "@/components/ui/field";
 import { Hint } from "@/components/ui/hint";
 import { Select, SelectItem } from "@/components/ui/select";
 
@@ -79,5 +81,38 @@ export function MultiComboboxDemo() {
       placeholder="Choisir des activités"
       aria-label="Activités"
     />
+  );
+}
+
+/** Mobile : les mêmes champs, forme feuille du bas imposée (presentation), ouverts dans un écran de téléphone. */
+export function SelectPhoneDemo() {
+  return (
+    <PhoneFrame title="Votre entreprise" subtitle="Étape 2 sur 4">
+      {(screen) => (
+        <>
+          <Field label="Statut juridique">
+            <Select presentation="sheet" container={screen} defaultValue="Micro-entreprise" placeholder="Choisir un statut">
+              {STATUTS.map((statut) => (
+                <SelectItem key={statut} value={statut}>
+                  {statut}
+                </SelectItem>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Pays">
+            <Combobox presentation="sheet" container={screen} options={PAYS} placeholder="Choisir un pays" />
+          </Field>
+          <Field label="Activités">
+            <MultiCombobox
+              presentation="sheet"
+              container={screen}
+              options={ACTIVITES}
+              defaultValue={["conseil"]}
+              placeholder="Choisir des activités"
+            />
+          </Field>
+        </>
+      )}
+    </PhoneFrame>
   );
 }

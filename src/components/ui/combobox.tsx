@@ -1,11 +1,13 @@
 "use client";
 
-import { useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import * as Popover from "@radix-ui/react-popover";
 import { Check, ChevronsUpDown, Search, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { focusRing, focusWithinTrigger, focusWithinTriggerDestructive } from "@/components/ui/focus";
 import { fieldTriggerClass, menuItemVariants, menuPanel } from "@/components/ui/menu";
-import { cn } from "@/lib/utils";
+import { fieldLabelText, overlaySheetClass, useSheetPresentation, type Presentation } from "@/components/ui/overlay";
+import { cn, frTypo } from "@/lib/utils";
 
 export type ComboboxOption = { value: string; label: string; disabled?: boolean };
 
@@ -18,6 +20,7 @@ function normalize(text: string) {
  * Liste filtrable du panneau : champ « Rechercher » en tête (Dropdown Menu Search = True),
  * puis les options. Modèle combobox de l'ARIA : le focus reste dans la recherche,
  * les flèches déplacent l'option active, Entrée la choisit.
+ * Dans la feuille du bas (sheet) : recherche en 16 px (iOS ne zoome pas), lignes de 52 px, la liste remplit la feuille.
  */
 function OptionList({
   options,
@@ -27,8 +30,10 @@ function OptionList({
   emptyText,
   multiple,
   label,
+  sheet = false,
 }: {
   label?: string;
+  sheet?: boolean;
   options: ComboboxOption[];
   isSelected: (value: string) => boolean;
   onPick: (value: string) => void;
@@ -77,9 +82,14 @@ function OptionList({
   }
 
   return (
-    <div className="flex flex-col gap-1">
-      <div className="flex items-center gap-2 px-2 py-1.5 text-muted-foreground">
-        <Search aria-hidden className="icon-sm shrink-0" />
+    <div className={cn("flex flex-col gap-1", sheet && "min-h-0 flex-1")}>
+      <div
+        className={cn(
+          "flex items-center text-muted-foreground",
+          sheet ? "mx-2 gap-3 border-b border-border px-4 py-3" : "gap-2 px-2 py-1.5",
+        )}
+      >
+        <Search aria-hidden className={cn("shrink-0", sheet ? "icon-lg" : "icon-sm")} />
         <input
           autoFocus
           role="combobox"
@@ -95,11 +105,21 @@ function OptionList({
           onKeyDown={onKeyDown}
           placeholder={searchPlaceholder}
           aria-label={searchPlaceholder}
-          className="min-w-0 flex-1 bg-transparent text-body-xs text-foreground outline-none placeholder:text-muted-foreground"
+          className={cn(
+            "min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-muted-foreground",
+            sheet ? "text-body-md" : "text-body-xs",
+          )}
         />
       </div>
       {/* Hors de la liste : annoncé par les lecteurs d'écran quand la recherche ne trouve rien. */}
-      <p role="status" className={cn("px-2 py-2 text-body-sm text-muted-foreground", filtered.length > 0 && "sr-only")}>
+      <p
+        role="status"
+        className={cn(
+          "text-body-sm text-muted-foreground",
+          sheet ? "px-6 py-4" : "px-2 py-2",
+          filtered.length > 0 && "sr-only",
+        )}
+      >
         {filtered.length === 0 ? emptyText : ""}
       </p>
       <ul
@@ -108,7 +128,10 @@ function OptionList({
         role="listbox"
         aria-label={label}
         aria-multiselectable={multiple || undefined}
-        className={cn("max-h-64 overflow-y-auto", filtered.length === 0 && "hidden")}
+        className={cn(
+          sheet ? "min-h-0 flex-1 overflow-y-auto overscroll-contain px-2" : "max-h-64 overflow-y-auto",
+          filtered.length === 0 && "hidden",
+        )}
       >
         {filtered.map((option, index) => {
           const selected = isSelected(option.value);
@@ -127,15 +150,116 @@ function OptionList({
                 if (!option.disabled) onPick(option.value);
               }}
               onMouseMove={() => !option.disabled && setActive(index)}
-              className={cn(menuItemVariants({ size: "md" }), "pr-8")}
+              className={cn(
+                menuItemVariants({ size: "md" }),
+                sheet ? "gap-3 rounded-lg py-4 pr-12 pl-4 text-label-lg [&_svg]:icon-lg" : "pr-8",
+              )}
             >
-              <span className="truncate">{option.label}</span>
-              {selected && <Check aria-hidden className="absolute right-2" />}
+              <span className={sheet ? "[overflow-wrap:anywhere]" : "truncate"}>{option.label}</span>
+              {selected && <Check aria-hidden className={cn("absolute", sheet ? "right-4" : "right-2")} />}
             </li>
           );
         })}
       </ul>
     </div>
+  );
+}
+
+/**
+ * Le panneau de la liste. Ordinateur : sous le champ, à sa largeur. Mobile (feuille du bas, web et app) : la
+ * feuille de Sheet (8 px des bords, radius-3xl, 480 px centrée à partir de 640 px), de hauteur fixe pour ne pas
+ * sauter pendant la recherche, avec le titre (le libellé du champ), la recherche puis la liste ; un pied facultatif
+ * (Multi Combobox : « Valider »). La surcouche est un dialog nommé par le titre ; le voile fait partie du panneau :
+ * un appui dessus ferme. Dans les deux formes, le focus revient au champ à la fermeture.
+ */
+function ComboboxPanel({
+  sheet,
+  heading,
+  container,
+  close,
+  triggerRef,
+  keepFocus = false,
+  footer,
+  children,
+}: {
+  sheet: boolean;
+  heading?: ReactNode;
+  container?: HTMLElement | null;
+  close: () => void;
+  triggerRef: RefObject<HTMLButtonElement | null>;
+  /** Multi Combobox : le focus n'est pas déplacé par la surcouche à l'ouverture (la recherche le prend). */
+  keepFocus?: boolean;
+  footer?: ReactNode;
+  children: ReactNode;
+}) {
+  const titleId = useId();
+  // Appui commencé ET fini sur le voile : le doigt qui vient d'ouvrir la feuille ne la referme pas en se levant.
+  const pressOnVeil = useRef(false);
+  const focus = {
+    onOpenAutoFocus: keepFocus ? (event: Event) => event.preventDefault() : undefined,
+    onCloseAutoFocus: (event: Event) => {
+      event.preventDefault();
+      triggerRef.current?.focus();
+    },
+  };
+  if (!sheet) {
+    return (
+      <Popover.Portal>
+        <Popover.Content
+          align="start"
+          sideOffset={4}
+          className={cn(menuPanel, "w-(--radix-popover-trigger-width) min-w-56")}
+          {...focus}
+        >
+          {children}
+        </Popover.Content>
+      </Popover.Portal>
+    );
+  }
+  return (
+    <Popover.Portal container={container}>
+      <Popover.Content
+        data-presentation="sheet"
+        aria-modal
+        {...(heading ? { "aria-labelledby": titleId } : {})}
+        {...focus}
+        onPointerDown={(event) => {
+          pressOnVeil.current = event.target === event.currentTarget;
+        }}
+        onClick={(event) => {
+          if (pressOnVeil.current && event.target === event.currentTarget) close();
+        }}
+        // Le contenu est le voile (plein écran) ; la feuille est dedans.
+        className={cn(overlaySheetClass, "group outline-none")}
+      >
+        <div
+          className={cn(
+            "absolute inset-x-2 top-[calc(--spacing(12)_+_env(safe-area-inset-top))] bottom-2 flex flex-col overflow-hidden rounded-3xl bg-popover pt-2 text-popover-foreground [--color-background:var(--color-popover)] shadow-lg",
+            // En sombre, l'ombre ne se voit plus sur le voile : un filet border garde le bord de la feuille (comme Sheet).
+            "dark:ring-1 dark:ring-border",
+            // Tablette (640 px et plus, forme imposée) : 480 px, centrée, comme Sheet.
+            "sm:mx-auto sm:max-w-120",
+            "group-data-[state=open]:animate-sheet-bottom-in group-data-[state=closed]:animate-sheet-bottom-out",
+            !footer && "pb-[max(--spacing(2),env(safe-area-inset-bottom))]",
+          )}
+        >
+          {heading && (
+            <p
+              id={titleId}
+              className="px-6 pt-3 pb-1 text-center text-label-md text-muted-foreground [overflow-wrap:anywhere]"
+            >
+              {frTypo(heading)}
+            </p>
+          )}
+          {children}
+          {footer && (
+            <div className="border-t border-border px-4 pt-3 pb-[max(--spacing(4),env(safe-area-inset-bottom))]">
+              {footer}
+            </div>
+          )}
+        </div>
+      </Popover.Content>
+    </Popover.Portal>
   );
 }
 
@@ -150,7 +274,32 @@ type CommonProps = {
   className?: string;
   "aria-label"?: string;
   "aria-describedby"?: string;
+  /**
+   * auto (défaut) : liste sous le champ à partir de 640 px, feuille du bas en dessous (web et app).
+   * dialog / sheet : forme imposée (la doc s'en sert dans un cadre de téléphone). dialog = la liste sous le champ.
+   */
+  presentation?: Presentation;
+  /** Feuille du bas : titre en haut de la feuille. Par défaut, le libellé du champ (Label relié par id), sinon aria-label. */
+  sheetTitle?: ReactNode;
+  /** Feuille du bas : où la monter (défaut : body). La doc s'en sert dans un cadre de téléphone. */
+  container?: HTMLElement | null;
 };
+
+/**
+ * Ouverture commune : forme (liste ou feuille), état ouvert, et titre de la feuille lu à l'ouverture
+ * dans le Label du champ.
+ */
+function useComboboxSheet(presentation?: Presentation) {
+  const sheet = useSheetPresentation(presentation);
+  const [open, setOpenState] = useState(false);
+  const [fieldLabel, setFieldLabel] = useState<string | undefined>();
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const setOpen = (next: boolean) => {
+    if (next) setFieldLabel(fieldLabelText(triggerRef.current));
+    setOpenState(next);
+  };
+  return { sheet, open, setOpen, fieldLabel, triggerRef };
+}
 
 type ComboboxProps = CommonProps & {
   value?: string;
@@ -160,7 +309,10 @@ type ComboboxProps = CommonProps & {
   name?: string;
 };
 
-/** Choix d'une valeur dans une longue liste, avec recherche (au-delà d'environ 10 options). */
+/**
+ * Choix d'une valeur dans une longue liste, avec recherche (au-delà d'environ 10 options).
+ * Sous 640 px, la liste s'ouvre en feuille du bas, recherche en tête. Même API dans les deux formes.
+ */
 export function Combobox({
   options,
   placeholder = "Choisir…",
@@ -176,15 +328,19 @@ export function Combobox({
   className,
   "aria-label": ariaLabel,
   "aria-describedby": ariaDescribedBy,
+  presentation,
+  sheetTitle,
+  container,
 }: ComboboxProps) {
-  const [open, setOpen] = useState(false);
+  const { sheet, open, setOpen, fieldLabel, triggerRef } = useComboboxSheet(presentation);
   const [inner, setInner] = useState(defaultValue ?? "");
   const value = valueProp ?? inner;
   const current = options.find((option) => option.value === value);
-  const triggerRef = useRef<HTMLButtonElement>(null);
+  const heading = sheetTitle ?? fieldLabel ?? ariaLabel;
 
   return (
-    <Popover.Root open={open} onOpenChange={setOpen}>
+    // La feuille est toujours modale : la page derrière ne réagit plus.
+    <Popover.Root open={open} onOpenChange={setOpen} modal={sheet}>
       <Popover.Trigger
         ref={triggerRef}
         id={id}
@@ -200,32 +356,22 @@ export function Combobox({
         <ChevronsUpDown aria-hidden className="icon-sm" />
       </Popover.Trigger>
       {name && <input type="hidden" name={name} value={value} />}
-      <Popover.Portal>
-        <Popover.Content
-          align="start"
-          sideOffset={4}
-          className={cn(menuPanel, "w-(--radix-popover-trigger-width) min-w-56")}
-          // À la fermeture, le focus revient au champ.
-          onCloseAutoFocus={(event) => {
-            event.preventDefault();
-            triggerRef.current?.focus();
+      <ComboboxPanel sheet={sheet} heading={heading} container={container} close={() => setOpen(false)} triggerRef={triggerRef}>
+        <OptionList
+          options={options}
+          isSelected={(v) => v === value}
+          onPick={(v) => {
+            if (valueProp === undefined) setInner(v);
+            onValueChange?.(v);
+            setOpen(false);
           }}
-        >
-          <OptionList
-            options={options}
-            isSelected={(v) => v === value}
-            onPick={(v) => {
-              if (valueProp === undefined) setInner(v);
-              onValueChange?.(v);
-              setOpen(false);
-            }}
-            searchPlaceholder={searchPlaceholder}
-            emptyText={emptyText}
-            multiple={false}
-            label={ariaLabel}
-          />
-        </Popover.Content>
-      </Popover.Portal>
+          searchPlaceholder={searchPlaceholder}
+          emptyText={emptyText}
+          multiple={false}
+          label={ariaLabel ?? fieldLabel}
+          sheet={sheet}
+        />
+      </ComboboxPanel>
     </Popover.Root>
   );
 }
@@ -240,9 +386,14 @@ type MultiComboboxProps = CommonProps & {
   defaultValue?: string[];
   onValueChange?: (value: string[]) => void;
   name?: string;
+  /** Feuille du bas : libellé du bouton qui ferme la feuille une fois les choix faits (défaut : « Valider »). */
+  doneLabel?: string;
 };
 
-/** Plusieurs choix dans une longue liste : les choix retenus s'affichent en tags dans le champ. */
+/**
+ * Plusieurs choix dans une longue liste : les choix retenus s'affichent en tags dans le champ.
+ * Sous 640 px, feuille du bas : recherche, liste qui reste ouverte, puis « Valider » qui ferme.
+ */
 export function MultiCombobox({
   options,
   placeholder = "Choisir…",
@@ -258,11 +409,15 @@ export function MultiCombobox({
   className,
   "aria-label": ariaLabel,
   "aria-describedby": ariaDescribedBy,
+  presentation,
+  sheetTitle,
+  container,
+  doneLabel = "Valider",
 }: MultiComboboxProps) {
-  const [open, setOpen] = useState(false);
+  const { sheet, open, setOpen, fieldLabel, triggerRef } = useComboboxSheet(presentation);
   const [inner, setInner] = useState<string[]>(defaultValue ?? []);
   const value = valueProp ?? inner;
-  const triggerRef = useRef<HTMLButtonElement>(null);
+  const heading = sheetTitle ?? fieldLabel ?? ariaLabel;
 
   function update(next: string[]) {
     if (valueProp === undefined) setInner(next);
@@ -272,7 +427,7 @@ export function MultiCombobox({
   const chosen = value.map((v) => options.find((option) => option.value === v)).filter(Boolean) as ComboboxOption[];
 
   return (
-    <Popover.Root open={open} onOpenChange={setOpen}>
+    <Popover.Root open={open} onOpenChange={setOpen} modal={sheet}>
       <Popover.Anchor asChild>
         <div
           className={cn(
@@ -337,29 +492,32 @@ export function MultiCombobox({
         </div>
       </Popover.Anchor>
       {name && value.map((v) => <input key={v} type="hidden" name={name} value={v} />)}
-      <Popover.Portal>
-        <Popover.Content
-          align="start"
-          sideOffset={4}
-          className={cn(menuPanel, "w-(--radix-popover-trigger-width) min-w-56")}
-          // La liste reste ouverte pour choisir plusieurs options ; elle se ferme au clic dehors ou avec Échap.
-          onOpenAutoFocus={(event) => event.preventDefault()}
-          onCloseAutoFocus={(event) => {
-            event.preventDefault();
-            triggerRef.current?.focus();
-          }}
-        >
-          <OptionList
-            options={options}
-            isSelected={(v) => value.includes(v)}
-            onPick={(v) => update(value.includes(v) ? value.filter((x) => x !== v) : [...value, v])}
-            searchPlaceholder={searchPlaceholder}
-            emptyText={emptyText}
-            multiple
-            label={ariaLabel}
-          />
-        </Popover.Content>
-      </Popover.Portal>
+      {/* La liste reste ouverte pour choisir plusieurs options ; elle se ferme au clic dehors, avec Échap ou,
+          dans la feuille, avec « Valider » (le seul moyen visible, et le seul pour un lecteur d'écran mobile). */}
+      <ComboboxPanel
+        sheet={sheet}
+        heading={heading}
+        container={container}
+        close={() => setOpen(false)}
+        triggerRef={triggerRef}
+        keepFocus
+        footer={
+          <Button variant="primary" size="lg" className="w-full" onClick={() => setOpen(false)}>
+            {doneLabel}
+          </Button>
+        }
+      >
+        <OptionList
+          options={options}
+          isSelected={(v) => value.includes(v)}
+          onPick={(v) => update(value.includes(v) ? value.filter((x) => x !== v) : [...value, v])}
+          searchPlaceholder={searchPlaceholder}
+          emptyText={emptyText}
+          multiple
+          label={ariaLabel ?? fieldLabel}
+          sheet={sheet}
+        />
+      </ComboboxPanel>
     </Popover.Root>
   );
 }
