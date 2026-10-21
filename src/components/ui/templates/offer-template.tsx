@@ -61,7 +61,7 @@ export function OfferTemplate({
           {titleAccent != null && (
             <>
               {" "}
-              <span className="block font-brand italic @3xl:text-brand-lg">{frTypo(titleAccent)}</span>
+              <span className="block font-brand font-black italic @3xl:text-brand-lg">{frTypo(titleAccent)}</span>
             </>
           )}
         </>
