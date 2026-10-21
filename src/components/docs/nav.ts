@@ -17,6 +17,7 @@ export const NAV: NavGroup[] = [
       { href: "/fondations/ombres", label: "Ombres", text: "7 ombres de 2xs à 2xl, et l'anneau de focus." },
       { href: "/fondations/assets", label: "Assets", text: "Logos, drapeaux, moyens de paiement, réseaux, stores." },
       { href: "/fondations/illustrations", label: "Illustrations", text: "11 pictos et la mascotte Abby en 10 expressions." },
+      { href: "/fondations/illustrations-pilote", label: "Illustrations en code (pilote)", text: "Page temporaire : original et version code, clair et sombre." },
       { href: "/fondations/autres-tokens", label: "Autres tokens", text: "Mouvement, z-index, points de rupture, opacité." },
     ],
   },

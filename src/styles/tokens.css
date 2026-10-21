@@ -180,6 +180,16 @@
      Pour un fond beige ordinaire : canvas. */
   --color-illustration: var(--beige-100);
   --color-illustration-foreground: var(--marine-800);
+  /* Ajout (pilote du 21/10, illustrations en code) : couleurs des tracés de Picto et Mascotte, par rôle.
+     line et detail : le trait noir (contour, puis yeux et bouche) ; light : les blancs ; cyan, rose, creme, fluo :
+     l'aplat de chaque coloris (le halo extérieur compris) ; fluo sert aussi d'accent fixe (arrow, message). */
+  --color-illustration-line: var(--black);
+  --color-illustration-detail: var(--black);
+  --color-illustration-light: var(--white);
+  --color-illustration-cyan: var(--cyan-400);
+  --color-illustration-rose: var(--bubblegum-200);
+  --color-illustration-creme: var(--beige-100);
+  --color-illustration-fluo: var(--fluo-500);
   --color-overlay: #1c294366;  /* marine-800 à 40 % */
   /* Ajout (Testimonial) : texte, voile et fond de repli posés sur une photo. Valeurs du Figma (texte blanc,
      dégradé black, fond marine-800), identiques en clair et en sombre : la photo ne change pas avec le thème. */
