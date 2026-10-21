@@ -4,7 +4,6 @@ import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Form } from "@/components/ui/form";
-import { PageHeader } from "@/components/ui/page-header";
 import { Ecran } from "../../_components/ecran";
 import { TelephoneApp } from "../../_components/telephone-app";
 import { useAller } from "../../_lib/aller";
@@ -27,7 +26,7 @@ export default function Telephone() {
   }
 
   return (
-    <Ecran
+    <Ecran titre="Votre numéro de téléphone" sousTitre="Utile uniquement pour la vérification et la signature électronique."
       enTete={
         <Button
           variant="ghost"
@@ -46,10 +45,6 @@ export default function Telephone() {
         </Button>
       }
     >
-      <PageHeader
-        title="Votre numéro de téléphone"
-        subtitle="Utile uniquement pour la vérification et la signature électronique."
-      />
       <Form id="telephone" noValidate onSubmit={envoyer}>
         <Field
           label="Numéro de téléphone"

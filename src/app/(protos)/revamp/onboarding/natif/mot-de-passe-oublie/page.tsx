@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Form } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { PageHeader } from "@/components/ui/page-header";
 import { Ecran } from "../../_components/ecran";
 import { useAller } from "../../_lib/aller";
 import { emailValide } from "../../_lib/mocks";
@@ -24,7 +23,7 @@ export default function MotDePasseOublie() {
   }
 
   return (
-    <Ecran
+    <Ecran titre="Mot de passe oublié ?" sousTitre="Indiquez votre adresse e-mail, nous vous envoyons un lien pour en choisir un nouveau."
       actionsApp={
         <>
           <Button size="lg" type="submit" form="oubli">
@@ -39,10 +38,6 @@ export default function MotDePasseOublie() {
         </>
       }
     >
-      <PageHeader
-        title="Mot de passe oublié ?"
-        subtitle="Indiquez votre adresse e-mail, nous vous envoyons un lien pour en choisir un nouveau."
-      />
       <Form id="oubli" noValidate onSubmit={envoyer}>
         <Field label="Adresse e-mail" required error={erreur ? "Cette adresse e-mail n’est pas valide" : undefined}>
           <Input

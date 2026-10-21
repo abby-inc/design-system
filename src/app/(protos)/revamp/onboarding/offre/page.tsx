@@ -2,16 +2,14 @@
 
 import type { CSSProperties } from "react";
 import { CircleCheck } from "lucide-react";
-import { ActionBar } from "@/components/ui/action-bar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Item, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from "@/components/ui/item";
-import { PageHeader } from "@/components/ui/page-header";
 import { Testimonial } from "@/components/ui/testimonial";
 import { Ecran } from "../_components/ecran";
 import { useAller } from "../_lib/aller";
 import { useParcours } from "../_lib/parcours";
-import { useMobile, usePlateforme } from "../_lib/proto";
+import { usePlateforme } from "../_lib/proto";
 
 const AVANTAGES = [
   { titre: "Facturation complète", texte: "Factures, devis, relances, paiement en ligne" },
@@ -28,7 +26,6 @@ const rang = (i: number) => ({ "--ob-i": i }) as CSSProperties;
 export default function Offre() {
   const { modifier } = useParcours();
   const aller = useAller();
-  const mobile = useMobile();
   const app = usePlateforme() === "app";
 
   function terminer(essaiBusiness: boolean) {
@@ -43,18 +40,6 @@ export default function Offre() {
     </Button>
   );
 
-  const titre = (
-    <PageHeader
-      title={
-        // Plus grand que le titre par défaut de PageHeader (heading-lg) : display-lg sur ordinateur, comme le Figma.
-        <>
-          <span className="block md:text-display-lg">Pendant 14 jours,</span>
-          <span className="block font-brand italic md:text-brand-lg">le meilleur d’Abby, offert.</span>
-        </>
-      }
-    />
-  );
-
   const temoignage = (
     <Testimonial
       style={rang(1)}
@@ -62,7 +47,7 @@ export default function Offre() {
       author="Chloé Wilthien, graphiste"
       image="/photos/testimonial-ordinateur.jpg"
       imagePosition="50% 20%"
-      className="ob-monte aspect-auto min-h-55 w-full md:h-full"
+      className="ob-monte aspect-auto min-h-55 w-full @3xl:h-full"
     />
   );
 
@@ -78,7 +63,7 @@ export default function Offre() {
   );
 
   const apres = (
-    <Card variant="soft" tone="highlight" style={rang(3)} className="ob-monte md:flex-1">
+    <Card variant="soft" tone="highlight" style={rang(3)} className="ob-monte @3xl:flex-1">
       <CardHeader>
         <CardDescription>Et après ?</CardDescription>
         <CardTitle as="h2">
@@ -121,7 +106,9 @@ export default function Offre() {
   if (app) {
     return (
       <Ecran
-        offre
+        gabarit="offre"
+        titre="Pendant 14 jours,"
+        titreAccent="le meilleur d’Abby, offert."
         sansRetour
         actionsApp={
           <>
@@ -134,7 +121,6 @@ export default function Offre() {
           </>
         }
       >
-        {titre}
         {quatorze}
         <Card variant="soft" tone="highlight" style={rang(3)} className="ob-monte">
           <CardHeader>
@@ -167,39 +153,26 @@ export default function Offre() {
     );
   }
 
-  if (mobile) {
-    return (
-      <Ecran offre>
-        {titre}
-        {temoignage}
-        {quatorze}
-        {avantages}
-        {apres}
-        <ActionBar platform="app" className="-mx-4 mt-auto">
-          {activer}
-          {rester}
-        </ActionBar>
-      </Ecran>
-    );
-  }
-
+  // Web et web mobile (Figma 210:62205 et 210:62705) : template Offer, trois colonnes sur ordinateur (témoignage,
+  // « 14 » et « Et après ? » empilés, avantages), les blocs les uns sous les autres sur mobile.
   return (
-    <Ecran offre>
-      <div className="flex items-end justify-between gap-6">
-        <div>{titre}</div>
-        <ActionBar platform="web" className="shrink-0 flex-nowrap">
+    <Ecran
+      gabarit="offre"
+      titre="Pendant 14 jours,"
+      titreAccent="le meilleur d’Abby, offert."
+      actions={
+        <>
           {rester}
           {activer}
-        </ActionBar>
+        </>
+      }
+    >
+      {temoignage}
+      <div className="flex flex-col gap-4">
+        {quatorze}
+        {apres}
       </div>
-      <div className="grid grid-cols-3 gap-4">
-        {temoignage}
-        <div className="flex flex-col gap-4">
-          {quatorze}
-          {apres}
-        </div>
-        {avantages}
-      </div>
+      {avantages}
     </Ecran>
   );
 }

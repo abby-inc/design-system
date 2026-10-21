@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Form } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { PageHeader } from "@/components/ui/page-header";
 import { Separator } from "@/components/ui/separator";
 import { SocialButton } from "@/components/ui/social-button";
 import { Ecran } from "../../_components/ecran";
@@ -27,7 +26,7 @@ export default function Connexion() {
   }
 
   return (
-    <Ecran
+    <Ecran titre="Content de vous revoir" sousTitre="Connectez-vous pour retrouver votre activité."
       actionsApp={
         <>
           <Button size="lg" type="submit" form="connexion">
@@ -45,7 +44,6 @@ export default function Connexion() {
         </>
       }
     >
-      <PageHeader title="Content de vous revoir" subtitle="Connectez-vous pour retrouver votre activité." />
       <Form id="connexion" noValidate onSubmit={envoyer}>
         <Field label="Adresse e-mail" required>
           <Input

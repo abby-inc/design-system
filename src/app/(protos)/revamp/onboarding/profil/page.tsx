@@ -1,13 +1,11 @@
 "use client";
 
-import { ArrowLeft } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Form } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { InputPhone } from "@/components/ui/input-phone";
-import { PageHeader } from "@/components/ui/page-header";
 import { Ecran } from "../_components/ecran";
 import { IllustrationProfil } from "../_illustrations/profil";
 import { useAller } from "../_lib/aller";
@@ -32,25 +30,16 @@ export default function Profil() {
   }
 
   return (
-    <Ecran
+    <Ecran titre="Faisons connaissance" sousTitre="Des informations pour personnaliser votre expérience."
       illustration={<IllustrationProfil />}
+      // Après Google, pas de code envoyé : Précédent revient à l'inscription (M1).
+      retour={parcours.fournisseur ? "inscription" : "verification"}
       actions={
-        <>
-          {/* Après Google, pas de code envoyé : Précédent revient à l'inscription (M1). */}
-          <Button
-            variant="secondary"
-            iconLeft={<ArrowLeft />}
-            onClick={() => aller(parcours.fournisseur ? "inscription" : "verification")}
-          >
-            Précédent
-          </Button>
-          <Button type="submit" form="profil">
-            Continuer
-          </Button>
-        </>
+        <Button type="submit" form="profil">
+          Continuer
+        </Button>
       }
     >
-      <PageHeader title="Faisons connaissance" subtitle="Des informations pour personnaliser votre expérience." />
       <Form id="profil" noValidate onSubmit={envoyer}>
         <Field label="Nom" required error={erreurs.nom}>
           <Input

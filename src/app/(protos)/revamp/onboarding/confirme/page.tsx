@@ -16,7 +16,7 @@ export default function Confirme() {
   const f = formule(parcours.formule ?? "pro");
 
   return (
-    <Ecran>
+    <Ecran gabarit="libre">
       <div className="flex flex-1 flex-col items-center justify-center gap-6 py-16 text-center">
         <span className="ob-pop">
           <Mascotte expression="fier" color="rose" size="lg" />

@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { PageHeader } from "@/components/ui/page-header";
 import { Ecran } from "../../_components/ecran";
 import { useAller } from "../../_lib/aller";
 import { renvoyerCode } from "../../_lib/mocks";
@@ -28,17 +27,13 @@ export default function EmailEnvoye() {
   }, [reste]);
 
   return (
-    <Ecran
+    <Ecran titre="Vérifiez votre boîte mail" sousTitre={`Si un compte existe avec ${parcours.email || "votre adresse"}, un lien pour choisir un nouveau mot de passe vient d’arriver. Il est valable 1 heure.`}
       actionsApp={
         <Button size="lg" variant="secondary" onClick={() => aller("natif/connexion")}>
           Revenir à la connexion
         </Button>
       }
     >
-      <PageHeader
-        title="Vérifiez votre boîte mail"
-        subtitle={`Si un compte existe avec ${parcours.email || "votre adresse"}, un lien pour choisir un nouveau mot de passe vient d’arriver. Il est valable 1 heure.`}
-      />
       {renvoye && (
         <div ref={confirmation} tabIndex={-1} className="outline-none">
           <Alert tone="success" title="Nouveau lien envoyé" description="Regardez aussi dans vos spams, il peut s’y cacher." />

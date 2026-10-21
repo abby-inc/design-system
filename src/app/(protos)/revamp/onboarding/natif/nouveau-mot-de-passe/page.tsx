@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Form } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { PageHeader } from "@/components/ui/page-header";
 import { Ecran } from "../../_components/ecran";
 import { useAller } from "../../_lib/aller";
 
@@ -30,14 +29,13 @@ export default function NouveauMotDePasse() {
   }
 
   return (
-    <Ecran
+    <Ecran titre="Choisissez un nouveau mot de passe" sousTitre="Il remplacera l’ancien sur tous vos appareils."
       actionsApp={
         <Button size="lg" type="submit" form="nouveau">
           Enregistrer
         </Button>
       }
     >
-      <PageHeader title="Choisissez un nouveau mot de passe" subtitle="Il remplacera l’ancien sur tous vos appareils." />
       <Form id="nouveau" noValidate onSubmit={envoyer}>
         <Field
           label="Nouveau mot de passe"

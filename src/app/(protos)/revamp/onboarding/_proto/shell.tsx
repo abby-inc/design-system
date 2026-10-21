@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { lien, RACINE } from "../_lib/ecrans";
 import { cheminPourVue } from "../_lib/natif";
 import { ParcoursProvider, useParcours } from "../_lib/parcours";
-import { NOM_CADRE, NOM_CADRE_APP, useDansCadre, type Vue } from "../_lib/proto";
+import { NOM_CADRE, NOM_CADRE_APP, useDansCadre, usePlateforme, type Vue } from "../_lib/proto";
 import { BarreAccueil, BarreEtat, useTeintesCadre } from "./barres-appareil";
 import { Outils, VUES } from "./outils";
 import { PanneauDemo } from "./panneau-demo";
@@ -33,7 +33,9 @@ function Cadre({ children }: { children: ReactNode }) {
   useEffect(() => {
     window.parent.postMessage({ type: "proto-route", path: pathname }, window.location.origin);
   }, [pathname]);
-  return <main className="flex min-h-dvh flex-col">{children}</main>;
+  // Repère main : porté par les templates sur le web ; dans l'app, par le cadre (les écrans app n'en ont pas).
+  const Racine = usePlateforme() === "app" ? "main" : "div";
+  return <Racine className="flex min-h-dvh flex-col">{children}</Racine>;
 }
 
 function Lecteur({ children }: { children: ReactNode }) {
@@ -125,7 +127,7 @@ function Lecteur({ children }: { children: ReactNode }) {
       {vue === "web" ? (
         // Dock déplié : la page défile dans la hauteur de l'écran moins une bande de 80 px réservée au dock, qui ne
         // recouvre donc jamais le bas d'un écran, même au premier affichage.
-        <main className={cn("flex flex-col overflow-auto", replie ? "min-h-dvh" : "h-[calc(100dvh-5rem)]")}>{children}</main>
+        <div className={cn("flex flex-col overflow-auto", replie ? "min-h-dvh" : "h-[calc(100dvh-5rem)]")}>{children}</div>
       ) : (
         // pb-28 : le dock ne couvre jamais le bas de l'appareil.
         <div className="flex flex-1 justify-center overflow-auto bg-muted px-6 pt-6 pb-28">

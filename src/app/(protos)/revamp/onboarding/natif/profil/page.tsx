@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Form } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { PageHeader } from "@/components/ui/page-header";
 import { Ecran } from "../../_components/ecran";
 import { useAller } from "../../_lib/aller";
 import { useParcours } from "../../_lib/parcours";
@@ -29,14 +28,13 @@ export default function Profil() {
   }
 
   return (
-    <Ecran
+    <Ecran titre="Faisons connaissance" sousTitre="Des informations pour personnaliser votre expérience."
       actionsApp={
         <Button size="lg" type="submit" form="profil-app">
           Continuer
         </Button>
       }
     >
-      <PageHeader title="Faisons connaissance" subtitle="Des informations pour personnaliser votre expérience." />
       <Form id="profil-app" noValidate onSubmit={envoyer}>
         <Field label="Nom" required error={erreurs.nom}>
           <Input

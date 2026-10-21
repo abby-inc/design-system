@@ -1,14 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowLeft, BriefcaseBusiness, ChevronRight, Hash, MapPin, RefreshCw, Search } from "lucide-react";
+import { BriefcaseBusiness, ChevronRight, Hash, MapPin, RefreshCw, Search } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyActions, EmptyContent, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Input } from "@/components/ui/input";
 import { Mascotte } from "@/components/ui/mascotte";
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "@/components/ui/item";
-import { PageHeader } from "@/components/ui/page-header";
 import { Spinner } from "@/components/ui/spinner";
 import { Confirmation } from "../_components/confirmation";
 import { Ecran } from "../_components/ecran";
@@ -16,7 +15,7 @@ import { PlusTard } from "../_components/plus-tard";
 import { useAller } from "../_lib/aller";
 import { rechercherEntreprises, type Entreprise } from "../_lib/mocks";
 import { useParcours } from "../_lib/parcours";
-import { usePlateforme, useTailleBouton } from "../_lib/proto";
+import { useTailleBouton } from "../_lib/proto";
 
 type Etat =
   | { type: "vide" }
@@ -40,7 +39,6 @@ export default function Recherche() {
     // Champ vidé : on oublie les résultats, ils ne reviennent pas à la frappe suivante.
     if (!recherche.trim()) setEtat({ type: "vide" });
   };
-  const app = usePlateforme() === "app";
   const taille = useTailleBouton();
   const [resultat, setEtat] = useState<Etat>({ type: "vide" });
   // Champ vide : rien à montrer, quel que soit le dernier résultat.
@@ -104,28 +102,13 @@ export default function Recherche() {
   );
 
   return (
-    <Ecran
+    <Ecran titre="Recherchez votre entreprise" sousTitre="Nous récupérons automatiquement les informations légales de votre entreprise."
       // App : le retour est en haut de l'écran ; seul « Je ne trouve pas mon entreprise » reste en bas (Figma).
       actionsApp={resultatsTrouves ? pasTrouvee : undefined}
-      actions={
-        app ? undefined : (
-        <>
-          {resultatsTrouves && (
-            <>
-              {pasTrouvee}
-            </>
-          )}
-          <Button variant="secondary" iconLeft={<ArrowLeft />} onClick={() => aller("situation")}>
-            Précédent
-          </Button>
-        </>
-        )
-      }
+      // Web : « Je ne trouve pas mon entreprise » à côté de Précédent (D13), qui vient du template.
+      retour="situation"
+      actions={resultatsTrouves ? pasTrouvee : undefined}
     >
-      <PageHeader
-        title="Recherchez votre entreprise"
-        subtitle="Nous récupérons automatiquement les informations légales de votre entreprise."
-      />
       <div className="flex flex-col gap-3">
         <Input
           id="recherche-champ"

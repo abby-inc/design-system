@@ -5,7 +5,6 @@ import { AuthForm } from "@/components/ui/auth-form";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { PageHeader } from "@/components/ui/page-header";
 import { Ecran } from "../_components/ecran";
 import { useAller } from "../_lib/aller";
 
@@ -30,8 +29,7 @@ export default function NouveauMotDePasse() {
   }
 
   return (
-    <Ecran auth>
-      <PageHeader title="Choisissez un nouveau mot de passe" subtitle="Il remplacera l’ancien sur tous vos appareils." />
+    <Ecran gabarit="auth" titre="Choisissez un nouveau mot de passe" sousTitre="Il remplacera l’ancien sur tous vos appareils.">
       <AuthForm noValidate onSubmit={envoyer} submit={<Button type="submit">Enregistrer</Button>}>
         <Field label="Nouveau mot de passe" required hint="8 caractères minimum" error={erreur ? "8 caractères minimum" : undefined}>
           <Input

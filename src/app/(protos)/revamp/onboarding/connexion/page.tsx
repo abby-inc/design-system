@@ -5,7 +5,6 @@ import { AuthForm } from "@/components/ui/auth-form";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { PageHeader } from "@/components/ui/page-header";
 import { SocialButton } from "@/components/ui/social-button";
 import { Ecran } from "../_components/ecran";
 import { useAller } from "../_lib/aller";
@@ -23,8 +22,7 @@ export default function Connexion() {
   }
 
   return (
-    <Ecran auth>
-      <PageHeader align="center" title="Content de vous revoir" subtitle="Connectez-vous pour retrouver votre activité." />
+    <Ecran gabarit="auth" titre="Content de vous revoir" sousTitre="Connectez-vous pour retrouver votre activité.">
       <AuthForm
         noValidate
         onSubmit={envoyer}

@@ -5,7 +5,6 @@ import { AuthForm } from "@/components/ui/auth-form";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { PageHeader } from "@/components/ui/page-header";
 import { SocialButton } from "@/components/ui/social-button";
 import { Ecran } from "../_components/ecran";
 import { IllustrationDemarrez } from "../_illustrations/demarrez";
@@ -42,8 +41,7 @@ export default function Inscription() {
   }
 
   return (
-    <Ecran illustration={<IllustrationDemarrez />}>
-      <PageHeader align="center" title="Démarrez maintenant" subtitle="Sans carte de crédit · sans engagement" />
+    <Ecran gabarit="auth" titre="Démarrez maintenant" sousTitre="Sans carte de crédit · sans engagement" illustration={<IllustrationDemarrez />}>
       <AuthForm
         noValidate
         onSubmit={envoyer}

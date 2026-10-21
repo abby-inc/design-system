@@ -5,7 +5,6 @@ import { AuthForm } from "@/components/ui/auth-form";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { PageHeader } from "@/components/ui/page-header";
 import { Ecran } from "../_components/ecran";
 import { useAller } from "../_lib/aller";
 import { emailValide } from "../_lib/mocks";
@@ -24,11 +23,7 @@ export default function MotDePasseOublie() {
   }
 
   return (
-    <Ecran auth>
-      <PageHeader
-        title="Mot de passe oublié ?"
-        subtitle="Indiquez votre adresse e-mail, nous vous envoyons un lien pour en choisir un nouveau."
-      />
+    <Ecran gabarit="auth" titre="Mot de passe oublié ?" sousTitre="Indiquez votre adresse e-mail, nous vous envoyons un lien pour en choisir un nouveau.">
       <AuthForm
         noValidate
         onSubmit={envoyer}

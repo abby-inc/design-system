@@ -47,7 +47,7 @@ export default function Arrivee() {
   ];
 
   return (
-    <Ecran>
+    <Ecran gabarit="libre">
       <div className="flex flex-col items-center gap-6">
         <Mascotte expression="content" />
         <PageHeader

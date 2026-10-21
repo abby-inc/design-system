@@ -1,17 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowLeft, ChevronRight, CircleHelp } from "lucide-react";
+import { ChevronRight, CircleHelp } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { PageHeader } from "@/components/ui/page-header";
 import { PlanCard } from "@/components/ui/plan-card";
 import { ProcessStep, ProcessSteps } from "@/components/ui/process-step";
 import { Comparatif } from "../_components/comparatif";
 import { Ecran } from "../_components/ecran";
 import { Paiement } from "../_components/paiement";
-import { useAller } from "../_lib/aller";
 import { ETAPES_CREATION as ETAPES, FORMULES, type FormuleId } from "../_lib/formules";
 import { useParcours } from "../_lib/parcours";
 import { useMobile } from "../_lib/proto";
@@ -22,7 +20,6 @@ import { useMobile } from "../_lib/proto";
 export default function Formules() {
   const { modifier } = useParcours();
   const mobile = useMobile();
-  const aller = useAller();
   const [comparer, setComparer] = useState(false);
   const [aPayer, setAPayer] = useState<FormuleId | null>(null);
 
@@ -42,27 +39,9 @@ export default function Formules() {
   );
 
   return (
-    <Ecran
-      offre
-      actions={
-        <Button variant="secondary" iconLeft={<ArrowLeft />} onClick={() => aller("situation")}>
-          Précédent
-        </Button>
-      }
-    >
-      <div className="flex items-end justify-between gap-6">
-        <PageHeader
-          title={
-            <>
-              <span className="block md:text-display-lg">Votre micro-entreprise</span>
-              <span className="block font-brand italic md:text-brand-lg">est prête à être créée.</span>
-            </>
-          }
-        />
-        {!mobile && <div className="shrink-0">{lienComparer}</div>}
-      </div>
-
-      <Card variant="soft" size="sm" className="ob-monte">
+    <Ecran gabarit="offre" titre="Votre micro-entreprise" titreAccent="est prête à être créée." retour="situation" actions={lienComparer}>
+      {/* Template Offer : trois colonnes sur ordinateur ; les étapes et la FAQ prennent toute la largeur. */}
+      <Card variant="soft" size="sm" className="ob-monte @3xl:col-span-3">
         <ProcessSteps className="p-2 md:flex-row">
           {ETAPES.map((etape, i) => (
             <ProcessStep
@@ -77,48 +56,45 @@ export default function Formules() {
         </ProcessSteps>
       </Card>
 
-      <div className="grid gap-4 md:grid-cols-3">
-        {ordre.map((f, i) => (
-          <PlanCard
-            key={f.id}
-            style={{ "--ob-i": i + 1 } as React.CSSProperties}
-            className="ob-monte"
-            tone={f.enAvant ? "highlight" : "neutral"}
-            nameAs="h2"
-            name={f.nom}
-            price={f.prix}
-            mention={`puis ${f.mensuel}, sans engagement`}
-            badge={f.enAvant ? "Le plus choisi" : undefined}
-            features={[
-              ...(f.renvoi
-                ? [
-                    // « Tout de Start » ouvre le comparatif (specs 6.1).
-                    <Button
-                      key="renvoi"
-                      variant="link"
-                      size="xs"
-                      iconRight={<ChevronRight />}
-                      className="h-auto p-0 text-label-md text-inherit no-underline"
-                      onClick={() => setComparer(true)}
-                    >
-                      {f.renvoi}
-                    </Button>,
-                  ]
-                : []),
-              ...f.inclus,
-            ]}
-            action={
-              <Button variant={f.enAvant ? "primary" : "outline"} onClick={() => choisir(f.id)}>
-                Choisir
-              </Button>
-            }
-          />
-        ))}
-      </div>
-
-      {mobile && lienComparer}
+      {ordre.map((f, i) => (
+        <PlanCard
+          key={f.id}
+          style={{ "--ob-i": i + 1 } as React.CSSProperties}
+          className="ob-monte"
+          tone={f.enAvant ? "highlight" : "neutral"}
+          nameAs="h2"
+          name={f.nom}
+          price={f.prix}
+          mention={`puis ${f.mensuel}, sans engagement`}
+          badge={f.enAvant ? "Le plus choisi" : undefined}
+          features={[
+            ...(f.renvoi
+              ? [
+                  // « Tout de Start » ouvre le comparatif (specs 6.1).
+                  <Button
+                    key="renvoi"
+                    variant="link"
+                    size="xs"
+                    iconRight={<ChevronRight />}
+                    className="h-auto p-0 text-label-md text-inherit no-underline"
+                    onClick={() => setComparer(true)}
+                  >
+                    {f.renvoi}
+                  </Button>,
+                ]
+              : []),
+            ...f.inclus,
+          ]}
+          action={
+            <Button variant={f.enAvant ? "primary" : "outline"} onClick={() => choisir(f.id)}>
+              Choisir
+            </Button>
+          }
+        />
+      ))}
 
       <Alert
+        className="@3xl:col-span-3"
         variant="outline"
         icon={<CircleHelp />}
         layout={mobile ? "stacked" : "inline"}

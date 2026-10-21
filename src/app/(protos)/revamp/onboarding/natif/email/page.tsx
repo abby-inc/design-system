@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Form } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { PageHeader } from "@/components/ui/page-header";
 import { Ecran } from "../../_components/ecran";
 import { useAller } from "../../_lib/aller";
 import { creerCompte, emailValide } from "../../_lib/mocks";
@@ -29,14 +28,13 @@ export default function Email() {
   }
 
   return (
-    <Ecran
+    <Ecran titre="Entrez votre adresse e-mail" sousTitre="Pour commencer à simplifier votre administratif."
       actionsApp={
         <Button size="lg" type="submit" form="email" loading={envoi}>
           Continuer
         </Button>
       }
     >
-      <PageHeader title="Entrez votre adresse e-mail" subtitle="Pour commencer à simplifier votre administratif." />
       <Form id="email" noValidate onSubmit={envoyer}>
         <Field label="Adresse e-mail" required error={erreur}>
           <Input

@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Form } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { PageHeader } from "@/components/ui/page-header";
 import { Ecran } from "../../_components/ecran";
 import { useAller } from "../../_lib/aller";
 import { useParcours } from "../../_lib/parcours";
@@ -23,14 +22,13 @@ export default function MotDePasse() {
   }
 
   return (
-    <Ecran
+    <Ecran titre="Choisissez un mot de passe" sousTitre="Vous pourrez le modifier à tout moment dans vos paramètres."
       actionsApp={
         <Button size="lg" type="submit" form="mot-de-passe">
           Continuer
         </Button>
       }
     >
-      <PageHeader title="Choisissez un mot de passe" subtitle="Vous pourrez le modifier à tout moment dans vos paramètres." />
       <Form id="mot-de-passe" noValidate onSubmit={envoyer}>
         <Field
           label="Mot de passe"

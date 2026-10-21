@@ -6,7 +6,6 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { CarouselDots } from "@/components/ui/carousel-dots";
-import { PageHeader } from "@/components/ui/page-header";
 import { PlanCard } from "@/components/ui/plan-card";
 import { ProcessStep, ProcessSteps } from "@/components/ui/process-step";
 import { Comparatif } from "../../_components/comparatif";
@@ -54,16 +53,7 @@ export default function FormulesApp() {
   }
 
   return (
-    <Ecran>
-      <PageHeader
-        title={
-          <>
-            <span className="block">Votre micro-entreprise</span>
-            <span className="block font-brand italic">est prête à être créée.</span>
-          </>
-        }
-      />
-
+    <Ecran gabarit="offre" titre="Votre micro-entreprise" titreAccent="est prête à être créée.">
       <div className="flex flex-col items-center gap-4">
         <div
           ref={rail}
