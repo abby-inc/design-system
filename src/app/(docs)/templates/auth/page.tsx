@@ -21,7 +21,7 @@ const A11Y = [
     "Lien (backHref) ou bouton (onBack), avant le titre dans l'ordre de Tab. Sur app, Icon Button nommé par backLabel (« Retour » par défaut).",
   ],
   ["Formulaire", "Celui d'Auth Form : Entrée envoie, le focus va sur le premier champ en erreur."],
-  ["Thème", "Le panneau d'illustration reste clair en sombre (rôle illustration) ; le reste suit le thème."],
+  ["Thème", "Le panneau d'illustration suit le thème (rôle illustration : beige en clair, beige foncé en sombre)."],
 ];
 
 const PROPS = [

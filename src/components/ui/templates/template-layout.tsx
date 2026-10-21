@@ -165,8 +165,8 @@ export function WebScreen({
         </main>
         {split && (
           <div className="hidden min-w-0 p-6 @6xl:flex">
-            {/* Fond illustration : identique en clair et en sombre, les illustrations sont dessinées pour lui.
-                L'enfant ne dépasse pas du panneau (image réduite, jamais rognée) ; une illustration composée à taille
+            {/* Fond illustration : beige, qui suit le thème. L'enfant ne dépasse pas du panneau (image réduite, jamais rognée) ;
+                une illustration composée à taille
                 fixe passe par un cadre qui la met à l'échelle et remplit le panneau (size-full). */}
             <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-3xl bg-illustration text-illustration-foreground *:max-h-full *:max-w-full">
               {illustration}

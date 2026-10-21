@@ -173,13 +173,21 @@
   --color-surface-subtle: var(--grey-50);
   --color-canvas: var(--beige-100);
   --color-canvas-border: var(--beige-200);
-  /* Ajout (décision du 20/10, onboarding) : fond qui ne suit pas le thème, pour un panneau d'illustration
-     dont les images restent claires. Identique en clair et en sombre : pas de valeur dans .dark.
-     On n'y pose que des images, et du texte en illustration-foreground porté par le conteneur : ni composant
-     ni autre rôle, qui prendraient leurs valeurs sombres (muted-foreground 2,1:1, border invisible).
-     Pour un fond beige ordinaire : canvas. */
+  /* Ajout (décision du 20/10, onboarding) : fond d'un panneau d'illustration. Suit le thème depuis le pilote du
+     21/10 (beige-900 en sombre, comme canvas) : les dessins se détachent du fond sombre par leur halo de couleur.
+     Les composants posés dessus (bouton retour) gardent leurs rôles ordinaires. */
   --color-illustration: var(--beige-100);
   --color-illustration-foreground: var(--marine-800);
+  /* Ajout (pilote du 21/10, illustrations en code) : couleurs des tracés de Picto et Mascotte, par rôle.
+     line et detail : le trait noir (contour, puis yeux et bouche) ; light : les blancs ; cyan, rose, creme, fluo :
+     l'aplat de chaque coloris (le halo extérieur compris) ; fluo sert aussi d'accent fixe (arrow, message). */
+  --color-illustration-line: var(--black);
+  --color-illustration-detail: var(--black);
+  --color-illustration-light: var(--white);
+  --color-illustration-cyan: var(--cyan-400);
+  --color-illustration-rose: var(--bubblegum-200);
+  --color-illustration-creme: var(--beige-100);
+  --color-illustration-fluo: var(--fluo-500);
   --color-overlay: #1c294366;  /* marine-800 à 40 % */
   /* Ajout (Testimonial) : texte, voile et fond de repli posés sur une photo. Valeurs du Figma (texte blanc,
      dégradé black, fond marine-800), identiques en clair et en sombre : la photo ne change pas avec le thème. */
@@ -634,6 +642,8 @@
   --color-surface-subtle: var(--night-900);
   --color-canvas: var(--beige-900);
   --color-canvas-border: var(--beige-800);
+  --color-illustration: var(--beige-900);
+  --color-illustration-foreground: var(--grey-100); /* 14,6:1 */
   --color-overlay: #00000099; /* black à 60 % */
 
   /* Texte */

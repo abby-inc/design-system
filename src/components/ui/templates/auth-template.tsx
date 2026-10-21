@@ -12,10 +12,6 @@ import {
 } from "@/components/ui/templates/template-layout";
 import { cn } from "@/lib/utils";
 
-// Bouton posé sur le fond illustration : fond et texte fixes (clair dans les deux thèmes), comme le panneau.
-const onIllustration =
-  "[--color-background:var(--color-media-foreground)] [--color-foreground:var(--color-illustration-foreground)] [--color-card-hover:var(--color-media-foreground)]";
-
 type AuthTemplateProps = TemplateBack & {
   /** web : page du navigateur, qui suit la largeur de son conteneur. app : écran de l'app native (393 px). */
   platform?: TemplatePlatform;
@@ -25,7 +21,7 @@ type AuthTemplateProps = TemplateBack & {
   subtitle?: ReactNode;
   /**
    * Panneau d'illustration : à droite à partir de 1024 px sur web, en haut de l'écran sur app. Une image ou une
-   * Mascotte, posée sur le fond illustration (clair dans les deux thèmes). Absent : colonne seule, centrée.
+   * Mascotte, posée sur le fond illustration (beige, qui suit le thème). Absent : colonne seule, centrée.
    */
   illustration?: ReactNode;
   /**
@@ -69,10 +65,9 @@ export function AuthTemplate({
               illustrationSize === "half" && "min-h-[50dvh]",
             )}
           >
-            {/* Outline : le gris de Secondary disparaît sur le fond illustration. Toujours clair, comme son panneau
-                (décision du 21/10) : les couleurs du thème clair sont reposées sur le bouton, même en sombre. */}
+            {/* Outline : le gris de Secondary disparaît sur le fond illustration. */}
             <div className="flex min-h-8 items-center">
-              {hasBack(back) && <BackIconButton {...back} variant="outline" className={onIllustration} />}
+              {hasBack(back) && <BackIconButton {...back} variant="outline" />}
             </div>
             <Logo mascotte={false} className="text-illustration-foreground" />
             <div className={cn("flex justify-center", illustrationSize === "half" && "flex-1 items-center")}>
