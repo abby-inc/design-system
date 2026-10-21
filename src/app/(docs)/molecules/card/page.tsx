@@ -4,6 +4,7 @@ import { Preview } from "@/components/docs/preview";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
+import { Mascotte } from "@/components/ui/mascotte";
 import {
   Card,
   CardAction,
@@ -270,12 +271,7 @@ export default function CardPage() {
             >
               <Card variant="soft" tone="highlight" className="w-full max-w-xs">
                 <CardMedia className="flex justify-center bg-highlight-soft py-6">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/illustrations/mascotte/clin-doeil-rose.svg"
-                    alt=""
-                    className="h-28 w-auto! object-contain!"
-                  />
+                  <Mascotte expression="clin-doeil" color="rose" size={112} />
                 </CardMedia>
                 <CardHeader>
                   <CardTitle>14 jours offerts</CardTitle>
