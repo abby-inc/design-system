@@ -96,7 +96,7 @@ export function AuthTemplate({
   }
 
   return (
-    <WebScreen column="narrow" illustration={illustration} className={className}>
+    <WebScreen column="narrow" centered illustration={illustration} className={className}>
       {hasBack(back) && (
         // Au-dessus du titre, aligné sur le bord de la colonne : la flèche tombe sur le bord gauche du formulaire.
         <BackButton {...back} variant="ghost" className="-ml-2 max-w-full self-start px-2 text-left whitespace-normal" />

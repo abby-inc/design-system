@@ -43,7 +43,7 @@ export default function AuthTemplatePage() {
       usage={USAGE}
       variants={{
         description:
-          "Web : la mise en page suit la largeur du conteneur. Moins de 768 px : logo en haut, colonne pleine largeur, pas d'illustration. À partir de 768 px : colonne centrée dans la page, logo en haut à gauche. À partir de 1024 px, avec illustration : deux moitiés.",
+          "Web : la mise en page suit la largeur du conteneur. Moins de 768 px : logo en haut, colonne pleine largeur, pas d'illustration. À partir de 768 px : colonne centrée dans la page, horizontalement et verticalement, logo en haut à gauche. À partir de 1152 px, avec illustration : deux moitiés.",
         children: (
           <div className="flex flex-col gap-6">
             <AuthDesktopDemo illustration />
