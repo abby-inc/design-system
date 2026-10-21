@@ -3,14 +3,16 @@ import { cn } from "@/lib/utils";
 import { assetSlug, type SocialIconName } from "@/components/ui/asset-names";
 
 /**
- * Logos « Original » entièrement noirs (ou noir et blanc) : invisibles sur fond sombre.
- * En thème sombre, on les passe en blanc, la déclinaison que leurs chartes prévoient.
+ * Logos « Original » entièrement noirs ou gris foncé (ou noir et blanc) : invisibles sur fond sombre.
+ * En thème sombre, on les passe en blanc, la déclinaison que leurs chartes prévoient. Les logos foncés mais
+ * colorés (PayPal, Slack, Tumblr) gardent leur couleur : l'inverser trahirait la marque.
  */
 const BLACK_LOGOS = new Set([
   "apple",
   "dprofile",
   "dzen",
   "github",
+  "google-play",
   "medium",
   "notion",
   "patreon",

@@ -29,6 +29,7 @@ export const NAV: NavGroup[] = [
       { href: "/atomes/icon-button", label: "Icon Button", text: "Bouton carré à icône seule : fermer, options, retour." },
       { href: "/atomes/social-button", label: "Social Button", text: "Connexion par Google, Apple… avec le logo du fournisseur." },
       { href: "/atomes/carousel-dots", label: "Carousel Dots", text: "Où l'on est dans un carrousel court de 3 écrans." },
+      { href: "/atomes/story-progress", label: "Story Progress", text: "Barres d'un carrousel façon stories, qui avance seul." },
       { href: "/atomes/checkbox", label: "Checkbox", text: "Case à cocher, avec ou sans libellé, et état indéterminé." },
       { href: "/atomes/decorative-icon", label: "Decorative Icon", text: "Icône sur pastille de couleur, qui illustre sans se cliquer." },
       { href: "/atomes/hint", label: "Hint", text: "Aide ou erreur sous un champ, avec son icône." },

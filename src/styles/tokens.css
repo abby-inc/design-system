@@ -507,6 +507,22 @@
   }
 }
 
+/* Story Progress : la barre active se remplit de gauche à droite, en linear (la durée est posée par le composant). */
+.story-motion {
+  animation-name: story-fill;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@keyframes story-fill {
+  from {
+    scale: 0 1;
+  }
+  to {
+    scale: 1 1;
+  }
+}
+
 /*
  * « Réduire les animations » du système (décision du 20/10, étend la décision 7 du 19/10 à tout le DS) :
  * ce qui apparaît ou change garde un fondu d'opacité de 150 ms, pour qu'on le voie ; rien ne glisse, ne grandit,
@@ -533,6 +549,10 @@
   }
   .overlay-motion[data-state="closed"] {
     animation: overlay-out var(--transition-duration-fast) var(--ease-out) forwards !important;
+  }
+  /* Story Progress : jamais d'avance automatique, le composant pose déjà la barre pleine. Par sûreté : pas d'animation. */
+  .story-motion {
+    animation: none !important;
   }
   /* Audit du 19/10 : le Spinner ne tourne plus mais pulse doucement, pour dire encore « ça charge ». */
   .spinner-motion {
