@@ -1,67 +1,59 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import type { CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/components/ui/item";
 import { Mascotte } from "@/components/ui/mascotte";
-import { Spinner } from "@/components/ui/spinner";
+import { Picto, type PictoColor, type PictoName } from "@/components/ui/picto";
 import { NatifFin } from "../../_components/natif";
 import { RACINE } from "../../_lib/ecrans";
 import { useParcours } from "../../_lib/parcours";
 
-// App · Tout est prêt (Figma 219:26153) : fin des parcours A, B et C. L'illustration est un emplacement dans la
-// maquette : Billy en attendant. La synchronisation (non définie, M7) dure 3 s (mock), puis « Continuer » mène au
-// récapitulatif du proto : l'écran ne part pas tout seul.
-// Texte : celui de la maquette quand une entreprise est retrouvée (parcours A) ; sinon (B et C, rien de renseigné)
-// une phrase qui ne promet pas une entreprise configurée, à valider avec le PM.
+// App · Tout est prêt (Figma 219:26153), direction B « célébration » (choix de Romain, 21/10) : fin des parcours
+// A, B et C. Billy, fier, fait un pop ; quatre pictos jaillissent du centre vers les coins ; puis le titre et
+// « Continuer » montent. « Réduire les animations » : fondu seul, pictos déjà en place.
+// Texte : celui de la maquette quand une entreprise est retrouvée (parcours A) ; sinon (B et C), sans promettre une
+// entreprise configurée (M15).
+const PICTOS: { name: PictoName; color: PictoColor; x: number; y: number; r: number }[] = [
+  { name: "folder", color: "fluo", x: -120, y: -90, r: -12 },
+  { name: "chart", color: "cyan", x: 120, y: -80, r: 10 },
+  { name: "mail", color: "rose", x: -110, y: 90, r: 8 },
+  { name: "calendar", color: "creme", x: 115, y: 95, r: -8 },
+];
+
 export default function Pret() {
   const router = useRouter();
   const { parcours } = useParcours();
-  const [fini, setFini] = useState(false);
-
-  useEffect(() => {
-    const minuteur = setTimeout(() => setFini(true), 3000);
-    return () => clearTimeout(minuteur);
-  }, []);
 
   const texte = parcours.entreprise
     ? "Votre entreprise est configurée. Créez votre première facture quand vous voulez."
-    : "Votre compte est créé. Vous compléterez votre entreprise depuis l’app et pourrez créer votre première facture quand vous voulez.";
+    : "Votre compte est créé. Créez votre première facture quand vous voulez.";
 
   return (
     <NatifFin
+      delaiTexte={700}
       visuel={
-        <span className="ob-pop">
-          <span className="ob-flotte block">
-            <Mascotte expression="content" size={140} />
+        <div aria-hidden className="relative flex items-center justify-center">
+          {PICTOS.map((p, i) => (
+            <span
+              key={p.name}
+              className="ob-jaillit absolute"
+              style={{ "--ob-x": `${p.x}px`, "--ob-y": `${p.y}px`, "--ob-r": `${p.r}deg`, "--ob-i": i } as CSSProperties}
+            >
+              <Picto name={p.name} color={p.color} size="sm" />
+            </span>
+          ))}
+          <span className="ob-celebre relative">
+            <Mascotte expression="fier" size="lg" />
           </span>
-        </span>
+        </div>
       }
       titre="Tout est prêt"
       texte={texte}
       pied={
-        <div className="flex flex-col">
-          {/* Annonce seule dans la région vivante : le bouton n'y est pas. */}
-          <p role="status" className="sr-only">
-            {fini ? "Synchronisation terminée" : "Synchronisation des données en cours"}
-          </p>
-          {fini ? (
-            <Button size="lg" onClick={() => router.push(`${RACINE}/app`)}>
-              Continuer
-            </Button>
-          ) : (
-            <Item variant="muted" aria-hidden>
-              <ItemMedia>
-                <Spinner label={false} />
-              </ItemMedia>
-              <ItemContent>
-                <ItemTitle>Synchronisation des données</ItemTitle>
-                <ItemDescription>Configuration en cours…</ItemDescription>
-              </ItemContent>
-            </Item>
-          )}
-        </div>
+        <Button size="lg" onClick={() => router.push(`${RACINE}/app`)}>
+          Continuer
+        </Button>
       }
     />
   );

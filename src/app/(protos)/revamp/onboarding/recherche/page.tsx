@@ -142,7 +142,7 @@ export default function Recherche() {
         />
         {!requete && suggestion && (
           <div>
-            <Button variant="secondary" size="xs" onClick={() => setRequete(suggestion)}>
+            <Button variant="secondary" size="sm" onClick={() => setRequete(suggestion)}>
               Essayez « {suggestion} »
             </Button>
           </div>
@@ -157,7 +157,7 @@ export default function Recherche() {
         {etat.type === "chargement" && !resultatsTrouves && (
           // Première recherche : Billy cherche, immobile (pas d'entrée rejouée à chaque frappe), au-dessus du spinner.
           <div aria-hidden className="flex flex-col items-center gap-3 py-6">
-            <Mascotte expression="curieux" size={64} />
+            <Mascotte expression="curieux" size="sm" />
             <Spinner label={false} />
           </div>
         )}
@@ -212,7 +212,7 @@ export default function Recherche() {
         {etat.type === "resultats" && etat.liste.length === 0 && (
           <Empty>
             <EmptyMedia className="ob-pop">
-              <Mascotte expression="surpris" size={72} />
+              <Mascotte expression="surpris" size="sm" />
             </EmptyMedia>
             <EmptyContent>
               <EmptyTitle as="h2">Aucun résultat</EmptyTitle>
@@ -229,7 +229,7 @@ export default function Recherche() {
           <Empty>
             <EmptyMedia>
               <span className="ob-pop">
-                <Mascotte expression="ko" size={72} />
+                <Mascotte expression="ko" size="sm" />
               </span>
             </EmptyMedia>
             <EmptyContent>

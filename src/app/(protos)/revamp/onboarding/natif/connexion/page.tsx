@@ -9,7 +9,6 @@ import { Input } from "@/components/ui/input";
 import { PageHeader } from "@/components/ui/page-header";
 import { Separator } from "@/components/ui/separator";
 import { SocialButton } from "@/components/ui/social-button";
-import { ChampMotDePasse } from "../../_components/champ-mot-de-passe";
 import { Ecran } from "../../_components/ecran";
 import { useAller } from "../../_lib/aller";
 import { RACINE } from "../../_lib/ecrans";
@@ -59,7 +58,8 @@ export default function Connexion() {
         </Field>
         <div className="flex flex-col gap-2">
           <Field label="Mot de passe" required>
-            <ChampMotDePasse
+            <Input
+              revealable
               autoComplete="current-password"
               placeholder="Entrez votre mot de passe"
             />

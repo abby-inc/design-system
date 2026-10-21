@@ -19,7 +19,7 @@ export default function Confirme() {
     <Ecran>
       <div className="flex flex-1 flex-col items-center justify-center gap-6 py-16 text-center">
         <span className="ob-pop">
-          <Mascotte expression="fier" color="rose" size={110} />
+          <Mascotte expression="fier" color="rose" size="lg" />
         </span>
         <PageHeader
           align="center"

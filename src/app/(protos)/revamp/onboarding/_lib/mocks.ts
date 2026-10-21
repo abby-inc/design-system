@@ -37,7 +37,7 @@ export const DEMO = {
 export const MOCKS = [
   { id: "M1", sujet: "Inscription avec Google ou Apple", proto: "Elle saute l’e-mail, le mot de passe et le code (adresse déjà vérifiée), et reprend à « Faisons connaissance ». Le nom n’est pas pré-rempli." },
   { id: "M2", sujet: "Identifiants incorrects à la connexion", proto: "Pas de message défini : la connexion réussit toujours." },
-  { id: "M3", sujet: "Nouveau mot de passe", proto: "Seul « 8 caractères minimum » est vérifié. Confirmation différente et lien expiré ne sont pas gérés." },
+  { id: "M3", sujet: "Nouveau mot de passe", proto: "« 8 caractères minimum » et « Les mots de passe ne correspondent pas » (texte validé par Romain le 21/10) sont vérifiés à l’envoi. Le lien expiré n’est pas géré." },
   { id: "M4", sujet: "Code de vérification", proto: `${DEMO.codeValide} est accepté, ${DEMO.codeExpire} est expiré, tout autre code est faux. On peut réessayer sans limite.` },
   { id: "M5", sujet: "Numéro de téléphone", proto: "Il n’est pas vérifié : le champ est facultatif." },
   { id: "M6", sujet: "Recherche d’entreprise", proto: `${ENTREPRISES.length} entreprises fictives. La recherche part 0,3 s après la frappe, sans limite de résultats.` },
@@ -47,8 +47,9 @@ export const MOCKS = [
   { id: "M11", sujet: "Chargements", proto: "Vérification du code, recherche et paiement montrent un spinner seul, sans texte : aucun libellé n’est défini." },
   { id: "M13", sujet: "Lien de nouveau mot de passe", proto: "« Renvoyer le lien » attend 30 s comme le code, et « Nouveau lien envoyé » s’affiche : délai et texte non définis." },
   { id: "M14", sujet: "Mot de passe oublié, adresse non valide", proto: "Le message de l’inscription est repris : « Cette adresse e-mail n’est pas valide »." },
-  { id: "M15", sujet: "App, « Tout est prêt »", proto: "La synchronisation dure 3 s, puis « Continuer ». Sans entreprise retrouvée (parcours B et C), le texte ne dit pas que l’entreprise est configurée." },
+  { id: "M15", sujet: "App, « Tout est prêt »", proto: "Plus de synchronisation simulée : « Continuer » apparaît après l’animation. Sans entreprise retrouvée (parcours B et C), le texte ne dit pas que l’entreprise est configurée." },
   { id: "M16", sujet: "Recherche indisponible", proto: "« Réessayer » relance la recherche : bouton ajouté, absent des specs." },
+  { id: "M17", sujet: "Quitter le paiement", proto: "Une confirmation s’ouvre : « Quitter le paiement ? », Annuler ou Quitter le paiement. Textes non définis." },
   { id: "M10", sujet: "Liens CGU, FAQ et support", proto: "Ils ne mènent nulle part pour l’instant." },
   { id: "M12", sujet: "Notes des stores", proto: "Les notes (4,9, 4,5, 4,7, 4,7) viennent de la maquette Figma, à confirmer." },
 ] as const;

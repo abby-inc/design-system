@@ -1,16 +1,16 @@
 "use client";
 
-import { useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { CarouselDots } from "@/components/ui/carousel-dots";
-import { IconButton } from "@/components/ui/icon-button";
+import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
+import { Button } from "@/components/ui/button";
+import { Logo } from "@/components/ui/logo";
 import { Picto, type PictoColor, type PictoName } from "@/components/ui/picto";
-import { NatifAccueil } from "../../_components/natif";
+import { useAller } from "../../_lib/aller";
+import "../../_components/mouvement.css";
 
-// App · Découverte (Figma 219:19256) : carrousel de trois écrans au premier lancement. Il avance au balayage, aux
-// flèches (boutons et clavier), jamais tout seul (WCAG 2.2.2) ; les actions d'inscription restent en bas. Textes de
-// la maquette (hors specs web). Illustrations : deux pictos du DS par écran (le grand au centre, le petit qui flotte).
-// Pas de Carousel dans le DS : geste, flèches et annonce composés ici (audit DS, point 22).
+// App · Découverte, direction C « stories » (choix de Romain, 21/10) : trois barres de progression en haut, logo et
+// « Passer », au centre les pictos, un grand titre et le texte, en bas « Se connecter » et « Créer un compte ».
+// Jamais d'avance automatique (WCAG 2.2.2) : balayage, tap sur les bords et flèches du clavier ; la barre se remplit
+// d'un coup. « Créer un compte » et « Passer » mènent à l'Accueil. Textes de la maquette (hors specs web).
 type Illustration = { grand: [PictoName, PictoColor]; petit: [PictoName, PictoColor] };
 
 const ECRANS: { illustration: Illustration; titre: string; texte: string }[] = [
@@ -32,83 +32,91 @@ const ECRANS: { illustration: Illustration; titre: string; texte: string }[] = [
 ];
 
 export default function Decouverte() {
+  const aller = useAller();
   const [actif, setActif] = useState(0);
   const [sens, setSens] = useState<1 | -1>(1);
   const depart = useRef<number | null>(null);
 
-  function aller(pas: 1 | -1) {
+  function avancer(pas: 1 | -1) {
+    const suivant = actif + pas;
+    if (suivant < 0 || suivant >= ECRANS.length) return;
     setSens(pas);
-    setActif((actif + pas + ECRANS.length) % ECRANS.length);
+    setActif(suivant);
   }
 
   function clavier(event: KeyboardEvent) {
-    if (event.key === "ArrowRight") aller(1);
-    else if (event.key === "ArrowLeft") aller(-1);
+    if (event.key === "ArrowRight") avancer(1);
+    else if (event.key === "ArrowLeft") avancer(-1);
+  }
+
+  // Balayage de plus de 40 px, sinon tap : tiers gauche pour revenir, le reste pour avancer (comme des stories).
+  function relacher(event: PointerEvent<HTMLDivElement>) {
+    if (depart.current === null) return;
+    const ecart = event.clientX - depart.current;
+    depart.current = null;
+    if (Math.abs(ecart) >= 40) return avancer(ecart < 0 ? 1 : -1);
+    const zone = event.currentTarget.getBoundingClientRect();
+    avancer(event.clientX - zone.left < zone.width / 3 ? -1 : 1);
   }
 
   const { illustration, titre, texte } = ECRANS[actif];
 
   return (
-    <div
-      role="region"
-      aria-roledescription="carrousel"
-      aria-label="Découvrir Abby"
-      className="flex min-h-full flex-1 flex-col"
-      onPointerDown={(event) => (depart.current = event.clientX)}
-      onPointerUp={(event) => {
-        if (depart.current === null) return;
-        const ecart = event.clientX - depart.current;
-        depart.current = null;
-        if (Math.abs(ecart) >= 40) aller(ecart < 0 ? 1 : -1);
-      }}
-    >
-      <NatifAccueil
-        visuel={
-          // key : pictos et texte glissent ensemble dans le sens du balayage.
-          <div
-            key={actif}
-            aria-hidden
-            className="ob-glisse relative mx-auto mt-2 h-48 w-60"
-            style={{ "--ob-sens": sens } as CSSProperties}
-          >
+    <div className="flex min-h-full flex-1 flex-col">
+      <div aria-hidden className="flex gap-1 px-4 pt-4">
+        {ECRANS.map((e, i) => (
+          <span key={e.titre} className="h-1 flex-1 overflow-hidden rounded-full bg-border">
+            <span className={i <= actif ? "block h-full bg-foreground" : "block h-full"} />
+          </span>
+        ))}
+      </div>
+      <div className="flex items-center justify-between px-4 pt-4">
+        <Logo mascotte={false} size="small" />
+        <Button variant="ghost" size="sm" onClick={() => aller("natif/accueil")}>
+          Passer
+        </Button>
+      </div>
+
+      <div
+        role="region"
+        aria-roledescription="carrousel"
+        aria-label="Découvrir Abby, flèches gauche et droite pour changer d’écran"
+        tabIndex={0}
+        onKeyDown={clavier}
+        onPointerDown={(event) => (depart.current = event.clientX)}
+        onPointerUp={relacher}
+        className="flex flex-1 cursor-pointer flex-col justify-center gap-8 px-6 outline-none select-none focus-visible:ring-3 focus-visible:ring-ring"
+      >
+        {/* key : pictos et texte glissent ensemble dans le sens du changement. */}
+        <div key={actif} className="ob-glisse flex flex-col gap-8" style={{ "--ob-sens": sens } as CSSProperties}>
+          <div aria-hidden className="relative mx-auto h-48 w-60">
             <span className="absolute top-4 left-6 -rotate-6">
-              <Picto name={illustration.grand[0]} color={illustration.grand[1]} size={150} />
+              <Picto name={illustration.grand[0]} color={illustration.grand[1]} size="xl" />
             </span>
             <span className="absolute top-0 right-0 rotate-12">
               <span className="ob-flotte block">
-                <Picto name={illustration.petit[0]} color={illustration.petit[1]} size={84} />
+                <Picto name={illustration.petit[0]} color={illustration.petit[1]} size="md" />
               </span>
             </span>
           </div>
-        }
-        titre={titre}
-        texte={texte}
-        entree={{ cle: actif, sens }}
-        apres={
-          // Flèches du clavier : seulement sur les boutons du carrousel, pas sur Google, Apple ou e-mail.
-          // md (42 px) agrandi de 2 px de chaque côté : cible de 46 px, au-dessus des 44 pt de l'app.
-          <div className="flex items-center gap-4" onKeyDown={clavier}>
-            <IconButton
-              variant="ghost"
-              aria-label="Écran précédent"
-              icon={<ChevronLeft />}
-              onClick={() => aller(-1)}
-              className="relative before:absolute before:-inset-0.5"
-            />
-            <CarouselDots active={actif + 1} count={ECRANS.length} />
-            <IconButton
-              variant="ghost"
-              aria-label="Écran suivant"
-              icon={<ChevronRight />}
-              onClick={() => aller(1)}
-              className="relative before:absolute before:-inset-0.5"
-            />
-            <span className="sr-only" aria-live="polite">
-              Écran {actif + 1} sur {ECRANS.length} : {titre}
-            </span>
+          <div className="flex flex-col gap-3">
+            <h1 className="text-display-lg">{titre}</h1>
+            <p className="text-body-lg text-muted-foreground">{texte}</p>
           </div>
-        }
-      />
+        </div>
+        <span className="sr-only" aria-live="polite">
+          Écran {actif + 1} sur {ECRANS.length}
+        </span>
+      </div>
+
+      <div className="grid grid-cols-2 gap-2 px-4 pt-4 pb-4">
+        <Button variant="secondary" size="lg" onClick={() => aller("natif/connexion")}>
+          Se connecter
+        </Button>
+        <Button size="lg" onClick={() => aller("natif/accueil")}>
+          Créer un compte
+        </Button>
+      </div>
     </div>
   );
 }

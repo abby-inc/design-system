@@ -1,16 +1,16 @@
 "use client";
 
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
 import { ActionBar } from "@/components/ui/action-bar";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { PageHeader } from "@/components/ui/page-header";
 import { SocialButton } from "@/components/ui/social-button";
+import { Logo } from "@/components/ui/logo";
 import { cn } from "@/lib/utils";
 import { useAller } from "../_lib/aller";
 import { useParcours } from "../_lib/parcours";
-import { LogoAbby } from "./logo-abby";
 import "./mouvement.css";
 
 // Gabarits propres à l'app native (Figma « Onboarding · App ») : composants locaux, candidats au groupe Templates.
@@ -24,18 +24,16 @@ type AccueilProps = {
   retour?: boolean;
   titre: string;
   texte: string;
-  /** Sous le texte : points du carrousel. */
+  /** Sous le texte : contenu en plus. */
   apres?: ReactNode;
-  /** Carrousel : change à chaque écran pour rejouer l'entrée du texte, glissé dans le sens du balayage. */
-  entree?: { cle: number; sens: 1 | -1 };
   /**
-   * Hauteur du visuel, zone sûre de la barre d'état (44 px) comprise : 364 px pour la découverte, 412 px pour l'accueil
-   * (Figma 362 et 402, réduits pour les boutons de 52 px).
+   * Hauteur du visuel sous la barre d'état : 320 px pour la découverte, 368 px pour l'accueil (Figma 362 et 402 avec
+   * la barre d'état, réduits pour les boutons de 52 px).
    */
   grand?: boolean;
 };
 
-export function NatifAccueil({ visuel, retour = false, titre, texte, apres, entree, grand = false }: AccueilProps) {
+export function NatifAccueil({ visuel, retour = false, titre, texte, apres, grand = false }: AccueilProps) {
   const aller = useAller();
   const { modifier } = useParcours();
 
@@ -46,7 +44,7 @@ export function NatifAccueil({ visuel, retour = false, titre, texte, apres, entr
 
   return (
     <div className="flex min-h-full flex-1 flex-col">
-      <div className={cn("relative flex shrink-0 flex-col bg-canvas px-6 pt-21", grand ? "h-103" : "h-91")}>
+      <div className={cn("relative flex shrink-0 flex-col bg-canvas px-6 pt-10", grand ? "h-92" : "h-80")}>
         {retour && (
           <IconButton
             variant="outline"
@@ -54,20 +52,14 @@ export function NatifAccueil({ visuel, retour = false, titre, texte, apres, entr
             aria-label="Retour"
             icon={<ArrowLeft />}
             onClick={() => aller("natif/decouverte")}
-            className="absolute top-15 left-4"
+            className="absolute top-4 left-4"
           />
         )}
-        <LogoAbby size="large" className={cn(retour && "mt-8")} />
+        <Logo mascotte={false} size="large" className={cn(retour && "mt-8")} />
         {visuel}
       </div>
       <div className="ob-monte flex flex-col items-center gap-6 px-4 pt-8">
-        {entree ? (
-          <div key={entree.cle} className="ob-glisse w-full" style={{ "--ob-sens": entree.sens } as CSSProperties}>
-            <PageHeader align="center" title={titre} subtitle={texte} />
-          </div>
-        ) : (
-          <PageHeader align="center" title={titre} subtitle={texte} />
-        )}
+        <PageHeader align="center" title={titre} subtitle={texte} />
         {apres}
       </div>
       {/* Pas collée : avec les boutons de 52 px, elle recouvrirait les points du carrousel. */}
@@ -92,13 +84,20 @@ export function NatifAccueil({ visuel, retour = false, titre, texte, apres, entr
   );
 }
 
-type FinProps = { visuel: ReactNode; titre: string; texte: string; pied: ReactNode };
+type FinProps = {
+  visuel: ReactNode;
+  titre: string;
+  texte: string;
+  pied: ReactNode;
+  /** Le titre et le pied montent après l'animation du visuel (en ms). */
+  delaiTexte?: number;
+};
 
-export function NatifFin({ visuel, titre, texte, pied }: FinProps) {
+export function NatifFin({ visuel, titre, texte, pied, delaiTexte = 0 }: FinProps) {
   return (
     <div className="flex min-h-full flex-1 flex-col">
-      <div className="flex flex-1 items-center justify-center bg-highlight">{visuel}</div>
-      <div className="ob-monte flex flex-col gap-6 px-4 pt-8 pb-4">
+      <div className="relative flex flex-1 items-center justify-center overflow-hidden bg-highlight">{visuel}</div>
+      <div className="ob-monte flex flex-col gap-6 px-4 pt-8 pb-4" style={{ animationDelay: `${delaiTexte}ms` }}>
         <PageHeader align="center" title={titre} subtitle={texte} />
         {pied}
       </div>

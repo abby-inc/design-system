@@ -22,10 +22,12 @@ type TelephoneAppProps = {
   invalid?: boolean;
   onPays: (code: string) => void;
   onNumero: (chiffres: string) => void;
+  /** Le champ du numéro perd le focus : c'est là que se vérifie un numéro incomplet. */
+  onBlur?: () => void;
   "aria-describedby"?: string;
 };
 
-export function TelephoneApp({ id, pays, numero, invalid, onPays, onNumero, ...props }: TelephoneAppProps) {
+export function TelephoneApp({ id, pays, numero, invalid, onPays, onNumero, onBlur, ...props }: TelephoneAppProps) {
   const [ouvert, setOuvert] = useState(false);
   const pays_ = PHONE_COUNTRIES.find((p) => p.code === pays) ?? PHONE_COUNTRIES[0];
 
@@ -51,6 +53,7 @@ export function TelephoneApp({ id, pays, numero, invalid, onPays, onNumero, ...p
         wrapperClassName="flex-1"
         value={groupes(numero)}
         onChange={(event) => onNumero(event.target.value.replace(/\D/g, "").slice(0, pays_.max))}
+        onBlur={onBlur}
       />
 
       <ModalStack open={ouvert} onOpenChange={setOuvert}>

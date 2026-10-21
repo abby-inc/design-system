@@ -13,6 +13,7 @@ const CAS: { ecran: Slug; voir: string; faire: string }[] = [
   { ecran: "mot-de-passe-oublie", voir: "Adresse non valide", faire: "Envoyer le lien sans adresse ou avec une adresse incomplète" },
   { ecran: "email-envoye", voir: "Lien renvoyé, attente de 30 s", faire: "Toucher « Renvoyer le lien »" },
   { ecran: "nouveau-mot-de-passe", voir: "Mot de passe trop court", faire: "Enregistrer avec moins de 8 caractères" },
+  { ecran: "nouveau-mot-de-passe", voir: "Mots de passe différents", faire: "Saisir deux mots de passe différents, puis Enregistrer" },
   { ecran: "inscription", voir: "Un compte existe déjà", faire: `Saisir l’adresse ${DEMO.emailExistant}` },
   { ecran: "inscription", voir: "Adresse non valide, mot de passe trop court", faire: "Envoyer le formulaire vide" },
   { ecran: "verification", voir: "Code accepté", faire: `Saisir ${DEMO.codeValide}` },
@@ -24,7 +25,7 @@ const CAS: { ecran: Slug; voir: string; faire: string }[] = [
   { ecran: "recherche", voir: "Aucun résultat", faire: "Chercher un nom absent, par exemple « Zoé »" },
   { ecran: "recherche", voir: "Service indisponible", faire: `Chercher « ${DEMO.recherchePanne} »` },
   { ecran: "formules", voir: "Code promo appliqué (−20 %)", faire: `Au paiement, saisir ${DEMO.codePromo}` },
-  { ecran: "profil", voir: "App : numéro de téléphone non valide", faire: "En vue App, saisir moins de 10 chiffres (France)" },
+  { ecran: "profil", voir: "App : numéro incomplet", faire: "En vue App, saisir moins de 10 chiffres (France), puis quitter le champ ou Continuer" },
 ];
 
 const ecransAvecCas = ECRANS.filter((e) => CAS.some((c) => c.ecran === e.slug));

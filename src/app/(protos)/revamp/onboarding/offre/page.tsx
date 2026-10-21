@@ -61,6 +61,7 @@ export default function Offre() {
       quote="Cet outil m’est d’une grande aide, simple et facile à prendre en main."
       author="Chloé Wilthien, graphiste"
       image="/photos/testimonial-ordinateur.jpg"
+      imagePosition="50% 20%"
       className="ob-monte aspect-auto min-h-55 w-full md:h-full"
     />
   );

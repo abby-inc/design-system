@@ -11,16 +11,18 @@ import { useAller } from "../../_lib/aller";
 import { useParcours } from "../../_lib/parcours";
 
 // App · Numéro de téléphone (Figma 158:4823, erreur 218:36807). Facultatif : « Passer » en haut à droite mène à la
-// suite sans numéro. Règle et message de la maquette (absents des specs) : en France, 10 chiffres sans indicatif.
+// suite sans numéro. Règle validée par Romain (21/10) : en France, 10 chiffres ; « Numéro incomplet » seulement s'il
+// y a des chiffres, quand on quitte le champ ou qu'on valide. Champ vide : pas d'erreur.
 export default function Telephone() {
   const { parcours, modifier } = useParcours();
   const aller = useAller();
   const [erreur, setErreur] = useState(false);
 
+  const incomplet = () => parcours.pays === "FR" && parcours.telephone.length > 0 && parcours.telephone.length !== 10;
+
   function envoyer(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const chiffres = parcours.telephone.length;
-    if (parcours.pays === "FR" && chiffres > 0 && chiffres !== 10) return setErreur(true);
+    if (incomplet()) return setErreur(true);
     aller("situation");
   }
 
@@ -51,7 +53,7 @@ export default function Telephone() {
       <Form id="telephone" noValidate onSubmit={envoyer}>
         <Field
           label="Numéro de téléphone"
-          error={erreur ? "Ce numéro n’est pas valide : 10 chiffres, sans indicatif" : undefined}
+          error={erreur ? "Numéro incomplet" : undefined}
         >
           <TelephoneApp
             pays={parcours.pays}
@@ -61,6 +63,7 @@ export default function Telephone() {
               modifier({ telephone });
               setErreur(false);
             }}
+            onBlur={() => setErreur(incomplet())}
           />
         </Field>
       </Form>

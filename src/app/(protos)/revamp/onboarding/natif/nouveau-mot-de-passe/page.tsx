@@ -4,8 +4,8 @@ import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Form } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
 import { PageHeader } from "@/components/ui/page-header";
-import { ChampMotDePasse } from "../../_components/champ-mot-de-passe";
 import { Ecran } from "../../_components/ecran";
 import { useAller } from "../../_lib/aller";
 
@@ -16,10 +16,16 @@ export default function NouveauMotDePasse() {
   const [motDePasse, setMotDePasse] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [erreur, setErreur] = useState(false);
+  const [differents, setDifferents] = useState(false);
 
+  // Erreurs à la validation : 8 caractères au moins (M3), puis la confirmation identique (retour de Romain, 21/10).
   function envoyer(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (motDePasse.length < 8) return setErreur(true);
+    const court = motDePasse.length < 8;
+    const pasPareil = confirmation !== motDePasse;
+    setErreur(court);
+    setDifferents(pasPareil);
+    if (court || pasPareil) return;
     aller("natif/connexion");
   }
 
@@ -39,7 +45,8 @@ export default function NouveauMotDePasse() {
           hint="8 caractères minimum"
           error={erreur ? "8 caractères minimum" : undefined}
         >
-          <ChampMotDePasse
+          <Input
+            revealable
             autoComplete="new-password"
             placeholder="Entrez votre nouveau mot de passe"
             value={motDePasse}
@@ -49,12 +56,20 @@ export default function NouveauMotDePasse() {
             }}
           />
         </Field>
-        <Field label="Confirmez le nouveau mot de passe" required>
-          <ChampMotDePasse
+        <Field
+          label="Confirmez le nouveau mot de passe"
+          required
+          error={differents ? "Les mots de passe ne correspondent pas" : undefined}
+        >
+          <Input
+            revealable
             autoComplete="new-password"
             placeholder="Saisissez-le à nouveau"
             value={confirmation}
-            onChange={(event) => setConfirmation(event.target.value)}
+            onChange={(event) => {
+              setConfirmation(event.target.value);
+              setDifferents(false);
+            }}
           />
         </Field>
       </Form>

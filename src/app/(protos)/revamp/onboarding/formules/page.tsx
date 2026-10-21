@@ -108,7 +108,7 @@ export default function Formules() {
               ...f.inclus,
             ]}
             action={
-              <Button variant={f.enAvant || mobile ? "primary" : "outline"} onClick={() => choisir(f.id)}>
+              <Button variant={f.enAvant ? "primary" : "outline"} onClick={() => choisir(f.id)}>
                 Choisir
               </Button>
             }

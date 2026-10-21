@@ -71,4 +71,14 @@ Une fois les décisions prises, pour chaque « créer » ou « modifier » :
 Chaque composant : page de doc `ComponentDoc`, deux thèmes vérifiés, ligne dans `TRAVAUX.md` (par la coordination).
 
 Fait :
-- [ ]
+- [x] Points 1 à 9 fusionnés dans main par la coordination (04eb2fa, a90cef2), repris dans le proto le 2026-10-20 :
+  - 1 « e-mail » : rien à faire dans le proto, frTypo s'en charge.
+  - 2 `EmptyTitle as="h1"` : plus aucun écran du proto ne l'utilisait (la page d'attente a été supprimée en J3) ; disponible pour la suite.
+  - 3 `Logo` lisible en sombre : `logo-abby.tsx` supprimé.
+  - 4 `Input revealable` : `champ-mot-de-passe.tsx` supprimé, six champs passés.
+  - 5 rôle `illustration` (et non `canvas-fixed`) : panneau en `bg-illustration text-illustration-foreground`.
+  - 6 fondu de 150 ms global : la durée forcée retirée de `mouvement.css`, le passage en fondu des animations du proto reste.
+  - 7 `DialogContent size="lg"` (paiement) et `size="full"` (comparatif).
+  - 8 `ResponsiveDialog` : `confirmation.tsx` n'est plus qu'une composition du DS (pastille, titre, texte, pied).
+  - 9 échelle Mascotte et Picto : toutes les tailles en px du proto remplacées.
+- [ ] Point 10 · Templates Auth, Step, Offer : lot en cours à la coordination.

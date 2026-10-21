@@ -7,7 +7,6 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { PageHeader } from "@/components/ui/page-header";
 import { SocialButton } from "@/components/ui/social-button";
-import { ChampMotDePasse } from "../_components/champ-mot-de-passe";
 import { Ecran } from "../_components/ecran";
 import { useAller } from "../_lib/aller";
 import { useParcours } from "../_lib/parcours";
@@ -55,7 +54,7 @@ export default function Connexion() {
           />
         </Field>
         <Field label="Mot de passe" required>
-          <ChampMotDePasse autoComplete="current-password" placeholder="Entrez votre mot de passe" />
+          <Input revealable autoComplete="current-password" placeholder="Entrez votre mot de passe" />
         </Field>
       </AuthForm>
     </Ecran>

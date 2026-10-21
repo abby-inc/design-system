@@ -42,6 +42,29 @@
   transform-origin: 50% 100%;
 }
 
+/* Tout est prêt (direction B « célébration », 21/10) : Billy fait un pop 0,85 puis 1,06 puis 1 ; les pictos
+   jaillissent du centre vers leur coin (--ob-x, --ob-y, --ob-r : position finale), 700 ms, décalés de 60 ms. */
+@keyframes ob-celebre {
+  0% { opacity: 0; transform: scale(0.85); }
+  60% { opacity: 1; transform: scale(1.06); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes ob-jaillit {
+  from { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(0.4); }
+  to { opacity: 1; transform: translate(var(--ob-x), var(--ob-y)) rotate(var(--ob-r)) scale(1); }
+}
+
+.ob-celebre {
+  animation: ob-celebre 500ms var(--ease-out) both;
+}
+
+.ob-jaillit {
+  transform: translate(var(--ob-x), var(--ob-y)) rotate(var(--ob-r));
+  animation: ob-jaillit 700ms var(--ease-out) both;
+  animation-delay: calc(200ms + var(--ob-i, 0) * 60ms);
+}
+
 /* Billy flotte doucement (chargement, attente) : 4 px, 3 s, en boucle. Arrêté par « réduire les animations ». */
 @keyframes ob-flotte {
   0%, 100% { transform: translateY(0); }
@@ -52,14 +75,15 @@
   animation: ob-flotte 3s var(--ease-in-out) infinite;
 }
 
-/* Plus précis que la règle globale de tokens.css (durée 0) : on garde un fondu de 150 ms pour voir ce qui change,
-   sans déplacement ; l'attente en boucle s'arrête. */
+/* La règle globale de tokens.css ramène la durée à 150 ms ; ici, les animations du proto passent en fondu, sans
+   déplacement, et l'attente en boucle s'arrête. */
 @media (prefers-reduced-motion: reduce) {
   .ob-monte,
   .ob-glisse,
-  .ob-pop {
+  .ob-pop,
+  .ob-celebre,
+  .ob-jaillit {
     animation-name: ob-fondu;
-    animation-duration: 150ms !important;
   }
   .ob-flotte {
     animation: none !important;

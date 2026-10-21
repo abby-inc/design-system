@@ -55,3 +55,16 @@ export function useMobile() {
     () => false,
   );
 }
+
+const REQUETE_LARGE = "(min-width: 64rem)";
+
+function suivreLarge(rappel: () => void) {
+  const requete = window.matchMedia(REQUETE_LARGE);
+  requete.addEventListener("change", rappel);
+  return () => requete.removeEventListener("change", rappel);
+}
+
+/** Ordinateur : 1024 px et plus (point de rupture lg). En dessous, paiement et comparatif passent en version compacte. */
+export function useLarge() {
+  return useSyncExternalStore(suivreLarge, () => window.matchMedia(REQUETE_LARGE).matches, () => true);
+}

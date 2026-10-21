@@ -4,8 +4,8 @@ import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Form } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
 import { PageHeader } from "@/components/ui/page-header";
-import { ChampMotDePasse } from "../../_components/champ-mot-de-passe";
 import { Ecran } from "../../_components/ecran";
 import { useAller } from "../../_lib/aller";
 import { useParcours } from "../../_lib/parcours";
@@ -38,7 +38,8 @@ export default function MotDePasse() {
           hint="8 caractères minimum"
           error={erreur ? "8 caractères minimum" : undefined}
         >
-          <ChampMotDePasse
+          <Input
+            revealable
             autoComplete="new-password"
             autoFocus
             placeholder="Entrez votre mot de passe"

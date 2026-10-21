@@ -7,7 +7,6 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { PageHeader } from "@/components/ui/page-header";
 import { SocialButton } from "@/components/ui/social-button";
-import { ChampMotDePasse } from "../_components/champ-mot-de-passe";
 import { Ecran } from "../_components/ecran";
 import { IllustrationDemarrez } from "../_illustrations/demarrez";
 import { useAller } from "../_lib/aller";
@@ -91,7 +90,8 @@ export default function Inscription() {
           />
         </Field>
         <Field label="Mot de passe" required hint="8 caractères minimum" error={erreurs.motDePasse}>
-          <ChampMotDePasse
+          <Input
+            revealable
             autoComplete="new-password"
             placeholder="Entrez votre mot de passe"
             value={parcours.motDePasse}

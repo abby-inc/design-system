@@ -1,13 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { BatteryFull, SignalHigh, SlidersHorizontal, Wifi } from "lucide-react";
+import { SlidersHorizontal } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { lien, RACINE } from "../_lib/ecrans";
 import { cheminPourVue } from "../_lib/natif";
 import { ParcoursProvider, useParcours } from "../_lib/parcours";
 import { NOM_CADRE, NOM_CADRE_APP, useDansCadre, type Vue } from "../_lib/proto";
+import { BarreAccueil, BarreEtat, useTeintesCadre } from "./barres-appareil";
 import { Outils, VUES } from "./outils";
 import { PanneauDemo } from "./panneau-demo";
 
@@ -46,6 +47,8 @@ function Lecteur({ children }: { children: ReactNode }) {
   const [pageCadre, setPageCadre] = useState(pathname);
   const [srcCadre, setSrcCadre] = useState(pathname);
   const vueRef = useRef(vue);
+  const cadre = useRef<HTMLIFrameElement>(null);
+  const teintes = useTeintesCadre(cadre, vue === "app");
   vueRef.current = vue;
 
   useEffect(() => {
@@ -126,34 +129,18 @@ function Lecteur({ children }: { children: ReactNode }) {
       ) : (
         // pb-28 : le dock ne couvre jamais le bas de l'appareil.
         <div className="flex flex-1 justify-center overflow-auto bg-muted px-6 pt-6 pb-28">
-          <div className="relative flex h-fit w-97.5 shrink-0 flex-col overflow-hidden rounded-3xl border border-border bg-background shadow-lg">
-            {vue === "app" && (
-              // Barre d'état posée par-dessus l'écran, comme sur un téléphone : elle prend la couleur du haut de chaque
-              // écran. Les écrans de l'app réservent sa hauteur (zone sûre de 44 px, voir Ecran et NatifAccueil).
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-x-0 top-0 z-10 flex h-11 items-center justify-between px-7 text-label-md text-foreground"
-              >
-                <span>9:41</span>
-                <span className="flex items-center gap-1.5 [&_svg]:icon-sm">
-                  <SignalHigh />
-                  <Wifi />
-                  <BatteryFull />
-                </span>
-              </div>
-            )}
+          <div className="flex h-fit w-97.5 shrink-0 flex-col overflow-hidden rounded-3xl border border-border bg-background shadow-lg">
+            {vue === "app" && <BarreEtat teinte={teintes.haut} />}
             <iframe
+              ref={cadre}
               key={`${vue}-${srcCadre}`}
               name={vue === "app" ? NOM_CADRE_APP : NOM_CADRE}
               title={vue === "app" ? "Aperçu de l’app mobile, 390 px" : "Aperçu web mobile, 390 px"}
               src={srcCadre}
-              className={vue === "app" ? "h-203 w-full" : "h-211 w-full"}
+              // App : 768 px d'écran entre la barre d'état (44) et la barre d'accueil (32), 844 en tout comme un iPhone.
+              className={vue === "app" ? "h-192 w-full" : "h-211 w-full"}
             />
-            {vue === "app" && (
-              <div aria-hidden className="flex h-8 items-center justify-center">
-                <span className="h-1.5 w-34 rounded-full bg-foreground" />
-              </div>
-            )}
+            {vue === "app" && <BarreAccueil teinte={teintes.bas} />}
           </div>
         </div>
       )}

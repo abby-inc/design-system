@@ -19,7 +19,7 @@ export default function Paye() {
     <NatifFin
       visuel={
         <span className="ob-pop">
-          <Mascotte expression="fier" size={140} />
+          <Mascotte expression="fier" size="lg" />
         </span>
       }
       titre={`${f.nom}, c’est payé.`}
