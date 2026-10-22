@@ -200,7 +200,8 @@ function Demarrez() {
                   )}
                 />
               )}
-              <span className={cn("size-3 shrink-0 rounded-full", reminder.done ? "bg-foreground" : "bg-border")} />
+              {/* relative : la pastille passe au-dessus du trait (positionné), qui file dessous. */}
+              <span className={cn("relative size-3 shrink-0 rounded-full", reminder.done ? "bg-foreground" : "bg-border")} />
               <span className={cn("text-label-md", !reminder.done && "text-muted-foreground")}>
                 {reminder.label}
               </span>
