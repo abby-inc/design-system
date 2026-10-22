@@ -1,6 +1,6 @@
 import { ComponentDoc } from "@/components/docs/doc-page";
 import { Preview } from "@/components/docs/preview";
-import { PaymentFormDemo, PaymentFormStates } from "./demo";
+import { PaymentFormAppDemo, PaymentFormDemo, PaymentFormStates } from "./demo";
 
 const USAGE = [
   ["Utiliser pour", "Payer une formule déjà choisie, dans le panneau du Paywall : formule et prix, ce qui est inclus, code promo, moyens de paiement."],
@@ -14,6 +14,7 @@ const A11Y = [
   ["Code promo", "Entrée applique le code sans payer. Un code refusé est annoncé tout de suite, avec un message qui dit quoi faire ; le code appliqué est annoncé aussi. Le focus va sur « retirer » après l'application."],
   ["Étapes", "Après « Payer par carte », le focus va sur le numéro de carte ; au retour, sur « Payer par carte ». En erreur, sur le premier champ à corriger."],
   ["Retour", "La flèche s'appelle « Retour » (ou « Revenir au choix du moyen de paiement » depuis la carte)."],
+  ["Cible tactile", "Dans l'app (platform=\"app\"), chaque commande se touche sur 44 × 44 px au moins : boutons de 52 px, et une zone invisible élargie autour de « Appliquer », « retirer » et de la flèche, sans changer leur dessin."],
 ];
 
 const PROPS = [
@@ -26,6 +27,7 @@ const PROPS = [
   ["cardErrors", "Erreurs du prestataire, par champ : { number?, expiry?, cvc? }"],
   ["loading", "Paiement en cours : boutons en chargement, tout le panneau inactif"],
   ["headingLevel", "Niveau du titre : 2 (défaut) ou 3, selon la page"],
+  ["platform", "web (défaut) : boutons de 42 px · app : boutons de 52 px, zones de toucher de 44 px"],
   ["footnote", "Ligne de réassurance en bas"],
 ];
 
@@ -61,6 +63,16 @@ export default function PaymentFormPage() {
         ),
       }}
       extras={[
+        {
+          title: "Dans l'app",
+          description:
+            "Avec platform=\"app\", Google Pay, PayPal, « Payer par carte » et « Payer 89,00 € » passent à 52 px, comme les autres actions principales de l'app. « Appliquer », « retirer » et la flèche gardent leur dessin, mais se touchent sur 44 × 44 px. Les champs de la carte restent à 42 px : Input n'a qu'une taille. Sur le web, rien ne change.",
+          children: (
+            <Preview code={`<PaymentForm platform="app" … />`}>
+              <PaymentFormAppDemo />
+            </Preview>
+          ),
+        },
         {
           title: "Données de carte",
           description:

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { PhoneFrame } from "@/components/docs/phone-frame";
 import { PaymentForm, type PaymentPlan } from "@/components/ui/payment-form";
 
 const FEATURES = ["Dossier juridique complet", "Immatriculation auprès du greffe", "Garantie anti-rejet"];
@@ -8,7 +9,13 @@ const MENTION = "Abby Pro inclus 6 mois puis 22,80 €/mois, sans engagement";
 const FOOTNOTE = "Paiement sécurisé · Vous déclarez votre entreprise juste après";
 
 /** Démo : FACTURE40 est accepté (−40 %), tout autre code est refusé. Les paiements ne partent pas. */
-export function PaymentFormDemo({ defaultStep = "choice" }: { defaultStep?: "choice" | "card" }) {
+export function PaymentFormDemo({
+  defaultStep = "choice",
+  platform,
+}: {
+  defaultStep?: "choice" | "card";
+  platform?: "web" | "app";
+}) {
   const [promo, setPromo] = useState(false);
   const [error, setError] = useState<string>();
   const [status, setStatus] = useState("");
@@ -22,6 +29,7 @@ export function PaymentFormDemo({ defaultStep = "choice" }: { defaultStep?: "cho
       <PaymentForm
         plan={plan}
         defaultStep={defaultStep}
+        platform={platform}
         onBack={() => setStatus("Retour à l'écran précédent")}
         promo={promo ? { code: "FACTURE40", label: "−40 % appliqués" } : undefined}
         promoError={error}
@@ -45,6 +53,15 @@ export function PaymentFormDemo({ defaultStep = "choice" }: { defaultStep?: "cho
         {status}
       </p>
     </div>
+  );
+}
+
+/** App : boutons en lg (52 px), dans un écran de téléphone. */
+export function PaymentFormAppDemo() {
+  return (
+    <PhoneFrame title="Paiement" subtitle="Étape 4 sur 4">
+      {() => <PaymentFormDemo platform="app" />}
+    </PhoneFrame>
   );
 }
 

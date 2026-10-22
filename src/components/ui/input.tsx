@@ -136,7 +136,15 @@ export function Input({
           aria-label="Effacer"
           title="Effacer"
           onClick={clear}
-          className={cn("-m-1 shrink-0 cursor-pointer rounded-full p-1 transition-colors duration-fast hover:[&_svg]:text-foreground", focusRing)}
+          className={cn(
+            "-m-1 shrink-0 cursor-pointer rounded-full p-1 transition-colors duration-fast hover:[&_svg]:text-foreground",
+            // Zone de toucher de 44 × 44 px (26 px dessinés), sans changer le dessin. À gauche, elle s'arrête au bord
+            // de la saisie : un appui sur la fin du texte place le curseur, il n'efface pas. Elle grandit donc vers la
+            // droite, dans la marge du champ ; si un texte, une icône ou l'œil suit, elle s'arrête avant (34 px de large).
+            "relative before:absolute before:top-1/2 before:-left-1 before:h-11 before:-translate-y-1/2",
+            append || iconRight || revealable ? "before:-right-1" : "before:-right-3.5",
+            focusRing,
+          )}
         >
           <X aria-hidden />
         </button>

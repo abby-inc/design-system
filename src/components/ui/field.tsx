@@ -7,7 +7,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
-import { Hint } from "@/components/ui/hint";
+import { FieldMessage, FieldNoticeProvider } from "@/components/ui/field-notice";
 import { HelpButton, Label } from "@/components/ui/label";
 import { RadioGroup } from "@/components/ui/radio";
 import { Slider } from "@/components/ui/slider";
@@ -168,12 +168,11 @@ export function Field({
           {labelNode}
         </div>
         <div className={cn("contents", horizontal && "@sm:flex @sm:min-w-0 @sm:flex-1 @sm:flex-col @sm:gap-2")}>
-          {group ? <div className="flex flex-col gap-2">{elements.map(wire)}</div> : elements[0] && wire(elements[0])}
-          {message && (
-            <Hint id={messageId} invalid={Boolean(error)} className={cn(dim)}>
-              {message}
-            </Hint>
-          )}
+          {/* Un contrôle peut remplacer l'aide le temps d'un message (Input Phone : « Numéro trop long »). */}
+          <FieldNoticeProvider>
+            {group ? <div className="flex flex-col gap-2">{elements.map(wire)}</div> : elements[0] && wire(elements[0])}
+            <FieldMessage id={messageId} message={message} error={Boolean(error)} invalid={invalid} className={cn(dim)} />
+          </FieldNoticeProvider>
         </div>
       </div>
     </div>

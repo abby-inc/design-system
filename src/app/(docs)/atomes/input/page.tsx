@@ -15,7 +15,7 @@ const A11Y = [
   ["Placeholder", "Le texte gris dans le champ vide n'est jamais le libellé : il disparaît dès qu'on tape. Il donne seulement un exemple (« nom@exemple.fr »)."],
   ["Erreur", "Un champ en erreur est annoncé comme tel aux lecteurs d'écran (logiciels qui lisent la page à voix haute), avec le message qui dit quoi corriger."],
   ["Clavier", "On arrive dans le champ avec la touche Tab : un halo gris apparaît autour (rouge en erreur)."],
-  ["Effacer", "Le bouton croix est atteignable au clavier (Tab) et s'appelle « Effacer » pour les lecteurs d'écran ; après l'effacement, le curseur revient dans le champ."],
+  ["Effacer", "Le bouton croix est atteignable au clavier (Tab) et s'appelle « Effacer » pour les lecteurs d'écran ; après l'effacement, le curseur revient dans le champ. Dessinée sur 26 px, la croix se touche sur 44 × 44 px : la zone invisible s'arrête au bord du texte saisi (toucher la fin du texte place le curseur, sans effacer) et s'étend vers la droite."],
   ["Mot de passe", "L'œil est un bouton atteignable au clavier, nommé « Afficher le mot de passe » puis « Masquer le mot de passe » ; le focus reste dessus après l'appui. autoComplete est conservé : le gestionnaire de mots de passe reconnaît toujours le champ."],
   ["Taille", "Une seule taille, 42 px de haut ; au doigt, la ligne entière du champ est la zone à toucher."],
 ];
