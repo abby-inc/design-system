@@ -79,15 +79,19 @@ export default function Accueil() {
         .
       </p>
 
-      <Button
-        variant="link"
-        onClick={() => {
-          modifier({ origineConnexion: "accueil" });
-          aller("natif/connexion");
-        }}
-      >
-        Déjà un compte ? Se connecter
-      </Button>
+      {/* Même forme que « Pas encore de compte ? Créer un compte » de la connexion (référence, retour du 22/10). */}
+      <p className="flex flex-wrap items-center justify-center gap-x-1 text-body-sm text-muted-foreground">
+        Déjà un compte ?
+        <Button
+          variant="link"
+          onClick={() => {
+            modifier({ origineConnexion: "accueil" });
+            aller("natif/connexion");
+          }}
+        >
+          Se connecter
+        </Button>
+      </p>
     </Ecran>
   );
 }

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState, type RefObject } from "react";
-import { BatteryFull, SignalHigh, Wifi } from "lucide-react";
 
 // Barres du téléphone simulé (vue App) : barre d'état en haut, barre d'accueil en bas, HORS de l'écran (l'iframe
 // est entre les deux), comme les zones sûres d'un vrai téléphone. Chacune prend la couleur du bord de l'écran
@@ -156,19 +155,55 @@ function Couches({ teinte }: { teinte: Teinte }) {
   ));
 }
 
+// Pictos de la barre d'état d'iOS (réseau, Wi-Fi, batterie) : absents de lucide, dessinés ici à la manière d'iOS.
+// Chrome du proto, pas un composant du DS.
+function Reseau() {
+  return (
+    <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor">
+      <rect x="0" y="7.5" width="3" height="4.5" rx="1" />
+      <rect x="5" y="5" width="3" height="7" rx="1" />
+      <rect x="10" y="2.5" width="3" height="9.5" rx="1" />
+      <rect x="15" y="0" width="3" height="12" rx="1" />
+    </svg>
+  );
+}
+
+function WiFi() {
+  return (
+    <svg width="16" height="12" viewBox="-0.5 -0.5 17 12" fill="currentColor">
+      <path d="M8 11 5.88 8.88a3 3 0 0 1 4.24 0Z" />
+      <path d="M4.46 7.46a5 5 0 0 1 7.08 0l1.55-1.55a7.2 7.2 0 0 0-10.18 0Z" />
+      <path d="M1.5 4.5a9.2 9.2 0 0 1 13 0l1.56-1.56a11.4 11.4 0 0 0-16.12 0Z" />
+    </svg>
+  );
+}
+
+function Batterie() {
+  return (
+    <svg width="27" height="13" viewBox="0 0 27 13" fill="currentColor">
+      <rect x="0.5" y="0.5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" opacity="0.35" />
+      <rect x="2" y="2" width="20" height="9" rx="2" />
+      <rect x="24.5" y="4.5" width="1.5" height="4" rx="0.75" opacity="0.4" />
+    </svg>
+  );
+}
+
+/** Barre d'état de l'iPhone 15 (54 px) : heure à gauche, Dynamic Island au centre, réseau, Wi-Fi et batterie à droite. */
 export function BarreEtat({ teinte }: { teinte: Teinte }) {
   return (
     <div
       aria-hidden
-      className="relative flex h-11 shrink-0 items-center justify-between px-7 text-label-md"
+      className="relative grid h-13.5 shrink-0 grid-cols-[1fr_7.875rem_1fr] items-center pt-1 text-label-lg"
       style={{ backgroundColor: teinte.fond, color: teinte.texte }}
     >
       <Couches teinte={teinte} />
-      <span className="relative">9:41</span>
-      <span className="relative flex items-center gap-1.5 [&_svg]:icon-sm">
-        <SignalHigh />
-        <Wifi />
-        <BatteryFull />
+      <span className="relative justify-self-center tabular-nums">9:41</span>
+      {/* Dynamic Island : toujours noire, comme le verre de la coque. */}
+      <span className="relative h-9.25 w-full self-start rounded-full bg-[var(--iphone-verre,black)]" style={{ marginTop: 7 }} />
+      <span className="relative flex items-center gap-1.5 justify-self-center">
+        <Reseau />
+        <WiFi />
+        <Batterie />
       </span>
     </div>
   );
@@ -178,7 +213,7 @@ export function BarreAccueil({ teinte }: { teinte: Teinte }) {
   return (
     <div
       aria-hidden
-      className="relative flex h-8 shrink-0 items-center justify-center"
+      className="relative flex h-8.5 shrink-0 items-center justify-center"
       style={{ backgroundColor: teinte.fond }}
     >
       <Couches teinte={teinte} />

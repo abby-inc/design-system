@@ -9,6 +9,7 @@ import { cheminPourVue } from "../_lib/natif";
 import { ParcoursProvider, useParcours } from "../_lib/parcours";
 import { NOM_CADRE, NOM_CADRE_APP, useDansCadre, usePlateforme, type Vue } from "../_lib/proto";
 import { BarreAccueil, BarreEtat, useTeintesCadre } from "./barres-appareil";
+import "./appareil.css";
 import { Outils, VUES } from "./outils";
 import { PanneauDemo } from "./panneau-demo";
 
@@ -51,7 +52,7 @@ function Lecteur({ children }: { children: ReactNode }) {
   const vueRef = useRef(vue);
   const cadre = useRef<HTMLIFrameElement>(null);
   const teintes = useTeintesCadre(cadre, vue === "app");
-  const echelle = useEchelleAppareil();
+  const echelle = useEchelleAppareil(vue === "app" ? HAUTEUR_IPHONE : HAUTEUR_APPAREIL);
   vueRef.current = vue;
 
   useEffect(() => {
@@ -137,24 +138,40 @@ function Lecteur({ children }: { children: ReactNode }) {
       ) : (
         // pb-28 : le dock ne couvre jamais le bas de l'appareil. L'appareil (844 px) est réduit à la hauteur
         // disponible sur une petite fenêtre, sans changer sa largeur d'écran (390 px).
-        <div className="flex flex-1 justify-center overflow-auto bg-muted px-6 pt-6 pb-28">
+        // App : la coque de l'iPhone déborde de 15 px autour de l'écran, d'où une marge un peu plus large en haut.
+        <div className={cn("flex flex-1 justify-center overflow-auto bg-muted px-6 pb-28", vue === "app" ? "pt-8" : "pt-6")}>
           <div
             // zoom (et non scale) : la mise en page est réduite au pixel près, sans jointure entre deux pixels (un
             // filet clair apparaissait sous la barre d'état, mesuré le 22/10) ; l'écran garde ses 390 px.
             style={{ zoom: echelle < 1 ? echelle : undefined }}
-            className="flex h-fit w-97.5 shrink-0 flex-col overflow-hidden rounded-3xl bg-background shadow-lg ring-1 ring-border"
+            className={cn("h-fit shrink-0", vue === "app" && "proto-iphone")}
           >
-            {vue === "app" && <BarreEtat teinte={teintes.haut} />}
-            <iframe
-              ref={cadre}
-              key={`${vue}-${srcCadre}`}
-              name={vue === "app" ? NOM_CADRE_APP : NOM_CADRE}
-              title={vue === "app" ? "Aperçu de l’app mobile, 390 px" : "Aperçu web mobile, 390 px"}
-              src={srcCadre}
-              // App : 768 px d'écran entre la barre d'état (44) et la barre d'accueil (32), 844 en tout comme un iPhone.
-              className={vue === "app" ? "h-192 w-full" : "h-211 w-full"}
-            />
-            {vue === "app" && <BarreAccueil teinte={teintes.bas} />}
+            <div
+              className={cn(
+                "flex w-97.5 flex-col overflow-hidden bg-background",
+                vue === "app" ? "proto-iphone-ecran" : "rounded-3xl shadow-lg ring-1 ring-border",
+              )}
+            >
+              {vue === "app" && <BarreEtat teinte={teintes.haut} />}
+              <iframe
+                ref={cadre}
+                key={`${vue}-${srcCadre}`}
+                name={vue === "app" ? NOM_CADRE_APP : NOM_CADRE}
+                title={vue === "app" ? "Aperçu de l’app mobile, 390 px" : "Aperçu web mobile, 390 px"}
+                src={srcCadre}
+                // App : 756 px d'écran entre la barre d'état (54) et la barre d'accueil (34), 844 en tout comme un iPhone.
+                className={vue === "app" ? "h-189 w-full" : "h-211 w-full"}
+              />
+              {vue === "app" && <BarreAccueil teinte={teintes.bas} />}
+            </div>
+            {vue === "app" && (
+              <>
+                <span aria-hidden className="proto-iphone-bouton top-37.5 h-8" data-cote="gauche" />
+                <span aria-hidden className="proto-iphone-bouton top-52.5 h-15.5" data-cote="gauche" />
+                <span aria-hidden className="proto-iphone-bouton top-71 h-15.5" data-cote="gauche" />
+                <span aria-hidden className="proto-iphone-bouton top-57.5 h-25" data-cote="droite" />
+              </>
+            )}
           </div>
         </div>
       )}
@@ -195,18 +212,20 @@ function Lecteur({ children }: { children: ReactNode }) {
 // Échelle de l'appareil simulé : 844 px de haut, réduit pour tenir entre le haut de page
 // (24 px) et la bande du dock (112 px) sur une petite fenêtre (review du 22/10). Jamais agrandi.
 const HAUTEUR_APPAREIL = 844;
+// App : la coque de l'iPhone ajoute 15 px en haut et en bas, et la marge du haut 8 px de plus.
+const HAUTEUR_IPHONE = HAUTEUR_APPAREIL + 2 * 15 + 8;
 
 function suivreFenetre(rappel: () => void) {
   window.addEventListener("resize", rappel);
   return () => window.removeEventListener("resize", rappel);
 }
 
-function useEchelleAppareil() {
+function useEchelleAppareil(hauteur: number) {
   return useSyncExternalStore(
     suivreFenetre,
     // Arrondie pour que les 390 px de l'écran tombent sur un nombre entier de pixels ; le contour du cadre est un
     // ring (sans largeur), pour que l'écran garde 390 px une fois réduit.
-    () => Math.round(Math.min(1, Math.max(0.5, (window.innerHeight - 24 - 112) / HAUTEUR_APPAREIL)) * 390) / 390,
+    () => Math.round(Math.min(1, Math.max(0.5, (window.innerHeight - 24 - 112) / hauteur)) * 390) / 390,
     () => 1,
   );
 }

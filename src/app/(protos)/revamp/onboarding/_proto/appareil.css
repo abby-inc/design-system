@@ -1,0 +1,33 @@
+/* Coque de l'iPhone simulé (vue App, choix B « titane et boutons » du 22/10). Chrome du proto, pas le design : les
+   couleurs du verre et du titane sont celles du matériel, hors tokens, comme le sélecteur (picker.css). */
+.proto-iphone {
+  --iphone-verre: #0b0b0d;
+  --iphone-titane: #8e8a86;
+  --iphone-titane-ombre: #5b5855;
+  position: relative;
+}
+
+/* L'écran : coins de l'iPhone 15, contour noir puis liseré titane dessinés en ombres (sans largeur : l'écran garde
+   ses 390 px une fois réduit). */
+.proto-iphone-ecran {
+  border-radius: 55px;
+  box-shadow:
+    0 0 0 10px var(--iphone-verre),
+    0 0 0 14px var(--iphone-titane),
+    0 0 0 15px var(--iphone-titane-ombre),
+    0 30px 70px -20px rgb(16 24 40 / 0.5);
+}
+
+/* Boutons sur la tranche, juste hors du liseré : action et volume à gauche, veille à droite. */
+.proto-iphone-bouton {
+  position: absolute;
+  width: 4px;
+  border-radius: 2px;
+  background: var(--iphone-titane);
+}
+.proto-iphone-bouton[data-cote="gauche"] {
+  left: -19px;
+}
+.proto-iphone-bouton[data-cote="droite"] {
+  right: -19px;
+}
