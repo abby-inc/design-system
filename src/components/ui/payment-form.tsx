@@ -76,6 +76,11 @@ type PaymentFormProps = Omit<ComponentProps<"div">, "children" | "onSubmit"> & {
   footnote?: ReactNode;
   /** Niveau du titre (nom de la formule) : 2 par défaut, selon la page qui accueille le panneau. */
   headingLevel?: 2 | 3;
+  /**
+   * web (défaut) : boutons en md (42 px). app : boutons en lg (52 px) comme les autres actions de l'app, et les
+   * petites commandes (Appliquer, retirer, flèche retour) touchables sur 44 × 44 px au moins, sans changer leur dessin.
+   */
+  platform?: "web" | "app";
 };
 
 /**
@@ -99,9 +104,13 @@ export function PaymentForm({
   loading = false,
   footnote,
   headingLevel = 2,
+  platform = "web",
   className,
   ...props
 }: PaymentFormProps) {
+  const app = platform === "app";
+  const buttonSize = app ? "lg" : "md";
+  const socialSize = app ? 20 : 18;
   const [innerStep, setInnerStep] = useState(defaultStep);
   const step = stepProp ?? innerStep;
   const Heading = headingLevel === 3 ? "h3" : "h2";
@@ -139,7 +148,8 @@ export function PaymentForm({
             variant="secondary"
             aria-label={step === "card" ? "Revenir au choix du moyen de paiement" : "Retour"}
             onClick={back}
-            className="self-start"
+            // App : 42 px dessinés, zone de toucher portée à 44 × 44 px.
+            className={cn("self-start", app && "relative before:absolute before:-inset-px")}
             icon={<ArrowLeft />}
           />
         )}
@@ -188,8 +198,12 @@ export function PaymentForm({
                     data-focus="remove"
                     onClick={onRemovePromo}
                     aria-label={`Retirer le code ${promo.code}`}
-                    // 24 px de haut pour le doigt, sans changer la ligne de texte.
-                    className={cn("-my-1 inline-flex min-h-6 items-center rounded-sm px-0.5 underline underline-offset-2 hover:text-foreground", focusRing)}
+                    // 24 px de haut pour le doigt, sans changer la ligne de texte ; 44 × 44 px en app.
+                    className={cn(
+                      "-my-1 inline-flex min-h-6 items-center rounded-sm px-0.5 underline underline-offset-2 hover:text-foreground",
+                      app && touchZone,
+                      focusRing,
+                    )}
                   >
                     retirer
                   </button>
@@ -198,29 +212,36 @@ export function PaymentForm({
             </p>
           </div>
         ) : (
-          onApplyPromo && <PromoField onApply={onApplyPromo} error={promoError} />
+          onApplyPromo && <PromoField onApply={onApplyPromo} error={promoError} app={app} />
         )}
 
         {step === "choice" ? (
           <div className="flex flex-col gap-5">
             <Button
-              iconLeft={<SocialIcon name="Google Colors" size={18} alt="" />}
+              iconLeft={<SocialIcon name="Google Colors" size={socialSize} alt="" />}
+              size={buttonSize}
               onClick={onGooglePay}
               loading={loading}
               className="w-full"
             >
               Payer avec Google Pay
             </Button>
-            <Button variant="outline" iconLeft={<SocialIcon name="PayPal" size={18} alt="" />} onClick={onPayPal} className="w-full">
+            <Button
+              variant="outline"
+              size={buttonSize}
+              iconLeft={<SocialIcon name="PayPal" size={socialSize} alt="" />}
+              onClick={onPayPal}
+              className="w-full"
+            >
               Payer avec PayPal
             </Button>
             <Separator label="ou" />
-            <Button variant="secondary" data-focus="choice" onClick={() => goTo("card")} className="w-full">
+            <Button variant="secondary" size={buttonSize} data-focus="choice" onClick={() => goTo("card")} className="w-full">
               Payer par carte
             </Button>
           </div>
         ) : (
-          <CardFields price={plan.price} loading={loading} errors={cardErrors} onSubmit={onCardSubmit} />
+          <CardFields price={plan.price} loading={loading} errors={cardErrors} onSubmit={onCardSubmit} buttonSize={buttonSize} />
         )}
 
         {footnote && <p className="text-body-xs text-muted-foreground">{footnote}</p>}
@@ -234,7 +255,13 @@ export function PaymentForm({
   );
 }
 
-function PromoField({ onApply, error }: { onApply: (code: string) => void; error?: ReactNode }) {
+/**
+ * Zone de toucher invisible de 44 × 44 px au moins autour d'une commande texte de 24 px de haut : 10 px de plus en
+ * haut et en bas, et au moins 44 px de large (le mot fait souvent plus). Le dessin ne change pas.
+ */
+const touchZone = "relative before:absolute before:-inset-y-2.5 before:left-1/2 before:w-[max(100%,--spacing(11))] before:-translate-x-1/2";
+
+function PromoField({ onApply, error, app }: { onApply: (code: string) => void; error?: ReactNode; app: boolean }) {
   const [code, setCode] = useState("");
   // Le message de refus disparaît dès qu'on retape le code, et revient au refus suivant.
   const [editedAfter, setEditedAfter] = useState<ReactNode>(null);
@@ -270,8 +297,12 @@ function PromoField({ onApply, error }: { onApply: (code: string) => void; error
           <button
             type="button"
             onClick={apply}
-            // 24 px de haut pour le doigt, sans grandir le champ.
-            className={cn("-mx-1 -my-1 inline-flex min-h-6 items-center rounded-full px-1 transition-colors duration-fast hover:text-foreground", focusRing)}
+            // 24 px de haut pour le doigt, sans grandir le champ ; 44 × 44 px en app.
+            className={cn(
+              "-mx-1 -my-1 inline-flex min-h-6 items-center rounded-full px-1 transition-colors duration-fast hover:text-foreground",
+              app && touchZone,
+              focusRing,
+            )}
           >
             Appliquer
           </button>
@@ -362,11 +393,13 @@ function CardFields({
   loading,
   errors: external,
   onSubmit,
+  buttonSize,
 }: {
   price: string;
   loading: boolean;
   errors?: CardErrors;
   onSubmit?: (card: CardDetails) => void;
+  buttonSize: "md" | "lg";
 }) {
   const [checked, setChecked] = useState<CardErrors>({});
   // Une erreur du prestataire (carte refusée) disparaît dès qu'on corrige le champ, jusqu'à la réponse suivante.
@@ -473,7 +506,7 @@ function CardFields({
       <CheckboxOption name="save" layout="block">
         Enregistrer ce moyen de paiement
       </CheckboxOption>
-      <Button type="submit" loading={loading} className="w-full">
+      <Button type="submit" size={buttonSize} loading={loading} className="w-full">
         Payer {price}
       </Button>
     </form>

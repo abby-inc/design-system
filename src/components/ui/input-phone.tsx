@@ -5,6 +5,8 @@ import * as SelectPrimitive from "@radix-ui/react-select";
 import { ChevronDown } from "lucide-react";
 import type { FlagName } from "@/components/ui/asset-names";
 import { Flag } from "@/components/ui/flag";
+import { useFieldNotice } from "@/components/ui/field-notice";
+import { Hint } from "@/components/ui/hint";
 import { Input } from "@/components/ui/input";
 import { fieldTriggerClass, menuPanel } from "@/components/ui/menu";
 import { useListPresentation, type ListPresentation } from "@/components/ui/overlay";
@@ -23,29 +25,34 @@ export type PhoneCountry = {
   max: number;
   /** Le 0 de tête du numéro national tombe au format international (+33 6…, pas +33 06…). */
   trunk: boolean;
+  /**
+   * Groupes de chiffres à l'affichage, format national usuel du mobile : [4, 2, 2, 2] → « 0470 12 34 56 ».
+   * Au-delà du motif, le reste forme un dernier groupe. Sans motif : par deux.
+   */
+  groups?: number[];
 };
 
 /** Pays proposés par défaut : la France d'abord, puis les pays où vivent le plus de clients Abby. */
 export const PHONE_COUNTRIES: PhoneCountry[] = [
-  { code: "FR", name: "France", dial: "33", flag: "France", max: 10, trunk: true },
-  { code: "BE", name: "Belgique", dial: "32", flag: "Belgium", max: 10, trunk: true },
-  { code: "CH", name: "Suisse", dial: "41", flag: "Switzerland", max: 10, trunk: true },
-  { code: "LU", name: "Luxembourg", dial: "352", flag: "Luxembourg", max: 11, trunk: false },
-  { code: "MC", name: "Monaco", dial: "377", flag: "Monaco", max: 9, trunk: false },
-  { code: "MQ", name: "Martinique", dial: "596", flag: "Martinique", max: 10, trunk: true },
-  { code: "DE", name: "Allemagne", dial: "49", flag: "Germany", max: 12, trunk: true },
-  { code: "ES", name: "Espagne", dial: "34", flag: "Spain", max: 9, trunk: false },
-  { code: "IT", name: "Italie", dial: "39", flag: "Italy", max: 11, trunk: false },
-  { code: "PT", name: "Portugal", dial: "351", flag: "Portugal", max: 9, trunk: false },
-  { code: "NL", name: "Pays-Bas", dial: "31", flag: "Netherlands", max: 10, trunk: true },
-  { code: "GB", name: "Royaume-Uni", dial: "44", flag: "United Kingdom", max: 11, trunk: true },
-  { code: "MA", name: "Maroc", dial: "212", flag: "Morocco", max: 10, trunk: true },
-  { code: "DZ", name: "Algérie", dial: "213", flag: "Algeria", max: 10, trunk: true },
-  { code: "TN", name: "Tunisie", dial: "216", flag: "Tunisia", max: 8, trunk: false },
-  { code: "SN", name: "Sénégal", dial: "221", flag: "Senegal", max: 9, trunk: false },
-  { code: "CI", name: "Côte d'Ivoire", dial: "225", flag: "Ivory Coast", max: 10, trunk: false },
-  { code: "CA", name: "Canada", dial: "1", flag: "Canada", max: 10, trunk: false },
-  { code: "US", name: "États-Unis", dial: "1", flag: "United States", max: 10, trunk: false },
+  { code: "FR", name: "France", dial: "33", flag: "France", max: 10, trunk: true, groups: [2, 2, 2, 2, 2] }, // 06 12 34 56 78
+  { code: "BE", name: "Belgique", dial: "32", flag: "Belgium", max: 10, trunk: true, groups: [4, 2, 2, 2] }, // 0470 12 34 56
+  { code: "CH", name: "Suisse", dial: "41", flag: "Switzerland", max: 10, trunk: true, groups: [3, 3, 2, 2] }, // 079 123 45 67
+  { code: "LU", name: "Luxembourg", dial: "352", flag: "Luxembourg", max: 11, trunk: false, groups: [3, 3, 3] }, // 621 123 456
+  { code: "MC", name: "Monaco", dial: "377", flag: "Monaco", max: 9, trunk: false, groups: [1, 2, 2, 2, 2] }, // 6 12 34 56 78
+  { code: "MQ", name: "Martinique", dial: "596", flag: "Martinique", max: 10, trunk: true, groups: [4, 2, 2, 2] }, // 0696 12 34 56
+  { code: "DE", name: "Allemagne", dial: "49", flag: "Germany", max: 12, trunk: true, groups: [4, 8] }, // 0151 23456789
+  { code: "ES", name: "Espagne", dial: "34", flag: "Spain", max: 9, trunk: false, groups: [3, 3, 3] }, // 612 345 678
+  { code: "IT", name: "Italie", dial: "39", flag: "Italy", max: 11, trunk: false, groups: [3, 3, 4] }, // 312 345 6789
+  { code: "PT", name: "Portugal", dial: "351", flag: "Portugal", max: 9, trunk: false, groups: [3, 3, 3] }, // 912 345 678
+  { code: "NL", name: "Pays-Bas", dial: "31", flag: "Netherlands", max: 10, trunk: true, groups: [2, 8] }, // 06 12345678
+  { code: "GB", name: "Royaume-Uni", dial: "44", flag: "United Kingdom", max: 11, trunk: true, groups: [5, 6] }, // 07700 900123
+  { code: "MA", name: "Maroc", dial: "212", flag: "Morocco", max: 10, trunk: true, groups: [2, 2, 2, 2, 2] }, // 06 12 34 56 78
+  { code: "DZ", name: "Algérie", dial: "213", flag: "Algeria", max: 10, trunk: true, groups: [4, 2, 2, 2] }, // 0551 23 45 67
+  { code: "TN", name: "Tunisie", dial: "216", flag: "Tunisia", max: 8, trunk: false, groups: [2, 3, 3] }, // 20 123 456
+  { code: "SN", name: "Sénégal", dial: "221", flag: "Senegal", max: 9, trunk: false, groups: [2, 3, 2, 2] }, // 77 123 45 67
+  { code: "CI", name: "Côte d'Ivoire", dial: "225", flag: "Ivory Coast", max: 10, trunk: false, groups: [2, 2, 2, 2, 2] }, // 07 07 12 34 56
+  { code: "CA", name: "Canada", dial: "1", flag: "Canada", max: 10, trunk: false, groups: [3, 3, 4] }, // 514 555 0123
+  { code: "US", name: "États-Unis", dial: "1", flag: "United States", max: 10, trunk: false, groups: [3, 3, 4] }, // 212 555 0123
 ];
 
 export type PhoneValue = {
@@ -86,9 +93,10 @@ type InputPhoneProps = Omit<
 };
 
 /**
- * Numéro de téléphone : indicatif pays (liste avec drapeaux) et numéro, formaté par paires pendant la saisie
- * (06 12 34 56 78). Le libellé du Field vise le numéro ; l'indicatif a son propre nom, « Indicatif pays ».
+ * Numéro de téléphone : indicatif pays (liste avec drapeaux) et numéro, formaté pendant la saisie au format du pays
+ * (06 12 34 56 78, 0470 12 34 56). Le libellé du Field vise le numéro ; l'indicatif a son propre nom, « Indicatif pays ».
  * Avec name, un champ caché envoie le numéro complet au format international (+33612345678).
+ * Un numéro collé trop long est coupé au maximum du pays, et le message sous le champ le dit.
  */
 export function InputPhone({
   value: valueProp,
@@ -126,6 +134,16 @@ export function InputPhone({
   // l'indicatif n'est pas reconnu. Pendant ce temps, le numéro envoyé est vide (pas de faux e164).
   const [draft, setDraft] = useState<string | null>(null);
 
+  // Chiffres en trop coupés (collage, remplissage, frappe sur un numéro complet) : le message sous le champ le dit
+  // jusqu'à la saisie suivante. Dans un Field, il prend la place de l'aide ; seul, il s'affiche sous la ligne.
+  const [tooLong, setTooLong] = useState(false);
+  const tooLongText = `Numéro trop long : ${country.max} chiffres au maximum`;
+  const setFieldNotice = useFieldNotice();
+  useEffect(() => {
+    setFieldNotice?.(tooLong ? tooLongText : null);
+  }, [setFieldNotice, tooLong, tooLongText]);
+  useEffect(() => () => setFieldNotice?.(null), [setFieldNotice]);
+
   const field = useRef<HTMLInputElement | null>(null);
   // Position du curseur à rétablir après le formatage, comptée en chiffres.
   const caret = useRef<number | null>(null);
@@ -155,7 +173,8 @@ export function InputPhone({
     onCountryChange?.(next.code);
   }
 
-  function setNumber(nextAll: string, nextCountry: PhoneCountry) {
+  function setNumber(nextAll: string, nextCountry: PhoneCountry, overflow = false) {
+    setTooLong(overflow);
     if (valueProp === undefined) setInner(nextAll);
     emit(nextAll.slice(0, nextCountry.max), nextCountry);
   }
@@ -177,11 +196,13 @@ export function InputPhone({
   function onCountryPicked(next: string) {
     const nextCountry = countries.find((item) => item.code === next) ?? country;
     chooseCountry(nextCountry);
+    setTooLong(false);
     emit(all.slice(0, nextCountry.max), nextCountry);
   }
 
   return (
-    <div className={cn("flex w-full min-w-0 items-start gap-2", wrapperClassName)}>
+    <div className={cn("flex w-full min-w-0 flex-col gap-2", wrapperClassName)}>
+      <div className="flex w-full min-w-0 items-start gap-2">
       <SelectSheetContext value={form === "sheet"}>
       {/* Modal Stack : le Select de Radix reste fermé, il garde le déclencheur et l'indicatif affiché. */}
       <SelectPrimitive.Root
@@ -245,7 +266,7 @@ export function InputPhone({
         type="tel"
         inputMode="tel"
         autoComplete="tel-national"
-        value={draft ?? formatPairs(number)}
+        value={draft ?? formatNumber(number, country)}
         invalid={invalid}
         disabled={disabled}
         required={required}
@@ -262,7 +283,7 @@ export function InputPhone({
               setDraft(null);
               if (parsed.country.code !== country.code) chooseCountry(parsed.country);
               caret.current = parsed.number.length;
-              setNumber(parsed.number, parsed.country);
+              setNumber(parsed.number, parsed.country, parsed.tooLong);
             } else {
               setDraft(raw);
               setNumber("", country);
@@ -287,17 +308,19 @@ export function InputPhone({
           if (number === "" && (inputType === "insertReplacementText" || inputType === "")) {
             next = withTrunk(next, country) ?? next;
           }
+          const overflow = next.length > country.max;
           next = next.slice(0, country.max);
           if (next === number) {
-            // Rien ne change (frappe refusée) : React remet la valeur et enverrait le curseur au bout ; on le
-            // remet à sa place juste après.
+            // Rien ne change (frappe refusée, collage sur un numéro complet) : React remet la valeur et enverrait le
+            // curseur au bout ; on le remet à sa place juste après.
+            setTooLong(overflow);
             caret.current = null;
-            const position = positionAfterDigits(formatPairs(number), before);
+            const position = positionAfterDigits(formatNumber(number, country), before);
             requestAnimationFrame(() => field.current?.setSelectionRange(position, position));
             return;
           }
           caret.current = Math.min(before, country.max);
-          setNumber(next, country);
+          setNumber(next, country, overflow);
         }}
         // Refusé avant d'entrer (le curseur ne bouge pas, aucun chiffre ne disparaît en silence) : une lettre, un
         // « + » ailleurs qu'en tête, un chiffre de trop (sélection comprise).
@@ -317,7 +340,10 @@ export function InputPhone({
             return;
           }
           const selected = onlyDigits(target.value.slice(start, end)).length;
-          if (number.length - selected + onlyDigits(text).length > country.max) event.preventDefault();
+          if (number.length - selected + onlyDigits(text).length > country.max) {
+            event.preventDefault();
+            setTooLong(true);
+          }
         }}
         // Un numéro collé au format international (+33…, 0033…, +33 (0)6…) est remis au format national,
         // et le pays suit l'indicatif s'il est dans la liste. Le onPaste du parent passe d'abord.
@@ -343,10 +369,16 @@ export function InputPhone({
           setDraft(null);
           if (parsed.country.code !== country.code) chooseCountry(parsed.country);
           caret.current = parsed.number.length;
-          setNumber(parsed.number, parsed.country);
+          setNumber(parsed.number, parsed.country, parsed.tooLong);
         }}
         {...props}
       />
+      </div>
+      {/* Hors d'un Field, le message s'affiche ici. L'annonce passe par la région status, toujours présente. */}
+      {tooLong && !setFieldNotice && <Hint aria-live="off">{tooLongText}</Hint>}
+      <p role="status" className="sr-only">
+        {tooLong ? tooLongText : ""}
+      </p>
       {name && <input type="hidden" name={name} value={toE164(number, country)} />}
     </div>
   );
@@ -372,12 +404,21 @@ function parseInternational(text: string, current: PhoneCountry, countries: Phon
   if (!match) return null;
   const national = raw.slice(match.dial.length);
   const number = match.trunk && national && !national.startsWith("0") ? `0${national}` : national;
-  return { country: match, number: number.slice(0, match.max) };
+  return { country: match, number: number.slice(0, match.max), tooLong: number.length > match.max };
 }
 
-/** « 0612345678 » → « 06 12 34 56 78 ». */
-function formatPairs(digits: string) {
-  return digits.replace(/(\d{2})(?=\d)/g, "$1 ");
+/** Chiffres rangés selon le motif du pays : « 0470123456 » → « 0470 12 34 56 » en Belgique ; par deux sans motif. */
+function formatNumber(digits: string, country: PhoneCountry) {
+  if (!country.groups) return digits.replace(/(\d{2})(?=\d)/g, "$1 ");
+  const parts: string[] = [];
+  let start = 0;
+  for (const size of country.groups) {
+    if (start >= digits.length) break;
+    parts.push(digits.slice(start, start + size));
+    start += size;
+  }
+  if (start < digits.length) parts.push(digits.slice(start));
+  return parts.join(" ");
 }
 
 /** Position dans le texte formaté juste après le n-ième chiffre. */

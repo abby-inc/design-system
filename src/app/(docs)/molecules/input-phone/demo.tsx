@@ -20,6 +20,26 @@ export function InputPhoneDemo() {
   );
 }
 
+const FORMATS: [string, string, string][] = [
+  ["BE", "0470123456", "Belgique"],
+  ["CH", "0791234567", "Suisse"],
+  ["DE", "015123456789", "Allemagne"],
+  ["GB", "07700900123", "Royaume-Uni"],
+];
+
+/** Format national de quelques pays, rempli. */
+export function InputPhoneFormatsDemo() {
+  return (
+    <div className="grid w-full items-start gap-6 sm:grid-cols-2">
+      {FORMATS.map(([country, number, name]) => (
+        <Field key={country} label={`Numéro de téléphone (${name})`}>
+          <InputPhone defaultCountry={country} defaultValue={number} />
+        </Field>
+      ))}
+    </div>
+  );
+}
+
 /** Mobile : la liste des indicatifs (19 pays) en Modal Stack, imposée (presentation) dans un écran de téléphone. */
 export function InputPhonePhoneDemo() {
   return (
