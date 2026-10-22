@@ -5,7 +5,7 @@ import { assetSlug, type SocialIconName } from "@/components/ui/asset-names";
 /**
  * Logos « Original » entièrement noirs ou gris foncé (ou noir et blanc) : invisibles sur fond sombre.
  * En thème sombre, on les passe en blanc, la déclinaison que leurs chartes prévoient. Les logos foncés mais
- * colorés (PayPal, Slack, Tumblr) gardent leur couleur : l'inverser trahirait la marque.
+ * colorés (Slack, Tumblr) gardent leur couleur : l'inverser trahirait la marque.
  */
 const BLACK_LOGOS = new Set([
   "apple",
@@ -20,6 +20,12 @@ const BLACK_LOGOS = new Set([
   "tiktok",
   "x-ex-twitter",
 ]);
+
+/**
+ * Logos foncés et colorés dont la charte prévoit une version blanche sur fond foncé : en thème sombre, ils passent
+ * en blanc pur (et non en couleur inversée, qui donnerait du jaune). PayPal : décision du 22/10 (re-review, point 31).
+ */
+const WHITE_ON_DARK_LOGOS = new Set(["paypal"]);
 
 type SocialIconProps = Omit<ComponentProps<"img">, "src"> & {
   name: SocialIconName;
@@ -59,7 +65,12 @@ export function SocialIcon({ name, colors = "original", size = 24, alt, classNam
       width={size}
       height={size}
       alt={alt ?? name}
-      className={cn("max-w-none shrink-0", BLACK_LOGOS.has(slug) && "dark:invert", className)}
+      className={cn(
+        "max-w-none shrink-0",
+        BLACK_LOGOS.has(slug) && "dark:invert",
+        WHITE_ON_DARK_LOGOS.has(slug) && "dark:brightness-0 dark:invert",
+        className,
+      )}
       style={style}
       {...props}
     />
