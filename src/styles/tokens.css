@@ -433,6 +433,9 @@
   --animate-sheet-bottom-out: sheet-bottom-out var(--transition-duration-normal) var(--ease-drawer) forwards;
   --animate-sheet-right-in: sheet-right-in var(--transition-duration-slow) var(--ease-drawer);
   --animate-sheet-right-out: sheet-right-out var(--transition-duration-normal) var(--ease-drawer) forwards;
+  /* Entrée d'un contenu d'écran (ajout du 22/10, template Success) : il monte de 8 px en fondu. both : invisible
+     pendant son délai (animation-delay posé par le composant). */
+  --animate-rise-in: rise-in var(--transition-duration-slow) var(--ease-out) both;
 
   /* Superposition — z-sticky en-tête collé au défilement, z-header Navigation Header, z-overlay voile
      bg-overlay, z-modal Dialog / Sheet / Modal Stack, z-popover Dropdown Menu (même niveau que modal :
@@ -504,6 +507,12 @@
 @keyframes sheet-right-out {
   to {
     translate: calc(100% + var(--spacing) * 4) 0;
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--spacing) * 2);
   }
 }
 
@@ -594,6 +603,11 @@
   }
   @keyframes sheet-right-out {
     to {
+      opacity: 0;
+    }
+  }
+  @keyframes rise-in {
+    from {
       opacity: 0;
     }
   }
