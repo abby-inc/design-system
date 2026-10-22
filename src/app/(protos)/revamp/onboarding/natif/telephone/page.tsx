@@ -17,11 +17,19 @@ export default function Telephone() {
   const aller = useAller();
   const [erreur, setErreur] = useState(false);
 
-  const incomplet = () => parcours.pays === "FR" && parcours.telephone.length > 0 && parcours.telephone.length !== 10;
+  // 9 chiffres sans le 0 de tête (« 6 12 34 56 78 ») : le 0 est remis, le numéro est complet.
+  const complete = (chiffres: string) => (chiffres.length === 9 && !chiffres.startsWith("0") ? `0${chiffres}` : chiffres);
+  const incomplet = (chiffres = parcours.telephone) => parcours.pays === "FR" && chiffres.length > 0 && complete(chiffres).length !== 10;
+
+  function verifier() {
+    if (parcours.pays === "FR" && complete(parcours.telephone) !== parcours.telephone) modifier({ telephone: complete(parcours.telephone) });
+    setErreur(incomplet());
+  }
 
   function envoyer(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (incomplet()) return setErreur(true);
+    verifier();
+    if (incomplet()) return;
     aller("situation");
   }
 
@@ -30,7 +38,6 @@ export default function Telephone() {
       enTete={
         <Button
           variant="ghost"
-          size="sm"
           onClick={() => {
             modifier({ telephone: "" });
             aller("situation");
@@ -58,7 +65,7 @@ export default function Telephone() {
               modifier({ telephone });
               setErreur(false);
             }}
-            onBlur={() => setErreur(incomplet())}
+            onBlur={verifier}
           />
         </Field>
       </Form>

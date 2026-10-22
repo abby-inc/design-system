@@ -6,6 +6,7 @@ import { Logo } from "@/components/ui/logo";
 import { Picto, type PictoColor, type PictoName } from "@/components/ui/picto";
 import { StoryProgress } from "@/components/ui/story-progress";
 import { useAller } from "../../_lib/aller";
+import { useParcours } from "../../_lib/parcours";
 import "../../_components/mouvement.css";
 
 // App · Découverte, direction C « stories » (choix de Romain, 21 et 22/10) : trois barres de progression roses en
@@ -42,6 +43,7 @@ const DUREE = 5000;
 const APPUI_LONG = 300;
 export default function Decouverte() {
   const aller = useAller();
+  const { modifier } = useParcours();
   const [actif, setActif] = useState(0);
   const [sens, setSens] = useState<1 | -1>(1);
   // Changement voulu (geste, clavier) : seul annoncé au lecteur d'écran, l'avance automatique reste silencieuse.
@@ -91,7 +93,14 @@ export default function Decouverte() {
   const { illustration, titre, accent, texte } = ECRANS[actif];
 
   return (
-    <div className="flex min-h-full flex-1 flex-col">
+    // Focus n'importe où dans l'écran (zone, « Passer », boutons du bas) : pause (WCAG 2.2.2).
+    <div
+      className="flex min-h-full flex-1 flex-col"
+      onFocus={() => setFocus(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocus(false);
+      }}
+    >
       {/* Story Progress du DS : barre active remplie en 5 s puis écran suivant, sauf au dernier ; en pause, elle
           s'arrête où elle en est ; « réduire les animations » : pleine d'un coup, sans avance automatique. */}
       <StoryProgress
@@ -105,7 +114,7 @@ export default function Decouverte() {
       <div className="flex items-center justify-between px-4 pt-4">
         <Logo mascotte={false} size="small" />
         {actif < ECRANS.length - 1 && (
-          <Button variant="ghost" size="sm" onClick={() => aller("natif/accueil")}>
+          <Button variant="ghost" onClick={() => aller("natif/accueil")}>
             Passer
           </Button>
         )}
@@ -117,8 +126,6 @@ export default function Decouverte() {
         aria-label="Découvrir Abby, flèches gauche et droite pour changer d’écran"
         tabIndex={0}
         onKeyDown={clavier}
-        onFocus={() => setFocus(true)}
-        onBlur={() => setFocus(false)}
         onPointerDown={(event) => {
           depart.current = { x: event.clientX, t: event.timeStamp };
           setAppui(true);
@@ -161,7 +168,14 @@ export default function Decouverte() {
         <Button size="lg" onClick={() => aller("natif/accueil")}>
           Créer un compte
         </Button>
-        <Button variant="secondary" size="lg" onClick={() => aller("natif/connexion")}>
+        <Button
+          variant="secondary"
+          size="lg"
+          onClick={() => {
+            modifier({ origineConnexion: "decouverte" });
+            aller("natif/connexion");
+          }}
+        >
           Se connecter
         </Button>
       </div>

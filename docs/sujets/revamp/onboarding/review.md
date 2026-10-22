@@ -290,3 +290,110 @@ Aucune régression bloquante. Parcours A, B, D et connexion rejoués sans casse 
 
 ### 7.4 Audit DS
 Rien de nouveau à décider : R3 complète le point 22 (Carousel : cibles de 44 pt minimum) ; la Modal Stack sous la barre d'état reste au DS.
+
+## 8. Re-review de l'app du 2026-10-22
+
+Reviewer : design-reviewer (phase 4, re-review ciblée, n'a pas implémenté). Base : main à 7c6f9cd (d884e88, f91b375, 86d9326, 3ae6110 compris), arbre du proto sans modification locale. Méthode : lecture du code des écrans `natif/`, de `_components/ecran.tsx`, `paiement.tsx`, `confirmation.tsx`, `comparatif.tsx`, `telephone-app.tsx`, `_proto/barres-appareil.tsx`, `_lib/natif.ts`, de `story-progress.tsx` et des templates du DS ; parcours joué dans Chrome (onglet dédié, fermé à la fin, thème remis en sombre) : Découverte (avance mesurée à 5 s, arrêt au 3e écran) > Créer un compte (vide, « deja@abby.fr », e-mail long) > mot de passe (court puis valide) > code 123456 > Faisons connaissance (vide puis rempli) > téléphone (incomplet, collage, changement de pays) > situation > A (« Martin », Camille Martin, offre, Tout est prêt), C (« Vous compléterez plus tard », version gratuite, Tout est prêt neutre), D (comparatif compact, paiement Modal Stack, croix, Échap, Annuler, Google Pay, paiement confirmé) ; connexion depuis la Découverte, retour, mot de passe oublié, e-mail envoyé, nouveau mot de passe (break-ui). Sombre puis clair. Web : centrage mesuré sur `connexion` et `inscription`, dock déplié et replié ; tablette simulée par une iframe de 900 px (comparatif et paiement). Aucun fichier du proto ni du DS modifié.
+
+Limites : `impeccable detect` lancé en regex sur `natif/`, `_components/` et les barres (21 fichiers, aucune alerte, règles de contraste non exécutées) ; le scan de l'URL n'a rien rendu en 80 s (page derrière la connexion Google), non conclu. Critique en mode dégradé (un seul contexte). « Réduire les animations » vérifié dans le code seulement (pas d'émulation dans Chrome). Gestes tactiles non synthétisés : balayage et appui long jugés sur le code.
+
+### 8.1 Notes
+**Verdict : conforme avec réserves** · Impeccable audit **17/20** (Bon, inchangé) · critique **30/40** (inchangé) · 0 P0 · 1 P1 · 7 P2 · 11 P3.
+
+| # | Dimension (audit) | Note | Constat |
+|---|---|---|---|
+| 1 | Accessibilité | 3 | Stories mises en pause (focus de la zone, appui long, arrière-plan), sans avance avec « réduire les animations », annonce seulement au geste. Restent : focus perdu sur `body` après la confirmation du paiement, retour de l'app à 32 × 32 px, pas de pause durable pour le lecteur d'écran |
+| 2 | Performance | 3 | Barres de l'appareil mesurées à chaque image tant qu'une animation tourne : sur la Découverte, le picto qui flotte en boucle les fait mesurer en continu (environ 0,8 ms par image, style injecté puis retiré) |
+| 3 | Theming | 4 | Teinte des barres juste dans les deux thèmes, voiles composés (sombre sous feuille : rgb(6 6 8) pour un fond rgb(16 17 21) sous un voile à 60 %, attendu) ; Tout est prêt rose en haut ; Pro du comparatif en `highlight-text`. Détail : logo PayPal marine presque invisible en sombre (DS) |
+| 4 | Responsive | 3 | Modal Stack sous la barre d'état réglé (surcouche à 12 px du haut de l'écran, la barre est hors de l'iframe). Restent les cibles de 32 px (retour, « Passer ») et un cadre de 388 px au lieu de 390 |
+| 5 | Intégrité | 4 | Écrans sur StepTemplate, AuthTemplate et OfferTemplate via un adaptateur court ; StoryProgress du DS ; plus d'écran e-mail ni de référence morte vers lui ; seul `NatifFin` reste local (pas de template Success) |
+
+| # | Heuristique (critique) | Note | Évolution |
+|---|---|---|---|
+| 1 | Visibilité de l'état | 3 | Barres de stories lisibles ; la célébration dit clairement la fin |
+| 2 | Correspondance avec le réel | 3 | « Créer un compte » façon Revolut, attendu sur mobile ; « Tout est prêt » neutre pour B et C (R1 réglé) |
+| 3 | Contrôle et liberté | 3 | Retour selon le parcours, mais faux depuis la connexion ouverte par la Découverte (P1-1) ; quitter le paiement confirmé |
+| 4 | Cohérence et standards | 3 | Templates partout ; « Annuler » de la confirmation ambigu face au paiement (P2-6) |
+| 5 | Prévention des erreurs | 3 | « Numéro incomplet » au blur ; mais un numéro collé au format +33 est faussé et accepté (P2-1) |
+| 6 | Reconnaissance plutôt que rappel | 3 | Inchangé |
+| 7 | Flexibilité et efficacité | 3 | Google et Apple en un geste dès « Créer un compte » |
+| 8 | Esthétique et sobriété | 4 | Découverte en stories avec titre de marque, Tout est prêt en célébration : nettement plus abouti (3 avant) |
+| 9 | Récupération des erreurs | 3 | Erreur du téléphone qui reste après un changement de pays, erreur de confirmation du mot de passe qui reste une fois corrigée (4 avant) |
+| 10 | Aide et documentation | 2 | Liens CGU, FAQ, support en `href="#"` (M10) ; mention CGU absente de l'app (P2-4) |
+| **Total** | | **30/40** | |
+
+### 8.2 Conformité aux changements du brief
+| # | Changement | Vérification | Statut |
+|---|---|---|---|
+| 1 | Barres hors de l'iframe, teinte composée, mesurée image par image | `barres-appareil.tsx:23-56, 93-110` ; mesures relevées pendant l'arrivée sur Tout est prêt (sombre puis rose en moins de 450 ms), feuille « Vous compléterez plus tard », Modal Stack du comparatif en clair (gris du voile) et du paiement en sombre | ✅ (coût : P3-7) |
+| 2 | Templates du DS via `ecran.tsx`, `retourApp`, titres en props | `ecran.tsx:83-153`, `natif.ts:75-92` ; retours joués de Créer un compte à Situation | ⚠️ P1-1 (connexion) |
+| 3 | Découverte en stories | 5 s par écran mesuré, arrêt au 3e ; pause focus, appui long, arrière-plan dans le code (`decouverte/page.tsx:50-60, 114-131`) ; `StoryProgress` sans `onComplete` ni animation avec « réduire les animations » (`story-progress.tsx:45-46`, `tokens.css:554`) ; Playfair Black italique ; deux boutons empilés de 52 px | ⚠️ P2-5 (pause) |
+| 4 | Créer un compte façon Revolut, écran e-mail supprimé | Parcours accueil > mot de passe > code > profil joué ; erreurs 3.1 sous le champ, `aria-invalid` et `aria-describedby` posés ; « Changer d'adresse e-mail » du code revient à l'accueil avec l'adresse | ✅ (P2-4 : mention CGU) |
+| 5 | Tout est prêt en célébration | Billy en pop 500 ms, pictos 700 ms décalés de 60 ms, texte et Continuer à 700 ms ; plus de `role="status"` autour du bouton (R2 réglé) ; texte A et B/C justes | ✅ |
+| 6 | Paiement : Modal Stack mobile, Dialog md sous 1024 px, confirmation adaptative | App : Modal Stack sans bandeau ; 900 px : Dialog de 440 px, confirmation centrée ; 388 px : feuille du bas ; Échap ouvre la confirmation puis la referme seule | ⚠️ P2-2, P2-6 |
+| 7 | Comparatif compact sous 1024 px, prix de Pro en couleur | App et 900 px : en-tête nom et prix, Pro en `highlight-text` (nom et prix), trois « Choisir … puis … », pas de débordement | ✅ |
+| 8 | « Numéro incomplet » au blur ou à l'envoi ; « Les mots de passe ne correspondent pas » | Les deux messages s'affichent au bon moment | ⚠️ P2-1, P3-1, P3-2, P3-3 |
+| 9 | Web : racine à la hauteur de la zone du shell | `connexion` : 136 px au-dessus et au-dessous du bloc dock déplié (zone de 822 px), 176 et 176 dock replié ; `inscription` : 130 et 131 ; aucun défilement | ✅ (point 8 de la review réglé sur le web) |
+
+Contrat : les décisions des 21 et 22/10 ne sont pas au tableau. D16 dit encore « découverte sans avance automatique » alors que l'avance de 5 s est le choix de Romain du 22/10 ; M3 (« seule l'aide 8 caractères minimum ») et M15 (« synchronisation de 3 s ») contredisent `_lib/mocks.ts:39, 51` ; M17 (quitter le paiement) n'existe que dans le code ; le paragraphe « App native » de la section 8 cite encore l'écran e-mail et l'Accueil illustré. Voir P2-7.
+
+### 8.3 Statut des points de la section 7
+| Point | Statut |
+|---|---|
+| R1 (texte de Tout est prêt) | Réglé : « Votre compte est créé. Créez votre première facture quand vous voulez. » (`natif/pret/page.tsx:30`) |
+| R2 (`role="status"` autour de Continuer) | Réglé : `NatifFin` sans région vivante |
+| R3 (flèches de 32 px) | Sans objet : flèches retirées, zones de tap sur toute la largeur (388 × 559 px) |
+| R6 (clavier sur toute la région) | Réglé : la région ne contient plus de bouton |
+| Modal Stack sous la barre d'état simulée | Réglé par les barres hors de l'iframe |
+| Point 8 (dock sur le bas des écrans web) | Réglé sur le web (bande de 80 px réservée) ; reste un cas en vue App, P3-6 |
+| R4, R5, R7, R8, point 25 | Non revérifiés (hors du périmètre de ce brief) |
+
+### 8.4 Points à corriger
+| # | Priorité | Où | Problème | Correction proposée |
+|---|---|---|---|---|
+| P1-1 | P1 | `_lib/natif.ts:86` | La Découverte mène directement à « Se connecter » (`natif/decouverte/page.tsx:164`) mais le retour de la connexion va toujours vers « Créer un compte » (joué : Découverte > Se connecter > retour = `natif/accueil`). Le premier retour du parcours de connexion tombe sur un formulaire d'inscription que l'utilisateur n'a jamais vu, contre D16 (retour selon le parcours) | Retenir l'origine (par exemple `parcours.origineConnexion` posé par les deux boutons) et revenir à la Découverte quand on en vient |
+| P2-1 | P2 | `_components/telephone-app.tsx:55`, `natif/telephone/page.tsx:20` | Collage de « +33 6 12 34 56 78 » : les chiffres sont gardés tels quels puis tronqués, le champ affiche « 33 61 23 45 67 », 10 chiffres, accepté sans erreur : un faux numéro part en silence. « 6 12 34 56 78 » (format sans le 0) est refusé comme incomplet | Retirer l'indicatif collé (+33, 0033) et accepter 9 chiffres sans le 0 initial en France |
+| P2-2 | P2 | `_components/paiement.tsx:49-71, 114` (et DS, audit 30) | Après « Annuler » ou Échap sur « Quitter le paiement ? », le focus tombe sur `body` alors que la Modal Stack reste ouverte (vérifié au clic réel et au clavier) : un utilisateur clavier ou lecteur d'écran est perdu au milieu du paiement | Rendre le focus au bouton qui a ouvert la confirmation (croix) ou au titre « Paiement » ; à régler dans le DS pour toute surcouche ouverte par-dessus une autre |
+| P2-3 | P2 | `src/components/ui/templates/template-layout.tsx:67, 77` (DS), visible sur tous les écrans de l'app | Bouton retour de l'en-tête en `IconButton size="sm"` : 32 × 32 px dans l'app, sous les 44 pt (HIG, WCAG 2.5.8) ; « Passer » aussi en `sm` (`natif/telephone/page.tsx:33`, `natif/decouverte/page.tsx:108`). Les autres actions font 52 px (D12) | Taille `md` dans la plateforme app, ou zone de toucher élargie à 44 pt ; voir audit 29 |
+| P2-4 | P2 | `natif/accueil/page.tsx:43-76` | « Créer un compte » crée le compte (e-mail, Google, Apple) sans la mention des specs 3.1 « En vous inscrivant vous acceptez les conditions générales d’utilisation. » présente sur le web (`inscription/page.tsx:73`). Absente aussi de l'ancien écran : pas une régression, mais un écart légal que le nouvel écran rend plus visible | Ajouter la mention sous les boutons sociaux, lien en `href="#"` (M10) ; à confirmer avec le PM si la maquette app l'omet |
+| P2-5 | P2 | `natif/decouverte/page.tsx:50-54, 114-121` | Avance automatique : la pause ne tient qu'au focus de la zone et pendant l'appui. Le focus sur « Passer », « Créer un compte » ou « Se connecter » ne met pas en pause ; aucun contrôle de pause durable (WCAG 2.2.2, le défilement dure 10 s) ; un lecteur d'écran voit le titre `h1` changer sous lui sans annonce | Mettre en pause dès que le focus entre dans l'écran (conteneur racine) ou dès qu'un lecteur d'écran lit la zone, et arrêter l'avance au premier geste ; au minimum, pause sur le focus de tout l'écran |
+| P2-6 | P2 | `_components/paiement.tsx:53-69` | Confirmation « Quitter le paiement ? » : l'action principale (pleine, en premier sur mobile) est « Quitter le paiement », et l'autre s'appelle « Annuler », qui peut se lire « annuler le paiement ». La sortie, action à éviter ici, prend le poids visuel | « Continuer le paiement » en principal, « Quitter » en secondaire ; textes à valider (M17) |
+| P2-7 | P2 | `contrat.md` § 3, § 7, § 8 | Décisions du 21 et 22/10 absentes du tableau (stories de 5 s, Créer un compte façon Revolut, écran e-mail supprimé, célébration, paiement et comparatif sous 1024 px, barres hors de l'iframe, centrage web) ; D16 contredite par l'avance automatique ; M3 et M15 périmés, M17 absent | Ajouter D17 et suivantes, mettre à jour M3, M15, M17 et le paragraphe « App native » |
+| P3-1 | P3 | `natif/telephone/page.tsx:20, 56` | Erreur « Numéro incomplet » affichée en France puis changement de pays (Belgique) : l'erreur reste, alors que la règle ne s'applique qu'à la France et que « Continuer » passe | Recalculer `setErreur(incomplet())` au changement de pays, ou effacer l'erreur |
+| P3-2 | P3 | `natif/telephone/page.tsx:61` | Le blur se déclenche aussi en touchant l'indicatif ou « Passer » : « Numéro incomplet » clignote avant l'ouverture de la liste ou le départ | Ignorer le blur quand le focus part vers l'indicatif ou vers « Passer » (`relatedTarget`) |
+| P3-3 | P3 | `natif/nouveau-mot-de-passe/page.tsx:51-54`, `nouveau-mot-de-passe/page.tsx:40-43` | Mots de passe différents, puis correction du premier champ pour qu'il égale la confirmation : « Les mots de passe ne correspondent pas » reste affiché (vérifié) | Effacer aussi `differents` quand le premier champ change |
+| P3-4 | P3 | `_components/telephone-app.tsx:50` | Placeholder « 06 01 02 03 04 » et groupage par deux quel que soit le pays (Belgique : « 06 12 3 ») | Placeholder et groupage par pays, ou sans placeholder hors France (M5) |
+| P3-5 | P3 | `_proto/shell.tsx:134` | Cadre `w-97.5` bordure comprise : l'écran fait 388 px, pas 390 (contrat § 4) | `w-[calc(390px+2px)]` ou bordure en `outline` |
+| P3-6 | P3 | `_proto/shell.tsx:133` | Vue App sur une fenêtre de moins de 980 px de haut : au premier affichage, le dock couvre la barre d'accueil et le bas de « Se connecter » ; il faut défiler | Réduire l'appareil à la hauteur disponible, ou bande réservée comme sur le web |
+| P3-7 | P3 | `_proto/barres-appareil.tsx:39-43, 103` | `getAnimations()` compte l'animation infinie `ob-flotte` (`natif/decouverte/page.tsx:141`) : mesure à chaque image tant que la Découverte est affichée, avec une feuille de style ajoutée puis retirée deux fois par image (recalcul de style complet) | Ignorer les animations `infinite` dans le test, ou ne mesurer en continu que les animations des surcouches |
+| P3-8 | P3 | `_proto/barres-appareil.tsx:29, 55` | Couleurs en dur (`#ffffff`, `#1c2943`) pour le texte des barres. Chrome du proto, mais le marine est une copie de `foreground` | Lire `--color-foreground` et `--color-background` du document du cadre |
+| P3-9 | P3 | `natif/decouverte/page.tsx:135` | Taps rapides : chaque changement remonte le bloc et relance `ob-glisse` depuis l'opacité 0, le texte clignote à chaque tap. Acceptable pour des stories, mais une coupe franche au tap et le glissement réservé au balayage seraient plus justes | Glissement au balayage seulement, changement direct au tap |
+| P3-10 | P3 | `natif/paye`, retour du navigateur | Après Google Pay, le retour du navigateur ramène aux formules avec le paiement encore ouvert (écran gardé en mémoire par le routeur) : on peut payer deux fois | Sans conséquence dans l'app (pas de retour sur Paiement confirmé) ; remplacer l'entrée d'historique (`router.replace`) pour la démo web |
+| P3-11 | P3 | `_lib/mocks.ts:36` | Commentaire « M1 à M12 » alors que la liste va jusqu'à M17 | Mettre à jour |
+
+### 8.5 `break-ui`
+- **Créer un compte** : vide > « Cette adresse e-mail n’est pas valide » ; « deja@abby.fr » > message 3.1, focus rendu au champ ; e-mail de 82 caractères : le champ défile, pas de débordement (388 px). Broken : rien. Fragile : P2-4.
+- **Téléphone** : Broken : P2-1 (collage +33). Ugly : P3-2, P3-4. Fragile : P3-1.
+- **Nouveau mot de passe** : vide, court, différents, court et identiques : bons messages, `aria-invalid` posé ; Fragile : P3-3. Rien de cassé.
+
+### 8.6 `review-animations`
+| Avant | Après | Pourquoi |
+|---|---|---|
+| `ob-glisse` relancé à chaque tap (`decouverte/page.tsx:135`) | Coupe au tap, glissement au balayage | Un tap répété est un geste fréquent : la remontée depuis 0 fait clignoter le texte (P3-9) |
+| Mesure des barres à chaque image tant qu'une animation tourne, boucle infinie comprise (`barres-appareil.tsx:103`) | Exclure les animations `infinite` | Recalcul de style complet par image pour une teinte qui ne change pas (P3-7) |
+
+Approuvé : StoryProgress en `scale` (GPU) et `linear`, juste pour une durée qui s'écoule ; aucune avance ni remplissage avec « réduire les animations » ; Tout est prêt (700 ms, décalage de 60 ms, départ à 0,4 et non 0, `--ease-out` du DS) au-delà des 300 ms mais justifié par un écran vu une fois ; fondu seul avec « réduire les animations », pictos déjà à leur place (`mouvement.css:62-64, 80-90`) ; surcouches : voile au niveau `z-modal`, l'ordre du DOM empile, la confirmation recouvre le paiement ; barres qui suivent le voile et la feuille sans saut (mesures image par image).
+**Verdict : Approve**, avec les deux réserves P3 ci-dessus. Rien de bloquant : pas d'`ease-in`, pas de `scale(0)`, pas de propriété de mise en page animée.
+
+### 8.7 Régressions
+- **P1-1** est une régression de parcours introduite par le bouton « Se connecter » de la Découverte (7c6f9cd) : la table de `retourApp` n'a pas suivi.
+- Aucune autre régression sur les parcours A, C, D et la connexion, rejoués en sombre et en clair. B partage la fin de C.
+
+### 8.8 Audit DS : nouveaux points (ajoutés à `audit-ds.md`, décision à prendre)
+| # | Type | Élément | Constat | Proposition |
+|---|---|---|---|---|
+| 29 | Composant modifié | Retour de l'en-tête app des templates (`template-layout.tsx:67, 77`) et `Button` ghost `sm` en en-tête | 32 × 32 px dans l'app, sous les 44 pt | Taille `md` (ou cible de 44 pt) quand `platform="app"` |
+| 30 | Incohérence | Surcouche ouverte par-dessus une autre (Dialog dans Modal Stack) | À la fermeture de la seconde, le focus tombe sur `body` au lieu de revenir dans la première | Rendre le focus à l'élément qui l'a ouverte, ou au contenu de la surcouche du dessous (`onCloseAutoFocus`) |
+| 31 | Incohérence | Logo PayPal du `PaymentForm` en sombre | Marque marine presque invisible sur le fond sombre (même cas que Google Play, réglé dans be8b119) | Version claire du logo en sombre |
+| 32 | Composant modifié | `StoryProgress` | Pause gérée par l'écran, aucun contrôle de pause proposé ; chaque usage refera la règle WCAG 2.2.2 | Documenter la règle de pause dans la page du composant, ou un contrôle de pause optionnel |
+| 27 (complément) | | `InputPhone` en Modal Stack (app) | Le collage au format international est faussé (P2-1) : même règle à prévoir dans `InputPhone` du DS | À reprendre avec le point 27 |

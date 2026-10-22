@@ -26,6 +26,8 @@ export type Parcours = {
   formule?: FormuleId;
   /** Inscription par Google ou Apple : adresse déjà vérifiée, ni mot de passe ni code (M1). */
   fournisseur?: boolean;
+  /** App : d'où l'on a ouvert « Se connecter » (le retour y ramène). */
+  origineConnexion?: "decouverte" | "accueil";
 };
 
 const VIDE: Parcours = { email: "", motDePasse: "", nom: "", prenom: "", telephone: "", pays: "FR", recherche: "" };

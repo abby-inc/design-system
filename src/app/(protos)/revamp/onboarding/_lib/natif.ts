@@ -83,7 +83,7 @@ export function retourApp(path: string, parcours: Parcours): string | null {
     situation: "natif/telephone",
     recherche: "situation",
     "natif/formules": "situation",
-    "natif/connexion": "natif/accueil",
+    "natif/connexion": parcours.origineConnexion === "decouverte" ? "natif/decouverte" : "natif/accueil",
     "natif/mot-de-passe-oublie": "natif/connexion",
     "natif/email-envoye": "natif/mot-de-passe-oublie",
     "natif/nouveau-mot-de-passe": "natif/connexion",

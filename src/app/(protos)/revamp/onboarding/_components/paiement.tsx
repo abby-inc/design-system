@@ -52,19 +52,21 @@ export function Paiement({ formuleId, onOpenChange }: PaiementProps) {
       onOpenChange={setQuitter}
       titre="Quitter le paiement ?"
       description="Votre formule reste choisie : vous pourrez reprendre le paiement depuis cet écran."
+      // Rester est l'action principale ; quitter, la secondaire (review du 22/10). Textes à valider (M17).
       actions={
         <>
-          <Button size={taille} variant="secondary" onClick={() => setQuitter(false)}>
-            Annuler
-          </Button>
           <Button
             size={taille}
+            variant="secondary"
             onClick={() => {
               setQuitter(false);
               onOpenChange(false);
             }}
           >
             Quitter le paiement
+          </Button>
+          <Button size={taille} onClick={() => setQuitter(false)}>
+            Continuer le paiement
           </Button>
         </>
       }

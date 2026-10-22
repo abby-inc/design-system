@@ -27,6 +27,10 @@ Besoins qui reviendront dans d'autres sujets, du plus simple au plus gros.
 | 11 | Nouveau composant | Table de comparaison (6.2) | Comparatif composé avec Item, coches annoncées à la main pour le lecteur d'écran. | « Comparison Table » (web) et lecture compacte (mobile) | ⏸ reporté (2026-10-20) |
 | 12 | Nouveau composant | Carousel (découverte, formules) | `CarouselDots` est décoratif ; balayage, flèches, clavier et annonce composés à la main, deux fois (découverte et formules, point 13). | « Carousel » : balayage, précédent et suivant, annonce, sans avance automatique | ⏸ reporté (2026-10-20) |
 | 28 | Nouveau composant | Stepper de stories (découverte app) | Trois barres de progression remplies en `bg-highlight` sur une piste `bg-border`, composées à la main dans `natif/decouverte` (choix de Romain, 22/10). Signalé le 2026-10-22. | Composant « Story Progress » (ou variante du futur Carousel, point 12) | ✅ créé : Story Progress du DS, repris le 2026-10-22 |
+| 29 | Composant modifié | Retour de l'en-tête app des templates (`template-layout.tsx:67, 77`), « Passer » en `Button` ghost `sm` | 32 × 32 px dans l'app, sous les 44 pt, alors que les actions font 52 px (D12). Signalé le 2026-10-22 (review § 8, P2-3). | Taille `md` ou cible de 44 pt quand `platform="app"` | |
+| 30 | Incohérence | Surcouche ouverte par-dessus une autre (Dialog de confirmation dans la Modal Stack du paiement) | À la fermeture de la confirmation (Annuler, Échap), le focus tombe sur `body`, la Modal Stack reste ouverte. Signalé le 2026-10-22 (P2-2). | Rendre le focus à l'élément qui a ouvert la seconde surcouche, ou au contenu de la première | |
+| 31 | Incohérence | Logo PayPal du `PaymentForm` en sombre | Marque marine presque invisible sur fond sombre (même cas que Google Play, réglé dans be8b119). Signalé le 2026-10-22. | Version claire du logo en sombre | |
+| 32 | Composant modifié | `StoryProgress` | La pause (WCAG 2.2.2) est laissée à chaque écran ; dans la découverte, le focus des boutons ne met pas en pause (P2-5). Signalé le 2026-10-22. | Règle de pause documentée dans la page du composant, ou contrôle de pause optionnel | |
 
 ## 2. À fermer ou fusionner (points 13 à 18)
 | # | Élément | Pourquoi le fermer | Décision Romain |
@@ -49,7 +53,7 @@ Besoins qui reviendront dans d'autres sujets, du plus simple au plus gros.
 | 24 | `PageHeader` grande taille | Titre de l'Offre et des Formules agrandi par des spans. | Un deuxième écran avec un grand titre | ⏸ plus tard (2026-10-20) |
 | 25 | `Mascotte` animée | Entrée et flottement par classes locales. | Le sujet « Animations de la mascotte » | ⏸ plus tard (2026-10-20) |
 | 26 | `PlanCard` : ligne de renvoi | « Tout de Start › » glissé dans `features`, coche imposée. | Revue du Figma de PlanCard | ⏸ plus tard (2026-10-20) |
-| 27 | `InputPhone` en Modal Stack (app) | Composé en local (`_components/telephone-app.tsx`). | Le DS de l'app native (Expo), séparé du DS web | ⏸ plus tard (2026-10-20) |
+| 27 | `InputPhone` en Modal Stack (app) | Composé en local (`_components/telephone-app.tsx`). Complément du 2026-10-22 : un numéro collé au format +33 est faussé puis accepté (review § 8, P2-1), règle à prévoir aussi dans `InputPhone`. | Le DS de l'app native (Expo), séparé du DS web | ⏸ plus tard (2026-10-20) |
 
 Types : nouveau composant · composant modifié (variante, prop, état) · token détourné (valeur en dur, rôle utilisé hors usage) · incohérence (même besoin traité différemment ailleurs).
 

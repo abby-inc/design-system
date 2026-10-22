@@ -70,7 +70,22 @@ export default function Accueil() {
         <SocialButton size="lg" provider="Apple" onClick={() => avecFournisseur("camille.martin@icloud.com")} />
       </div>
 
-      <Button variant="link" onClick={() => aller("natif/connexion")}>
+      {/* Mention des specs 3.1, comme l'inscription web : créer le compte vaut acceptation des CGU (lien M10). */}
+      <p className="text-center text-body-xs text-muted-foreground">
+        En vous inscrivant vous acceptez les{" "}
+        <a href="#" className="underline underline-offset-2 hover:text-foreground">
+          conditions générales d’utilisation
+        </a>
+        .
+      </p>
+
+      <Button
+        variant="link"
+        onClick={() => {
+          modifier({ origineConnexion: "accueil" });
+          aller("natif/connexion");
+        }}
+      >
         Déjà un compte ? Se connecter
       </Button>
     </Ecran>

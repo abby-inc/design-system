@@ -31,7 +31,7 @@ Construire l'onboarding web d'Abby en proto jouable, dans l'environnement du DS,
 |---|---|---|
 | M1 | Inscription Google : saute l'OTP ? pré-remplit Nom et Prénom ? | Google et Apple sautent e-mail, mot de passe et code (D11) et reprennent à « Faisons connaissance » ; rien de pré-rempli. Précédent y ramène à l'inscription |
 | M2 | Identifiants incorrects | Aucun message inventé : la connexion réussit toujours |
-| M3 | Nouveau mot de passe : règles, erreurs, lien expiré | Seule l'aide « 8 caractères minimum » passe en erreur, comme en 3.1 |
+| M3 | Nouveau mot de passe : règles, erreurs, lien expiré | « 8 caractères minimum » et « Les mots de passe ne correspondent pas » (texte validé par Romain le 21/10) vérifiés à l’envoi ; lien expiré non géré |
 | M4 | OTP : validité, nombre d'essais | Codes de démo (Q4) |
 | M5 | Téléphone : validation par pays | Aucune validation, champ facultatif |
 | M6 | Recherche : source, délai, nombre, « déjà sur Abby » | Jeu de données fictif, mots déclencheurs (Q4) |
@@ -43,8 +43,9 @@ Construire l'onboarding web d'Abby en proto jouable, dans l'environnement du DS,
 | M12 | Notes des stores | Notes de la maquette (Google 4,9, Trustpilot 4,5, App Store 4,7, Google Play 4,7), mêmes valeurs web et app, à confirmer |
 | M13 | Renvoi du lien de mot de passe (2.3) | Attente de 30 s comme le code, alerte « Nouveau lien envoyé » : délai et texte non définis |
 | M14 | Mot de passe oublié, adresse non valide (2.2) | Message de 3.1 repris : « Cette adresse e-mail n’est pas valide » |
-| M15 | App, « Tout est prêt » | Synchronisation de 3 s puis « Continuer » ; sans entreprise retrouvée (B, C), texte qui ne promet pas une entreprise configurée, à valider |
+| M15 | App, « Tout est prêt » | Plus de synchronisation simulée : célébration (Billy, pictos), puis titre et « Continuer » ; sans entreprise retrouvée (B, C), texte qui ne promet pas une entreprise configurée |
 | M16 | Recherche indisponible | « Réessayer » relance la recherche : bouton ajouté, absent des specs |
+| M17 | Quitter le paiement | Confirmation « Quitter le paiement ? » : « Continuer le paiement » en principal, « Quitter le paiement » en secondaire ; textes non définis, à valider |
 
 ## 4. Solution idéale
 - **Un état de parcours** (e-mail, mot de passe, nom, prénom, téléphone, situation, entreprise, formule) gardé tout le long : Précédent et « Changer d'adresse e-mail » retrouvent la saisie.
@@ -103,7 +104,13 @@ Après trois séries de variantes, décision de Romain (2026-10-19) : reproduire
 | D13 | Phrase « Vous ne trouvez pas votre entreprise ? » retirée, bouton à côté de « Précédent » | Retour de Romain | Romain, 2026-10-19 |
 | D14 | Barre d'état de l'app à la couleur du haut de chaque écran | Retour de Romain | Romain, 2026-10-20 |
 | D15 | Thème sombre : logo en couleur foreground ; panneau d'illustration clair dans les deux thèmes (audit DS 13) | Retour de Romain | Romain, 2026-10-19 |
-| D16 | Corrections de la review du 2026-10-20 (P1 à P3) : retour de l'app selon le parcours, découverte sans avance automatique, « Tout est prêt » neutre sans entreprise, « Réessayer », paiement en Modal Stack en web mobile, alignement des titres repris du Figma (centré sur inscription et connexion, à gauche ailleurs) | « On corrige tout » | Romain, 2026-10-20 |
+| D16 | Corrections de la review du 2026-10-20 (P1 à P3) : retour de l'app selon le parcours, découverte sans avance automatique (remplacé par D17), « Tout est prêt » neutre sans entreprise, « Réessayer », paiement en Modal Stack en web mobile, alignement des titres repris du Figma (centré sur inscription et connexion, à gauche ailleurs) | « On corrige tout » | Romain, 2026-10-20 |
+| D17 | Découverte de l'app en stories : avance seule de 5 s par écran (Story Progress du DS), arrêt au dernier, pause sur appui long, focus et arrière-plan ; titre de marque en Playfair Black ; « Créer un compte » puis « Se connecter » empilés | Choix de Romain | Romain, 2026-10-21 et 22 |
+| D18 | App : « Créer un compte » façon Revolut (e-mail et Continuer, « ou », Google, Apple, CGU, lien de connexion) remplace l'Accueil illustré et l'écran e-mail séparé ; pas de notes des stores | Choix de Romain | Romain, 2026-10-22 |
+| D19 | App, Tout est prêt en célébration : Billy fier en pop, pictos qui jaillissent, puis titre et Continuer | Choix de Romain | Romain, 2026-10-21 |
+| D20 | Sous 1024 px : paiement réduit au Payment Form (Dialog md en web, Modal Stack sans bandeau sur mobile), comparatif en lecture compacte ; prix de Pro à la couleur de son libellé | Choix de Romain | Romain, 2026-10-21 |
+| D21 | Proto : écrans sur les templates Auth, Step et Offer du DS ; barres d'état et d'accueil hors de l'écran, à la couleur du bord ; formulaire Auth web centré verticalement | Choix de Romain et QA | Romain, 2026-10-21 et 22 |
+| D22 | Accents des titres de marque en Playfair Black (900) : Découverte, Offre, Formules | Choix de Romain | Romain, 2026-10-22 |
 
 ## 8. Périmètre par jalon
 Proposé, à confirmer (Q2) :
@@ -111,6 +118,7 @@ Proposé, à confirmer (Q2) :
 - **J2 (fait le 2026-10-20)** : parcours D (6.1 à 6.4) d'après le Figma ; réassurance de 3.1 faite en J1. Écart assumé : sur mobile, le comparatif suit le Figma (tableau compact, une colonne par formule) et non les specs (« formule par formule »).
 - **J3 (fait le 2026-10-20)** : Connexion web (2.1 à 2.4), d'après Figma 218:40806 : gabarit Auth sans illustration, colonne de 400 px centrée. Œil sur les champs mot de passe. « Changer d'adresse e-mail » (2.3) repris des specs et du responsive, absent du desktop.
 - **App native (fait le 2026-10-20)** : parcours de la maquette « Onboarding · App » (143:2964) dans la vue App du proto : découverte (3 écrans), accueil, e-mail, mot de passe, code, nom et prénom, téléphone, situation, recherche, offre, « Tout est prêt », formules et paiement confirmé, connexion (4 écrans). Textes propres à l'app repris de la maquette (absents des specs). Règle du téléphone de la maquette : 10 chiffres en France. Retours de Romain (2026-10-20) : illustrations (pictos du DS) dans la découverte, boutons de 52 px dans l'app, « Passer » sur le téléphone, indicatif en Modal Stack, Google et Apple sautent e-mail, mot de passe et code (web aussi), formules et paiement conçus pour l'app (carrousel de formules, paiement en Modal Stack plein écran : écrans absents de la maquette).
+- **App native, mise à jour du 2026-10-22** : la découverte est en stories (D17) ; « Créer un compte » remplace l'Accueil illustré et l'écran e-mail (D18), parcours : découverte, créer un compte, mot de passe, code, nom et prénom, téléphone, situation ; Tout est prêt en célébration (D19).
 - Hors périmètre : vraies API, intérieur de l'app.
 
 ## 9. Critères d'acceptation

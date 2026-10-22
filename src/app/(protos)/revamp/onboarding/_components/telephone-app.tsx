@@ -15,6 +15,19 @@ import { ModalStack, ModalStackBody, ModalStackClose, ModalStackContent } from "
 
 const groupes = (chiffres: string) => chiffres.replace(/(\d{2})(?=\d)/g, "$1 ");
 
+/**
+ * Numéro national à partir d'une saisie ou d'un collage : un indicatif collé (« +33 », « 0033 ») est retiré, et le 0
+ * de tête est remis s'il manque (« 6 12 34 56 78 » devient « 06 12 34 56 78 »), pour les pays qui en ont un.
+ */
+export function numeroNational(saisie: string, pays: { dial: string; max: number; trunk?: boolean }) {
+  let chiffres = saisie.replace(/\D/g, "");
+  const international = saisie.trim().startsWith("+") || chiffres.startsWith("00");
+  if (chiffres.startsWith("00")) chiffres = chiffres.slice(2);
+  if (international && chiffres.startsWith(pays.dial)) chiffres = chiffres.slice(pays.dial.length);
+  if (pays.trunk && chiffres.length === pays.max - 1 && !chiffres.startsWith("0")) chiffres = `0${chiffres}`;
+  return chiffres.slice(0, pays.max);
+}
+
 type TelephoneAppProps = {
   id?: string;
   pays: string;
@@ -52,7 +65,11 @@ export function TelephoneApp({ id, pays, numero, invalid, onPays, onNumero, onBl
         aria-describedby={props["aria-describedby"]}
         wrapperClassName="flex-1"
         value={groupes(numero)}
-        onChange={(event) => onNumero(event.target.value.replace(/\D/g, "").slice(0, pays_.max))}
+        onChange={(event) => {
+          // Collage : indicatif retiré et 0 de tête remis. Frappe : chiffres seuls (le 0 manquant est remis au blur).
+          const colle = (event.nativeEvent as InputEvent).inputType === "insertFromPaste";
+          onNumero(colle ? numeroNational(event.target.value, pays_) : event.target.value.replace(/\D/g, "").slice(0, pays_.max));
+        }}
         onBlur={onBlur}
       />
 
