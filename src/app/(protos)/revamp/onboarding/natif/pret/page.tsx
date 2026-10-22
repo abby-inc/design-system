@@ -5,12 +5,12 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Mascotte } from "@/components/ui/mascotte";
 import { Picto, type PictoColor, type PictoName } from "@/components/ui/picto";
-import { NatifFin } from "../../_components/natif";
+import { Ecran } from "../../_components/ecran";
 import { RACINE } from "../../_lib/ecrans";
 import { useParcours } from "../../_lib/parcours";
 
 // App · Tout est prêt (Figma 219:26153), direction B « célébration » (choix de Romain, 21/10) : fin des parcours
-// A, B et C. Billy, fier, fait un pop ; quatre pictos jaillissent du centre vers les coins ; puis le titre et
+// A, B et C, dans le template Success du DS. Billy, fier, fait un pop ; quatre pictos jaillissent du centre vers les coins ; puis le titre et
 // « Continuer » montent. « Réduire les animations » : fondu seul, pictos déjà en place.
 // Texte : celui de la maquette quand une entreprise est retrouvée (parcours A) ; sinon (B et C), sans promettre une
 // entreprise configurée (M15).
@@ -30,7 +30,8 @@ export default function Pret() {
     : "Votre compte est créé. Créez votre première facture quand vous voulez.";
 
   return (
-    <NatifFin
+    <Ecran
+      gabarit="succes"
       delaiTexte={700}
       visuel={
         <div aria-hidden className="relative flex items-center justify-center">
@@ -49,8 +50,8 @@ export default function Pret() {
         </div>
       }
       titre="Tout est prêt"
-      texte={texte}
-      pied={
+      sousTitre={texte}
+      actions={
         <Button size="lg" onClick={() => router.push(`${RACINE}/app`)}>
           Continuer
         </Button>

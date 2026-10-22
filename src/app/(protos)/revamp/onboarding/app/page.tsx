@@ -2,10 +2,8 @@
 
 import { RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { EmptyActions } from "@/components/ui/empty";
 import { Item, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "@/components/ui/item";
 import { Mascotte } from "@/components/ui/mascotte";
-import { PageHeader } from "@/components/ui/page-header";
 import { Ecran } from "../_components/ecran";
 import { useAller } from "../_lib/aller";
 import { formule } from "../_lib/formules";
@@ -47,15 +45,24 @@ export default function Arrivee() {
   ];
 
   return (
-    <Ecran gabarit="libre">
-      <div className="flex flex-col items-center gap-6">
-        <Mascotte expression="content" />
-        <PageHeader
-          align="center"
-          title="Fin du proto : l’utilisateur arrive dans l’app"
-          subtitle="La page d’arrivée n’est pas encore définie. Voici ce que le parcours a recueilli."
-        />
-      </div>
+    <Ecran
+      gabarit="succes"
+      visuel={<Mascotte expression="content" />}
+      titre="Fin du proto : l’utilisateur arrive dans l’app"
+      sousTitre="La page d’arrivée n’est pas encore définie. Voici ce que le parcours a recueilli."
+      actions={
+        <Button
+          variant="outline"
+          iconLeft={<RotateCcw />}
+          onClick={() => {
+            reinitialiser();
+            aller("inscription");
+          }}
+        >
+          Recommencer le parcours
+        </Button>
+      }
+    >
       <ItemGroup asChild>
         <ul>
           {lignes.map((ligne) => (
@@ -70,18 +77,6 @@ export default function Arrivee() {
           ))}
         </ul>
       </ItemGroup>
-      <EmptyActions>
-        <Button
-          variant="outline"
-          iconLeft={<RotateCcw />}
-          onClick={() => {
-            reinitialiser();
-            aller("inscription");
-          }}
-        >
-          Recommencer le parcours
-        </Button>
-      </EmptyActions>
     </Ecran>
   );
 }

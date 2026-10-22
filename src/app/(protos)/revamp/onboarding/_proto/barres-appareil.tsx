@@ -141,7 +141,7 @@ export function useTeintesCadre(cadre: RefObject<HTMLIFrameElement | null>, acti
 
 /** Les couches de l'écran, empilées comme dans l'iframe : le navigateur les compose de la même façon. */
 function Couches({ teinte }: { teinte: Teinte }) {
-  return teinte.couches.map((c, i) => (
+  return (teinte.couches ?? []).map((c, i) => (
     <span key={i} className="absolute inset-0" style={{ backgroundColor: c.couleur, opacity: c.opacite }} />
   ));
 }

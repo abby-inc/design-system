@@ -2,11 +2,10 @@
 
 import { Children, Fragment, isValidElement, type ReactElement, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { Logo } from "@/components/ui/logo";
-import { PageHeader } from "@/components/ui/page-header";
 import { AuthTemplate } from "@/components/ui/templates/auth-template";
 import { OfferTemplate } from "@/components/ui/templates/offer-template";
 import { StepTemplate } from "@/components/ui/templates/step-template";
+import { SuccessTemplate } from "@/components/ui/templates/success-template";
 import { useAller } from "../_lib/aller";
 import type { Slug } from "../_lib/ecrans";
 import { retourApp, type CheminApp } from "../_lib/natif";
@@ -22,13 +21,13 @@ import "./mouvement.css";
 //     parcours (retourApp), sauf sansRetour ;
 //   - l'entrée du contenu (ob-monte) ;
 //   - actionsApp : un pied propre à l'app, écrit dans l'ordre de l'app (principal en premier).
-// Gabarits : auth (inscription, connexion), step (étapes après le compte), offre (offre, formules), libre (écrans
-// de réussite et de fin, pas encore dans le DS).
+// Gabarits : auth (inscription, connexion), step (étapes après le compte), offre (offre, formules), succes (paiement
+// confirmé, Tout est prêt, fin du proto).
 
-type Gabarit = "auth" | "step" | "offre" | "libre";
+type Gabarit = "auth" | "step" | "offre" | "succes";
 
 type EcranProps = {
-  children: ReactNode;
+  children?: ReactNode;
   gabarit?: Gabarit;
   /** Titre de l'écran (PageHeader du template). */
   titre?: ReactNode;
@@ -47,6 +46,10 @@ type EcranProps = {
   retour?: Slug | CheminApp;
   /** App native : pas de retour en haut (offre). */
   sansRetour?: boolean;
+  /** Succès : le visuel (Billy, pictos) ; dans l'app, plein cadre sur fond rose. */
+  visuel?: ReactNode;
+  /** Succès : délai avant l'entrée du texte et des actions (ms), pour laisser jouer le visuel. */
+  delaiTexte?: number;
 };
 
 /** Boutons à plat, fragments ouverts. */
@@ -70,6 +73,8 @@ export function Ecran({
   enTete,
   retour,
   sansRetour = false,
+  visuel,
+  delaiTexte,
 }: EcranProps) {
   const aller = useAller();
   const pathname = usePathname();
@@ -93,23 +98,19 @@ export function Ecran({
     </div>
   ) : undefined;
 
-  if (gabarit === "libre") {
-    // Web : repère main porté ici, comme dans les templates ; app : par le cadre du proto.
-    const Racine = app ? "div" : "main";
+  if (gabarit === "succes") {
     return (
-      <Racine className="relative flex min-h-full flex-1 flex-col">
-        {!app && (
-          <header className="px-4 pt-4">
-            <Logo mascotte={false} size="small" />
-          </header>
-        )}
-        <div className="flex flex-1 flex-col items-center px-4 pt-8 pb-6 md:px-6">
-          <div className="ob-monte flex w-full max-w-140 flex-1 flex-col gap-6">
-            {titre != null && <PageHeader align="center" title={titre} subtitle={sousTitre} />}
-            {children}
-          </div>
-        </div>
-      </Racine>
+      <SuccessTemplate
+        platform={platform}
+        visual={visuel}
+        title={titre}
+        subtitle={sousTitre}
+        actions={boutons}
+        revealDelay={delaiTexte}
+        className={racine}
+      >
+        {children}
+      </SuccessTemplate>
     );
   }
 

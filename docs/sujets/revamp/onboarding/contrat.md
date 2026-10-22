@@ -43,9 +43,9 @@ Construire l'onboarding web d'Abby en proto jouable, dans l'environnement du DS,
 | M12 | Notes des stores | Notes de la maquette (Google 4,9, Trustpilot 4,5, App Store 4,7, Google Play 4,7), mêmes valeurs web et app, à confirmer |
 | M13 | Renvoi du lien de mot de passe (2.3) | Attente de 30 s comme le code, alerte « Nouveau lien envoyé » : délai et texte non définis |
 | M14 | Mot de passe oublié, adresse non valide (2.2) | Message de 3.1 repris : « Cette adresse e-mail n’est pas valide » |
-| M15 | App, « Tout est prêt » | Plus de synchronisation simulée : célébration (Billy, pictos), puis titre et « Continuer » ; sans entreprise retrouvée (B, C), texte qui ne promet pas une entreprise configurée |
-| M16 | Recherche indisponible | « Réessayer » relance la recherche : bouton ajouté, absent des specs |
-| M17 | Quitter le paiement | Confirmation « Quitter le paiement ? » : « Continuer le paiement » en principal, « Quitter le paiement » en secondaire ; textes non définis, à valider |
+| M15 | App, « Tout est prêt » | Plus de synchronisation simulée : célébration (Billy, pictos), puis titre et « Continuer » ; sans entreprise retrouvée (B, C), texte qui ne promet pas une entreprise configurée (texte validé, D23) |
+| M16 | Recherche indisponible | « Réessayer » relance la recherche : bouton ajouté, absent des specs (validé, D23) |
+| M17 | Quitter le paiement | Confirmation « Quitter le paiement ? » : « Continuer le paiement » en principal, « Quitter le paiement » en secondaire ; textes non définis, à valider (validés, D23) |
 
 ## 4. Solution idéale
 - **Un état de parcours** (e-mail, mot de passe, nom, prénom, téléphone, situation, entreprise, formule) gardé tout le long : Précédent et « Changer d'adresse e-mail » retrouvent la saisie.
@@ -111,6 +111,8 @@ Après trois séries de variantes, décision de Romain (2026-10-19) : reproduire
 | D20 | Sous 1024 px : paiement réduit au Payment Form (Dialog md en web, Modal Stack sans bandeau sur mobile), comparatif en lecture compacte ; prix de Pro à la couleur de son libellé | Choix de Romain | Romain, 2026-10-21 |
 | D21 | Proto : écrans sur les templates Auth, Step et Offer du DS ; barres d'état et d'accueil hors de l'écran, à la couleur du bord ; formulaire Auth web centré verticalement | Choix de Romain et QA | Romain, 2026-10-21 et 22 |
 | D22 | Accents des titres de marque en Playfair Black (900) : Découverte, Offre, Formules | Choix de Romain | Romain, 2026-10-22 |
+| D23 | Textes hors specs validés : « Tout est prêt » sans entreprise (« Votre compte est créé. Créez votre première facture quand vous voulez. »), bouton « Réessayer » de la recherche indisponible, sous-titre de « Créer un compte » (« Commencez avec votre adresse e-mail, ou en un clic avec Google ou Apple. »), confirmation de sortie du paiement (« Continuer le paiement » / « Quitter le paiement ») | Validation de Romain | Romain, 2026-10-22 |
+| D24 | Template Success dans le DS, pour « c'est payé » (web et app) et « Tout est prêt » (app) ; confié à la coordination | Demande de Romain | Romain, 2026-10-22 |
 
 ## 8. Périmètre par jalon
 Proposé, à confirmer (Q2) :
