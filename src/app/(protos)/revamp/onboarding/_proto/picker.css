@@ -168,3 +168,112 @@
   background: rgba(10, 10, 10, 0.82);
   color: rgba(255, 255, 255, 0.85);
 }
+
+/* Rangement A du 22/10 : flèches d'écran, position dans le parcours, menu « Outils ». */
+.proto-outils .proto-outils-icone-seule {
+  padding: 0 8px;
+}
+
+.proto-outils .proto-picker-item:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.proto-outils-position {
+  display: flex;
+  align-items: center;
+  padding-right: 4px;
+  color: rgba(255, 255, 255, 0.4);
+  font-variant-numeric: tabular-nums;
+}
+
+.proto-outils-menu-racine {
+  position: relative;
+  display: flex;
+}
+
+.proto-outils-menu {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 260px;
+  padding: 6px;
+  border-radius: 14px;
+  background: rgba(18, 18, 20, 0.96);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08) inset,
+    0 8px 24px rgba(0, 0, 0, 0.3);
+  color: rgba(255, 255, 255, 0.8);
+  line-height: 1.2;
+}
+
+.proto-outils-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.proto-outils-menu-item:hover,
+.proto-outils-menu-item:focus-visible {
+  background: rgba(255, 255, 255, 0.08);
+  outline: none;
+}
+
+.proto-outils-menu-item .proto-outils-touche {
+  margin-left: auto;
+}
+
+.proto-outils-menu-separateur {
+  height: 1px;
+  margin: 6px 4px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.proto-outils-menu-titre {
+  margin: 0;
+  padding: 4px 10px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.proto-outils-raccourcis {
+  margin: 0;
+}
+
+.proto-outils-raccourcis > div {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.proto-outils-raccourcis dt {
+  margin-right: auto;
+}
+
+.proto-outils-raccourcis dd {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+}
+
+.proto-outils-touche {
+  padding: 3px 6px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.7);
+  font: 11px/1 inherit;
+}

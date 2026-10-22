@@ -10,7 +10,7 @@ import { ParcoursProvider, useParcours } from "../_lib/parcours";
 import { NOM_CADRE, NOM_CADRE_APP, useDansCadre, usePlateforme, type Vue } from "../_lib/proto";
 import { BarreAccueil, BarreEtat, useTeintesCadre } from "./barres-appareil";
 import "./appareil.css";
-import { Outils, VUES } from "./outils";
+import { ecranVoisin, Outils, VUES } from "./outils";
 import { PanneauDemo } from "./panneau-demo";
 
 // Lecteur du proto : dock flottant en bas (outils : écran, web / mobile, démo, réinitialiser, thème ; et sélecteur
@@ -120,6 +120,12 @@ function Lecteur({ children }: { children: ReactNode }) {
         basculer(VUES[(rang + 1) % VUES.length].id);
       }
       if (event.key === "h" || event.key === "H") setReplie((avant) => !avant);
+      // ← et → : écran précédent ou suivant, seulement quand rien n'a le focus dans l'écran (page ou barre) : les
+      // flèches restent aux contrôles du proto (boutons radio, carrousels, listes).
+      if ((event.key === "ArrowLeft" || event.key === "ArrowRight") && (cible === document.body || cible.closest(".proto-dock"))) {
+        const voisin = ecranVoisin(vueRef.current, slugCourant, event.key === "ArrowRight" ? 1 : -1);
+        if (voisin) allerA(`${RACINE}/${voisin}`);
+      }
     }
     document.addEventListener("keydown", touche);
     return () => document.removeEventListener("keydown", touche);
