@@ -1,6 +1,7 @@
 import { FoundationDoc } from "@/components/docs/doc-page";
 import { Section } from "@/components/docs/section";
 import { DocTable } from "@/components/docs/doc-table";
+import { Collage, COLLAGES } from "@/components/ui/collage";
 import { Mascotte, MASCOTTE_COLORS, MASCOTTE_EXPRESSIONS, MASCOTTE_SIZES } from "@/components/ui/mascotte";
 import { Picto, PICTO_COLORS, PICTO_SIZES, PICTOS } from "@/components/ui/picto";
 import { cn } from "@/lib/utils";
@@ -11,6 +12,7 @@ const RULES = [
   ["Coloris selon le fond", "Cyan et Rose sur fond clair, Crème sur fond foncé, Fluo pour un accent rare."],
   ["Couleurs liées", "Les dessins sont en code et lisent les rôles illustration-* (trait, blancs, aplat du coloris) : ne pas les recolorer à la main."],
   ["Thème", "En sombre, les dessins gardent leurs couleurs (comme un autocollant) : leur halo de couleur les détache du fond."],
+  ["Collage sur le panneau", "Un collage se pose sur le fond illustration d'un écran d'onboarding, seul dans son panneau : il se met à l'échelle sans être rogné."],
   ["Échelle nommée", "size prend sm, md, lg, xl ou hero. Un nombre en px reste possible pour un cas que l'échelle ne couvre pas, sans en faire une habitude."],
 ];
 
@@ -22,6 +24,29 @@ const SIZE_ROWS = [
   ["xl", MASCOTTE_SIZES.xl, "panneau", PICTO_SIZES.xl, "panneau, écran d'attente"],
   ["hero", MASCOTTE_SIZES.hero, "grand visuel d'écran (651 px de large, ordinateur)", PICTO_SIZES.hero, "grand visuel d'écran"],
 ];
+
+const COLLAGE_LABELS: Record<string, string> = {
+  demarrez: "demarrez · 3.1 Démarrez maintenant",
+  situation: "situation · 3.4 Où en êtes-vous ?",
+  verification: "verification · vérification du profil",
+  profil: "profil · témoignage",
+};
+
+/** Les quatre collages, chacun dans un panneau illustration au format de l'emplacement (592 × 672). */
+function CollageRow() {
+  return (
+    <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      {COLLAGES.map((name) => (
+        <figure key={name} className="flex min-w-0 flex-col gap-2">
+          <div className="aspect-[592/672] rounded-2xl bg-illustration">
+            <Collage name={name} className="size-full" />
+          </div>
+          <figcaption className="text-label-sm text-muted-foreground">{COLLAGE_LABELS[name]}</figcaption>
+        </figure>
+      ))}
+    </div>
+  );
+}
 
 const COLOR_LABELS: Record<string, string> = { cyan: "Cyan", rose: "Rose", creme: "Crème", fluo: "Fluo" };
 
@@ -127,6 +152,36 @@ export default function IllustrationsPage() {
             </tbody>
           </table>
         </div>
+      </Section>
+
+      <Section
+        title="Collage"
+        description={
+          <>
+            Quatre visuels composés pour le panneau d&apos;un écran d&apos;onboarding : titre de marque, notes, facture,
+            cartes de profils, témoignage. Le texte est du vrai texte et les cartes sont des Card : tout suit le thème.
+            Dessinés à 592 × 672, ils remplissent leur conteneur sans être rognés.{" "}
+            <code className="font-mono">{'<Collage name="demarrez" className="size-full" />'}</code>
+          </>
+        }
+      >
+        <CollageRow />
+        {/* Aperçu sombre forcé, utile quand le site est en clair (en sombre, la rangée du dessus l'est déjà). */}
+        <div className="dark:hidden">
+          <div className="dark flex flex-col gap-3 rounded-3xl bg-background p-4 text-foreground">
+            <p className="text-label-md">En sombre</p>
+            <CollageRow />
+          </div>
+        </div>
+        <DocTable
+          head={["Écart avec le Figma", "Pourquoi", "À faire"]}
+          rows={[
+            ["Avatars à initiales à la place des photos", "Les portraits ne sont pas dans les assets", "Ajouter les photos, puis un composant Avatar"],
+            ["Photo de témoignage du design system", "La photo du Figma (mains sur l'ordinateur) n'est pas dans les assets", "Ajouter la photo"],
+            ["Logo « Plateforme agréée » découpé de l'export", "Pas de fichier officiel dans les assets", "Le remplacer par le fichier officiel"],
+            ["Étoile Trustpilot en icône Lucide", "Pas de logo Trustpilot dans Social Icon", "Ajouter le logo"],
+          ]}
+        />
       </Section>
 
       <Section
