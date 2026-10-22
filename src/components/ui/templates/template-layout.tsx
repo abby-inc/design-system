@@ -52,7 +52,8 @@ export function BackButton({
 }
 
 /**
- * Retour app : Icon Button rond de 32 px, zone de clic portée à 40 × 44 (même dessin que Navigation Header).
+ * Retour app : Icon Button rond de 32 px, zone de clic invisible portée à 44 × 44 (minimum tactile iOS, re-review
+ * du 22/10, point 29), même dessin que Navigation Header.
  * Lien si backHref, bouton si onBack.
  */
 export function BackIconButton({
@@ -64,7 +65,14 @@ export function BackIconButton({
 }: TemplateBack & { backLabel: string; variant?: "secondary" | "outline"; className?: string }) {
   if (backHref !== undefined) {
     return (
-      <IconButton asChild variant={variant} size="sm" aria-label={backLabel} icon={<ArrowLeft />} className={className}>
+      <IconButton
+        asChild
+        variant={variant}
+        size="sm"
+        aria-label={backLabel}
+        icon={<ArrowLeft />}
+        className={cn("before:-inset-1.5", className)}
+      >
         <a href={backHref}>
           <ArrowLeft />
         </a>
@@ -78,7 +86,7 @@ export function BackIconButton({
       aria-label={backLabel}
       icon={<ArrowLeft />}
       onClick={onBack}
-      className={className}
+      className={cn("before:-inset-1.5", className)}
     />
   );
 }

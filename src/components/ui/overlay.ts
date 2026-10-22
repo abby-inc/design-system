@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useRef, useSyncExternalStore } from "react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -32,6 +32,36 @@ export function focusContentOnOpen(handler?: (event: Event) => void) {
     if (event.defaultPrevented) return;
     event.preventDefault();
     (event.target as HTMLElement | null)?.focus({ preventScroll: true });
+  };
+}
+
+/**
+ * Focus à l'ouverture (focusContentOnOpen) et au retour : à la fermeture, le focus revient à l'élément qui l'avait
+ * avant l'ouverture. Radix le rend au déclencheur, mais une surcouche pilotée par open n'en a pas : le focus tombait
+ * sur body, même quand une autre surcouche restait ouverte dessous (re-review du 22/10, point 30 : confirmation
+ * « Quitter le paiement ? » par-dessus le paiement). Un onCloseAutoFocus qui appelle preventDefault() garde la main.
+ */
+export function useFocusReturn(
+  onOpenAutoFocus?: (event: Event) => void,
+  onCloseAutoFocus?: (event: Event) => void,
+) {
+  const previous = useRef<HTMLElement | null>(null);
+  const focusOnOpen = focusContentOnOpen(onOpenAutoFocus);
+  return {
+    onOpenAutoFocus: (event: Event) => {
+      const active = document.activeElement;
+      previous.current = active instanceof HTMLElement && active !== document.body ? active : null;
+      focusOnOpen(event);
+    },
+    onCloseAutoFocus: (event: Event) => {
+      onCloseAutoFocus?.(event);
+      if (event.defaultPrevented) return;
+      const target = previous.current;
+      previous.current = null;
+      if (!target?.isConnected) return;
+      event.preventDefault();
+      target.focus({ preventScroll: true });
+    },
   };
 }
 

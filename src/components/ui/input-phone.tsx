@@ -237,6 +237,10 @@ export function InputPhone({
           if (inputType === "deleteContentForward" && next === number && before < number.length) {
             next = next.slice(0, before) + next.slice(before + 1);
           }
+          // Remplissage automatique (iOS, gestionnaire de mots de passe) d'un numéro sans son 0 de tête.
+          if (number === "" && (inputType === "insertReplacementText" || inputType === "")) {
+            next = withTrunk(next, country) ?? next;
+          }
           next = next.slice(0, country.max);
           if (next === number) {
             // Rien ne change (frappe refusée) : React remet la valeur et enverrait le curseur au bout ; on le
@@ -274,7 +278,17 @@ export function InputPhone({
         onPaste={(event) => {
           onPasteProp?.(event);
           if (event.defaultPrevented) return;
-          const parsed = parseInternational(event.clipboardData.getData("text"), country, countries);
+          const text = event.clipboardData.getData("text");
+          // Numéro national collé sans son 0 de tête (« 6 12 34 56 78 », re-review du 22/10) : le 0 est remis.
+          const bare = withTrunk(text, country);
+          if (bare && number === "") {
+            event.preventDefault();
+            setDraft(null);
+            caret.current = bare.length;
+            setNumber(bare, country);
+            return;
+          }
+          const parsed = parseInternational(text, country, countries);
           if (!parsed) return;
           event.preventDefault();
           setDraft(null);
@@ -325,6 +339,16 @@ function positionAfterDigits(text: string, count: number) {
     if (/\d/.test(text[i]) && ++seen === count) return i + 1;
   }
   return text.length;
+}
+
+/**
+ * Numéro national sans son 0 de tête, dans un pays où il tombe à l'international (« 612345678 » en France) :
+ * renvoie le numéro avec son 0 (« 0612345678 »). Rien si le texte est international, déjà complet ou trop court.
+ */
+function withTrunk(text: string, country: PhoneCountry) {
+  if (!country.trunk || /^\s*(\+|00)/.test(text)) return null;
+  const digits = onlyDigits(text);
+  return digits.length === country.max - 1 && !digits.startsWith("0") ? `0${digits}` : null;
 }
 
 /** Numéro international : l'indicatif, puis le numéro national, sans son 0 de tête dans les pays où il tombe. */

@@ -13,7 +13,7 @@ const A11Y = [
   ["Lecture", "Les barres sont cachées aux lecteurs d'écran (logiciels qui lisent la page à voix haute) : c'est le carrousel qui annonce « écran 2 sur 3 », seulement quand on change d'écran soi-même."],
   [
     "Avance automatique",
-    "Un contenu qui bouge seul plus de 5 s doit pouvoir s'arrêter (WCAG 2.2.2) : passer paused pendant un appui long, quand le focus est dans le carrousel et quand l'app passe en arrière-plan.",
+    "Un contenu qui bouge seul plus de 5 s doit pouvoir s'arrêter (WCAG 2.2.2). Le composant ne décide pas seul : l'écran passe paused dans trois cas. 1) Appui long (300 ms ou plus), sans changer d'écran au relâcher. 2) Focus n'importe où dans l'écran (bouton, lien, carrousel) : qui navigue au clavier ou au lecteur d'écran a le temps de lire. 3) App ou onglet en arrière-plan (événement visibilitychange). Pas de bouton pause visible par défaut : ces trois pauses suffisent dans un carrousel de 3 écrans qui s'arrête au dernier.",
   ],
   ["Réduire les animations", "Pas d'avance automatique : la barre active est pleine d'un coup et onComplete n'est pas appelé. On avance au geste ou au clavier."],
 ];

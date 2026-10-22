@@ -15,7 +15,7 @@ const A11Y = [
   ["Indicatif", "La liste des pays est nommée « Indicatif pays », suivie du pays choisi, pour les lecteurs d'écran (logiciels qui lisent la page à voix haute). Elle s'ouvre avec Entrée, Espace ou flèche bas ; une lettre saute au pays."],
   ["Libellé et message", "Le libellé du Field et son message sont reliés au numéro. En erreur, indicatif et numéro passent en rouge ensemble."],
   ["Formatage", "Les espaces sont ajoutés pendant la saisie sans déplacer le curseur ; Retour arrière sur un espace efface le chiffre d'avant. Une frappe en trop sur un numéro complet est refusée."],
-  ["Coller", "« 06.12.34.56.78 » garde les chiffres. « +33 6 12 34 56 78 », « 0033… » ou « +33 (0)6… » est remis au format national, et le pays suit l'indicatif collé."],
+  ["Coller", "« 06.12.34.56.78 » garde les chiffres. « +33 6 12 34 56 78 », « 0033… » ou « +33 (0)6… » est remis au format national, et le pays suit l'indicatif collé. « 6 12 34 56 78 », collé ou rempli automatiquement sans son 0 de tête, le retrouve : « 06 12 34 56 78 »."],
 ];
 
 const PROPS = [

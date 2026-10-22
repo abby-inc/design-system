@@ -4,7 +4,7 @@ import type { ComponentProps, ReactNode } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { ActionBar } from "@/components/ui/action-bar";
-import { focusContentOnOpen, overlaySheetClass } from "@/components/ui/overlay";
+import { useFocusReturn, overlaySheetClass } from "@/components/ui/overlay";
 import { IconButton } from "@/components/ui/icon-button";
 import { NavigationHeader } from "@/components/ui/navigation-header";
 import { cn, frTypo } from "@/lib/utils";
@@ -43,17 +43,20 @@ export function ModalStackContent({
   showOverlay = true,
   container,
   onOpenAutoFocus,
+  onCloseAutoFocus,
   className,
   children,
   ...props
 }: ModalStackContentProps) {
+  const focus = useFocusReturn(onOpenAutoFocus, onCloseAutoFocus);
   return (
     <DialogPrimitive.Portal container={container}>
       {showOverlay && <DialogPrimitive.Overlay className={overlaySheetClass} />}
       <DialogPrimitive.Content
         // Radix ne pose pas aria-modal : la page derrière est inerte, on le dit aux lecteurs d'écran.
         aria-modal="true"
-        onOpenAutoFocus={focusContentOnOpen(onOpenAutoFocus)}
+        onOpenAutoFocus={focus.onOpenAutoFocus}
+        onCloseAutoFocus={focus.onCloseAutoFocus}
         className={cn(
           "fixed inset-x-0 bottom-0 z-modal flex flex-col overflow-hidden rounded-t-3xl bg-popover text-popover-foreground [--color-background:var(--color-popover)] overlay-motion pt-3 shadow-lg outline-none",
           "top-[calc(env(safe-area-inset-top)_+_--spacing(3))]",

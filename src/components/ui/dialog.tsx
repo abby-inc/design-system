@@ -14,7 +14,7 @@ import { X } from "lucide-react";
 import { ActionBar } from "@/components/ui/action-bar";
 import { IconButton } from "@/components/ui/icon-button";
 import {
-  focusContentOnOpen,
+  useFocusReturn,
   overlayClass,
   useSheetPresentation,
   type Presentation,
@@ -76,7 +76,7 @@ const DIALOG_SIZES = { md: "max-w-110", lg: "max-w-240", xl: "max-w-300" } as co
 /**
  * La carte du dialogue (Figma : 440 px en md, padding 24, écart 16, radius-2xl, shadow-lg), centrée sur le voile.
  * Sur mobile, la feuille du bas de Sheet (16 px de marge intérieure, zone sûre, croix ronde).
- * Focus piégé dedans ; Échap et la croix ferment ; le focus revient au déclencheur.
+ * Focus piégé dedans ; Échap et la croix ferment ; le focus revient à l'élément qui l'avait avant l'ouverture.
  */
 export function DialogContent({
   showClose = true,
@@ -85,10 +85,12 @@ export function DialogContent({
   size = "md",
   container,
   onOpenAutoFocus,
+  onCloseAutoFocus,
   className,
   children,
   ...props
 }: DialogContentProps) {
+  const focus = useFocusReturn(onOpenAutoFocus, onCloseAutoFocus);
   const sheet = useContext(SheetModeContext);
   if (sheet) {
     return (
@@ -99,6 +101,7 @@ export function DialogContent({
         closeLabel={closeLabel}
         showOverlay={showOverlay}
         onOpenAutoFocus={onOpenAutoFocus}
+        onCloseAutoFocus={onCloseAutoFocus}
         className={className}
         {...props}
       >
@@ -112,7 +115,8 @@ export function DialogContent({
       <DialogPrimitive.Content
         // Radix ne pose pas aria-modal : la page derrière est inerte, on le dit aux lecteurs d'écran.
         aria-modal="true"
-        onOpenAutoFocus={focusContentOnOpen(onOpenAutoFocus)}
+        onOpenAutoFocus={focus.onOpenAutoFocus}
+        onCloseAutoFocus={focus.onCloseAutoFocus}
         className={cn(
           "fixed top-1/2 left-1/2 z-modal flex w-[calc(100%_-_--spacing(8))] -translate-1/2 flex-col overflow-hidden rounded-3xl bg-popover text-popover-foreground [--color-background:var(--color-popover)] overlay-motion shadow-lg outline-none",
           // En sombre, l'ombre ne se voit plus sur le voile : un filet border (à l'extérieur, jamais recouvert par un fond intérieur) garde le bord de la carte.

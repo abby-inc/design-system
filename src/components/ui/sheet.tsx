@@ -4,7 +4,7 @@ import { createContext, useContext, type ComponentProps } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { ActionBar } from "@/components/ui/action-bar";
-import { focusContentOnOpen, overlaySheetClass } from "@/components/ui/overlay";
+import { useFocusReturn, overlaySheetClass } from "@/components/ui/overlay";
 import { IconButton } from "@/components/ui/icon-button";
 import { cn, frTypo } from "@/lib/utils";
 
@@ -49,17 +49,20 @@ export function SheetContent({
   showOverlay = true,
   container,
   onOpenAutoFocus,
+  onCloseAutoFocus,
   className,
   children,
   ...props
 }: SheetContentProps) {
+  const focus = useFocusReturn(onOpenAutoFocus, onCloseAutoFocus);
   return (
     <DialogPrimitive.Portal container={container}>
       {showOverlay && <DialogPrimitive.Overlay className={overlaySheetClass} />}
       <DialogPrimitive.Content
         // Radix ne pose pas aria-modal : la page derrière est inerte, on le dit aux lecteurs d'écran.
         aria-modal="true"
-        onOpenAutoFocus={focusContentOnOpen(onOpenAutoFocus)}
+        onOpenAutoFocus={focus.onOpenAutoFocus}
+        onCloseAutoFocus={focus.onCloseAutoFocus}
         className={cn(
           "fixed z-modal flex flex-col overflow-hidden rounded-3xl bg-popover text-popover-foreground [--color-background:var(--color-popover)] overlay-motion shadow-lg outline-none",
           // En sombre, l'ombre ne se voit plus sur le voile : un filet border (à l'extérieur, jamais recouvert par un fond intérieur) garde le bord de la feuille.
