@@ -59,3 +59,15 @@ export function useSheetPresentation(presentation: Presentation = "auto") {
   const large = useSyncExternalStore(subscribe, () => window.matchMedia(LARGE_QUERY).matches, () => true);
   return presentation === "auto" ? !large : presentation === "sheet";
 }
+
+/**
+ * Titre de la feuille d'un champ (Select, Combobox) : le texte du Label relié au déclencheur (htmlFor = id), sans
+ * l'astérisque, le bouton d'aide ni le texte réservé aux lecteurs d'écran. Lu à l'ouverture : le Label est rendu à côté du champ, hors du composant.
+ */
+export function fieldLabelText(control: HTMLButtonElement | null) {
+  const label = control?.labels?.[0];
+  if (!label) return undefined;
+  const copy = label.cloneNode(true) as HTMLElement;
+  copy.querySelectorAll("[aria-hidden], button, .sr-only").forEach((node) => node.remove());
+  return copy.textContent?.trim() || undefined;
+}
