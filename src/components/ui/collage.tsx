@@ -341,8 +341,9 @@ function Profil() {
 
       <Card className={cn(floating, "gap-5 rounded-3xl p-8")} style={at(0, 0, { width: 318 })}>
         <p className="text-heading-md">
-          <span className="text-highlight-text">«</span>{NBSP}J’utilise Abby depuis quelque temps et je trouve la plateforme
-          simple, intuitive et efficace.{NBSP}<span className="text-highlight-text">»</span>
+          {/* Guillemets anglais du Figma (décision du 22/10), pas les « » de Testimonial. */}
+          <span className="text-highlight-text">“</span> J’utilise Abby depuis quelque temps et je trouve la plateforme
+          simple, intuitive et efficace. <span className="text-highlight-text">”</span>
         </p>
         <span className="flex gap-1">
           {Array.from({ length: 5 }, (_, index) => (
