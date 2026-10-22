@@ -39,7 +39,7 @@ function CollageRow() {
       {COLLAGES.map((name) => (
         <figure key={name} className="flex min-w-0 flex-col gap-2">
           <div className="aspect-[592/672] rounded-2xl bg-illustration">
-            <Collage name={name} className="size-full" />
+            <Collage name={name} fill />
           </div>
           <figcaption className="text-label-sm text-muted-foreground">{COLLAGE_LABELS[name]}</figcaption>
         </figure>
@@ -160,8 +160,9 @@ export default function IllustrationsPage() {
           <>
             Quatre visuels composés pour le panneau d&apos;un écran d&apos;onboarding : titre de marque, notes, facture,
             cartes de profils, témoignage. Le texte est du vrai texte et les cartes sont des Card : tout suit le thème.
-            Dessinés à 592 × 672, ils remplissent leur conteneur sans être rognés.{" "}
-            <code className="font-mono">{'<Collage name="demarrez" className="size-full" />'}</code>
+            Dessinés à 592 × 672, ils remplissent leur conteneur sans être rognés. Dans le panneau d&apos;un template,
+            avec fill : le cadre prend toute la place du panneau, sans ratio, et ne le dépasse jamais.{" "}
+            <code className="font-mono">{'<Collage name="demarrez" fill />'}</code>
           </>
         }
       >

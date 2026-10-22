@@ -35,11 +35,13 @@ type CollageProps = Omit<ComponentProps<"div">, "children"> & {
   name: CollageName;
   /** Texte lu par les lecteurs d'écran. Par défaut, le contenu du collage ; vide : décoratif. */
   alt?: string;
+  /** Remplit tout le panneau d'un template, sans ratio : ne le dépasse jamais. */
+  fill?: boolean;
 };
 
 /**
  * Collage d'illustration : un visuel composé (titre, notes, cartes) pour le panneau illustration d'un écran
- * d'onboarding. Remplit la largeur de son conteneur au ratio 592 × 672, ou toute sa place avec size-full ;
+ * d'onboarding. Remplit la largeur de son conteneur au ratio 592 × 672, ou toute sa place avec fill (panneau d'un template) ;
  * le dessin se met à l'échelle sans être rogné. À poser sur le fond illustration.
  */
 export function Collage({ name, alt = COLLAGE_ALT[name], ...props }: CollageProps) {

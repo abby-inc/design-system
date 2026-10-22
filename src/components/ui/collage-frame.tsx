@@ -13,9 +13,14 @@ export const COLLAGE_HEIGHT = 672;
 type CollageFrameProps = ComponentProps<"div"> & {
   /** Texte lu par les lecteurs d'écran. Vide : décoratif. */
   alt: string;
+  /**
+   * Remplit tout son conteneur (panneau d'illustration d'un template) au lieu de garder le ratio 592 × 672 :
+   * sans ratio, le cadre ne dépasse jamais le panneau ; le dessin reste mis à l'échelle sans rognage.
+   */
+  fill?: boolean;
 };
 
-export function CollageFrame({ alt, className, children, ...props }: CollageFrameProps) {
+export function CollageFrame({ alt, fill = false, className, children, ...props }: CollageFrameProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState<number | null>(null);
 
@@ -35,7 +40,8 @@ export function CollageFrame({ alt, className, children, ...props }: CollageFram
       ref={ref}
       {...(alt ? { role: "img", "aria-label": alt } : { "aria-hidden": true })}
       className={cn(
-        "relative aspect-[592/672] max-h-full w-full max-w-full overflow-hidden text-illustration-foreground",
+        "relative max-h-full w-full max-w-full overflow-hidden text-illustration-foreground",
+        fill ? "h-full" : "aspect-[592/672]",
         className,
       )}
       {...props}
