@@ -10,11 +10,11 @@ import { useParcours } from "../../_lib/parcours";
 import "../../_components/mouvement.css";
 
 // App · Découverte, direction C « stories » (choix de Romain, 21 et 22/10) : trois barres de progression roses en
-// haut, logo et « Passer » (sauf au dernier écran), au centre les pictos, un titre de marque et le texte, en bas
+// haut, le logo (sans « Passer » : les boutons du bas sont sur chaque écran, choix du 22/10), au centre les pictos, un titre de marque et le texte, en bas
 // « Créer un compte » puis « Se connecter », l'un sous l'autre.
-// Avance automatique de story (retour de Romain, 22/10) : 5 s par écran, arrêt au dernier. Balayage, tap sur les
-// bords et flèches du clavier la relancent ; appui long, focus et arrière-plan la mettent en pause (WCAG 2.2.2).
-// « Créer un compte » et « Passer » mènent à « Créer un compte ». Textes de la maquette (hors specs web).
+// Avance automatique de story (retour de Romain, 22/10) : 5 s par écran ; après le dernier, la story repart du premier
+// (retour du 22/10). Balayage, tap sur les bords et flèches du clavier la relancent ; appui long, focus et arrière-plan la mettent en pause (WCAG 2.2.2).
+// « Créer un compte » mène à « Créer un compte ». Textes de la maquette (hors specs web).
 type Illustration = { grand: [PictoName, PictoColor]; petit: [PictoName, PictoColor] };
 
 // Titre de marque (choix du 22/10) : première ligne en display-lg, la suite en typo de marque italique.
@@ -65,7 +65,9 @@ export default function Decouverte() {
   }, []);
 
   function aller_(suivant: number, pas: 1 | -1, voulu: boolean, avecGlissement = true) {
-    if (suivant < 0 || suivant >= ECRANS.length) return;
+    if (suivant < 0) return;
+    // Après le dernier écran : retour au premier.
+    if (suivant >= ECRANS.length) suivant = 0;
     setSens(pas);
     setGlisse(avecGlissement);
     setManuel(voulu);
@@ -97,7 +99,7 @@ export default function Decouverte() {
   const { illustration, titre, accent, texte } = ECRANS[actif];
 
   return (
-    // Focus n'importe où dans l'écran (zone, « Passer », boutons du bas) : pause (WCAG 2.2.2).
+    // Focus n'importe où dans l'écran (zone, boutons du bas) : pause (WCAG 2.2.2).
     <div
       className="flex min-h-full flex-1 flex-col"
       // Focus clavier seulement (:focus-visible) : un tap focalise aussi la zone, et la pause ne se lèverait plus.
@@ -106,7 +108,7 @@ export default function Decouverte() {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocus(false);
       }}
     >
-      {/* Story Progress du DS : barre active remplie en 5 s puis écran suivant, sauf au dernier ; en pause, elle
+      {/* Story Progress du DS : barre active remplie en 5 s puis écran suivant, le premier après le dernier ; en pause, elle
           s'arrête où elle en est ; « réduire les animations » : pleine d'un coup, sans avance automatique. */}
       <StoryProgress
         active={actif + 1}
@@ -116,17 +118,8 @@ export default function Decouverte() {
         onComplete={() => aller_(actif + 1, 1, false)}
         className="px-4 pt-4"
       />
-      <div className="flex items-center justify-between px-4 pt-4">
+      <div className="flex items-center px-4 pt-4">
         <Logo mascotte={false} size="small" />
-        {actif < ECRANS.length - 1 && (
-          <Button
-            variant="ghost"
-            className="relative before:absolute before:inset-x-0 before:-inset-y-0.5"
-            onClick={() => aller("natif/accueil")}
-          >
-            Passer
-          </Button>
-        )}
       </div>
 
       <div

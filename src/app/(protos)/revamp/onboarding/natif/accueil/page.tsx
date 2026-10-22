@@ -71,9 +71,9 @@ export default function Accueil() {
       </div>
 
       {/* Mention des specs 3.1, comme l'inscription web : créer le compte vaut acceptation des CGU (lien M10). */}
-      <p className="text-center text-body-xs text-muted-foreground">
+      <p className="text-center text-body-xs text-balance text-muted-foreground">
         En vous inscrivant vous acceptez les{" "}
-        <a href="#" className="underline underline-offset-2 hover:text-foreground">
+        <a href="#" className="whitespace-nowrap underline underline-offset-2 hover:text-foreground">
           conditions générales d’utilisation
         </a>
         .

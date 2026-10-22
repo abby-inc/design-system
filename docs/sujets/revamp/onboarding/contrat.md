@@ -113,6 +113,7 @@ Après trois séries de variantes, décision de Romain (2026-10-19) : reproduire
 | D22 | Accents des titres de marque en Playfair Black (900) : Découverte, Offre, Formules | Choix de Romain | Romain, 2026-10-22 |
 | D23 | Textes hors specs validés : « Tout est prêt » sans entreprise (« Votre compte est créé. Créez votre première facture quand vous voulez. »), bouton « Réessayer » de la recherche indisponible, sous-titre de « Créer un compte » (« Commencez avec votre adresse e-mail, ou en un clic avec Google ou Apple. »), confirmation de sortie du paiement (« Continuer le paiement » / « Quitter le paiement ») | Validation de Romain | Romain, 2026-10-22 |
 | D24 | Template Success dans le DS, pour « c'est payé » (web et app) et « Tout est prêt » (app) ; confié à la coordination | Demande de Romain | Romain, 2026-10-22 |
+| D25 | App · Découverte : la story repart du premier écran après le dernier ; plus de « Passer » en haut (« Créer un compte » et « Se connecter » sont sur chaque écran, avancer passe par tap, balayage ou flèches) | Retours de Romain, comparaison A / B | Romain, 2026-10-22 |
 
 ## 8. Périmètre par jalon
 Proposé, à confirmer (Q2) :
