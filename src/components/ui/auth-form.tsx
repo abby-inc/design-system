@@ -49,7 +49,8 @@ export function AuthForm({ social, children, inlineLink, submit, redirect, legal
       {legal && (
         <p
           className={cn(
-            "text-center text-body-xs text-muted-foreground",
+            // Un lien ne se coupe jamais (« conditions générales / d'utilisation ») ; lignes équilibrées.
+            "text-center text-balance text-body-xs text-muted-foreground [&_a]:whitespace-nowrap",
             // Liens de la mention (CGU, confidentialité) : soulignés, et même halo de focus que le reste du DS.
             "[&_a]:rounded-sm [&_a]:underline [&_a]:underline-offset-2 [&_a]:outline-none [&_a:hover]:text-foreground",
             "[&_a:focus-visible]:ring-[3px] [&_a:focus-visible]:ring-ring [&_a:focus-visible]:inset-ring-focus-border",
