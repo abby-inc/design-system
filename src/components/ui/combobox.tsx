@@ -6,7 +6,9 @@ import { Check, ChevronsUpDown, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { focusRing, focusWithinTrigger, focusWithinTriggerDestructive } from "@/components/ui/focus";
 import { fieldTriggerClass, menuItemVariants, menuPanel } from "@/components/ui/menu";
-import { fieldLabelText, overlaySheetClass, useSheetPresentation, type Presentation } from "@/components/ui/overlay";
+import { ModalStack, ModalStackContent, ModalStackFooter } from "@/components/ui/modal-stack";
+import { fieldLabelText, overlaySheetClass, useListPresentation, type ListPresentation } from "@/components/ui/overlay";
+import { listRowClass } from "@/components/ui/select";
 import { cn, frTypo } from "@/lib/utils";
 
 export type ComboboxOption = { value: string; label: string; disabled?: boolean };
@@ -20,7 +22,8 @@ function normalize(text: string) {
  * Liste filtrable du panneau : champ « Rechercher » en tête (Dropdown Menu Search = True),
  * puis les options. Modèle combobox de l'ARIA : le focus reste dans la recherche,
  * les flèches déplacent l'option active, Entrée la choisit.
- * Dans la feuille du bas (sheet) : recherche en 16 px (iOS ne zoome pas), lignes de 52 px, la liste remplit la feuille.
+ * Dans la feuille du bas et la Modal Stack (mobile) : recherche en 16 px (iOS ne zoome pas), lignes de 52 px, la
+ * liste remplit la surcouche. Modal Stack : une option tient sur une ligne.
  */
 function OptionList({
   options,
@@ -30,10 +33,10 @@ function OptionList({
   emptyText,
   multiple,
   label,
-  sheet = false,
+  form = "dialog",
 }: {
   label?: string;
-  sheet?: boolean;
+  form?: ListForm;
   options: ComboboxOption[];
   isSelected: (value: string) => boolean;
   onPick: (value: string) => void;
@@ -42,6 +45,7 @@ function OptionList({
   multiple: boolean;
 }) {
   const listId = useId();
+  const sheet = form !== "dialog";
   const [query, setQuery] = useState("");
   // À l'ouverture, l'option active est celle déjà choisie (sinon la première).
   const [active, setActive] = useState(() => Math.max(0, options.findIndex((option) => isSelected(option.value))));
@@ -150,12 +154,9 @@ function OptionList({
                 if (!option.disabled) onPick(option.value);
               }}
               onMouseMove={() => !option.disabled && setActive(index)}
-              className={cn(
-                menuItemVariants({ size: "md" }),
-                sheet ? "gap-3 rounded-lg py-4 pr-12 pl-4 text-label-lg [&_svg]:icon-lg" : "pr-8",
-              )}
+              className={cn(menuItemVariants({ size: "md" }), sheet ? listRowClass : "pr-8")}
             >
-              <span className={sheet ? "[overflow-wrap:anywhere]" : "truncate"}>{option.label}</span>
+              <span className={form === "sheet" ? "[overflow-wrap:anywhere]" : "min-w-0 truncate"}>{option.label}</span>
               {selected && <Check aria-hidden className={cn("absolute", sheet ? "right-4" : "right-2")} />}
             </li>
           );
@@ -165,15 +166,20 @@ function OptionList({
   );
 }
 
+type ListForm = ReturnType<typeof useListPresentation>;
+
 /**
  * Le panneau de la liste. Ordinateur : sous le champ, à sa largeur. Mobile (feuille du bas, web et app) : la
  * feuille de Sheet (8 px des bords, radius-3xl, 480 px centrée à partir de 640 px), de hauteur fixe pour ne pas
  * sauter pendant la recherche, avec le titre (le libellé du champ), la recherche puis la liste ; un pied facultatif
  * (Multi Combobox : « Valider »). La surcouche est un dialog nommé par le titre ; le voile fait partie du panneau :
- * un appui dessus ferme. Dans les deux formes, le focus revient au champ à la fermeture.
+ * un appui dessus ferme. Liste longue (plus de 4 options, mobile) : une Modal Stack plein écran empilée, titrée par le
+ * libellé du champ, croix « Fermer », recherche en haut, la liste dessous, le pied facultatif. Dans toutes les formes,
+ * le focus revient au champ à la fermeture.
  */
 function ComboboxPanel({
-  sheet,
+  form,
+  open,
   heading,
   container,
   close,
@@ -182,7 +188,8 @@ function ComboboxPanel({
   footer,
   children,
 }: {
-  sheet: boolean;
+  form: ListForm;
+  open: boolean;
   heading?: ReactNode;
   container?: HTMLElement | null;
   close: () => void;
@@ -202,7 +209,25 @@ function ComboboxPanel({
       triggerRef.current?.focus();
     },
   };
-  if (!sheet) {
+  if (form === "stack") {
+    return (
+      <ModalStack open={open} onOpenChange={(next) => !next && close()}>
+        <ModalStackContent
+          title={heading ?? ""}
+          container={container}
+          // La recherche prend le focus (autoFocus) : la surcouche ne le déplace pas.
+          onOpenAutoFocus={(event) => event.preventDefault()}
+          onCloseAutoFocus={focus.onCloseAutoFocus}
+        >
+          <div className={cn("flex min-h-0 flex-1 flex-col pt-1", !footer && "pb-[max(--spacing(2),env(safe-area-inset-bottom))]")}>
+            {children}
+          </div>
+          {footer && <ModalStackFooter>{footer}</ModalStackFooter>}
+        </ModalStackContent>
+      </ModalStack>
+    );
+  }
+  if (form === "dialog") {
     return (
       <Popover.Portal>
         <Popover.Content
@@ -275,22 +300,23 @@ type CommonProps = {
   "aria-label"?: string;
   "aria-describedby"?: string;
   /**
-   * auto (défaut) : liste sous le champ à partir de 640 px, feuille du bas en dessous (web et app).
-   * dialog / sheet : forme imposée (la doc s'en sert dans un cadre de téléphone). dialog = la liste sous le champ.
+   * auto (défaut) : liste sous le champ à partir de 640 px ; en dessous (web et app), feuille du bas jusqu'à 4 options,
+   * Modal Stack plein écran au-delà. dialog / sheet / stack : forme imposée (la doc s'en sert dans un cadre de
+   * téléphone). dialog = la liste sous le champ.
    */
-  presentation?: Presentation;
-  /** Feuille du bas : titre en haut de la feuille. Par défaut, le libellé du champ (Label relié par id), sinon aria-label. */
+  presentation?: ListPresentation;
+  /** Feuille du bas et Modal Stack : titre. Par défaut, le libellé du champ (Label relié par id), sinon aria-label. */
   sheetTitle?: ReactNode;
-  /** Feuille du bas : où la monter (défaut : body). La doc s'en sert dans un cadre de téléphone. */
+  /** Feuille du bas et Modal Stack : où les monter (défaut : body). La doc s'en sert dans un cadre de téléphone. */
   container?: HTMLElement | null;
 };
 
 /**
- * Ouverture commune : forme (liste ou feuille), état ouvert, et titre de la feuille lu à l'ouverture
- * dans le Label du champ.
+ * Ouverture commune : forme (liste, feuille ou Modal Stack, selon le nombre d'options), état ouvert, et titre de la
+ * surcouche lu à l'ouverture dans le Label du champ.
  */
-function useComboboxSheet(presentation?: Presentation) {
-  const sheet = useSheetPresentation(presentation);
+function useComboboxSheet(presentation: ListPresentation | undefined, count: number) {
+  const form = useListPresentation(presentation, count);
   const [open, setOpenState] = useState(false);
   const [fieldLabel, setFieldLabel] = useState<string | undefined>();
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -298,7 +324,9 @@ function useComboboxSheet(presentation?: Presentation) {
     if (next) setFieldLabel(fieldLabelText(triggerRef.current));
     setOpenState(next);
   };
-  return { sheet, open, setOpen, fieldLabel, triggerRef };
+  // Modal Stack : le Popover reste fermé (il garde le champ) ; aria-expanded suit la Modal Stack.
+  const triggerState = form === "stack" ? { "aria-expanded": open, "aria-haspopup": "dialog" as const } : {};
+  return { form, sheet: form === "sheet", open, setOpen, fieldLabel, triggerRef, triggerState };
 }
 
 type ComboboxProps = CommonProps & {
@@ -311,7 +339,8 @@ type ComboboxProps = CommonProps & {
 
 /**
  * Choix d'une valeur dans une longue liste, avec recherche (au-delà d'environ 10 options).
- * Sous 640 px, la liste s'ouvre en feuille du bas, recherche en tête. Même API dans les deux formes.
+ * Sous 640 px, la liste s'ouvre en feuille du bas jusqu'à 4 options, en Modal Stack au-delà, recherche en tête.
+ * Même API dans les trois formes.
  */
 export function Combobox({
   options,
@@ -332,7 +361,7 @@ export function Combobox({
   sheetTitle,
   container,
 }: ComboboxProps) {
-  const { sheet, open, setOpen, fieldLabel, triggerRef } = useComboboxSheet(presentation);
+  const { form, sheet, open, setOpen, fieldLabel, triggerRef, triggerState } = useComboboxSheet(presentation, options.length);
   const [inner, setInner] = useState(defaultValue ?? "");
   const value = valueProp ?? inner;
   const current = options.find((option) => option.value === value);
@@ -340,7 +369,7 @@ export function Combobox({
 
   return (
     // La feuille est toujours modale : la page derrière ne réagit plus.
-    <Popover.Root open={open} onOpenChange={setOpen} modal={sheet}>
+    <Popover.Root open={form !== "stack" && open} onOpenChange={setOpen} modal={sheet}>
       <Popover.Trigger
         ref={triggerRef}
         id={id}
@@ -349,6 +378,7 @@ export function Combobox({
         aria-describedby={ariaDescribedBy}
         aria-invalid={invalid || undefined}
         aria-haspopup="listbox"
+        {...triggerState}
         data-placeholder={current ? undefined : ""}
         className={cn(fieldTriggerClass({ invalid }), className)}
       >
@@ -356,7 +386,7 @@ export function Combobox({
         <ChevronsUpDown aria-hidden className="icon-sm" />
       </Popover.Trigger>
       {name && <input type="hidden" name={name} value={value} />}
-      <ComboboxPanel sheet={sheet} heading={heading} container={container} close={() => setOpen(false)} triggerRef={triggerRef}>
+      <ComboboxPanel form={form} open={open} heading={heading} container={container} close={() => setOpen(false)} triggerRef={triggerRef}>
         <OptionList
           options={options}
           isSelected={(v) => v === value}
@@ -369,7 +399,7 @@ export function Combobox({
           emptyText={emptyText}
           multiple={false}
           label={ariaLabel ?? fieldLabel}
-          sheet={sheet}
+          form={form}
         />
       </ComboboxPanel>
     </Popover.Root>
@@ -392,7 +422,8 @@ type MultiComboboxProps = CommonProps & {
 
 /**
  * Plusieurs choix dans une longue liste : les choix retenus s'affichent en tags dans le champ.
- * Sous 640 px, feuille du bas : recherche, liste qui reste ouverte, puis « Valider » qui ferme.
+ * Sous 640 px, feuille du bas (jusqu'à 4 options) ou Modal Stack (au-delà) : recherche, liste qui reste ouverte,
+ * puis « Valider » qui ferme.
  */
 export function MultiCombobox({
   options,
@@ -414,7 +445,7 @@ export function MultiCombobox({
   container,
   doneLabel = "Valider",
 }: MultiComboboxProps) {
-  const { sheet, open, setOpen, fieldLabel, triggerRef } = useComboboxSheet(presentation);
+  const { form, sheet, open, setOpen, fieldLabel, triggerRef, triggerState } = useComboboxSheet(presentation, options.length);
   const [inner, setInner] = useState<string[]>(defaultValue ?? []);
   const value = valueProp ?? inner;
   const heading = sheetTitle ?? fieldLabel ?? ariaLabel;
@@ -427,7 +458,7 @@ export function MultiCombobox({
   const chosen = value.map((v) => options.find((option) => option.value === v)).filter(Boolean) as ComboboxOption[];
 
   return (
-    <Popover.Root open={open} onOpenChange={setOpen} modal={sheet}>
+    <Popover.Root open={form !== "stack" && open} onOpenChange={setOpen} modal={sheet}>
       <Popover.Anchor asChild>
         <div
           className={cn(
@@ -480,6 +511,7 @@ export function MultiCombobox({
             aria-describedby={ariaDescribedBy}
             aria-invalid={invalid || undefined}
             aria-haspopup="listbox"
+            {...triggerState}
             className="absolute inset-0 cursor-pointer rounded-[inherit] outline-none"
           />
           {chosen.length === 0 && (
@@ -495,7 +527,8 @@ export function MultiCombobox({
       {/* La liste reste ouverte pour choisir plusieurs options ; elle se ferme au clic dehors, avec Échap ou,
           dans la feuille, avec « Valider » (le seul moyen visible, et le seul pour un lecteur d'écran mobile). */}
       <ComboboxPanel
-        sheet={sheet}
+        form={form}
+        open={open}
         heading={heading}
         container={container}
         close={() => setOpen(false)}
@@ -515,7 +548,7 @@ export function MultiCombobox({
           emptyText={emptyText}
           multiple
           label={ariaLabel ?? fieldLabel}
-          sheet={sheet}
+          form={form}
         />
       </ComboboxPanel>
     </Popover.Root>

@@ -18,6 +18,7 @@ export const ACTIVITES: ComboboxOption[] = [
 ].map((label) => ({ value: label.toLowerCase(), label }));
 
 const STATUTS = ["Micro-entreprise", "EI", "EURL", "SASU", "SARL", "SAS"];
+const REGIMES_TVA = ["Franchise en base", "Réel simplifié", "Réel normal"];
 
 export function SelectDemo() {
   return (
@@ -84,14 +85,17 @@ export function MultiComboboxDemo() {
   );
 }
 
-/** Mobile : les mêmes champs, forme feuille du bas imposée (presentation), ouverts dans un écran de téléphone. */
+/**
+ * Mobile : les mêmes champs, forme mobile imposée (presentation), ouverts dans un écran de téléphone. Jusqu'à
+ * 4 options, feuille du bas (régime de TVA) ; au-delà, Modal Stack (statut, pays, activités).
+ */
 export function SelectPhoneDemo() {
   return (
     <PhoneFrame title="Votre entreprise" subtitle="Étape 2 sur 4">
       {(screen) => (
         <>
           <Field label="Statut juridique">
-            <Select presentation="sheet" container={screen} defaultValue="Micro-entreprise" placeholder="Choisir un statut">
+            <Select presentation="stack" container={screen} defaultValue="Micro-entreprise" placeholder="Choisir un statut">
               {STATUTS.map((statut) => (
                 <SelectItem key={statut} value={statut}>
                   {statut}
@@ -99,12 +103,21 @@ export function SelectPhoneDemo() {
               ))}
             </Select>
           </Field>
+          <Field label="Régime de TVA">
+            <Select presentation="sheet" container={screen} placeholder="Choisir un régime">
+              {REGIMES_TVA.map((regime) => (
+                <SelectItem key={regime} value={regime}>
+                  {regime}
+                </SelectItem>
+              ))}
+            </Select>
+          </Field>
           <Field label="Pays">
-            <Combobox presentation="sheet" container={screen} options={PAYS} placeholder="Choisir un pays" />
+            <Combobox presentation="stack" container={screen} options={PAYS} placeholder="Choisir un pays" />
           </Field>
           <Field label="Activités">
             <MultiCombobox
-              presentation="sheet"
+              presentation="stack"
               container={screen}
               options={ACTIVITES}
               defaultValue={["conseil"]}

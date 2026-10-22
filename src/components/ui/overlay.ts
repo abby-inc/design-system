@@ -101,3 +101,24 @@ export function fieldLabelText(control: HTMLButtonElement | null) {
   copy.querySelectorAll("[aria-hidden], button, .sr-only").forEach((node) => node.remove());
   return copy.textContent?.trim() || undefined;
 }
+
+/**
+ * Forme d'une liste de choix (Select, Combobox, Multi Combobox, indicatif d'Input Phone) : les formes de Presentation,
+ * plus stack (Modal Stack plein écran, pour une liste longue).
+ */
+export type ListPresentation = Presentation | "stack";
+
+/** Règle des surcouches (Romain, 22/10) : sous 640 px, feuille du bas jusqu'à 4 options, Modal Stack au-delà. */
+export const STACK_THRESHOLD = 4;
+
+/**
+ * Forme d'une liste de choix. auto : la liste sous le champ à partir de 640 px ; en dessous (web et app), feuille du
+ * bas jusqu'à STACK_THRESHOLD options, Modal Stack au-delà. dialog / sheet / stack : forme imposée (la doc s'en sert
+ * dans un cadre de téléphone).
+ */
+export function useListPresentation(presentation: ListPresentation = "auto", count: number): "dialog" | "sheet" | "stack" {
+  const mobile = useSheetPresentation(presentation === "stack" ? "sheet" : presentation);
+  if (!mobile) return "dialog";
+  if (presentation === "sheet" || presentation === "stack") return presentation;
+  return count > STACK_THRESHOLD ? "stack" : "sheet";
+}
