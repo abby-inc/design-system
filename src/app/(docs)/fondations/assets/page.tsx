@@ -16,7 +16,7 @@ const RULES = [
 const CATALOGUE = [
   ["Logo", "Logo Abby, avec ou sans mascotte, large ou small."],
   ["BrandGrid", "Trame de fond de marque sur bg-canvas, posée débordante et clippée par l'écran."],
-  ["SocialIcon", "Logos de plateformes et fournisseurs d'identité (Social Button, liens). 70 marques, Original ou Neutral."],
+  ["SocialIcon", "Logos de plateformes et fournisseurs d'identité (Social Button, liens). 71 marques, Original ou Neutral."],
   ["PaymentIcon", "Moyens de paiement et réseaux de cartes (Payment Form). 42 logos."],
   ["StoreBadge", "Téléchargement de l'app sur un store. 9 stores, Black ou Outline."],
   ["Flag", "Drapeaux ronds pour l'indicatif (Input Phone) et le choix d'un pays. 260 drapeaux."],
