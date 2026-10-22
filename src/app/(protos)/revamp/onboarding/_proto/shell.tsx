@@ -51,6 +51,7 @@ function Lecteur({ children }: { children: ReactNode }) {
   const vueRef = useRef(vue);
   const cadre = useRef<HTMLIFrameElement>(null);
   const teintes = useTeintesCadre(cadre, vue === "app");
+  const echelle = useEchelleAppareil();
   vueRef.current = vue;
 
   useEffect(() => {
@@ -129,9 +130,15 @@ function Lecteur({ children }: { children: ReactNode }) {
         // recouvre donc jamais le bas d'un écran, même au premier affichage.
         <div className={cn("flex flex-col overflow-auto", replie ? "min-h-dvh" : "h-[calc(100dvh-5rem)]")}>{children}</div>
       ) : (
-        // pb-28 : le dock ne couvre jamais le bas de l'appareil.
+        // pb-28 : le dock ne couvre jamais le bas de l'appareil. L'appareil (846 px) est réduit à la hauteur
+        // disponible sur une petite fenêtre, sans changer sa largeur d'écran (390 px, bordure en plus).
         <div className="flex flex-1 justify-center overflow-auto bg-muted px-6 pt-6 pb-28">
-          <div className="flex h-fit w-97.5 shrink-0 flex-col overflow-hidden rounded-3xl border border-border bg-background shadow-lg">
+          <div
+            // zoom (et non scale) : la mise en page est réduite au pixel près, sans jointure entre deux pixels (un
+            // filet clair apparaissait sous la barre d'état, mesuré le 22/10) ; l'écran garde ses 390 px.
+            style={{ zoom: echelle < 1 ? echelle : undefined }}
+            className="flex h-fit w-98 shrink-0 flex-col overflow-hidden rounded-3xl border border-border bg-background shadow-lg"
+          >
             {vue === "app" && <BarreEtat teinte={teintes.haut} />}
             <iframe
               ref={cadre}
@@ -177,6 +184,23 @@ function Lecteur({ children }: { children: ReactNode }) {
       </div>
       )}
     </div>
+  );
+}
+
+// Échelle de l'appareil simulé : 846 px de haut (écran de 844 et bordure), réduit pour tenir entre le haut de page
+// (24 px) et la bande du dock (112 px) sur une petite fenêtre (review du 22/10). Jamais agrandi.
+const HAUTEUR_APPAREIL = 846;
+
+function suivreFenetre(rappel: () => void) {
+  window.addEventListener("resize", rappel);
+  return () => window.removeEventListener("resize", rappel);
+}
+
+function useEchelleAppareil() {
+  return useSyncExternalStore(
+    suivreFenetre,
+    () => Math.min(1, Math.max(0.5, (window.innerHeight - 24 - 112) / HAUTEUR_APPAREIL)),
+    () => 1,
   );
 }
 

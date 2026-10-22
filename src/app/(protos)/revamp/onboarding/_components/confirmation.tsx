@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { DecorativeIcon } from "@/components/ui/decorative-icon";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
 
@@ -19,22 +19,10 @@ type ConfirmationProps = {
 };
 
 export function Confirmation({ open, onOpenChange, titre, description, icone, actions }: ConfirmationProps) {
-  // Ouverte sans déclencheur (croix d'une autre surcouche, choix d'une ligne) : à la fermeture, le focus revient à
-  // l'élément qui l'avait avant l'ouverture, au lieu de tomber sur la page (review du 22/10, audit DS 30).
-  const avant = useRef<HTMLElement | null>(null);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        onOpenAutoFocus={() => {
-          avant.current = document.activeElement as HTMLElement | null;
-        }}
-        onCloseAutoFocus={(event) => {
-          if (avant.current?.isConnected) {
-            event.preventDefault();
-            avant.current.focus();
-          }
-        }}
-      >
+      {/* Le focus revient seul à l'élément qui l'avait avant l'ouverture (Dialog du DS, audit 30). */}
+      <DialogContent>
         {icone && <DecorativeIcon icon={icone} />}
         <DialogTitle>{titre}</DialogTitle>
         <DialogDescription>{description}</DialogDescription>

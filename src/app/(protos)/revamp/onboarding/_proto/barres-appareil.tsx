@@ -5,11 +5,20 @@ import { BatteryFull, SignalHigh, Wifi } from "lucide-react";
 
 // Barres du téléphone simulé (vue App) : barre d'état en haut, barre d'accueil en bas, HORS de l'écran (l'iframe
 // est entre les deux), comme les zones sûres d'un vrai téléphone. Chacune prend la couleur du bord de l'écran
-// qu'elle touche, surcouches comprises (voile d'une feuille, Modal Stack) : on lit, quatre fois par seconde, les
-// fonds empilés sous le bord de la page affichée dans le cadre et on les compose.
+// qu'elle touche, surcouches comprises (voile d'une feuille, Modal Stack) : on lit les fonds empilés sous le bord de
+// la page affichée dans le cadre, et la barre les empile à son tour en CSS. Le navigateur les compose donc comme
+// l'écran : une couleur calculée à part sortait de quelques tons (voile rgba 0,4 rendu 173 par Chrome contre 164 au
+// calcul, mesuré le 22/10).
 
-type Teinte = { fond: string; texte: string };
-const PAR_DEFAUT: Teinte = { fond: "transparent", texte: "currentColor" };
+/** Une couche à empiler : sa couleur de fond et l'opacité rendue de son élément. */
+type Couche = { couleur: string; opacite: number };
+/**
+ * fond : la couleur de la page ; couches : les fonds au-dessus, du dessous vers le dessus, rendus en éléments
+ * empilés ; uni : teinte approchée (choix du texte) ; texte.
+ */
+type Teinte = { fond: string; couches: Couche[]; uni: string; texte: string };
+const PAR_DEFAUT: Teinte = { fond: "transparent", couches: [], uni: "transparent", texte: "currentColor" };
+const cle = (t: Teinte) => t.fond + t.texte + t.couches.map((c) => c.couleur + c.opacite).join();
 
 const transparent = (couleur: string) => !couleur || couleur === "transparent" || couleur === "rgba(0, 0, 0, 0)";
 
@@ -24,14 +33,15 @@ function lireTeinte(doc: Document, vue: Window, x: number, y: number, peintre: C
   // Fond de départ : celui de la page (html, puis body), blanc sinon, comme le navigateur. Jamais un noir
   // transparent : sous deux voiles empilés, la teinte sortirait trop sombre (retour de Romain, 22/10).
   const fondPage = [doc.documentElement, doc.body].map((n) => vue.getComputedStyle(n).backgroundColor).find((c) => !transparent(c));
+  const blancCadre = vue.getComputedStyle(doc.documentElement).getPropertyValue("--white").trim() || "#ffffff";
+  const base = fondPage ?? blancCadre;
+  const empile: Couche[] = [];
   peintre.globalAlpha = 1;
   peintre.globalCompositeOperation = "source-over";
-  peintre.fillStyle = "#ffffff";
+  peintre.fillStyle = blancCadre;
   peintre.fillRect(0, 0, 1, 1);
-  if (fondPage) {
-    peintre.fillStyle = fondPage;
-    peintre.fillRect(0, 0, 1, 1);
-  }
+  peintre.fillStyle = base;
+  peintre.fillRect(0, 0, 1, 1);
   // Du fond vers le dessus : chaque couche (voiles compris, autant qu'il y en a d'ouverts) est composée avec sa
   // couleur et son opacité rendue, comme le navigateur. Une surcouche ouverte sous une autre est en
   // pointer-events: none (Radix) et échapperait à elementsFromPoint : on les rend toutes repérables le temps de la
@@ -45,14 +55,21 @@ function lireTeinte(doc: Document, vue: Window, x: number, y: number, peintre: C
     if (el === doc.documentElement || el === doc.body) continue;
     const fond = vue.getComputedStyle(el).backgroundColor;
     if (transparent(fond)) continue;
-    peintre.globalAlpha = opaciteRendue(el, vue);
+    const opacite = opaciteRendue(el, vue);
+    empile.push({ couleur: fond, opacite });
+    peintre.globalAlpha = opacite;
     peintre.fillStyle = fond;
     peintre.fillRect(0, 0, 1, 1);
   }
   peintre.globalAlpha = 1;
   const [r, g, b] = peintre.getImageData(0, 0, 1, 1).data;
   const clair = 0.299 * r + 0.587 * g + 0.114 * b > 150;
-  return { fond: `rgb(${r} ${g} ${b})`, texte: clair ? "#1c2943" : "#ffffff" };
+  // Texte des barres : le marine et le blanc des tokens du cadre (fixes, quel que soit le thème : ils contrastent
+  // avec la teinte mesurée, pas avec le thème).
+  const racine = vue.getComputedStyle(doc.documentElement);
+  const sombre = racine.getPropertyValue("--marine-800").trim() || "#1c2943";
+  const blanc = racine.getPropertyValue("--white").trim() || "#ffffff";
+  return { fond: base, couches: empile, uni: `rgb(${r} ${g} ${b})`, texte: clair ? sombre : blanc };
 }
 
 export function useTeintesCadre(cadre: RefObject<HTMLIFrameElement | null>, actif: boolean) {
@@ -84,7 +101,7 @@ export function useTeintesCadre(cadre: RefObject<HTMLIFrameElement | null>, acti
       const haut = lireTeinte(doc, vue, x, 1, peintre!);
       const bas = lireTeinte(doc, vue, x, vue.innerHeight - 1, peintre!);
       setTeintes((avant) =>
-        avant.haut.fond === haut.fond && avant.bas.fond === bas.fond && avant.haut.texte === haut.texte && avant.bas.texte === bas.texte
+        cle(avant.haut) === cle(haut) && cle(avant.bas) === cle(bas)
           ? avant
           : { haut, bas },
       );
@@ -100,7 +117,11 @@ export function useTeintesCadre(cadre: RefObject<HTMLIFrameElement | null>, acti
         docObserve = doc;
         change = true;
       }
-      const anime = !!doc?.getAnimations?.().some((a) => a.playState === "running");
+      // Animations finies seulement (fondus, glissements) : une boucle infinie (Billy qui flotte) ne compte pas, sinon
+      // on mesurerait à chaque image tant que l'écran l'affiche.
+      const anime = !!doc
+        ?.getAnimations?.()
+        .some((a) => a.playState === "running" && a.effect?.getTiming().iterations !== Infinity);
       if (anime || change || temps - derniere > 250) {
         change = false;
         derniere = temps;
@@ -118,15 +139,23 @@ export function useTeintesCadre(cadre: RefObject<HTMLIFrameElement | null>, acti
   return teintes;
 }
 
+/** Les couches de l'écran, empilées comme dans l'iframe : le navigateur les compose de la même façon. */
+function Couches({ teinte }: { teinte: Teinte }) {
+  return teinte.couches.map((c, i) => (
+    <span key={i} className="absolute inset-0" style={{ backgroundColor: c.couleur, opacity: c.opacite }} />
+  ));
+}
+
 export function BarreEtat({ teinte }: { teinte: Teinte }) {
   return (
     <div
       aria-hidden
-      className="flex h-11 shrink-0 items-center justify-between px-7 text-label-md"
-      style={{ background: teinte.fond, color: teinte.texte }}
+      className="relative flex h-11 shrink-0 items-center justify-between px-7 text-label-md"
+      style={{ backgroundColor: teinte.fond, color: teinte.texte }}
     >
-      <span>9:41</span>
-      <span className="flex items-center gap-1.5 [&_svg]:icon-sm">
+      <Couches teinte={teinte} />
+      <span className="relative">9:41</span>
+      <span className="relative flex items-center gap-1.5 [&_svg]:icon-sm">
         <SignalHigh />
         <Wifi />
         <BatteryFull />
@@ -137,8 +166,13 @@ export function BarreEtat({ teinte }: { teinte: Teinte }) {
 
 export function BarreAccueil({ teinte }: { teinte: Teinte }) {
   return (
-    <div aria-hidden className="flex h-8 shrink-0 items-center justify-center" style={{ background: teinte.fond }}>
-      <span className="h-1.5 w-34 rounded-full" style={{ background: teinte.texte }} />
+    <div
+      aria-hidden
+      className="relative flex h-8 shrink-0 items-center justify-center"
+      style={{ backgroundColor: teinte.fond }}
+    >
+      <Couches teinte={teinte} />
+      <span className="relative h-1.5 w-34 rounded-full" style={{ background: teinte.texte }} />
     </div>
   );
 }

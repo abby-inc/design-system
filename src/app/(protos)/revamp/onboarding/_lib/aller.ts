@@ -14,13 +14,16 @@ export function useAller() {
   const router = useRouter();
   const app = usePlateforme() === "app";
   return useCallback(
-    (slug: Slug | CheminApp) => {
+    // remplacer : l'écran quitté sort de l'historique (après un paiement, le retour ne rouvre pas le paiement).
+    (slug: Slug | CheminApp, { remplacer = false }: { remplacer?: boolean } = {}) => {
       let search = "";
       try {
         // Dans un cadre (web mobile ou app), les paramètres sont portés par la fenêtre du haut : on ne les recopie pas.
         search = window.self === window.top ? window.location.search : "";
       } catch {}
-      router.push(`${RACINE}/${app ? versApp(slug) : slug}${search}`);
+      const cible = `${RACINE}/${app ? versApp(slug) : slug}${search}`;
+      if (remplacer) router.replace(cible);
+      else router.push(cible);
     },
     [router, app],
   );

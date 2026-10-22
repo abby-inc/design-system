@@ -33,7 +33,7 @@ export const DEMO = {
   codePromo: "ABBY20",
 };
 
-/** Points non définis par les specs, et ce que fait le proto à la place (contrat, M1 à M12). Libellés en clair. */
+/** Points non définis par les specs, et ce que fait le proto à la place (contrat, M1 à M17). Libellés en clair. */
 export const MOCKS = [
   { id: "M1", sujet: "Inscription avec Google ou Apple", proto: "Elle saute l’e-mail, le mot de passe et le code (adresse déjà vérifiée), et reprend à « Faisons connaissance ». Le nom n’est pas pré-rempli." },
   { id: "M2", sujet: "Identifiants incorrects à la connexion", proto: "Pas de message défini : la connexion réussit toujours." },

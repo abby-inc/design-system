@@ -77,7 +77,7 @@ export function Paiement({ formuleId, onOpenChange }: PaiementProps) {
     setEnvoi(true);
     await payer();
     setEnvoi(false);
-    aller("confirme");
+    aller("confirme", { remplacer: true });
   }
 
   const formulaire = (

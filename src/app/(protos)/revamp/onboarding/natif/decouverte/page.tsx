@@ -46,6 +46,9 @@ export default function Decouverte() {
   const { modifier } = useParcours();
   const [actif, setActif] = useState(0);
   const [sens, setSens] = useState<1 | -1>(1);
+  // Glissement pour le balayage et l'avance automatique ; coupe franche au tap et au clavier (taps rapides : le
+  // texte ne clignote pas, review du 22/10).
+  const [glisse, setGlisse] = useState(true);
   // Changement voulu (geste, clavier) : seul annoncé au lecteur d'écran, l'avance automatique reste silencieuse.
   const [manuel, setManuel] = useState(false);
   const depart = useRef<{ x: number; t: number } | null>(null);
@@ -61,15 +64,16 @@ export default function Decouverte() {
     return () => document.removeEventListener("visibilitychange", changer);
   }, []);
 
-  function aller_(suivant: number, pas: 1 | -1, voulu: boolean) {
+  function aller_(suivant: number, pas: 1 | -1, voulu: boolean, avecGlissement = true) {
     if (suivant < 0 || suivant >= ECRANS.length) return;
     setSens(pas);
+    setGlisse(avecGlissement);
     setManuel(voulu);
     setActif(suivant);
   }
 
   // Geste ou clavier : le minuteur repart de zéro (la barre de l'écran suivant est remontée par sa key).
-  const avancer = (pas: 1 | -1) => aller_(actif + pas, pas, true);
+  const avancer = (pas: 1 | -1, avecGlissement = false) => aller_(actif + pas, pas, true, avecGlissement);
 
   function clavier(event: KeyboardEvent) {
     if (event.key === "ArrowRight") avancer(1);
@@ -84,7 +88,7 @@ export default function Decouverte() {
     const ecart = event.clientX - depart.current.x;
     const long = event.timeStamp - depart.current.t >= APPUI_LONG;
     depart.current = null;
-    if (Math.abs(ecart) >= 40) return avancer(ecart < 0 ? 1 : -1);
+    if (Math.abs(ecart) >= 40) return avancer(ecart < 0 ? 1 : -1, true);
     if (long) return;
     const zone = event.currentTarget.getBoundingClientRect();
     avancer(event.clientX - zone.left < zone.width / 3 ? -1 : 1);
@@ -139,7 +143,11 @@ export default function Decouverte() {
         className="flex flex-1 cursor-pointer flex-col justify-center gap-8 px-6 outline-none select-none focus-visible:ring-3 focus-visible:ring-ring"
       >
         {/* key : pictos et texte glissent ensemble dans le sens du changement. */}
-        <div key={actif} className="ob-glisse flex flex-col gap-8" style={{ "--ob-sens": sens } as CSSProperties}>
+        <div
+          key={actif}
+          className={glisse ? "ob-glisse flex flex-col gap-8" : "flex flex-col gap-8"}
+          style={{ "--ob-sens": sens } as CSSProperties}
+        >
           <div aria-hidden className="relative mx-auto h-48 w-60">
             <span className="absolute top-4 left-6 -rotate-6">
               <Picto name={illustration.grand[0]} color={illustration.grand[1]} size="xl" />

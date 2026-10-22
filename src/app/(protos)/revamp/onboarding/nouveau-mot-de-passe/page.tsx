@@ -40,6 +40,7 @@ export default function NouveauMotDePasse() {
             onChange={(event) => {
               setMotDePasse(event.target.value);
               setErreur(false);
+              setDifferents(false);
             }}
           />
         </Field>

@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Form } from "@/components/ui/form";
 import { Ecran } from "../../_components/ecran";
-import { TelephoneApp } from "../../_components/telephone-app";
+import { InputPhone } from "@/components/ui/input-phone";
 import { useAller } from "../../_lib/aller";
 import { useParcours } from "../../_lib/parcours";
 
@@ -38,6 +38,7 @@ export default function Telephone() {
       enTete={
         <Button
           variant="ghost"
+          data-garder-saisie
           onClick={() => {
             modifier({ telephone: "" });
             aller("situation");
@@ -57,15 +58,26 @@ export default function Telephone() {
           label="Numéro de téléphone"
           error={erreur ? "Numéro incomplet" : undefined}
         >
-          <TelephoneApp
-            pays={parcours.pays}
-            numero={parcours.telephone}
-            onPays={(pays) => modifier({ pays })}
-            onNumero={(telephone) => {
-              modifier({ telephone });
+          {/* Input Phone du DS : sous 640 px, ses 14 indicatifs s'ouvrent en Modal Stack (listes de plus de 4 options,
+              choix de Romain du 22/10) ; collage « +32 … » ou « 6 12 34 56 78 » géré par le DS. */}
+          <InputPhone
+            country={parcours.pays}
+            value={parcours.telephone}
+            placeholder={parcours.pays === "FR" ? "06 01 02 03 04" : undefined}
+            onCountryChange={(pays) => {
+              modifier({ pays });
               setErreur(false);
             }}
-            onBlur={verifier}
+            onValueChange={(valeur) => {
+              modifier({ telephone: valeur.number, pays: valeur.country });
+              setErreur(false);
+            }}
+            // Pas d'erreur quand le focus part vers l'indicatif ou « Passer » : elle clignoterait avant la liste.
+            onBlur={(event) => {
+              const vers = event.relatedTarget as HTMLElement | null;
+              if (vers?.closest("[data-garder-saisie]") || vers?.getAttribute("aria-label")?.startsWith("Indicatif")) return;
+              verifier();
+            }}
           />
         </Field>
       </Form>
