@@ -132,9 +132,9 @@ function Lecteur({ children }: { children: ReactNode }) {
     <div className="flex min-h-dvh flex-col">
 
       {vue === "web" ? (
-        // Dock déplié : la page défile dans la hauteur de l'écran moins une bande de 80 px réservée au dock, qui ne
-        // recouvre donc jamais le bas d'un écran, même au premier affichage.
-        <div className={cn("flex flex-col overflow-auto", replie ? "min-h-dvh" : "h-[calc(100dvh-5rem)]")}>{children}</div>
+        // La page garde la hauteur de la fenêtre, dock déplié ou replié : le dock flotte par-dessus et ne change plus
+        // la taille du proto (retour du 22/10). Touche H pour le replier s'il couvre le bas d'un écran.
+        <div className="flex h-dvh flex-col overflow-auto">{children}</div>
       ) : (
         // pb-28 : le dock ne couvre jamais le bas de l'appareil. L'appareil (844 px) est réduit à la hauteur
         // disponible sur une petite fenêtre, sans changer sa largeur d'écran (390 px).
