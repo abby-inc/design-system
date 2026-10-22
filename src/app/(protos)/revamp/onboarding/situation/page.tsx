@@ -49,7 +49,7 @@ export default function Situation() {
 
   return (
     <Ecran titre="Où en êtes-vous ?" sousTitre="Nous adaptons votre parcours à votre situation."
-      illustration={<Collage name="situation" className="size-full" />}
+      illustration={<Collage name="situation" className="size-full aspect-auto" />}
       // Web : Précédent vers « Faisons connaissance » ; app : le retour est en haut de l'écran.
       retour="profil"
     >

@@ -41,7 +41,7 @@ export default function Inscription() {
   }
 
   return (
-    <Ecran gabarit="auth" titre="Démarrez maintenant" sousTitre="Sans carte de crédit · sans engagement" illustration={<Collage name="demarrez" className="size-full" />}>
+    <Ecran gabarit="auth" titre="Démarrez maintenant" sousTitre="Sans carte de crédit · sans engagement" illustration={<Collage name="demarrez" className="size-full aspect-auto" />}>
       <AuthForm
         noValidate
         onSubmit={envoyer}
