@@ -191,7 +191,7 @@ function Demarrez() {
       <Card className={floating} style={at(24, 399, { width: 157, height: 183 })}>
         <ol className="absolute top-8 left-6 flex flex-col gap-10">
           {REMINDERS.map((reminder, index) => (
-            <li key={reminder.label} className="relative flex items-center gap-6">
+            <li key={reminder.label} className="relative flex items-center gap-3">
               {index < REMINDERS.length - 1 && (
                 <span
                   className={cn(
