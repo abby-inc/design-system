@@ -6,8 +6,8 @@ import { Field } from "@/components/ui/field";
 import { Form } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { InputPhone } from "@/components/ui/input-phone";
+import { Collage } from "@/components/ui/collage";
 import { Ecran } from "../_components/ecran";
-import { IllustrationProfil } from "../_illustrations/profil";
 import { useAller } from "../_lib/aller";
 import { useParcours } from "../_lib/parcours";
 
@@ -31,7 +31,7 @@ export default function Profil() {
 
   return (
     <Ecran titre="Faisons connaissance" sousTitre="Des informations pour personnaliser votre expérience."
-      illustration={<IllustrationProfil />}
+      illustration={<Collage name="profil" className="size-full" />}
       // Après Google, pas de code envoyé : Précédent revient à l'inscription (M1).
       retour={parcours.fournisseur ? "inscription" : "verification"}
       actions={

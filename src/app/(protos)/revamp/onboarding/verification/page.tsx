@@ -7,8 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { InputOtp } from "@/components/ui/input-otp";
 import { Spinner } from "@/components/ui/spinner";
+import { Collage } from "@/components/ui/collage";
 import { Ecran } from "../_components/ecran";
-import { IllustrationVerification } from "../_illustrations/verification";
 import { useAller } from "../_lib/aller";
 import { renvoyerCode, verifierCode } from "../_lib/mocks";
 import { useParcours } from "../_lib/parcours";
@@ -68,7 +68,7 @@ export default function Verification() {
   }
 
   return (
-    <Ecran titre="Vérifiez votre adresse e-mail" sousTitre={`Nous avons envoyé un code à 6 chiffres à ${parcours.email || "votre adresse"}.`} illustration={<IllustrationVerification />}>
+    <Ecran titre="Vérifiez votre adresse e-mail" sousTitre={`Nous avons envoyé un code à 6 chiffres à ${parcours.email || "votre adresse"}.`} illustration={<Collage name="verification" className="size-full" />}>
       <div className="flex flex-col gap-6">
         <Field label="Code de vérification" required error={erreur ? MESSAGES[erreur] : undefined}>
           <InputOtp

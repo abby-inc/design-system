@@ -5,9 +5,9 @@ import { BadgeCheck, ChevronRight, CircleOff, Pickaxe } from "lucide-react";
 import { DecorativeIcon } from "@/components/ui/decorative-icon";
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from "@/components/ui/item";
 import { cn } from "@/lib/utils";
+import { Collage } from "@/components/ui/collage";
 import { Ecran } from "../_components/ecran";
 import { PlusTard } from "../_components/plus-tard";
-import { IllustrationSituation } from "../_illustrations/situation";
 import { useAller } from "../_lib/aller";
 import { useParcours, type Situation as Choix } from "../_lib/parcours";
 
@@ -49,7 +49,7 @@ export default function Situation() {
 
   return (
     <Ecran titre="Où en êtes-vous ?" sousTitre="Nous adaptons votre parcours à votre situation."
-      illustration={<IllustrationSituation />}
+      illustration={<Collage name="situation" className="size-full" />}
       // Web : Précédent vers « Faisons connaissance » ; app : le retour est en haut de l'écran.
       retour="profil"
     >

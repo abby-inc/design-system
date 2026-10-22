@@ -6,8 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { SocialButton } from "@/components/ui/social-button";
+import { Collage } from "@/components/ui/collage";
 import { Ecran } from "../_components/ecran";
-import { IllustrationDemarrez } from "../_illustrations/demarrez";
 import { useAller } from "../_lib/aller";
 import { creerCompte, emailValide } from "../_lib/mocks";
 import { useParcours } from "../_lib/parcours";
@@ -41,7 +41,7 @@ export default function Inscription() {
   }
 
   return (
-    <Ecran gabarit="auth" titre="Démarrez maintenant" sousTitre="Sans carte de crédit · sans engagement" illustration={<IllustrationDemarrez />}>
+    <Ecran gabarit="auth" titre="Démarrez maintenant" sousTitre="Sans carte de crédit · sans engagement" illustration={<Collage name="demarrez" className="size-full" />}>
       <AuthForm
         noValidate
         onSubmit={envoyer}

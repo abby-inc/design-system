@@ -11,7 +11,6 @@ import type { Slug } from "../_lib/ecrans";
 import { retourApp, type CheminApp } from "../_lib/natif";
 import { useParcours } from "../_lib/parcours";
 import { usePlateforme } from "../_lib/proto";
-import { CadreIllustration } from "../_illustrations/cadre";
 import "./mouvement.css";
 
 // Gabarit des écrans de l'onboarding : un adaptateur vers les templates du DS (choix du 20/10, point 10 de l'audit
@@ -34,7 +33,7 @@ type EcranProps = {
   sousTitre?: ReactNode;
   /** Offre : seconde ligne du titre, en typo de marque italique. */
   titreAccent?: ReactNode;
-  /** Panneau d'illustration du web (à partir de 1152 px). */
+  /** Panneau d'illustration du web (à partir de 1152 px) : un Collage du DS, en size-full. */
   illustration?: ReactNode;
   /** Boutons de l'écran, dans l'ordre du web (action principale en dernier). Sans « Précédent » : voir retour. */
   actions?: ReactNode;
@@ -89,14 +88,8 @@ export function Ecran({
   const onBack = destination ? () => aller(destination as CheminApp) : undefined;
   // Les templates remettent les boutons dans l'ordre de l'app : un pied déjà écrit dans cet ordre est retourné d'abord.
   const boutons = app && actionsApp ? aPlat(actionsApp).reverse() : actions;
-  // Les illustrations sont des collages WebP de 592 × 672 au texte marine : le cadre les met à l'échelle du panneau
-  // du template, sur un beige clair fixe (le rôle illustration suit le thème depuis le 21/10, ces images non). Primitive
-  // gardée en local, en attendant que les collages deviennent des composants (coordination, 21/10).
-  const panneau = illustration ? (
-    <div className="size-full bg-[var(--beige-100)]">
-      <CadreIllustration>{illustration}</CadreIllustration>
-    </div>
-  ) : undefined;
+  // Panneau d'illustration : le Collage du DS (CollageFrame), qui se met à l'échelle et suit le thème.
+  const panneau = illustration;
 
   if (gabarit === "succes") {
     return (
