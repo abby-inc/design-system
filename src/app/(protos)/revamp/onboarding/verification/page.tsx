@@ -68,7 +68,7 @@ export default function Verification() {
   }
 
   return (
-    <Ecran titre="Vérifiez votre adresse e-mail" sousTitre={`Nous avons envoyé un code à 6 chiffres à ${parcours.email || "votre adresse"}.`} illustration={<Collage name="verification" className="size-full aspect-auto" />}>
+    <Ecran titre="Vérifiez votre adresse e-mail" sousTitre={`Nous avons envoyé un code à 6 chiffres à ${parcours.email || "votre adresse"}.`} illustration={<Collage name="verification" fill />}>
       <div className="flex flex-col gap-6">
         <Field label="Code de vérification" required error={erreur ? MESSAGES[erreur] : undefined}>
           <InputOtp

@@ -31,7 +31,7 @@ export default function Profil() {
 
   return (
     <Ecran titre="Faisons connaissance" sousTitre="Des informations pour personnaliser votre expérience."
-      illustration={<Collage name="profil" className="size-full aspect-auto" />}
+      illustration={<Collage name="profil" fill />}
       // Après Google, pas de code envoyé : Précédent revient à l'inscription (M1).
       retour={parcours.fournisseur ? "inscription" : "verification"}
       actions={
