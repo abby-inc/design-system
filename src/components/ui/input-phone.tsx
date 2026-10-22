@@ -7,7 +7,8 @@ import type { FlagName } from "@/components/ui/asset-names";
 import { Flag } from "@/components/ui/flag";
 import { Input } from "@/components/ui/input";
 import { fieldTriggerClass, menuPanel } from "@/components/ui/menu";
-import { SelectItem } from "@/components/ui/select";
+import { useSheetPresentation, type Presentation } from "@/components/ui/overlay";
+import { SelectItem, SelectSheet, SelectSheetContext } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 
 export type PhoneCountry = {
@@ -75,6 +76,8 @@ type InputPhoneProps = Omit<
   invalid?: boolean;
   /** Classe de la ligne (largeur) ; className va au champ du numéro. */
   wrapperClassName?: string;
+  /** Liste des indicatifs : auto (défaut) = sous le champ à partir de 640 px, feuille du bas en dessous. */
+  presentation?: Presentation;
 };
 
 /**
@@ -97,11 +100,15 @@ export function InputPhone({
   wrapperClassName,
   "aria-describedby": describedBy,
   onPaste: onPasteProp,
+  presentation,
   ...props
 }: InputPhoneProps) {
   const [innerCountry, setInnerCountry] = useState(defaultCountry);
   const code = countryProp ?? innerCountry;
   const country = countries.find((item) => item.code === code) ?? countries[0];
+  // Liste des indicatifs : sous le champ sur ordinateur, feuille du bas sous 640 px (règle des surcouches, comme Select).
+  const sheet = useSheetPresentation(presentation);
+  const [listOpen, setListOpen] = useState(false);
 
   // On garde tous les chiffres saisis : changer de pays puis revenir ne perd rien. L'affichage coupe au maximum du pays.
   const [inner, setInner] = useState(() => onlyDigits(defaultValue));
@@ -145,11 +152,24 @@ export function InputPhone({
     emit(nextAll.slice(0, nextCountry.max), nextCountry);
   }
 
+  const options = countries.map((item) => (
+    <SelectItem key={item.code} value={item.code}>
+      <span className="flex items-center gap-2">
+        <Flag name={item.flag} size={16} alt="" />
+        {item.name}
+        <span className="text-muted-foreground">+{item.dial}</span>
+      </span>
+    </SelectItem>
+  ));
+
   return (
     <div className={cn("flex w-full min-w-0 items-start gap-2", wrapperClassName)}>
+      <SelectSheetContext value={sheet}>
       <SelectPrimitive.Root
         value={country.code}
         disabled={disabled}
+        open={listOpen}
+        onOpenChange={setListOpen}
         onValueChange={(next) => {
           const nextCountry = countries.find((item) => item.code === next) ?? country;
           chooseCountry(nextCountry);
@@ -172,6 +192,11 @@ export function InputPhone({
             <ChevronDown aria-hidden className="icon-sm" />
           </SelectPrimitive.Icon>
         </SelectPrimitive.Trigger>
+        {sheet ? (
+          <SelectSheet heading="Indicatif pays" close={() => setListOpen(false)}>
+            {options}
+          </SelectSheet>
+        ) : (
         <SelectPrimitive.Portal>
           <SelectPrimitive.Content
             position="popper"
@@ -179,20 +204,12 @@ export function InputPhone({
             align="start"
             className={cn(menuPanel, "max-h-(--radix-select-content-available-height) min-w-64")}
           >
-            <SelectPrimitive.Viewport>
-              {countries.map((item) => (
-                <SelectItem key={item.code} value={item.code}>
-                  <span className="flex items-center gap-2">
-                    <Flag name={item.flag} size={16} alt="" />
-                    {item.name}
-                    <span className="text-muted-foreground">+{item.dial}</span>
-                  </span>
-                </SelectItem>
-              ))}
-            </SelectPrimitive.Viewport>
+            <SelectPrimitive.Viewport>{options}</SelectPrimitive.Viewport>
           </SelectPrimitive.Content>
         </SelectPrimitive.Portal>
+        )}
       </SelectPrimitive.Root>
+      </SelectSheetContext>
 
       <Input
         ref={field}

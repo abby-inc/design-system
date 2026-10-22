@@ -8,7 +8,7 @@ import { fieldLabelText, overlaySheetClass, useSheetPresentation, type Presentat
 import { cn, frTypo } from "@/lib/utils";
 
 /** Forme mobile (feuille du bas) : les options passent en grandes lignes. false sur ordinateur. */
-const SheetContext = createContext(false);
+export const SelectSheetContext = createContext(false);
 
 type SelectProps = Omit<ComponentProps<typeof SelectPrimitive.Root>, "children"> & {
   /** Texte gris quand rien n'est choisi : un exemple ou « Choisir… », jamais le libellé. */
@@ -69,7 +69,7 @@ export function Select({
     onOpenChange?.(next);
   };
   return (
-    <SheetContext value={sheet}>
+    <SelectSheetContext value={sheet}>
       <SelectPrimitive.Root open={isOpen} onOpenChange={setOpen} {...props}>
         <SelectPrimitive.Trigger
           ref={triggerRef}
@@ -108,7 +108,7 @@ export function Select({
           </SelectPrimitive.Portal>
         )}
       </SelectPrimitive.Root>
-    </SheetContext>
+    </SelectSheetContext>
   );
 }
 
@@ -119,8 +119,9 @@ export function Select({
  * Échap, focus sur l'option choisie à l'ouverture et rendu au champ à la fermeture ; un choix ferme la feuille.
  * Pas de bouton « Annuler » : choisir l'option déjà cochée ferme sans rien changer. Le voile fait partie du
  * panneau : un appui dessus ferme. L'enveloppe de positionnement de Radix est neutralisée dans globals.css.
+ * Exportée pour les champs qui gardent leur propre déclencheur (indicatif d'Input Phone), avec SelectSheetContext.
  */
-function SelectSheet({
+export function SelectSheet({
   heading,
   container,
   close,
@@ -192,7 +193,7 @@ type SelectItemProps = ComponentProps<typeof SelectPrimitive.Item> & {
  * Dans la feuille du bas : 52 px, libellé en label-lg (la taille est ignorée), coche à 16 px du bord.
  */
 export function SelectItem({ size, className, children, ...props }: SelectItemProps) {
-  const sheet = useContext(SheetContext);
+  const sheet = useContext(SelectSheetContext);
   return (
     <SelectPrimitive.Item
       className={cn(
