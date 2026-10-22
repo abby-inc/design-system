@@ -8,8 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Ecran } from "../../_components/ecran";
 import { useAller } from "../../_lib/aller";
 
-// App · Nouveau mot de passe (specs 2.4, Figma 253:152221), atteint depuis le lien reçu par e-mail. Messages
-// d'erreur non définis (M3) : seule l'aide « 8 caractères minimum » passe en erreur.
+// App · Nouveau mot de passe (specs 2.4, Figma 253:152221), atteint depuis le lien reçu par e-mail. Erreurs :
+// « 8 caractères minimum » et « Les mots de passe ne correspondent pas » (M3).
 export default function NouveauMotDePasse() {
   const aller = useAller();
   const [motDePasse, setMotDePasse] = useState("");

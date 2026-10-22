@@ -100,7 +100,8 @@ export default function Decouverte() {
     // Focus n'importe où dans l'écran (zone, « Passer », boutons du bas) : pause (WCAG 2.2.2).
     <div
       className="flex min-h-full flex-1 flex-col"
-      onFocus={() => setFocus(true)}
+      // Focus clavier seulement (:focus-visible) : un tap focalise aussi la zone, et la pause ne se lèverait plus.
+      onFocus={(event) => setFocus((event.target as HTMLElement).matches(":focus-visible"))}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocus(false);
       }}
@@ -118,7 +119,11 @@ export default function Decouverte() {
       <div className="flex items-center justify-between px-4 pt-4">
         <Logo mascotte={false} size="small" />
         {actif < ECRANS.length - 1 && (
-          <Button variant="ghost" onClick={() => aller("natif/accueil")}>
+          <Button
+            variant="ghost"
+            className="relative before:absolute before:inset-x-0 before:-inset-y-0.5"
+            onClick={() => aller("natif/accueil")}
+          >
             Passer
           </Button>
         )}
@@ -127,7 +132,8 @@ export default function Decouverte() {
       <div
         role="region"
         aria-roledescription="carrousel"
-        aria-label="Découvrir Abby, flèches gauche et droite pour changer d’écran"
+        aria-label="Découvrir Abby"
+        aria-describedby="decouverte-aide"
         tabIndex={0}
         onKeyDown={clavier}
         onPointerDown={(event) => {
@@ -167,6 +173,9 @@ export default function Decouverte() {
             <p className="text-body-lg text-muted-foreground">{texte}</p>
           </div>
         </div>
+        <span id="decouverte-aide" className="sr-only">
+          Flèches gauche et droite pour changer d’écran.
+        </span>
         <span className="sr-only" aria-live="polite">
           {manuel ? `Écran ${actif + 1} sur ${ECRANS.length}` : ""}
         </span>

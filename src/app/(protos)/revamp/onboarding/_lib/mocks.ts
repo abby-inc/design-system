@@ -48,8 +48,8 @@ export const MOCKS = [
   { id: "M13", sujet: "Lien de nouveau mot de passe", proto: "« Renvoyer le lien » attend 30 s comme le code, et « Nouveau lien envoyé » s’affiche : délai et texte non définis." },
   { id: "M14", sujet: "Mot de passe oublié, adresse non valide", proto: "Le message de l’inscription est repris : « Cette adresse e-mail n’est pas valide »." },
   { id: "M15", sujet: "App, « Tout est prêt »", proto: "Plus de synchronisation simulée : « Continuer » apparaît après l’animation. Sans entreprise retrouvée (parcours B et C), le texte ne dit pas que l’entreprise est configurée." },
-  { id: "M16", sujet: "Recherche indisponible", proto: "« Réessayer » relance la recherche : bouton ajouté, absent des specs." },
-  { id: "M17", sujet: "Quitter le paiement", proto: "Une confirmation s’ouvre : « Quitter le paiement ? », avec « Continuer le paiement » (principal) et « Quitter le paiement ». Textes non définis." },
+  { id: "M16", sujet: "Recherche indisponible", proto: "« Réessayer » relance la recherche : bouton ajouté aux specs, validé par Romain le 22/10 (D23)." },
+  { id: "M17", sujet: "Quitter le paiement", proto: "Une confirmation s’ouvre : « Quitter le paiement ? », avec « Continuer le paiement » (principal) et « Quitter le paiement ». Textes validés par Romain le 22/10 (D23)." },
   { id: "M10", sujet: "Liens CGU, FAQ et support", proto: "Ils ne mènent nulle part pour l’instant." },
   { id: "M12", sujet: "Notes des stores", proto: "Web : Google 4,9, Trustpilot 4,5, App Store 4,7, Google Play 4,7 (maquette). À confirmer." },
 ] as const;

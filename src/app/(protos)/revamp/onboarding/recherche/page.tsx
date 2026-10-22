@@ -221,7 +221,7 @@ export default function Recherche() {
                 Le service des entreprises ne répond pas. Réessayez dans un instant, ou continuez sans votre entreprise.
               </EmptyDescription>
             </EmptyContent>
-            {/* « Réessayer » : ajout hors specs (proposé par la review), à valider avec le PM. */}
+            {/* « Réessayer » : ajout aux specs, validé par Romain le 22/10 (M16, D23). */}
             <EmptyActions>
               <Button
                 size={taille}

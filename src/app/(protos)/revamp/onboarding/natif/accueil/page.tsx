@@ -14,8 +14,8 @@ import { useParcours } from "../../_lib/parcours";
 
 // App · Créer un compte, façon Revolut (choix de Romain, 22/10) : il remplace l'Accueil illustré et l'écran e-mail
 // séparé. Retour vers la découverte (retourApp), titre à gauche, l'adresse e-mail avec « Continuer », « ou », Google
-// et Apple, puis le lien de connexion. Pas de notes des stores (retour de Romain, 22/10). Sous-titre proposé, à
-// valider. Erreurs de l'e-mail : celles de l'inscription web (specs 3.1).
+// et Apple, puis le lien de connexion. Pas de notes des stores (retour de Romain, 22/10). Sous-titre validé par
+// Romain (D23). Erreurs de l'e-mail : celles de l'inscription web (specs 3.1).
 export default function Accueil() {
   const aller = useAller();
   const { parcours, modifier } = useParcours();

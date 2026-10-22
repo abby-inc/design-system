@@ -62,7 +62,12 @@ function Lecteur({ children }: { children: ReactNode }) {
       if (event.origin !== window.location.origin || event.data?.type !== "proto-route") return;
       setPageCadre(event.data.path);
       // L'adresse de la fenêtre suit l'écran du cadre : un rechargement ou un lien copié retombe dessus.
-      window.history.replaceState(window.history.state, "", event.data.path + window.location.search);
+      // La vue est réécrite depuis l'état du lecteur : l'adresse ne garde pas un ?vue= d'entrée périmé.
+      window.history.replaceState(
+        window.history.state,
+        "",
+        event.data.path + parametres({ vue: vueRef.current === "web" ? null : vueRef.current }),
+      );
     }
     window.addEventListener("message", recevoir);
     return () => window.removeEventListener("message", recevoir);
@@ -130,14 +135,14 @@ function Lecteur({ children }: { children: ReactNode }) {
         // recouvre donc jamais le bas d'un écran, même au premier affichage.
         <div className={cn("flex flex-col overflow-auto", replie ? "min-h-dvh" : "h-[calc(100dvh-5rem)]")}>{children}</div>
       ) : (
-        // pb-28 : le dock ne couvre jamais le bas de l'appareil. L'appareil (846 px) est réduit à la hauteur
-        // disponible sur une petite fenêtre, sans changer sa largeur d'écran (390 px, bordure en plus).
+        // pb-28 : le dock ne couvre jamais le bas de l'appareil. L'appareil (844 px) est réduit à la hauteur
+        // disponible sur une petite fenêtre, sans changer sa largeur d'écran (390 px).
         <div className="flex flex-1 justify-center overflow-auto bg-muted px-6 pt-6 pb-28">
           <div
             // zoom (et non scale) : la mise en page est réduite au pixel près, sans jointure entre deux pixels (un
             // filet clair apparaissait sous la barre d'état, mesuré le 22/10) ; l'écran garde ses 390 px.
             style={{ zoom: echelle < 1 ? echelle : undefined }}
-            className="flex h-fit w-98 shrink-0 flex-col overflow-hidden rounded-3xl border border-border bg-background shadow-lg"
+            className="flex h-fit w-97.5 shrink-0 flex-col overflow-hidden rounded-3xl bg-background shadow-lg ring-1 ring-border"
           >
             {vue === "app" && <BarreEtat teinte={teintes.haut} />}
             <iframe
@@ -187,9 +192,9 @@ function Lecteur({ children }: { children: ReactNode }) {
   );
 }
 
-// Échelle de l'appareil simulé : 846 px de haut (écran de 844 et bordure), réduit pour tenir entre le haut de page
+// Échelle de l'appareil simulé : 844 px de haut, réduit pour tenir entre le haut de page
 // (24 px) et la bande du dock (112 px) sur une petite fenêtre (review du 22/10). Jamais agrandi.
-const HAUTEUR_APPAREIL = 846;
+const HAUTEUR_APPAREIL = 844;
 
 function suivreFenetre(rappel: () => void) {
   window.addEventListener("resize", rappel);
@@ -199,7 +204,9 @@ function suivreFenetre(rappel: () => void) {
 function useEchelleAppareil() {
   return useSyncExternalStore(
     suivreFenetre,
-    () => Math.min(1, Math.max(0.5, (window.innerHeight - 24 - 112) / HAUTEUR_APPAREIL)),
+    // Arrondie pour que les 390 px de l'écran tombent sur un nombre entier de pixels ; le contour du cadre est un
+    // ring (sans largeur), pour que l'écran garde 390 px une fois réduit.
+    () => Math.round(Math.min(1, Math.max(0.5, (window.innerHeight - 24 - 112) / HAUTEUR_APPAREIL)) * 390) / 390,
     () => 1,
   );
 }

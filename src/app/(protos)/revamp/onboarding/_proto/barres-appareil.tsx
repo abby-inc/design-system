@@ -46,11 +46,16 @@ function lireTeinte(doc: Document, vue: Window, x: number, y: number, peintre: C
   // couleur et son opacité rendue, comme le navigateur. Une surcouche ouverte sous une autre est en
   // pointer-events: none (Radix) et échapperait à elementsFromPoint : on les rend toutes repérables le temps de la
   // mesure, sans repeindre (ajout et retrait dans le même tour).
-  const repere = doc.createElement("style");
-  repere.textContent = "* { pointer-events: auto !important; }";
-  doc.head.append(repere);
+  // Seulement quand une surcouche est ouverte : sinon rien n'est en pointer-events: none, et la feuille ajoutée
+  // forcerait un recalcul de style complet à chaque mesure.
+  const surcouche = doc.querySelector('[role="dialog"], [role="alertdialog"]');
+  const repere = surcouche ? doc.createElement("style") : null;
+  if (repere) {
+    repere.textContent = "* { pointer-events: auto !important; }";
+    doc.head.append(repere);
+  }
   const couches = doc.elementsFromPoint(x, y);
-  repere.remove();
+  repere?.remove();
   for (const el of [...couches].reverse()) {
     if (el === doc.documentElement || el === doc.body) continue;
     const fond = vue.getComputedStyle(el).backgroundColor;
@@ -121,7 +126,12 @@ export function useTeintesCadre(cadre: RefObject<HTMLIFrameElement | null>, acti
       // on mesurerait à chaque image tant que l'écran l'affiche.
       const anime = !!doc
         ?.getAnimations?.()
-        .some((a) => a.playState === "running" && a.effect?.getTiming().iterations !== Infinity);
+        .some((a) => {
+          if (a.playState !== "running" || a.effect?.getTiming().iterations === Infinity) return false;
+          // Le remplissage des stories (5 s) ne touche pas les bords de l'écran : inutile de mesurer à chaque image.
+          const cible = (a.effect as KeyframeEffect | null)?.target as Element | null;
+          return !cible?.closest(".story-motion, [data-slot=story-progress]");
+        });
       if (anime || change || temps - derniere > 250) {
         change = false;
         derniere = temps;

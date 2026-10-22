@@ -45,14 +45,14 @@ export function Paiement({ formuleId, onOpenChange }: PaiementProps) {
     else if (!envoi) setQuitter(true);
   }
 
-  // Textes non définis par les specs (M17) : à valider avec le PM.
+  // Textes absents des specs, validés par Romain le 22/10 (M17, D23).
   const confirmerSortie = (
     <Confirmation
       open={quitter}
       onOpenChange={setQuitter}
       titre="Quitter le paiement ?"
       description="Votre formule reste choisie : vous pourrez reprendre le paiement depuis cet écran."
-      // Rester est l'action principale ; quitter, la secondaire (review du 22/10). Textes à valider (M17).
+      // Rester est l'action principale ; quitter, la secondaire (review du 22/10). Textes validés par Romain (D23).
       actions={
         <>
           <Button
@@ -77,6 +77,9 @@ export function Paiement({ formuleId, onOpenChange }: PaiementProps) {
     setEnvoi(true);
     await payer();
     setEnvoi(false);
+    // Paiement fermé et code promo oublié avant de partir : un retour sur les formules ne le rouvre pas déjà rempli.
+    setPromo(undefined);
+    onOpenChange(false);
     aller("confirme", { remplacer: true });
   }
 

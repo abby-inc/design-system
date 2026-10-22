@@ -397,3 +397,127 @@ Approuvé : StoryProgress en `scale` (GPU) et `linear`, juste pour une durée qu
 | 31 | Incohérence | Logo PayPal du `PaymentForm` en sombre | Marque marine presque invisible sur le fond sombre (même cas que Google Play, réglé dans be8b119) | Version claire du logo en sombre |
 | 32 | Composant modifié | `StoryProgress` | Pause gérée par l'écran, aucun contrôle de pause proposé ; chaque usage refera la règle WCAG 2.2.2 | Documenter la règle de pause dans la page du composant, ou un contrôle de pause optionnel |
 | 27 (complément) | | `InputPhone` en Modal Stack (app) | Le collage au format international est faussé (P2-1) : même règle à prévoir dans `InputPhone` du DS | À reprendre avec le point 27 |
+
+## 9. Audit complet du 2026-10-22
+
+Reviewer : design-reviewer (phase 4, audit complet, n'a pas implémenté). Base : main à 8951264, proto sans modification locale (seuls `contrat.md` et `TRAVAUX.md` sont modifiés dans l'arbre, hors proto). Méthode : lecture de tout le code du proto (`_components`, `_lib`, `_proto`, écrans web et `natif/`) et des composants du DS touchés (`templates/template-layout.tsx`, `story-progress.tsx`) ; `impeccable detect` sur le dossier du proto (51 fichiers, regex seulement, aucune alerte ; règles de contraste et de taille de texte non exécutées, contrastes calculés à la main sur les rôles) ; parcours joués dans Chrome, onglet dédié fermé à la fin, thème trouvé en clair et remis en clair, dock laissé déplié, serveur non relancé :
+- **Web** : inscription (vide, « deja@abby.fr », e-mail de 82 caractères), code (faux, valide), profil (vide, collages de numéros), situation, recherche (suggestion, effacer, « panne » puis Réessayer, « Zoé », « Martin »), « déjà sur Abby » (Échap), A jusqu'à la fin du proto ; D : comparatif, paiement (Échap, « Continuer le paiement », « Quitter le paiement », code faux puis « abby20 », Google Pay, paiement confirmé, retour du navigateur). Sombre puis clair.
+- **Web mobile** : recherche à 4 résultats, « Vous compléterez plus tard » en feuille, offre (C), comparatif et paiement en Modal Stack, croix puis « Continuer le paiement ».
+- **App** : découverte (avance mesurée, tap réel à la souris), Créer un compte (vide, « deja@abby.fr », valide), mot de passe (court, valide), code (000000, renvoi, 123456), profil (vide, rempli), téléphone (incomplet au blur, Belgique, collage +33), situation, A (recherche, offre, Tout est prêt), C (feuille, Revenir, C'est parti, version gratuite, Tout est prêt neutre), D (formules, comparatif, paiement, Google Pay, paiement confirmé, fin), connexion depuis la découverte et depuis Créer un compte (retours), mot de passe oublié, e-mail envoyé (renvoi), nouveau mot de passe (break-ui). Sombre puis clair.
+
+Limites : « réduire les animations » vérifié dans le code seulement ; gestes tactiles non synthétisés (balayage et appui long jugés sur le code, tap joué à la souris) ; parcours B joué jusqu'à la feuille seulement sur le web mobile (il partage la fin de C). Critique en mode dégradé (un seul contexte). Fenêtre de 1920 × 958 : appareil réduit par `zoom` à 0,97.
+
+### 9.1 Notes
+**Verdict : conforme avec réserves** · Impeccable audit **16/20** (Bon) · critique **32/40** · 0 P0 · 0 P1 · 3 P2 · 11 P3.
+
+| # | Dimension (audit) | Note | Constat |
+|---|---|---|---|
+| 1 | Accessibilité | 3 | Focus rendu après chaque surcouche (Dialog, feuille, Modal Stack, confirmation dans le paiement : retour sur « Fermer »), erreurs annoncées (`aria-invalid`, `aria-describedby`), recherche annoncée par une seule région, mention CGU dans l'app, pause des stories au focus. Restent : titres de l'Offre mal hiérarchisés, piste de StoryProgress peu visible en clair |
+| 2 | Performance | 3 | Boucle infinie exclue de la mesure des barres. Mais le remplissage de StoryProgress est une animation finie : la Découverte reste mesurée à chaque image pendant 15 s, avec une feuille de style injectée puis retirée deux fois par mesure |
+| 3 | Theming | 3 | Rôles sémantiques partout, PayPal blanc en sombre, barres lues depuis les tokens. Une valeur en dur côté produit : `bg-[var(--beige-100)]` dans le gabarit (`ecran.tsx:91`), non relevée en section 8 (4 avant) |
+| 4 | Responsive | 3 | Retour de l'app à 44 × 44 (zone élargie), appareil réduit à la fenêtre. Restent dans l'app : paiement aux tailles du web (moyens de paiement 42 px, « Appliquer » 24 px), « Effacer » de la recherche 26 px, « Passer » 42 px |
+| 5 | Intégrité | 4 | Templates Auth, Step, Offer du DS, InputPhone du DS dans l'app (`telephone-app.tsx` supprimé), StoryProgress du DS. Locaux assumés : `NatifFin` et le gabarit « libre » (D24) |
+| **Total** | | **16/20** | Bon. Baisse d'un point par rapport à la section 8 : constat de theming nouveau, pas une régression |
+
+| # | Heuristique (critique) | Note | Évolution |
+|---|---|---|---|
+| 1 | Visibilité de l'état | 3 | Stories, compteur de résultats, spinner ; mais la barre de story s'arrête net après un tap (P2-1) |
+| 2 | Correspondance avec le réel | 3 | Inchangé |
+| 3 | Contrôle et liberté | 3 | Retour de la connexion selon l'origine (P1-1 réglé) ; paiement qui se rouvre tout seul (P3-3) |
+| 4 | Cohérence et standards | 3 | Confirmation de sortie claire (D23) ; paiement de l'app aux tailles du web (P2-2) |
+| 5 | Prévention des erreurs | 4 | Collages +33, 0033, sans le 0, autre pays : justes (3 avant) |
+| 6 | Reconnaissance plutôt que rappel | 3 | Inchangé |
+| 7 | Flexibilité et efficacité | 3 | Inchangé |
+| 8 | Esthétique et sobriété | 4 | Inchangé |
+| 9 | Récupération des erreurs | 4 | Erreurs effacées dès la correction (téléphone, mots de passe) (3 avant) |
+| 10 | Aide et documentation | 2 | Code promo refusé sans retour (M8), liens en `href="#"` (M10) |
+| **Total** | | **32/40** | +2 |
+
+### 9.2 Conformité aux décisions écrites
+| Décision | Vérification | Statut |
+|---|---|---|
+| D4, D6, CA1 (textes des specs) | Textes des écrans 2.1 à 6.4 relus contre `specs.md` : identiques, « · » à la place des tirets (3.1, 6.3) | ✅ |
+| D11, M1 (Google et Apple) | Web et app : profil direct, retour vers l'inscription ou Créer un compte | ✅ |
+| D12 (52 px dans l'app) | Actions des écrans et des feuilles à 52 px ; paiement à 42 px et 24 px | ⚠️ P2-2 |
+| D13, D16 | « Je ne trouve pas mon entreprise » à côté de Précédent ; retours de l'app selon le parcours, connexion comprise | ✅ |
+| D14, D21 (barres hors de l'écran, à la couleur du bord) | Tout est prêt rose en haut, sombre en bas ; Modal Stack à 12 px sous la barre | ✅ |
+| D15 (panneau clair dans les deux thèmes) | Beige clair en sombre, mais par une primitive en dur | ⚠️ P3-1 |
+| D17 (stories) | Avance de 5 s mesurée, arrêt au 3e écran ; un tap arrête l'avance pour de bon | ⚠️ P2-1 |
+| D18, D23 (Créer un compte) | Titre, sous-titre validé, e-mail et Continuer, « ou », Google, Apple, mention CGU, lien de connexion | ✅ |
+| D19, M15, D23 (Tout est prêt) | Billy 500 ms, pictos 700 ms décalés de 60 ms, texte A et texte B/C validé | ✅ |
+| D20 (paiement et comparatif sous 1024 px) | Modal Stack en web mobile et dans l'app ; comparatif compact, Pro en `highlight-text` (4,9:1 en clair) | ✅ |
+| D22 (Playfair Black) | Découverte, Offre, Formules | ✅ |
+| D23 (Réessayer, confirmation de sortie) | « Réessayer » relance et rend le focus au champ ; « Continuer le paiement » principal, « Quitter le paiement » secondaire, desktop et feuille | ✅ (textes du panneau Démo en retard, P3-6) |
+| D24 | `NatifFin` et gabarit « libre » locaux, non comptés | Connu |
+| CA7 | Composants `ui/` et tokens, sauf `ecran.tsx:91` | ⚠️ P3-1 |
+| M7 | Contrat : écran « Vous êtes dans l'app » ; écran livré : « Fin du proto : l’utilisateur arrive dans l’app » | ⚠️ P3-6 |
+
+Hors contrat ajouté sans décision : rien de nouveau.
+
+### 9.3 Statut des points de la section 8
+| Point | Statut |
+|---|---|
+| P1-1 (retour de la connexion) | Réglé : Découverte > Se connecter > Retour = Découverte ; Créer un compte > Se connecter > Retour = Créer un compte (`natif.ts:86`, joué) |
+| P2-1 (collage +33) | Réglé par InputPhone du DS : +33, 0033 et « 6 12 34 56 78 » donnent « 06 12 34 56 78 », +32 bascule en Belgique (joué web et app) |
+| P2-2 (focus après la confirmation) | Réglé : focus sur « Fermer » de la Modal Stack, ou sur le contenu de la Dialog (joué) |
+| P2-3 (retour de 32 px) | Réglé : zone de 44 × 44 (`template-layout.tsx:74, 88`). « Passer » passé en `md`, 42 px (P3-4) |
+| P2-4 (mention CGU) | Réglé (`natif/accueil/page.tsx:74-80`) |
+| P2-5 (pause des stories) | Réglé pour le focus, mais crée P2-1 ci-dessous |
+| P2-6 (ordre de la confirmation) | Réglé |
+| P2-7 (contrat) | Réglé : D17 à D24, M3, M15, M17, section 8 à jour |
+| P3-1, P3-2, P3-3, P3-9, P3-11 | Réglés (P3-2 : test sur l'`aria-label` « Indicatif » du DS, couplage fragile) |
+| P3-4 (placeholder et groupage) | Partiel : placeholder en France seulement ; groupage par deux hors France (P3-9) |
+| P3-5 (cadre de 388 px) | Partiel : 390 px sans réduction, 391 px quand l'appareil est réduit (P3-7) |
+| P3-6 (dock sur l'appareil) | Réglé par la réduction de l'appareil |
+| P3-7 (mesure en continu) | Partiel : boucles exclues, remplissage des stories compris (P3-2) |
+| P3-8 (couleurs en dur des barres) | Réglé : `--marine-800` et `--white` lus dans le cadre, repli hexadécimal seulement |
+| P3-10 (payer deux fois) | Partiel (P3-3) |
+
+### 9.4 Points à corriger
+| # | Priorité | Où | Problème | Correction proposée |
+|---|---|---|---|---|
+| P2-1 | P2 | `natif/decouverte/page.tsx:103-106, 131` | La région des stories est focalisable (`tabIndex={0}`) : un tap la focalise (vérifié au clic réel : `activeElement` = la région, `:focus-visible` faux), `focus` passe à vrai et la pause ne se lève plus tant que le focus reste dans l'écran. Après le premier tap, plus aucune avance (mesuré sur 9 s), la barre reste figée à mi-course. Contredit D17 et le commentaire des lignes 15-16 (« tap sur les bords la relance ») | Ne mettre en pause au focus que pour un focus clavier (`:focus-visible`, ou ignorer le focus qui suit un `pointerdown`) ; garder la pause d'appui long et d'arrière-plan |
+| P2-2 | P2 | `_components/paiement.tsx:84-105` (et DS `payment-form.tsx`) | Dans l'app, le Payment Form garde ses tailles du web : Google Pay, PayPal et carte à 42 px, « Appliquer » à 24 px de haut, contre 52 px pour toutes les autres actions (D12) et 44 pt minimum (HIG) | Taille ou plateforme sur `PaymentForm` (boutons `lg`, « Appliquer » à 44 pt) ; voir audit DS 34 |
+| P2-3 | P2 | `recherche/page.tsx:120` (DS `input.tsx`, `clearable`) | « Effacer » du champ de recherche : 26 × 26 px dans l'app, sans zone élargie (pas de `::before`), alors que le retour a reçu sa zone de 44 (point 29) | Zone de toucher de 44 pt sur le bouton d'effacement, au moins dans l'app ; voir audit DS 35 |
+| P3-1 | P3 | `_components/ecran.tsx:91` | `bg-[var(--beige-100)]` : primitive en valeur arbitraire dans un écran produit (règle des tokens, CA7), parce que le rôle `illustration` suit le thème depuis le 21/10 (`tokens.css:176-180`) et que les collages WebP sont clairs | Rôle fixe pour les collages, ou collages déclinés en sombre ; voir audit DS 33 |
+| P3-2 | P3 | `_proto/barres-appareil.tsx:49-53, 122-125` | Le remplissage de StoryProgress est une animation finie (5 s) : la Découverte est mesurée à chaque image pendant 15 s, chaque mesure ajoutant et retirant une feuille `* { pointer-events: auto !important }` deux fois (recalcul de style complet). Au repos, la même injection tourne 4 fois par seconde | Ignorer aussi les animations dont la cible est hors des bords mesurés (ou la classe `story-motion`) ; n'injecter la feuille que si une surcouche est ouverte |
+| P3-3 | P3 | `formules/page.tsx:24`, `_components/paiement.tsx:80` | Après Google Pay puis retour du navigateur jusqu'à « Où en êtes-vous ? », un nouveau choix « Je n’ai pas encore d’entreprise » rouvre l'écran Formules avec le paiement déjà ouvert et le code promo appliqué (écran gardé en mémoire par le routeur, vérifié) : on peut payer deux fois | Remettre `aPayer` à `null` avant de naviguer vers « confirme », ou au démontage visible de l'écran |
+| P3-4 | P3 | `natif/decouverte/page.tsx:121`, `natif/telephone/page.tsx:39` | « Passer » en `ghost` `md` : 75 × 42 px, sous les 44 pt | Même zone élargie que le retour du template |
+| P3-5 | P3 | `offre/page.tsx:57, 66-72, 80` | Hiérarchie de l'Offre : « 14 » en `h2`, la phrase « Vous décidez : … » en `h2` alors que son intitulé « Et après ? » est une description ; « Ce que la version Business débloque » n'est pas un titre. Un lecteur d'écran qui navigue par titres lit « 14 » puis une phrase entière | « Et après ? » et « Ce que la version Business débloque » en titres (`CardTitle as="h2"`), le reste en texte |
+| P3-6 | P3 | `_lib/mocks.ts:51-52`, `natif/accueil/page.tsx:17-18`, `_components/paiement.tsx:48, 55`, `recherche/page.tsx:224`, `nouveau-mot-de-passe/page.tsx:11-12`, `natif/nouveau-mot-de-passe/page.tsx:11-12`, `contrat.md` M7 | Textes en retard sur les décisions : le panneau Démo dit encore « Textes non définis » (M17) et « absent des specs » (M16) alors que D23 les valide ; commentaires « à valider », « seule l'aide passe en erreur » périmés ; M7 du contrat décrit un écran « Vous êtes dans l'app » qui n'existe pas sous ce titre | Ajouter « validé par Romain le 22/10 (D23) » à M16 et M17, nettoyer les commentaires, aligner M7 sur l'écran livré |
+| P3-7 | P3 | `_proto/shell.tsx:139-140` | Avec l'appareil réduit (`zoom` 0,97 sur une fenêtre de 958 px), l'écran mesure 391 px et non 390 (`innerWidth` du cadre) | Arrondir la largeur après réduction, ou réduire l'appareil par `transform` dans un conteneur dimensionné |
+| P3-8 | P3 | `_proto/shell.tsx:65, 90` | Observé une fois : vue App active, dock sur « App », mais l'adresse de la fenêtre portait `?vue=mobile` (point d'entrée de la session). Un rechargement ou un lien copié rouvrirait la mauvaise vue. Cause probable : `replaceState` qui garde l'état du routeur Next, resynchronisé plus tard | Écrire la vue avec `router.replace` (et non `history.replaceState`), ou relire `vue` dans l'état à chaque message du cadre |
+| P3-9 | P3 | DS `input-phone.tsx` (vu dans `profil/page.tsx:67` et `natif/telephone/page.tsx:63`) | Hors France, le numéro est groupé par deux (« 04 70 12 34 56 » en Belgique au lieu de « 0470 12 34 56 ») ; un collage trop long (14 chiffres) est tronqué à 10 sans rien dire | Groupage par pays ; troncature signalée (ou refus du collage) ; complète l'audit DS 27 |
+| P3-10 | P3 | DS `story-progress.tsx:55-58` | En clair, la barre remplie `highlight` (#ff98f7) sur la piste `border` (#dcdde2) : 1,35:1, sous les 3:1 des éléments graphiques porteurs d'état (WCAG 1.4.11) ; c'est le seul repère visuel de l'avance | Piste plus contrastée en clair, ou remplissage `highlight-text` ; voir audit DS 36 |
+| P3-11 | P3 | `natif/decouverte/page.tsx:130` | La consigne clavier est dans le nom de la région (« Découvrir Abby, flèches gauche et droite pour changer d’écran ») : lue à chaque passage, mélange nom et aide | Nom court (« Découvrir Abby »), consigne en `aria-describedby` |
+
+### 9.5 `break-ui`
+- **Inscription (web)** : vide : deux erreurs sous les champs, focus sur l'e-mail ; « deja@abby.fr » : message 3.1, focus rendu ; e-mail de 82 caractères : pas de débordement, il se coupe au tiret dans le sous-titre du code (attendu). Rien de cassé.
+- **Code** : faux, expiré, renvoi (champ vidé, focus rendu, « Renvoyer dans 30 s ») : justes. Rien de cassé.
+- **Profil (web)** : vide : deux « Ce champ est obligatoire » ; collages +33, 0033, +32, sans le 0 : justes. Ugly : P3-9. Fragile : P3-9 (troncature silencieuse).
+- **Téléphone (app)** : incomplet au blur, effacé au changement de pays, placeholder retiré hors France, collage +33 : justes. Fragile : test sur l'`aria-label` du DS (`natif/telephone/page.tsx:78`).
+- **Recherche** : suggestion (focus rendu au champ), effacer (focus au champ, liste oubliée), panne puis Réessayer (focus au champ, annonce « Recherche en cours »), aucun résultat, 4 résultats, « déjà sur Abby » (Échap, focus rendu au résultat) : justes. Ugly : P2-3 dans l'app.
+- **Paiement** : code faux (rien ne se passe, M8 connu), « abby20 » (ancien prix barré, focus sur « Retirer le code ABBY20 »), Échap, croix, confirmation : justes. Broken : rien. Fragile : P3-3. Ugly : P2-2 dans l'app.
+- **Connexion, mot de passe oublié, e-mail envoyé, nouveau mot de passe (app)** : vide, renvoi (focus sur la confirmation), mots de passe différents puis corrigés (erreur effacée), courts : justes. Rien de cassé.
+- **Listes** : résultats de 4 entreprises sur 390 px sans débordement (359 px de large) ; comparatif compact sans défilement horizontal (391 / 391) ; carrousel de formules ouvert sur Pro.
+
+### 9.6 `review-animations`
+| Avant | Après | Pourquoi |
+|---|---|---|
+| Pause des stories sur tout focus, souris comprise (`decouverte/page.tsx:103`) | Pause sur focus clavier seulement | Un tap ne doit pas arrêter la progression : la barre figée se lit comme un bug (P2-1) |
+| Mesure des barres pendant tout le remplissage d'une story (`barres-appareil.tsx:122`) | Exclure le remplissage de StoryProgress | 15 s de recalcul de style pour une teinte fixe (P3-2) |
+
+Approuvé : entrée `ob-monte` (8 px, 300 ms, `--ease-out`, décalage de 60 ms) une fois par écran ; `ob-glisse` au balayage et à l'avance seule, coupe franche au tap et au clavier (P3-9 de la section 8 réglé) ; Tout est prêt (500 et 700 ms, départ à 0,85 et 0,4, jamais `scale(0)`, justifié par un écran vu une fois) ; StoryProgress en `scale` linéaire, plein d'un coup avec « réduire les animations » ; surcouches du DS (voile et feuille) suivies par les barres sans saut ; `ob-flotte` arrêté en mouvement réduit ; aucune propriété de mise en page animée, aucun `ease-in`, aucune animation sur une action fréquente.
+**Verdict : Approve**, avec les réserves P2-1 et P3-2.
+
+### 9.7 Régressions depuis la section 8
+Aucune régression : parcours A, B (jusqu'à la feuille), C, D et connexion rejoués sans casse dans les trois vues, clair et sombre. P2-1 et P3-1 sont des constats nouveaux sur du code déjà présent à 7c6f9cd et 86d9326, non relevés en section 8.
+
+### 9.8 Audit DS : nouveaux points (ajoutés à `audit-ds.md`, décision à prendre)
+| # | Type | Élément | Constat | Proposition |
+|---|---|---|---|---|
+| 33 | Token détourné | Rôle `illustration` | Il suit le thème depuis le 21/10 ; les collages WebP de l'onboarding restent clairs, d'où `bg-[var(--beige-100)]` dans `ecran.tsx:91` | Rôle fixe (`illustration-fixed`) ou collages déclinés en sombre |
+| 34 | Composant modifié | `PaymentForm` dans l'app | Moyens de paiement à 42 px, « Appliquer » à 24 px, contre 52 px pour les actions de l'app | Prop de taille ou de plateforme (boutons `lg`, cible de 44 pt) |
+| 35 | Composant modifié | `Input` `clearable` | Bouton « Effacer » de 26 × 26 px sans zone élargie | Zone de toucher de 44 pt, comme le retour des templates (point 29) |
+| 36 | Incohérence | `StoryProgress` en clair | Remplissage `highlight` sur piste `border` : 1,35:1 (WCAG 1.4.11) | Piste ou remplissage plus contrastés en clair |
+| 27 (complément) | | `InputPhone` | Groupage par deux quel que soit le pays, troncature silencieuse d'un collage trop long | À reprendre avec le point 27 |

@@ -38,6 +38,8 @@ export default function Telephone() {
       enTete={
         <Button
           variant="ghost"
+          // Zone de toucher portée à 46 px (le bouton en fait 42), comme le retour du template.
+          className="relative before:absolute before:inset-x-0 before:-inset-y-0.5"
           data-garder-saisie
           onClick={() => {
             modifier({ telephone: "" });

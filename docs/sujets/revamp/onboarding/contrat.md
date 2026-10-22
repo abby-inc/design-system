@@ -35,7 +35,7 @@ Construire l'onboarding web d'Abby en proto jouable, dans l'environnement du DS,
 | M4 | OTP : validité, nombre d'essais | Codes de démo (Q4) |
 | M5 | Téléphone : validation par pays | Aucune validation, champ facultatif |
 | M6 | Recherche : source, délai, nombre, « déjà sur Abby » | Jeu de données fictif, mots déclencheurs (Q4) |
-| M7 | Activation de l'essai, page d'arrivée | Écran de fin de proto « Vous êtes dans l'app » (hors specs, marqué comme tel) |
+| M7 | Activation de l'essai, page d'arrivée | Écran de fin du proto « Fin du proto : l’utilisateur arrive dans l’app » (template Success) : récapitulatif de ce que le parcours a recueilli et « Recommencer le parcours » ; hors specs, marqué comme tel |
 | M8 | Paiement : prestataire, erreurs, code promo invalide | Tout paiement réussit ; un code de démo s'applique, les autres ne font rien |
 | M9 | Reprise du parcours | Saisie gardée tant que l'onglet reste ouvert (sessionStorage) ; « Réinitialiser » du dock repart de zéro |
 | M10 | Liens CGU, FAQ, support | `href="#"`, signalés |

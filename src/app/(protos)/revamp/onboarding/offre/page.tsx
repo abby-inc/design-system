@@ -54,8 +54,10 @@ export default function Offre() {
   const quatorze = (
     <Card variant="solid" tone="highlight" style={rang(2)} className="ob-monte">
       <CardHeader>
+        {/* Titre lu « 14 jours offerts » : le chiffre seul ne dit rien à un lecteur d'écran qui navigue par titres. */}
         <CardTitle as="h2" className="font-brand text-brand-xl font-black italic">
-          14
+          <span aria-hidden>14</span>
+          <span className="sr-only">14 jours offerts</span>
         </CardTitle>
         <CardDescription>jours de version Business, offerts. Sans engagement, sans carte bancaire.</CardDescription>
       </CardHeader>
@@ -65,8 +67,11 @@ export default function Offre() {
   const apres = (
     <Card variant="soft" tone="highlight" style={rang(3)} className="ob-monte @3xl:flex-1">
       <CardHeader>
-        <CardDescription>Et après ?</CardDescription>
-        <CardTitle as="h2">
+        {/* « Et après ? » est le titre (rendu discret) ; la phrase est le texte (rendue en gras). */}
+        <CardDescription role="heading" aria-level={2}>
+          Et après ?
+        </CardDescription>
+        <CardTitle as="h3" role="paragraph">
           Vous décidez : continuer en Business, ou revenir à la version gratuite. Vos données restent, dans les deux
           cas.
         </CardTitle>
@@ -77,7 +82,9 @@ export default function Offre() {
   const avantages = (
     <Card variant="soft" tone="highlight" style={rang(4)} className="ob-monte">
       <CardHeader>
-        <CardDescription>Ce que la version Business débloque</CardDescription>
+        <CardDescription role="heading" aria-level={2}>
+          Ce que la version Business débloque
+        </CardDescription>
       </CardHeader>
       <CardContent>
         <ItemGroup asChild>
@@ -124,7 +131,9 @@ export default function Offre() {
         {quatorze}
         <Card variant="soft" tone="highlight" style={rang(3)} className="ob-monte">
           <CardHeader>
-            <CardDescription>Ce que la version Business débloque</CardDescription>
+            <CardDescription role="heading" aria-level={2}>
+          Ce que la version Business débloque
+        </CardDescription>
           </CardHeader>
           <CardContent>
             <ItemGroup asChild>
