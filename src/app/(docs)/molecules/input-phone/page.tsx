@@ -2,7 +2,7 @@ import { ComponentDoc } from "@/components/docs/doc-page";
 import { Preview } from "@/components/docs/preview";
 import { Field } from "@/components/ui/field";
 import { InputPhone } from "@/components/ui/input-phone";
-import { InputPhoneDemo } from "./demo";
+import { InputPhoneDemo, InputPhonePhoneDemo } from "./demo";
 
 const USAGE = [
   ["Utiliser pour", "Un numéro de téléphone, avec le choix de l'indicatif pays."],
@@ -13,6 +13,7 @@ const USAGE = [
 const A11Y = [
   ["Saisie", "Champ de type téléphone : le clavier numérique s'ouvre sur mobile, et le navigateur propose le numéro enregistré (autocomplete=\"tel-national\")."],
   ["Indicatif", "La liste des pays est nommée « Indicatif pays », suivie du pays choisi, pour les lecteurs d'écran (logiciels qui lisent la page à voix haute). Elle s'ouvre avec Entrée, Espace ou flèche bas ; une lettre saute au pays."],
+  ["Sur mobile", "La liste s'ouvre en Modal Stack plein écran, nommée « Indicatif pays », avec la croix « Fermer ». Le focus va sur le pays choisi ; flèches, une lettre, Entrée choisit et ferme ; Échap ou la croix ferment sans changer. Le focus revient ensuite à l'indicatif."],
   ["Libellé et message", "Le libellé du Field et son message sont reliés au numéro. En erreur, indicatif et numéro passent en rouge ensemble."],
   ["Formatage", "Les espaces sont ajoutés pendant la saisie sans déplacer le curseur ; Retour arrière sur un espace efface le chiffre d'avant. Une frappe en trop sur un numéro complet est refusée."],
   ["Coller", "« 06.12.34.56.78 » garde les chiffres. « +33 6 12 34 56 78 », « 0033… » ou « +33 (0)6… » est remis au format national, et le pays suit l'indicatif collé. « 6 12 34 56 78 », collé ou rempli automatiquement sans son 0 de tête, le retrouve : « 06 12 34 56 78 »."],
@@ -27,6 +28,8 @@ const PROPS = [
   ["name", "Envoie le numéro international (+33612345678) dans un champ caché"],
   ["invalid · disabled · required", "Posés tout seuls par Field ; comme un champ HTML"],
   ["placeholder", "Exemple au format attendu : « 06 12 34 56 78 »"],
+  ["presentation", "Liste des indicatifs. auto (défaut : sous le champ à partir de 640 px ; en dessous, feuille du bas jusqu'à 4 pays, Modal Stack au-delà) · dialog · sheet · stack"],
+  ["container", "Feuille du bas et Modal Stack : où les monter (défaut : body)"],
 ];
 
 export default function InputPhonePage() {
@@ -61,6 +64,20 @@ export default function InputPhonePage() {
           children: (
             <Preview code={`<InputPhone onValueChange={({ e164 }) => …} />  // « +33612345678 »`}>
               <InputPhoneDemo />
+            </Preview>
+          ),
+        },
+        {
+          title: "Sur mobile",
+          description:
+            "Sous 640 px (web et app), la liste des indicatifs s'ouvre en Modal Stack plein écran : « Indicatif pays » en titre, la croix « Fermer », puis un pays par ligne, drapeau, nom et indicatif sur la même ligne, le choisi coché à droite. Un choix ferme et rend la main au champ. Avec 4 pays ou moins (prop countries), une feuille du bas. Ici, presentation=\"stack\" impose la forme dans l'écran du téléphone.",
+          children: (
+            <Preview
+              code={`<Field label="Numéro de téléphone">
+  <InputPhone placeholder="06 12 34 56 78" />  {/* presentation="auto" par défaut */}
+</Field>`}
+            >
+              <InputPhonePhoneDemo />
             </Preview>
           ),
         },

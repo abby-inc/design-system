@@ -7,8 +7,8 @@ import type { FlagName } from "@/components/ui/asset-names";
 import { Flag } from "@/components/ui/flag";
 import { Input } from "@/components/ui/input";
 import { fieldTriggerClass, menuPanel } from "@/components/ui/menu";
-import { useSheetPresentation, type Presentation } from "@/components/ui/overlay";
-import { SelectItem, SelectSheet, SelectSheetContext } from "@/components/ui/select";
+import { useListPresentation, type ListPresentation } from "@/components/ui/overlay";
+import { SelectItem, SelectSheet, SelectSheetContext, SelectStack } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 
 export type PhoneCountry = {
@@ -76,8 +76,13 @@ type InputPhoneProps = Omit<
   invalid?: boolean;
   /** Classe de la ligne (largeur) ; className va au champ du numéro. */
   wrapperClassName?: string;
-  /** Liste des indicatifs : auto (défaut) = sous le champ à partir de 640 px, feuille du bas en dessous. */
-  presentation?: Presentation;
+  /**
+   * Liste des indicatifs : auto (défaut) = sous le champ à partir de 640 px ; en dessous, feuille du bas jusqu'à
+   * 4 pays, Modal Stack plein écran au-delà (la liste par défaut). dialog / sheet / stack : forme imposée.
+   */
+  presentation?: ListPresentation;
+  /** Feuille du bas et Modal Stack : où les monter (défaut : body). La doc s'en sert dans un cadre de téléphone. */
+  container?: HTMLElement | null;
 };
 
 /**
@@ -101,14 +106,17 @@ export function InputPhone({
   "aria-describedby": describedBy,
   onPaste: onPasteProp,
   presentation,
+  container,
   ...props
 }: InputPhoneProps) {
   const [innerCountry, setInnerCountry] = useState(defaultCountry);
   const code = countryProp ?? innerCountry;
   const country = countries.find((item) => item.code === code) ?? countries[0];
-  // Liste des indicatifs : sous le champ sur ordinateur, feuille du bas sous 640 px (règle des surcouches, comme Select).
-  const sheet = useSheetPresentation(presentation);
+  // Liste des indicatifs : sous le champ sur ordinateur ; sous 640 px, feuille du bas jusqu'à 4 pays, Modal Stack
+  // au-delà (règle des surcouches, comme Select).
+  const form = useListPresentation(presentation, countries.length);
   const [listOpen, setListOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
 
   // On garde tous les chiffres saisis : changer de pays puis revenir ne perd rien. L'affichage coupe au maximum du pays.
   const [inner, setInner] = useState(() => onlyDigits(defaultValue));
@@ -152,31 +160,40 @@ export function InputPhone({
     emit(nextAll.slice(0, nextCountry.max), nextCountry);
   }
 
+  // Drapeau, pays et indicatif sur une ligne.
+  const optionLabel = (item: PhoneCountry) => (
+    <span className="flex items-center gap-2">
+      <Flag name={item.flag} size={16} alt="" />
+      {item.name}
+      <span className="text-muted-foreground">+{item.dial}</span>
+    </span>
+  );
   const options = countries.map((item) => (
     <SelectItem key={item.code} value={item.code}>
-      <span className="flex items-center gap-2">
-        <Flag name={item.flag} size={16} alt="" />
-        {item.name}
-        <span className="text-muted-foreground">+{item.dial}</span>
-      </span>
+      {optionLabel(item)}
     </SelectItem>
   ));
 
+  function onCountryPicked(next: string) {
+    const nextCountry = countries.find((item) => item.code === next) ?? country;
+    chooseCountry(nextCountry);
+    emit(all.slice(0, nextCountry.max), nextCountry);
+  }
+
   return (
     <div className={cn("flex w-full min-w-0 items-start gap-2", wrapperClassName)}>
-      <SelectSheetContext value={sheet}>
+      <SelectSheetContext value={form === "sheet"}>
+      {/* Modal Stack : le Select de Radix reste fermé, il garde le déclencheur et l'indicatif affiché. */}
       <SelectPrimitive.Root
         value={country.code}
         disabled={disabled}
-        open={listOpen}
+        open={form !== "stack" && listOpen}
         onOpenChange={setListOpen}
-        onValueChange={(next) => {
-          const nextCountry = countries.find((item) => item.code === next) ?? country;
-          chooseCountry(nextCountry);
-          emit(all.slice(0, nextCountry.max), nextCountry);
-        }}
+        onValueChange={onCountryPicked}
       >
         <SelectPrimitive.Trigger
+          ref={trigger}
+          {...(form === "stack" ? { "aria-expanded": listOpen, "aria-haspopup": "dialog" as const } : {})}
           aria-label={`Indicatif pays : ${country.name} +${country.dial}`}
           // L'erreur est annoncée sur le numéro : le focus va là après un envoi refusé, pas sur l'indicatif.
           className={cn(fieldTriggerClass({ invalid }), "w-auto min-w-27 shrink-0 gap-1.5")}
@@ -192,8 +209,8 @@ export function InputPhone({
             <ChevronDown aria-hidden className="icon-sm" />
           </SelectPrimitive.Icon>
         </SelectPrimitive.Trigger>
-        {sheet ? (
-          <SelectSheet heading="Indicatif pays" close={() => setListOpen(false)}>
+        {form === "sheet" ? (
+          <SelectSheet heading="Indicatif pays" container={container} close={() => setListOpen(false)}>
             {options}
           </SelectSheet>
         ) : (
@@ -210,6 +227,18 @@ export function InputPhone({
         )}
       </SelectPrimitive.Root>
       </SelectSheetContext>
+      {form === "stack" && (
+        <SelectStack
+          open={listOpen}
+          onOpenChange={setListOpen}
+          title="Indicatif pays"
+          items={countries.map((item) => ({ value: item.code, label: optionLabel(item), textValue: item.name }))}
+          value={country.code}
+          onValueChange={onCountryPicked}
+          container={container}
+          triggerRef={trigger}
+        />
+      )}
 
       <Input
         ref={field}
