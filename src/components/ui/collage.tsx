@@ -195,7 +195,9 @@ function Demarrez() {
               {index < REMINDERS.length - 1 && (
                 <span
                   className={cn(
-                    "absolute top-3 left-1.25 h-14 w-0.5",
+                    // Du bord bas de la pastille au bord haut de la suivante (gap-10, pastille de 12 px) : rien ne passe sous
+                    // une pastille, même transparente (border en sombre).
+                    "absolute top-[calc(50%+0.375rem)] left-1.25 h-[calc(100%+1.75rem)] w-0.5",
                     REMINDERS[index + 1].done ? "bg-highlight" : "bg-border",
                   )}
                 />
