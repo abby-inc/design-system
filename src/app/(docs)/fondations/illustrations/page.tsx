@@ -174,12 +174,12 @@ export default function IllustrationsPage() {
           </div>
         </div>
         <DocTable
-          head={["Écart avec le Figma", "Pourquoi", "À faire"]}
+          head={["Écart avec le design system", "Pourquoi", "Choix (22/10)"]}
           rows={[
-            ["Avatars à initiales à la place des photos", "Les portraits ne sont pas dans les assets", "Ajouter les photos, puis un composant Avatar"],
-            ["Photo de témoignage du design system", "La photo du Figma (mains sur l'ordinateur) n'est pas dans les assets", "Ajouter la photo"],
-            ["Logo « Plateforme agréée » découpé de l'export", "Pas de fichier officiel dans les assets", "Le remplacer par le fichier officiel"],
-            ["Étoile Trustpilot en icône Lucide", "Pas de logo Trustpilot dans Social Icon", "Ajouter le logo"],
+            ["Badge de statut fluo", "Badge n'a pas de teinte fluo", "Couleur illustration-fluo posée sur Badge, gardée dans le collage"],
+            ["Notes sous le grand titre", "Badge n'a pas de taille plus grande que md", "Texte et icône agrandis dans le collage"],
+            ["Frise des relances", "Process Step (pastilles numérotées) ne colle pas au dessin", "Frise construite dans le collage"],
+            ["« N°1 » géant", "Aucun style de texte à cette taille", "display-xl agrandi"],
           ]}
         />
       </Section>

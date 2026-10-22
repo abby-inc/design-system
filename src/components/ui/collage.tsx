@@ -11,8 +11,7 @@ import { cn } from "@/lib/utils";
 // 22/10) : texte réel, cartes en card, tout suit le thème. Chaque collage est composé à taille fixe (592 × 672,
 // l'emplacement du Figma) et mis à l'échelle de son conteneur, centré, jamais rogné. Positions et tailles en px
 // mesurées sur les exports du Figma : c'est un dessin, pas une mise en page qui s'adapte.
-// Écarts assumés, faute d'asset : photos de personnes en avatars à initiales, logo « Plateforme agréée » découpé
-// de l'export (à remplacer par le fichier officiel), étoile Trustpilot en icône Lucide.
+// Photos, logo « Plateforme agréée » et étoile Trustpilot : images du Figma « Redesign », gardées en image.
 
 export const COLLAGES = ["demarrez", "situation", "verification", "profil"] as const;
 export type CollageName = (typeof COLLAGES)[number];
@@ -59,49 +58,21 @@ function at(x: number, y: number, extra?: CSSProperties): CSSProperties {
   return { position: "absolute", left: x, top: y, ...extra };
 }
 
-const AVATAR_TONES = {
-  highlight: "bg-highlight text-highlight-foreground",
-  info: "bg-info-soft text-info-soft-foreground",
-  success: "bg-success-soft text-success-soft-foreground",
-  warning: "bg-warning-soft text-warning-soft-foreground",
-  neutral: "bg-primary text-primary-foreground",
-} as const;
-type AvatarTone = keyof typeof AVATAR_TONES;
-
 /**
- * Vignette de personne, à la place des photos du Figma (pas d'asset) : initiales sur une teinte. Le rayon et la
- * taille du texte suivent le côté.
+ * Portrait d'une personne : photo du Figma (public/photos/collage), recadrée au carré. Coins au rayon du Figma,
+ * proportionnel au côté (31 %) : aucun rayon de l'échelle ne donne cette forme sur toutes les tailles.
  */
-function Avatar({
-  initials,
-  size,
-  tone,
-  className,
-  style,
-}: {
-  initials: string;
-  size: number;
-  tone: AvatarTone;
-  className?: string;
-  style?: CSSProperties;
-}) {
-  const shape =
-    size >= 120
-      ? "rounded-3xl text-display-lg"
-      : size >= 88
-        ? "rounded-3xl text-heading-lg"
-        : size >= 64
-          ? "rounded-2xl text-heading-md"
-          : size >= 50
-            ? "rounded-2xl text-label-xl"
-            : "rounded-lg text-label-md";
+function Avatar({ photo, size, className, style }: { photo: string; size: number; className?: string; style?: CSSProperties }) {
   return (
-    <span
-      className={cn("flex shrink-0 items-center justify-center", shape, AVATAR_TONES[tone], className)}
-      style={{ width: size, height: size, ...style }}
-    >
-      {initials}
-    </span>
+    // eslint-disable-next-line @next/next/no-img-element -- photo décorative, taille fixe
+    <img
+      src={`/photos/collage/${photo}.webp`}
+      alt=""
+      width={size}
+      height={size}
+      className={cn("max-w-none shrink-0 object-cover", className)}
+      style={{ borderRadius: "31%", ...style }}
+    />
   );
 }
 
@@ -110,7 +81,7 @@ const RATINGS: { label: string; score: string; icon: (size: number) => ReactNode
   {
     label: "Trustpilot",
     score: "4,5/5",
-    icon: (size) => <Star aria-hidden className="fill-current text-success" style={{ width: size, height: size }} />,
+    icon: (size) => <SocialIcon name="Trustpilot" size={size} alt="" />,
   },
   { label: "App Store", score: "4,7/5", icon: (size) => <SocialIcon name="Apple" size={size} alt="" /> },
   { label: "Google Play", score: "4,7/5", icon: (size) => <SocialIcon name="Google Play" size={size} alt="" /> },
@@ -236,7 +207,7 @@ function Demarrez() {
         </ol>
       </Card>
 
-      <Avatar initials="MD" size={92} tone="highlight" className={floating} style={at(455, 268)} />
+      <Avatar photo="mathilde" size={92} className={floating} style={at(455, 268)} />
 
       {/* Logo officiel de l'État : image, sur son fond blanc, jamais redessiné. */}
       <Card className={cn(floating, "inset-ring-0")} style={at(357, 395, { width: 203, height: 90 })}>
@@ -252,18 +223,18 @@ function Demarrez() {
 function Situation() {
   return (
     <>
-      <Avatar initials="KA" size={94} tone="warning" className={floating} style={at(149, 0)} />
-      <Avatar initials="HM" size={96} tone="info" className={floating} style={at(437, 90)} />
-      <Avatar initials="CD" size={61} tone="highlight" className={floating} style={at(120, 178)} />
-      <Avatar initials="EB" size={52} tone="info" className={floating} style={at(10, 394)} />
-      <Avatar initials="LC" size={45} tone="highlight" className={floating} style={at(195, 452)} />
+      <Avatar photo="antoine" size={95} className={floating} style={at(149, -13)} />
+      <Avatar photo="tom" size={96} className={floating} style={at(437, 89)} />
+      <Avatar photo="fleuriste" size={61} className={floating} style={at(121, 178)} />
+      <Avatar photo="herve" size={52} className={floating} style={at(10, 395)} />
+      <Avatar photo="lucie" size={45} className={floating} style={at(195, 452)} />
 
       {/* N°1 : display-xl agrandi (aucun style de texte n'atteint cette taille), le mot reste du texte. */}
       <p className="text-display-xl leading-none whitespace-nowrap" style={at(171, 214, { transform: "scale(3.3)", transformOrigin: "0 0" })}>
         N°1
       </p>
 
-      <Avatar initials="MD" size={134} tone="highlight" className={floating} style={at(409, 345)} />
+      <Avatar photo="mathilde" size={134} className={floating} style={at(409, 345)} />
       <Picto name="thumbs-up" color="fluo" size={124} style={at(101, 327)} />
 
       <BrandTitle className="text-heading-lg" style={at(0, 524, { width: COLLAGE_WIDTH })} />
@@ -278,22 +249,22 @@ const PROFILES: {
   first: string;
   last: string;
   status?: string;
-  tone: AvatarTone;
+  photo: string;
   x: number;
   y: number;
   scale: number;
   fade?: "near" | "far";
 }[] = [
-  { first: "Julie", last: "Bernard", status: "SAS", tone: "warning", x: 324, y: -30, scale: 0.42, fade: "far" },
-  { first: "Hervé", last: "Morgano", status: "EURL", tone: "info", x: -31, y: 37, scale: 0.61, fade: "near" },
-  { first: "Edouard", last: "Bonville", tone: "success", x: 440, y: 96, scale: 0.62, fade: "near" },
-  { first: "Laura", last: "Canerra", status: "Auto-entrepreneur", tone: "neutral", x: 190, y: 158, scale: 0.43, fade: "far" },
-  { first: "Antoine", last: "Pichon", status: "SAS", tone: "warning", x: -61, y: 193, scale: 0.42, fade: "far" },
-  { first: "Élodie", last: "Trichard", tone: "success", x: 386, y: 435, scale: 0.56, fade: "near" },
-  { first: "Clémence", last: "Duval", status: "SAS", tone: "highlight", x: -23, y: 494, scale: 0.58, fade: "near" },
-  { first: "Marc", last: "Paradino", status: "EURL", tone: "info", x: 321, y: 568, scale: 0.42, fade: "far" },
-  { first: "Louise", last: "Garnier", status: "SAS", tone: "highlight", x: 136, y: 655, scale: 0.42, fade: "far" },
-  { first: "Mathilde", last: "Durant", status: "Auto-entrepreneur", tone: "highlight", x: 61, y: 275, scale: 1 },
+  { first: "Tom", last: "Marant", status: "EURL", photo: "tom", x: 324, y: -30, scale: 0.42, fade: "far" },
+  { first: "Hervé", last: "Morgano", status: "EURL", photo: "herve", x: -31, y: 37, scale: 0.61, fade: "near" },
+  { first: "Edouard", last: "Bonville", photo: "edouard", x: 440, y: 96, scale: 0.62, fade: "near" },
+  { first: "Laura", last: "Canerra", status: "Auto-entrepreneur", photo: "laura", x: 190, y: 158, scale: 0.43, fade: "far" },
+  { first: "Antoine", last: "Pichon", status: "SAS", photo: "antoine", x: -61, y: 193, scale: 0.42, fade: "far" },
+  { first: "Élodie", last: "Trichard", photo: "elodie", x: 386, y: 435, scale: 0.56, fade: "near" },
+  { first: "Clémence", last: "Duval", status: "SAS", photo: "clemence", x: -23, y: 494, scale: 0.58, fade: "near" },
+  { first: "Marc", last: "Paradino", status: "EURL", photo: "marc", x: 321, y: 568, scale: 0.42, fade: "far" },
+  { first: "Lucie", last: "Paleni", status: "SARL", photo: "lucie", x: 136, y: 655, scale: 0.42, fade: "far" },
+  { first: "Mathilde", last: "Durant", status: "Auto-entrepreneur", photo: "mathilde", x: 61, y: 275, scale: 1 },
 ];
 
 /** Carte de profil : photo (initiales), prénom, nom, statut. Dessinée à 469 × 123, réduite pour la profondeur. */
@@ -308,7 +279,7 @@ function ProfileCard({ profile }: { profile: (typeof PROFILES)[number] }) {
       )}
       style={at(profile.x, profile.y, { width: 469, transform: `scale(${profile.scale})`, transformOrigin: "0 0" })}
     >
-      <Avatar initials={profile.first[0] + profile.last[0]} size={74} tone={profile.tone} />
+      <Avatar photo={profile.photo} size={74} />
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="text-heading-lg">{profile.first}</span>
         <span className="text-heading-md text-muted-foreground">{profile.last}</span>
@@ -328,10 +299,9 @@ function Profil() {
   // Dessin du Figma : 520 × 544, centré dans l'emplacement.
   return (
     <div style={at(36, 64, { width: 520, height: 544 })}>
-      {/* Photo du Figma absente des assets : photo de témoignage du design system. */}
       {/* eslint-disable-next-line @next/next/no-img-element -- photo décorative, taille fixe */}
       <img
-        src="/photos/testimonial-ordinateur.jpg"
+        src="/photos/collage/temoignage-ordinateur.webp"
         alt=""
         width={398}
         height={451}
@@ -353,7 +323,7 @@ function Profil() {
       </Card>
 
       <Card className={cn(floating, "flex-row items-center gap-5 rounded-3xl p-5")} style={at(167, 451, { width: 353 })}>
-        <Avatar initials="MD" size={56} tone="highlight" />
+        <Avatar photo="mathilde" size={56} />
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="text-heading-md">Mathilde</span>
           <span className="text-label-lg text-muted-foreground">Durant</span>

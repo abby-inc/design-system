@@ -60,6 +60,8 @@ export const SOCIAL_ICONS = [
   "Threads",
   "TikTok",
   "Tinder",
+  // Ajout (22/10, collages onboarding) : image du Figma « Redesign », pas de la page Asset.
+  "Trustpilot",
   "Tumblr",
   "Twitch",
   "Viber",
