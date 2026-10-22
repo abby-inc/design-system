@@ -327,7 +327,10 @@ export function InputPhone({
           const text = event.clipboardData.getData("text");
           // Numéro national collé sans son 0 de tête (« 6 12 34 56 78 », re-review du 22/10) : le 0 est remis.
           const bare = withTrunk(text, country);
-          if (bare && number === "") {
+          // Champ vide, ou tout le numéro sélectionné : le collage remplace le numéro.
+          const target = event.currentTarget;
+          const replacesAll = onlyDigits(target.value.slice(target.selectionStart ?? 0, target.selectionEnd ?? 0)).length === number.length;
+          if (bare && replacesAll) {
             event.preventDefault();
             setDraft(null);
             caret.current = bare.length;
