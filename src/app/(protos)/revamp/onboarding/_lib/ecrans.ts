@@ -11,7 +11,7 @@ export const ECRANS = [
   { slug: "nouveau-mot-de-passe", spec: "2.4", groupe: "Connexion", titre: "Nouveau mot de passe" },
   { slug: "inscription", spec: "3.1", groupe: "Inscription", titre: "Créer son compte" },
   { slug: "verification", spec: "3.2", groupe: "Inscription", titre: "Valider son e-mail (code)" },
-  { slug: "profil", spec: "3.3", groupe: "Inscription", titre: "Se présenter (nom, prénom)" },
+  { slug: "profil", spec: "3.3", groupe: "Inscription", titre: "Se présenter (prénom, nom)" },
   { slug: "situation", spec: "3.4", groupe: "Inscription", titre: "Dire où en est son entreprise" },
   { slug: "recherche", spec: "4.1 à 4.4", groupe: "Entreprise déjà créée", titre: "Retrouver son entreprise" },
   { slug: "offre", spec: "5", groupe: "Entreprise déjà créée ou en cours", titre: "Offre Business, 14 jours offerts" },

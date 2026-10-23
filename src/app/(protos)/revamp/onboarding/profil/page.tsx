@@ -22,8 +22,8 @@ export default function Profil() {
   function envoyer(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const suivantes = {
-      nom: parcours.nom.trim() ? undefined : OBLIGATOIRE,
       prenom: parcours.prenom.trim() ? undefined : OBLIGATOIRE,
+      nom: parcours.nom.trim() ? undefined : OBLIGATOIRE,
     };
     setErreurs(suivantes);
     if (!suivantes.nom && !suivantes.prenom) aller("situation");
@@ -40,18 +40,8 @@ export default function Profil() {
         </Button>
       }
     >
+      {/* Prénom puis nom (retour de Romain, 23/10, D27). */}
       <Form id="profil" noValidate onSubmit={envoyer}>
-        <Field label="Nom" required error={erreurs.nom}>
-          <Input
-            autoComplete="family-name"
-            placeholder="Votre nom"
-            value={parcours.nom}
-            onChange={(event) => {
-              modifier({ nom: event.target.value });
-              if (erreurs.nom) setErreurs({ ...erreurs, nom: undefined });
-            }}
-          />
-        </Field>
         <Field label="Prénom" required error={erreurs.prenom}>
           <Input
             autoComplete="given-name"
@@ -60,6 +50,17 @@ export default function Profil() {
             onChange={(event) => {
               modifier({ prenom: event.target.value });
               if (erreurs.prenom) setErreurs({ ...erreurs, prenom: undefined });
+            }}
+          />
+        </Field>
+        <Field label="Nom" required error={erreurs.nom}>
+          <Input
+            autoComplete="family-name"
+            placeholder="Votre nom"
+            value={parcours.nom}
+            onChange={(event) => {
+              modifier({ nom: event.target.value });
+              if (erreurs.nom) setErreurs({ ...erreurs, nom: undefined });
             }}
           />
         </Field>

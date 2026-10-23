@@ -10,7 +10,7 @@ export const ECRANS_APP = [
   { chemin: "natif/accueil", groupe: "Inscription", titre: "Créer son compte (e-mail, Google, Apple)" },
   { chemin: "natif/mot-de-passe", groupe: "Inscription", titre: "Mot de passe" },
   { chemin: "verification", groupe: "Inscription", titre: "Valider son e-mail (code)" },
-  { chemin: "natif/profil", groupe: "Inscription", titre: "Nom et prénom" },
+  { chemin: "natif/profil", groupe: "Inscription", titre: "Prénom et nom" },
   { chemin: "natif/telephone", groupe: "Inscription", titre: "Numéro de téléphone" },
   { chemin: "situation", groupe: "Inscription", titre: "Dire où en est son entreprise" },
   { chemin: "recherche", groupe: "Entreprise déjà créée", titre: "Retrouver son entreprise" },

@@ -115,6 +115,7 @@ Après trois séries de variantes, décision de Romain (2026-10-19) : reproduire
 | D24 | Template Success dans le DS, pour « c'est payé » (web et app) et « Tout est prêt » (app) ; confié à la coordination | Demande de Romain | Romain, 2026-10-22 |
 | D25 | App · Découverte : la story repart du premier écran après le dernier ; plus de « Passer » en haut (« Créer un compte » et « Se connecter » sont sur chaque écran, avancer passe par tap, balayage ou flèches) | Retours de Romain, comparaison A / B | Romain, 2026-10-22 |
 | D26 | Offre Business (web, ordinateur) : Billy au pied de la carte « Et après ? », qui s'étirait vide ; témoignage signé « Thomas Girard, graphiste » (citation d'exemple, nom accordé à la photo, specs 5 à mettre à jour) | Retours de Romain, comparaison A / B / C | Romain, 2026-10-23 |
+| D27 | « Faisons connaissance » (web et app) : prénom avant nom, contre nom puis prénom dans les specs 3.3 et le Figma | Retour de Romain | Romain, 2026-10-23 |
 
 ## 8. Périmètre par jalon
 Proposé, à confirmer (Q2) :
