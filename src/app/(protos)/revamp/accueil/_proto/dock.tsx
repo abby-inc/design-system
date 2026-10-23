@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useTheme } from "next-themes";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import { ArrowLeft, ChevronDown, Moon, RotateCcw, SlidersHorizontal, Sun } from "lucide-react";
 import { PERSONAS, type ComptePro, type Formule, type Maturite, type PersonaId, type PistePremiersPas } from "../_lib/donnees";
 import { useEtat, type Variante, type Vue } from "../_lib/etat";
@@ -15,7 +15,7 @@ import "./picker.css";
 
 export function Dock() {
   const { etat, changer, reinitialiser } = useEtat();
-  const [replie, setReplie] = useState(false);
+  const [replie, setReplie] = useDockReplie();
 
   useEffect(() => {
     function touche(event: KeyboardEvent) {
@@ -31,7 +31,7 @@ export function Dock() {
     }
     document.addEventListener("keydown", touche);
     return () => document.removeEventListener("keydown", touche);
-  }, [changer, etat.variante, etat.vue]);
+  }, [changer, etat.variante, etat.vue, setReplie]);
 
   if (replie) {
     return (
@@ -234,4 +234,33 @@ function Selecteur() {
       ))}
     </nav>
   );
+}
+
+// Dock replié ou non : préférence de la personne qui regarde, gardée dans son navigateur (localStorage).
+const CLE_DOCK = "proto-accueil-dock-replie";
+const EVENEMENT_DOCK = "proto-accueil-dock";
+
+function lireReplie() {
+  try {
+    return localStorage.getItem(CLE_DOCK) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function suivreReplie(rappel: () => void) {
+  window.addEventListener(EVENEMENT_DOCK, rappel);
+  return () => window.removeEventListener(EVENEMENT_DOCK, rappel);
+}
+
+function useDockReplie() {
+  const replie = useSyncExternalStore(suivreReplie, lireReplie, () => false);
+  const setReplie = useCallback((valeur: boolean | ((avant: boolean) => boolean)) => {
+    const suivant = typeof valeur === "function" ? valeur(lireReplie()) : valeur;
+    try {
+      localStorage.setItem(CLE_DOCK, suivant ? "1" : "0");
+    } catch {}
+    window.dispatchEvent(new Event(EVENEMENT_DOCK));
+  }, []);
+  return [replie, setReplie] as const;
 }

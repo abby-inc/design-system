@@ -244,7 +244,7 @@ function Courbe({ hauteur }: { hauteur: number }) {
         role="img"
         aria-label={`Chiffre d’affaires mensuel sur 12 mois, de novembre à octobre. Octobre : ${dernier} €, septembre : 4 675 €.`}
       >
-        <path d={`${ligne} L${largeur},${hauteur} L0,${hauteur} Z`} className="fill-chart-1" />
+        <path d={`${ligne} L${largeur},${hauteur} L0,${hauteur} Z`} className="fill-highlight-subtle" />
         <path d={ligne} className="fill-none stroke-chart-4" strokeWidth={2} vectorEffect="non-scaling-stroke" />
       </svg>
       <figcaption className="flex justify-between text-body-xs text-muted-foreground" aria-hidden>

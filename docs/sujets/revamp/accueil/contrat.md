@@ -158,6 +158,7 @@ La capture est une inspiration (D12) : rien n'est figé. Trois variantes en phas
 | D12 | La capture bento est une simple inspiration, pas une maquette à reproduire (Q10) | Réponse de Romain | Romain, 2026-10-23 |
 | D13 | Compte pro : pas de solde tant que le compte n'est pas ouvert ; avant, l'accueil invite à l'ouvrir chez Swan via l'app (Q11, remplace D6) | Réponse de Romain | Romain, 2026-10-23 |
 | D14 | Boîte de réception et tâches fusionnées dans « Activité » ; la tuile À faire de l'accueil en est le résumé (Q13) | Réponse de Romain | Romain, 2026-10-23 |
+| D15 | Phase 2 en cible B · code : proto dans `src/app/(protos)/revamp/accueil/`, trois variantes (Bento, À faire d'abord, Par piliers), dock persona, maturité, piste des premiers pas, formule, compte pro | Réponse de Romain | Romain, 2026-10-23 |
 
 ## 8. Périmètre par jalon
 Proposé, à confirmer :
@@ -191,7 +192,7 @@ Réponses du 2026-10-23 : Q1 à Q7 (D3 à D9), Q10, Q11, Q13 (D12 à D14).
 Questions ouvertes :
 - Q8 : tâches de départ masquables ? Proposition : chacune a « C'est déjà fait » ou « Ignorer », sauf les obligations.
 - Q9 : règles du mode test, à valider avec le PM.
-- Q12 : place des premiers pas (pistes a, b, c en section 4). Romain ne sait pas encore : comparaison visuelle en page artifact au début de la phase 2.
+- Q12 : place des premiers pas (pistes a, b, c en section 4). Reposée en page de comparaison le 2026-10-23 (https://claude.ai/artifact/UYXvubkmPzQNnvTMt7EmmB), avec le choix de variante. Reco : V2 et piste c.
 - Q14 : compte pro en cours d'ouverture (KYC chez Swan) : quel état sur l'accueil ? Proposition : la tâche « Finaliser l'ouverture de mon compte pro » dans À faire, pas de tuile Solde.
 
 Grilling (`templates/grilling.md`) :

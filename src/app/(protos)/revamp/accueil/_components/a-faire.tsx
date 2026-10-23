@@ -83,6 +83,8 @@ export function TuileAFaire({ pilier, className }: { pilier?: Pilier; className?
 
   // Piste a (et utilisateur actif) : une seule liste.
   const toutes = [...p, ...a];
+  // Par piliers (V3) : un pilier sans tâche n'affiche pas de tuile vide.
+  if (pilier && toutes.length === 0 && !aVenir) return null;
   return (
     <Tuile titre={titre} lien={pilier ? undefined : "Tout voir"} className={className}>
       <ListeTaches taches={toutes} vide={pilier ? "Rien à faire ici." : undefined} />
