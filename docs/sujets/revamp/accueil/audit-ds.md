@@ -17,6 +17,7 @@ Comparaison du proto (`src/app/(protos)/revamp/accueil/`) avec `src/components/u
 | 6 | Nouveau composant | Graphique de chiffre d'affaires (`Courbe` dans `tuiles.tsx`) | SVG local avec les tokens `chart-*` | Composant `AreaChart` minimal, ou choix d'une librairie | gros | ⬜ créer · ⬜ modifier · ⬜ reporter |
 | 7 | Composant modifié | Tuile de bento (`Tuile` dans `tuiles.tsx`) | `Card` soft + `CardAction` avec un `Button` link : assemblage répété 8 fois | Exemple « tuile de tableau de bord » dans la doc Card, ou variante | simple | ⬜ créer · ⬜ modifier · ⬜ reporter |
 | 8 | Composant modifié | Ligne de tâche (`LigneTache`) | `Item` statique + `Checkbox` + `Badge` + `IconButton`. `Item` en label coche la ligne en bordure primary, ce qui ne convient pas à une tâche faite | État « fait » d'Item (titre barré, sans bordure), ou exemple Checklist | simple | ⬜ créer · ⬜ modifier · ⬜ reporter |
+| 12 | Composant modifié | ChoiceChip cochée au survol (repéré par la coordination, 2026-10-23, dans le panneau Scénario) | Au survol, `bg-card-hover` passe devant `bg-primary` : la chip cochée perd son fond, et son texte devient illisible en sombre | Survol propre à l'état coché (fond `primary-hover`), vérifié dans les deux thèmes ; pas de correction dans le proto | simple | ⬜ créer · ⬜ modifier · ⬜ reporter |
 
 ## 3. Plus tard ou à ignorer
 | # | Élément | Constat | Ce qui le débloquerait | Décision Romain |
