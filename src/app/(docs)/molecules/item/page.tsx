@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Building2, ChevronRight, Info, Store } from "lucide-react";
 import { ComponentDoc } from "@/components/docs/doc-page";
 import { Preview } from "@/components/docs/preview";
@@ -46,9 +47,24 @@ const A11Y = [
   ["Désactivée", "Contrôle désactivé (disabled) : toute la ligne passe à 50 % et ne réagit plus."],
 ];
 
+/** Un exemple de la section Alignement, légendé « Bon » ou « À éviter ». */
+function AlignExample({ label, good = false, children }: { label: string; good?: boolean; children: ReactNode }) {
+  return (
+    <figure className="flex min-w-0 flex-col gap-2">
+      {children}
+      <figcaption className="text-body-sm text-muted-foreground">
+        <span className={good ? "text-label-sm text-success-soft-foreground" : "text-label-sm text-destructive"}>
+          {good ? "Bon" : "À éviter"}
+        </span>{" "}
+        · {label}
+      </figcaption>
+    </figure>
+  );
+}
+
 const PROPS = [
   ["variant", "default (défaut, liste ouverte) · outline (ligne seule ou choix) · muted (fond gris)"],
-  ["align", "center (défaut) : média, contenu et actions centrés en hauteur · start : en exception, média et actions face à la première ligne du titre"],
+  ["align", "\"start\" (défaut) | \"center\". start : en haut, pour les choix (Radio, Checkbox) et les titres qui peuvent passer sur deux lignes. center : seulement pour une ligne de navigation avec une grande icône (Decorative Icon) et une flèche."],
   ["asChild", "Rend l'enfant à la place du div : <a>, Link, <button> (navigation) ou <label> (choix). La ligne devient cliquable."],
   ["ItemMedia", "Emplacement de gauche : Decorative Icon, Radio, Checkbox, Spinner"],
   ["ItemContent", "Emplacement central : ItemTitle, ItemDescription, contenu libre"],
@@ -114,7 +130,7 @@ function Choice({
   );
 }
 
-function Caption({ children }: { children: React.ReactNode }) {
+function Caption({ children }: { children: ReactNode }) {
   return <span className="text-center text-body-xs text-muted-foreground">{children}</span>;
 }
 
@@ -245,38 +261,70 @@ export default function ItemPage() {
         {
           title: "Alignement",
           description:
-            "Par défaut, tout se centre en hauteur : média, contenu et actions, y compris un Radio ou une Checkbox sur un titre de deux lignes (décision du 23/10). align=\"start\" reste possible en exception : média et actions face à la première ligne du titre.",
+            "En haut par défaut ; au centre seulement pour une ligne de navigation (grande icône, flèche). En haut, le bouton à cocher reste face à la première ligne du titre, même quand le titre passe sur deux lignes. Au centre, une grande icône et une flèche restent équilibrées dans la ligne.",
           children: (
             <Preview>
-              <div className="grid w-full items-start gap-6 lg:grid-cols-2">
-                <Item variant="outline" align="start" asChild>
-                  <a href="#alignement">
-                    <ItemMedia>
-                      <DecorativeIcon icon={<Building2 />} tone="highlight" size="md" roundness="round" />
-                    </ItemMedia>
-                    <ItemContent>
-                      <ItemTitle>Mon entreprise est déjà créée</ItemTitle>
-                      <ItemDescription>align=&quot;start&quot;, en exception : icône et chevron restent en haut</ItemDescription>
-                    </ItemContent>
-                    <ItemActions>
-                      <ChevronRight className="icon-md" />
-                    </ItemActions>
-                  </a>
-                </Item>
-                <Item variant="outline" asChild>
-                  <a href="#alignement">
-                    <ItemMedia>
-                      <DecorativeIcon icon={<Building2 />} tone="highlight" size="md" roundness="round" />
-                    </ItemMedia>
-                    <ItemContent>
-                      <ItemTitle>Mon entreprise est déjà créée</ItemTitle>
-                      <ItemDescription>Par défaut : tout est centré en hauteur</ItemDescription>
-                    </ItemContent>
-                    <ItemActions>
-                      <ChevronRight className="icon-md" />
-                    </ItemActions>
-                  </a>
-                </Item>
+              <div className="grid w-full items-start gap-8 lg:grid-cols-2">
+                <AlignExample label="Liste à choix · en haut (défaut)" good>
+                  <RadioGroup name="alignement-haut" legend="Exemple en haut" hideLegend defaultValue="a">
+                    <Item variant="outline" asChild>
+                      <label>
+                        <ItemMedia>
+                          <Radio value="a" />
+                        </ItemMedia>
+                        <ItemContent>
+                          <ItemTitle>Je déclare mon chiffre d’affaires chaque trimestre auprès de l’URSSAF</ItemTitle>
+                        </ItemContent>
+                      </label>
+                    </Item>
+                  </RadioGroup>
+                </AlignExample>
+                <AlignExample label="Liste à choix · centrée : le bouton flotte entre deux lignes">
+                  <RadioGroup name="alignement-centre" legend="Exemple centré" hideLegend defaultValue="a">
+                    <Item variant="outline" align="center" asChild>
+                      <label>
+                        <ItemMedia>
+                          <Radio value="a" />
+                        </ItemMedia>
+                        <ItemContent>
+                          <ItemTitle>Je déclare mon chiffre d’affaires chaque trimestre auprès de l’URSSAF</ItemTitle>
+                        </ItemContent>
+                      </label>
+                    </Item>
+                  </RadioGroup>
+                </AlignExample>
+                <AlignExample label="Navigation · centrée (align=&quot;center&quot;)" good>
+                  <Item variant="outline" align="center" asChild>
+                    <a href="#alignement">
+                      <ItemMedia>
+                        <DecorativeIcon icon={<Building2 />} tone="highlight" size="md" roundness="round" />
+                      </ItemMedia>
+                      <ItemContent>
+                        <ItemTitle>Mon entreprise est déjà créée</ItemTitle>
+                        <ItemDescription>Je retrouve mes informations</ItemDescription>
+                      </ItemContent>
+                      <ItemActions>
+                        <ChevronRight className="icon-md" />
+                      </ItemActions>
+                    </a>
+                  </Item>
+                </AlignExample>
+                <AlignExample label="Navigation · en haut : l'icône et la flèche remontent">
+                  <Item variant="outline" asChild>
+                    <a href="#alignement">
+                      <ItemMedia>
+                        <DecorativeIcon icon={<Building2 />} tone="highlight" size="md" roundness="round" />
+                      </ItemMedia>
+                      <ItemContent>
+                        <ItemTitle>Mon entreprise est déjà créée</ItemTitle>
+                        <ItemDescription>Je retrouve mes informations</ItemDescription>
+                      </ItemContent>
+                      <ItemActions>
+                        <ChevronRight className="icon-md" />
+                      </ItemActions>
+                    </a>
+                  </Item>
+                </AlignExample>
               </div>
             </Preview>
           ),
@@ -357,6 +405,10 @@ export default function ItemPage() {
         {
           do: "Toute la ligne cliquable : asChild avec un lien, un bouton ou un <label>.",
           dont: "Un lien ou un bouton dans une ligne statique : la cible devient minuscule.",
+        },
+        {
+          do: "En haut par défaut ; align=\"center\" seulement pour une ligne de navigation avec une grande icône et une flèche.",
+          dont: "Centrer une liste à choix : sur un titre de deux lignes, le bouton flotte entre les lignes au lieu de faire face au début du texte.",
         },
         {
           do: "Un groupe de choix avec sa question (RadioGroup legend, ou fieldset et legend).",

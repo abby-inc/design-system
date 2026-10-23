@@ -13,10 +13,10 @@ import { cn, frTypo } from "@/lib/utils";
  * - choix : asChild avec un <label> qui contient un Radio ou une Checkbox. La ligne passe en
  *   « Selected » (bordure primary) dès que son contrôle est coché : les deux signaux ne peuvent pas se contredire.
  * Toutes les parties sont des <span> : elles restent valides dans un <label>, un <a> ou un <button>.
- * Alignement centré par défaut (décision du 23/10, remplace l'alignement en haut du 19/10) : média, contenu et
- * actions se centrent en hauteur, y compris un Radio ou une Checkbox sur un titre de plusieurs lignes.
- * align="start" reste possible en exception : média et actions face à la première ligne du titre.
- * ItemMedia et ItemActions font au moins 18 px (une ligne de titre).
+ * Alignement en haut par défaut (décision du 19/10) : sur un titre de plusieurs lignes, média et actions restent face
+ * à la première ligne. align="center" (option ajoutée le 23/10) : pour une ligne de navigation avec une grande icône
+ * (Decorative Icon) et un chevron, tout se centre en hauteur. ItemMedia et ItemActions font au moins 18 px (une ligne de titre) : un Radio ou une Checkbox
+ * de 16 px s'y centre sur cette ligne.
  */
 const itemVariants = cva(
   "group/item flex w-full min-w-0 gap-4 rounded-2xl p-4 text-left text-foreground",
@@ -29,7 +29,7 @@ const itemVariants = cva(
       },
       align: { start: "items-start", center: "items-center" },
     },
-    defaultVariants: { variant: "default", align: "center" },
+    defaultVariants: { variant: "default", align: "start" },
   },
 );
 
@@ -64,8 +64,8 @@ type ItemProps = ComponentProps<"div"> & {
   /** default : dans une liste ouverte. outline : ligne seule ou choix. muted : sur fond blanc chargé. */
   variant?: "default" | "outline" | "muted";
   /**
-   * center (défaut) : média, contenu et actions centrés en hauteur.
-   * start : en exception, média et actions face à la première ligne du titre.
+   * start (défaut) : média et actions face à la première ligne du titre (choix, titre long).
+   * center : tout centré en hauteur (navigation avec Decorative Icon et chevron).
    */
   align?: "start" | "center";
   /**
@@ -76,7 +76,7 @@ type ItemProps = ComponentProps<"div"> & {
 };
 
 /** Une ligne de liste : pour aller quelque part, ou pour choisir. */
-export function Item({ variant = "default", align = "center", asChild = false, className, ...props }: ItemProps) {
+export function Item({ variant = "default", align = "start", asChild = false, className, ...props }: ItemProps) {
   const Comp = asChild ? Slot : "div";
   return (
     <Comp
@@ -189,7 +189,7 @@ export function ItemChoiceRow({ className, ...props }: ComponentProps<"label">) 
     <label
       data-slot="item-choice-row"
       className={cn(
-        "flex w-full min-w-0 cursor-pointer items-center gap-4 p-4 text-left has-[input:disabled]:cursor-not-allowed",
+        "flex w-full min-w-0 cursor-pointer items-start gap-4 p-4 text-left has-[input:disabled]:cursor-not-allowed",
         className,
       )}
       {...props}
