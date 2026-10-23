@@ -13,12 +13,13 @@ import { cn, frTypo } from "@/lib/utils";
  * - choix : asChild avec un <label> qui contient un Radio ou une Checkbox. La ligne passe en
  *   « Selected » (bordure primary) dès que son contrôle est coché : les deux signaux ne peuvent pas se contredire.
  * Toutes les parties sont des <span> : elles restent valides dans un <label>, un <a> ou un <button>.
- * Alignement en haut (décision du 19/10) : sur un titre de plusieurs lignes, média et actions restent face à la
- * première ligne. ItemMedia et ItemActions font au moins 18 px (une ligne de titre) : un Radio ou une Checkbox
+ * Alignement en haut par défaut (décision du 19/10) : sur un titre de plusieurs lignes, média et actions restent face
+ * à la première ligne. align="center" (décision du 22/10) : pour une ligne de navigation avec une grande icône
+ * (Decorative Icon) et un chevron, tout se centre en hauteur. ItemMedia et ItemActions font au moins 18 px (une ligne de titre) : un Radio ou une Checkbox
  * de 16 px s'y centre sur cette ligne.
  */
 const itemVariants = cva(
-  "group/item flex w-full min-w-0 items-start gap-4 rounded-2xl p-4 text-left text-foreground",
+  "group/item flex w-full min-w-0 gap-4 rounded-2xl p-4 text-left text-foreground",
   {
     variants: {
       variant: {
@@ -26,8 +27,9 @@ const itemVariants = cva(
         outline: "bg-background inset-ring inset-ring-border",
         muted: "bg-muted",
       },
+      align: { start: "items-start", center: "items-center" },
     },
-    defaultVariants: { variant: "default" },
+    defaultVariants: { variant: "default", align: "start" },
   },
 );
 
@@ -62,6 +64,11 @@ type ItemProps = ComponentProps<"div"> & {
   /** default : dans une liste ouverte. outline : ligne seule ou choix. muted : sur fond blanc chargé. */
   variant?: "default" | "outline" | "muted";
   /**
+   * start (défaut) : média et actions face à la première ligne du titre (choix, titre long).
+   * center : tout centré en hauteur (navigation avec Decorative Icon et chevron).
+   */
+  align?: "start" | "center";
+  /**
    * Rend l'enfant à la place du div : un lien ou un bouton (navigation), un <label> (choix).
    * La ligne devient alors cliquable : survol, appui, halo de focus.
    */
@@ -69,12 +76,12 @@ type ItemProps = ComponentProps<"div"> & {
 };
 
 /** Une ligne de liste : pour aller quelque part, ou pour choisir. */
-export function Item({ variant = "default", asChild = false, className, ...props }: ItemProps) {
+export function Item({ variant = "default", align = "start", asChild = false, className, ...props }: ItemProps) {
   const Comp = asChild ? Slot : "div";
   return (
     <Comp
       data-slot="item"
-      className={cn(itemVariants({ variant }), asChild && [interactive, interactiveByVariant[variant]], className)}
+      className={cn(itemVariants({ variant, align }), asChild && [interactive, interactiveByVariant[variant]], className)}
       {...props}
     />
   );
