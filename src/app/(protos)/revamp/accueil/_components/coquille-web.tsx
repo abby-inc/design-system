@@ -1,0 +1,157 @@
+"use client";
+
+import type { ReactNode } from "react";
+import {
+  ChartColumn,
+  ChevronsUpDown,
+  FileText,
+  Folder,
+  House,
+  Inbox,
+  Landmark,
+  Search,
+  Settings,
+  Sparkles,
+} from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { IconButton } from "@/components/ui/icon-button";
+import { Logo } from "@/components/ui/logo";
+import { cn } from "@/lib/utils";
+import { ESSAI, NOM_COMPLET, PERSONAS } from "../_lib/donnees";
+import { useEtat } from "../_lib/etat";
+import { Progression } from "./progression";
+
+// Coquille web (D9, D14) : menu latéral qui suit le parcours, barre du haut avec recherche et assistant.
+// Le DS n'a ni menu latéral ni barre de recherche globale : composants locaux, notés dans audit-ds.md.
+
+export const NAVIGATION = [
+  { id: "accueil", libelle: "Accueil", icone: House },
+  { id: "activite", libelle: "Activité", icone: Inbox },
+  { id: "facturation", libelle: "Facturation", icone: FileText },
+  { id: "comptes", libelle: "Comptes", icone: Landmark },
+  { id: "documents", libelle: "Documents", icone: Folder },
+  { id: "analyses", libelle: "Analyses", icone: ChartColumn },
+] as const;
+
+export function CoquilleWeb({ aTraiter, children }: { aTraiter: number; children: ReactNode }) {
+  return (
+    <div className="flex min-h-dvh bg-sidebar">
+      <MenuLateral aTraiter={aTraiter} />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <BarreHaut />
+        <main className="mr-3 mb-3 flex-1 rounded-3xl bg-background">{children}</main>
+      </div>
+    </div>
+  );
+}
+
+function MenuLateral({ aTraiter }: { aTraiter: number }) {
+  const { etat } = useEtat();
+  const persona = PERSONAS.find((p) => p.id === etat.persona)!;
+  return (
+    <nav aria-label="Navigation principale" className="sticky top-0 flex h-dvh w-60 shrink-0 flex-col gap-6 px-3 py-4 text-sidebar-foreground max-lg:hidden">
+      <a href="#" className="px-3 pt-1 text-foreground" aria-label="Abby, accueil">
+        <Logo mascotte={false} size="small" alt="" />
+      </a>
+      <ul className="flex flex-col gap-1">
+        {NAVIGATION.map(({ id, libelle, icone: Icone }) => {
+          const actif = id === "accueil";
+          return (
+            <li key={id}>
+              <a
+                href="#"
+                aria-current={actif ? "page" : undefined}
+                className={cn(
+                  "flex items-center gap-3 rounded-xl px-3 py-2.5 text-label-md transition-colors duration-fast",
+                  "outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
+                  actif
+                    ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                    : "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+                )}
+              >
+                <Icone aria-hidden className="icon-md" />
+                <span className="flex-1">{libelle}</span>
+                {id === "activite" && aTraiter > 0 && (
+                  <Badge variant="soft" tone="highlight" size="sm" aria-label={`${aTraiter} à traiter`}>
+                    {String(aTraiter)}
+                  </Badge>
+                )}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+
+      <div className="mt-auto flex flex-col gap-1">
+        {etat.formule === "essai" && <CarteEssai />}
+        <a
+          href="#"
+          className="mt-3 flex items-center gap-3 rounded-xl px-3 py-2.5 text-label-md outline-none hover:bg-sidebar-accent focus-visible:ring-[3px] focus-visible:ring-ring"
+        >
+          <Settings aria-hidden className="icon-md" />
+          Paramètres
+        </a>
+        <button
+          type="button"
+          className="flex items-center gap-3 rounded-xl px-3 py-2 text-left outline-none hover:bg-sidebar-accent focus-visible:ring-[3px] focus-visible:ring-ring"
+        >
+          <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-full bg-sidebar-accent text-label-sm text-sidebar-accent-foreground">
+            RS
+          </span>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="truncate text-label-md text-foreground">{NOM_COMPLET}</span>
+            <span className="truncate text-body-xs">{persona.entreprise}</span>
+          </span>
+          <ChevronsUpDown aria-hidden className="icon-sm" />
+        </button>
+      </div>
+    </nav>
+  );
+}
+
+/** Essai Business : jours restants en texte, la barre n'est qu'un appui. Absent en version gratuite (CA7). */
+export function CarteEssai({ className }: { className?: string }) {
+  return (
+    <Card variant="soft" tone="highlight" size="sm" className={className}>
+      <CardHeader>
+        <CardTitle as="h2" className="flex items-baseline justify-between gap-2 text-label-md">
+          Essai Business
+          <span className="text-label-sm">{ESSAI.restants} jours restants</span>
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="gap-2">
+        <Progression
+          valeur={ESSAI.total - ESSAI.restants}
+          total={ESSAI.total}
+          libelle={`Essai Business, jour ${ESSAI.total - ESSAI.restants} sur ${ESSAI.total}`}
+        />
+        <p>Tout est débloqué pendant l’essai, sans carte bancaire.</p>
+      </CardContent>
+      <CardFooter>
+        <Button size="sm" variant="secondary" className="w-full">
+          Choisir ma formule
+        </Button>
+      </CardFooter>
+    </Card>
+  );
+}
+
+function BarreHaut() {
+  return (
+    <header className="flex items-center gap-3 py-3 pr-3 pl-3 lg:pl-0">
+      <button
+        type="button"
+        className="flex h-10 w-full max-w-lg items-center gap-2 rounded-xl bg-background px-3 text-left text-body-sm text-muted-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+      >
+        <Search aria-hidden className="icon-sm" />
+        <span className="flex-1 truncate">Rechercher une facture, une transaction, un document</span>
+        <kbd className="rounded-md bg-muted px-1.5 py-0.5 text-body-xs">⌘K</kbd>
+      </button>
+      <div className="ml-auto flex items-center gap-2">
+        <IconButton variant="outline" size="md" aria-label="Demander à l’assistant" icon={<Sparkles />} />
+      </div>
+    </header>
+  );
+}
