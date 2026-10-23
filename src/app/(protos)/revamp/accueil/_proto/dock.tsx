@@ -1,21 +1,31 @@
 "use client";
 
 import { useTheme } from "next-themes";
-import { useCallback, useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
-import { ChevronDown, Moon, RotateCcw, SlidersHorizontal, Sun } from "lucide-react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type KeyboardEvent as ToucheReact,
+} from "react";
+import { ChevronDown, ChevronRight, Moon, RotateCcw, SlidersHorizontal, Sun } from "lucide-react";
 import { SelecteurEspace } from "@/components/espaces/selecteur-espace";
-import { PERSONAS, type ComptePro, type Formule, type Maturite, type PersonaId, type PistePremiersPas } from "../_lib/donnees";
 import { useEtat, type Variante, type Vue } from "../_lib/etat";
 import { VARIANTES } from "../_components/variantes";
+import { PanneauScenario } from "./panneau-scenario";
 import "./picker.css";
 
 // Dock du proto, hors de l'écran conçu (habit du sélecteur de variantes, hors thème) : à gauche le sélecteur V1 à V3
-// (PICKER.md : touches 1 à 3, ← →), à droite les réglages de démo (persona, maturité, piste des premiers pas,
-// formule, compte pro), la vue Web ou App (touche M), le thème. Touche H : replier.
+// (PICKER.md : touches 1 à 3, ← →). À droite, dans l'ordre commun aux protos (choix du 23/10) : espace, plateforme
+// Web ou App (M), panneau Scénario (S), menu Outils (thème D, recommencer, raccourcis), replier (H).
 
 export function Dock() {
   const { etat, changer, reinitialiser } = useEtat();
+  const { resolvedTheme, setTheme } = useTheme();
   const [replie, setReplie] = useDockReplie();
+  const [scenario, setScenario] = useState(false);
 
   useEffect(() => {
     function touche(event: KeyboardEvent) {
@@ -28,10 +38,12 @@ export function Dock() {
       else if (event.key === "ArrowLeft") changer({ variante: (((etat.variante + 1) % 3) + 1) as Variante });
       else if (event.key === "m" || event.key === "M") changer({ vue: etat.vue === "web" ? "app" : "web" });
       else if (event.key === "h" || event.key === "H") setReplie((avant) => !avant);
+      else if (event.key === "s" || event.key === "S") setScenario((avant) => !avant);
+      else if (event.key === "d" || event.key === "D") setTheme(resolvedTheme === "dark" ? "light" : "dark");
     }
     document.addEventListener("keydown", touche);
     return () => document.removeEventListener("keydown", touche);
-  }, [changer, etat.variante, etat.vue, setReplie]);
+  }, [changer, etat.variante, etat.vue, resolvedTheme, setReplie, setTheme]);
 
   if (replie) {
     return (
@@ -50,7 +62,8 @@ export function Dock() {
   }
 
   return (
-    <div className="proto-dock">
+    // Panneau Scénario ouvert (440 px à droite, 8 px du bord) : la barre se décale pour rester à côté.
+    <div className="proto-dock" style={scenario ? { transform: "translateX(calc(-50% - 224px))" } : undefined}>
       <Selecteur />
       <nav className="proto-picker proto-outils" aria-label="Outils du proto">
         <SelecteurEspace />
@@ -70,67 +83,21 @@ export function Dock() {
           ))}
         </span>
         <span className="proto-picker-divider" aria-hidden="true" />
-        <Choix
-          libelle="Persona"
-          valeur={etat.persona}
-          options={PERSONAS.map((p) => ({ valeur: p.id, libelle: p.libelle }))}
-          onChange={(persona) => changer({ persona: persona as PersonaId })}
-        />
-        <Choix
-          libelle="Maturité"
-          valeur={etat.maturite}
-          options={[
-            { valeur: "premier-jour", libelle: "Premier jour" },
-            { valeur: "actif", libelle: "Actif" },
-          ]}
-          onChange={(maturite) => changer({ maturite: maturite as Maturite })}
-        />
-        <Choix
-          libelle="Premiers pas (Q12)"
-          valeur={etat.piste}
-          desactive={etat.maturite !== "premier-jour"}
-          options={[
-            { valeur: "a", libelle: "Pas : a, dans À faire" },
-            { valeur: "b", libelle: "Pas : b, tuile à part" },
-            { valeur: "c", libelle: "Pas : c, groupe épinglé" },
-          ]}
-          onChange={(piste) => changer({ piste: piste as PistePremiersPas })}
-        />
-        <Choix
-          libelle="Formule"
-          valeur={etat.formule}
-          desactive={etat.persona === "creation"}
-          options={
-            etat.persona === "creation"
-              ? [{ valeur: "creation", libelle: "Formule de création" }]
-              : [
-                  { valeur: "essai", libelle: "Essai Business" },
-                  { valeur: "gratuite", libelle: "Gratuite" },
-                ]
-          }
-          onChange={(formule) => changer({ formule: formule as Formule })}
-        />
-        <Choix
-          libelle="Compte pro"
-          valeur={etat.compte}
-          options={[
-            { valeur: "non-ouvert", libelle: "Compte pro : non ouvert" },
-            { valeur: "en-cours", libelle: "Compte pro : en cours" },
-            { valeur: "ouvert", libelle: "Compte pro : ouvert" },
-          ]}
-          onChange={(compte) => changer({ compte: compte as ComptePro })}
-        />
-        <span className="proto-picker-divider" aria-hidden="true" />
-        <BoutonTheme />
         <button
           type="button"
-          className="proto-picker-item proto-outils-icone-seule"
-          aria-label="Réinitialiser la démo"
-          title="Réinitialiser la démo"
-          onClick={reinitialiser}
+          className="proto-picker-item"
+          aria-haspopup="dialog"
+          aria-expanded={scenario}
+          data-active={scenario || undefined}
+          title="Régler le cas affiché (touche S)"
+          onClick={() => setScenario((avant) => !avant)}
         >
-          <RotateCcw aria-hidden className="proto-outils-icone" />
+          Scénario
+          <ChevronRight aria-hidden className="proto-outils-icone" />
         </button>
+        <span className="proto-picker-divider" aria-hidden="true" />
+        <MenuOutils onReinitialiser={reinitialiser} />
+        <span className="proto-picker-divider" aria-hidden="true" />
         <button
           type="button"
           className="proto-picker-item proto-outils-icone-seule"
@@ -141,54 +108,120 @@ export function Dock() {
           <ChevronDown aria-hidden className="proto-outils-icone" />
         </button>
       </nav>
+      <PanneauScenario open={scenario} onOpenChange={setScenario} />
     </div>
   );
 }
 
-function Choix({
-  libelle,
-  valeur,
-  options,
-  onChange,
-  desactive = false,
-}: {
-  libelle: string;
-  valeur: string;
-  options: { valeur: string; libelle: string }[];
-  onChange: (valeur: string) => void;
-  desactive?: boolean;
-}) {
-  return (
-    <select
-      className="proto-picker-item proto-outils-select"
-      aria-label={libelle}
-      title={libelle}
-      value={valeur}
-      disabled={desactive}
-      onChange={(event) => onChange(event.target.value)}
-    >
-      {options.map((o) => (
-        <option key={o.valeur} value={o.valeur}>
-          {o.libelle}
-        </option>
-      ))}
-    </select>
-  );
-}
+const RACCOURCIS = [
+  { libelle: "Variante", touches: ["1", "2", "3"] },
+  { libelle: "Variante voisine", touches: ["←", "→"] },
+  { libelle: "Web ou App", touches: ["M"] },
+  { libelle: "Scénario", touches: ["S"] },
+  { libelle: "Thème", touches: ["D"] },
+  { libelle: "Replier la barre", touches: ["H"] },
+];
 
-function BoutonTheme() {
+/** Menu « Outils », comme dans l'onboarding : actions rares, nommées, et la liste des raccourcis. */
+function MenuOutils({ onReinitialiser }: { onReinitialiser: () => void }) {
   const { resolvedTheme, setTheme } = useTheme();
+  const [ouvert, setOuvert] = useState(false);
+  const racine = useRef<HTMLSpanElement>(null);
+  const bouton = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!ouvert) return;
+    menu.current?.querySelector<HTMLElement>("[role=menuitem]")?.focus();
+    function dehors(event: PointerEvent) {
+      if (!racine.current?.contains(event.target as Node)) setOuvert(false);
+    }
+    document.addEventListener("pointerdown", dehors);
+    return () => document.removeEventListener("pointerdown", dehors);
+  }, [ouvert]);
+
+  function fermer(rendreFocus = true) {
+    setOuvert(false);
+    if (rendreFocus) bouton.current?.focus();
+  }
+
+  function agir(action: () => void) {
+    fermer(false);
+    action();
+  }
+
+  // Flèches haut et bas d'un élément à l'autre, Échap pour fermer (motif menu de l'ARIA APG).
+  function clavier(event: ToucheReact<HTMLDivElement>) {
+    const items = [...(menu.current?.querySelectorAll<HTMLElement>("[role=menuitem]") ?? [])];
+    const rang = items.indexOf(document.activeElement as HTMLElement);
+    if (event.key === "Escape") {
+      event.preventDefault();
+      fermer();
+    } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      const pas = event.key === "ArrowDown" ? 1 : -1;
+      items[(rang + pas + items.length) % items.length]?.focus();
+    } else if (event.key === "Tab") {
+      fermer(false);
+    }
+  }
+
+  // Le thème n'est lu qu'à l'ouverture du menu : rien ne dépend de resolvedTheme au premier rendu (hydratation).
   const sombre = resolvedTheme === "dark";
   return (
-    <button
-      type="button"
-      className="proto-picker-item proto-outils-icone-seule"
-      aria-label={sombre ? "Thème clair (touche D)" : "Thème sombre (touche D)"}
-      title={sombre ? "Thème clair (D)" : "Thème sombre (D)"}
-      onClick={() => setTheme(sombre ? "light" : "dark")}
-    >
-      {sombre ? <Sun aria-hidden className="proto-outils-icone" /> : <Moon aria-hidden className="proto-outils-icone" />}
-    </button>
+    <span ref={racine} className="proto-outils-menu-racine">
+      <button
+        ref={bouton}
+        type="button"
+        className="proto-picker-item"
+        aria-haspopup="menu"
+        aria-expanded={ouvert}
+        data-active={ouvert || undefined}
+        onClick={() => setOuvert((avant) => !avant)}
+      >
+        <SlidersHorizontal aria-hidden className="proto-outils-icone" />
+        Outils
+        <ChevronDown aria-hidden className="proto-outils-icone" />
+      </button>
+      {ouvert && (
+        <div ref={menu} role="menu" aria-label="Outils" className="proto-outils-menu" onKeyDown={clavier}>
+          <button type="button" role="menuitem" className="proto-outils-menu-item" onClick={() => agir(onReinitialiser)}>
+            <RotateCcw aria-hidden className="proto-outils-icone" />
+            Recommencer la démo
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className="proto-outils-menu-item"
+            onClick={() => agir(() => setTheme(sombre ? "light" : "dark"))}
+          >
+            {sombre ? (
+              <Sun aria-hidden className="proto-outils-icone" />
+            ) : (
+              <Moon aria-hidden className="proto-outils-icone" />
+            )}
+            {sombre ? "Thème clair" : "Thème sombre"}
+            <kbd className="proto-outils-touche">D</kbd>
+          </button>
+          <div className="proto-outils-menu-separateur" role="separator" />
+          <p className="proto-outils-menu-titre">Raccourcis</p>
+          <dl className="proto-outils-raccourcis">
+            {RACCOURCIS.map((r) => (
+              <div key={r.libelle}>
+                <dt>{r.libelle}</dt>
+                <dd>
+                  {r.touches.map((t) => (
+                    <kbd key={t} className="proto-outils-touche">
+                      {t}
+                    </kbd>
+                  ))}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      )}
+    </span>
   );
 }
 
