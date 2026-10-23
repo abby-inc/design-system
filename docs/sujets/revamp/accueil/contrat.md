@@ -4,7 +4,7 @@ Chantier : revamp
 Statut : brouillon v2, en attente de validation ✋ (phase 1, 2026-10-23). La v2 intègre le principe produit et la capture de référence envoyés par Romain le 2026-10-23.
 Sources lues :
 - Principe produit, plateformes et architecture, texte de Romain (2026-10-23), résumé en section 2.
-- Capture de référence d'un accueil web en bento : `reference-accueil-bento-web.webp` (dans ce dossier).
+- Capture d'un accueil web en bento : `reference-accueil-bento-web.webp` (dans ce dossier), simple inspiration (D12).
 - `PRODUCT.md`, `AGENTS.md`, `docs/sujets/revamp/onboarding/contrat.md` et `specs.md` (lecture seule).
 - Accueil actuel dans le monorepo Abby : `apps/webapp/app/pages/index.vue`, `apps/mobile/src/screens/analysisScreen/AnalysisScreen.tsx`.
 - Linear : D-13449 (parité de l'accueil web), D-11664 (section « À traiter » de l'accueil mobile), D-4989 (bandeau plateforme agréée), D-12461 (retour en haut au réappui de l'onglet).
@@ -23,7 +23,7 @@ Concevoir l'accueil de l'app revampée et la navigation qui l'entoure, web et mo
 - **IA** : la boîte de réception proactive est déjà une interface d'assistant ; l'architecture s'y prépare dès maintenant.
 - **Architecture** : une navigation qui suit le parcours, et non une liste de fonctionnalités : boîte de réception, accueil bento, tâches, facturation, comptes, documents, analyses, paramètres. Ce qui disparaît est repris par la structure.
 
-### Capture de référence (web, utilisateur actif en essai Business)
+### Capture d'inspiration (web, utilisateur actif en essai Business, D12)
 - **Menu latéral** :
   - Haut : Accueil, Activité (pastille 4), Facturation, Comptes, Documents, Analyses.
   - Bas : carte « Essai Business · 12 jours » (barre de progression, « Tout est débloqué pendant l'essai. Aucune carte demandée. », bouton « Choisir mon offre »), puis Paramètres et le profil (nom, entreprise).
@@ -66,7 +66,7 @@ Specs 5 : « page d'arrivée dans l'application : non définie ». « Tout est p
 |---|---|---|---|
 | Externe | Facturation électronique : mandat et inscription à l'annuaire, obligation | D-4989 | Tâche toujours présente tant qu'elle n'est pas faite |
 | Externe | URSSAF : chiffres seulement si le compte est connecté (EI) | Accueil actuel | Tuile en état « à connecter » à J0 |
-| Externe | Compte pro Swan : ouverture soumise à KYC, délais | Doc Swan | Tuile Solde : états non ouvert, en cours d'ouverture, ouvert (Q11) |
+| Externe | Compte pro Swan : ouverture dans l'app, soumise à KYC, délais | Doc Swan | Jamais de solde à zéro sans compte ouvert (D13) |
 | Externe | Facture sans SIRET non conforme | Réglementation | Mode test (D8) |
 | Interne | Composants `ui/` et tokens seulement ; rien importé de `onboarding/_lib` | `AGENTS.md`, coordination | Écart = composant local, noté dans `audit-ds.md` |
 | Interne | Pas de menu latéral, barre d'onglets, tuile de bento, graphique ni recherche ⌘K dans le DS | `src/components/ui/` | Construits localement, puis audit DS |
@@ -81,17 +81,17 @@ Subtilités à remonter à la tech :
 ## 4. Solution idéale
 **Un accueil bento qui présente ce qu'Abby a préparé, organisé par les trois piliers.**
 
-- **Navigation (D9, Q13)** : elle suit le parcours.
-  - Web : le menu latéral de la référence.
+- **Navigation (D9, D14)** : elle suit le parcours. Boîte de réception et tâches ne font qu'une entrée, « Activité ».
+  - Web : menu latéral, Accueil, Activité, Facturation, Comptes, Documents, Analyses, puis Paramètres.
   - Mobile (d'abord) : une barre d'onglets de 5 au plus. Proposition à trancher en phase 2 : Accueil, Activité, Facturation, Comptes, et « Plus » pour Documents, Analyses et Paramètres. « Créer » reste accessible partout.
   - Recherche globale et IA dans la barre du haut (web) ou l'en-tête (mobile).
 - **En-tête** : « Bonjour, {prénom}. » et « Créer » (facture, devis, dépense, virement selon les droits).
-- **Tuile À faire**, le cœur de l'inversion de la charge : des tâches préparées par Abby, chacune avec sa raison (échéance) ou sa section.
-  - Les premiers pas de l'ancienne checklist deviennent des tâches de cette tuile (Q12).
+- **Tuile À faire**, le cœur de l'inversion de la charge : le résumé de « Activité » (D14), avec les tâches préparées par Abby, chacune avec sa raison (échéance) ou sa section. « Tout voir » ouvre Activité.
+  - Place des premiers pas (ancienne checklist) : ouverte (Q12), tranchée en phase 2 sur comparaison visuelle. Pistes : (a) tâches comme les autres dans Activité et À faire ; (b) tuile « Premiers pas » au premier jour, qui laisse la place à À faire ; (c) groupe épinglé en tête d'Activité, avec sa progression.
   - Le moment d'activation y apparaît : la première obligation préparée (« Déclaration de CA prête à valider »).
 - **Tuiles des piliers** :
   - Facturer : factures en attente, facturation électronique.
-  - Mon argent : solde du compte pro (Q11), dernières transactions, chiffre d'affaires.
+  - Mon argent : chiffre d'affaires, dernières transactions ; solde du compte pro seulement une fois le compte ouvert. Avant : une invitation à ouvrir son compte pro dans l'app, jamais un solde à zéro (D13).
   - Mes documents : documents récents.
 - **Un bento qui change avec la maturité** :
   - Au premier jour, chaque tuile vide devient une invitation précise (« Créer ma première facture », « Activer la facturation électronique », « Connecter ma banque »), jamais un graphique vide.
@@ -127,17 +127,17 @@ Subtilités à remonter à la tech :
 | Montant et courbe de chiffre d'affaires | | Graphique | Local, puis audit DS | J1 |
 | Carte d'essai dans le menu | `Card`, `Button` | | Barre de progression : `Slider` détourné interdit | J1 |
 | Recherche ⌘K | `Input` | Palette de commandes | N'existe pas | J2 |
-| Boîte de réception (Activité) | | Contenu et règles | N'existe pas | J2 |
-| Page Tâches (« Tout voir ») | `Item` | | | J2 |
+| Activité (boîte de réception et tâches) | `Item` | Contenu et règles | N'existe pas | J2 |
+| Invitation à ouvrir le compte pro | `Card`, `Button` | | | J1 |
 | Assistant IA | | | N'existe pas | Plus tard |
 | Dock du proto (persona, maturité, essai, compte pro) | | | Outil local, hors DS | J1 |
 
 ## 6. Directions envisagées
-La référence fixe l'idée (bento, trois piliers, À faire). Trois variantes en phase 2, comparées en page artifact (web et mobile, clair et sombre) :
+La capture est une inspiration (D12) : rien n'est figé. Trois variantes en phase 2, comparées en page artifact (web et mobile, clair et sombre) :
 
 | Direction | Axe | Pour | Contre |
 |---|---|---|---|
-| V1 · Fidèle à la référence | Bento en trois colonnes, À faire à droite | Déjà validé visuellement | À faire en périphérie, alors que c'est le cœur du principe |
+| V1 · Bento inspiré de la capture | Bento en trois colonnes, À faire à droite | Proche de l'inspiration, dense en information | À faire en périphérie, alors que c'est le cœur du principe |
 | V2 · À faire d'abord | À faire en tête (pleine largeur sur mobile), piliers dessous | Porte l'inversion de la charge, naturel sur mobile | Moins de chiffres au premier regard |
 | V3 · Par piliers | Trois colonnes Facturer, Mon argent, Mes documents, les tâches rangées dans leur pilier | Rend les trois piliers lisibles | Disperse les tâches |
 
@@ -149,12 +149,15 @@ La référence fixe l'idée (bento, trois piliers, À faire). Trois variantes en
 | D3 | ~~Premiers pas puis activité~~ : à reformuler en tâches de « À faire » (Q12) | | Romain, 2026-10-23 |
 | D4 | Accueil et navigation dans le périmètre | Réponse de Romain | Romain, 2026-10-23 |
 | D5 | Adaptation à 7 personas : micro en SAP, en TVA, en TVA et SAP, sans rien, autre entreprise, rien, création | Réponse de Romain | Romain, 2026-10-23 |
-| D6 | ~~Pas de compte pro en J1~~ : à revoir, la référence montre le solde (Q11) | | Romain, 2026-10-23 |
+| D6 | ~~Pas de compte pro en J1~~ : remplacée par D13 | | Romain, 2026-10-23 |
 | D7 | « En cours d'immatriculation » (C) = persona « rien », tâche « Renseigner mon SIRET » | Réponse de Romain | Romain, 2026-10-23 |
 | D8 | Sans SIRET, la facture se prépare ; à l'envoi, SIRET ou mode test pour découvrir | Réponse de Romain | Romain, 2026-10-23 |
 | D9 | Navigation repensée : boîte de réception, accueil bento, tâches, facturation, comptes, documents, analyses, paramètres | Principe produit | Romain, 2026-10-23 |
 | D10 | Sources : principe produit et capture de référence du 2026-10-23 | Retours de Romain | Romain, 2026-10-23 |
 | D11 | Mobile d'abord comme standard d'exigence, chaque plateforme complète | Principe produit | Romain, 2026-10-23 |
+| D12 | La capture bento est une simple inspiration, pas une maquette à reproduire (Q10) | Réponse de Romain | Romain, 2026-10-23 |
+| D13 | Compte pro : pas de solde tant que le compte n'est pas ouvert ; avant, l'accueil invite à l'ouvrir chez Swan via l'app (Q11, remplace D6) | Réponse de Romain | Romain, 2026-10-23 |
+| D14 | Boîte de réception et tâches fusionnées dans « Activité » ; la tuile À faire de l'accueil en est le résumé (Q13) | Réponse de Romain | Romain, 2026-10-23 |
 
 ## 8. Périmètre par jalon
 Proposé, à confirmer :
@@ -163,7 +166,7 @@ Proposé, à confirmer :
   - Accueil bento à deux maturités (premier jour, utilisateur actif) pour les 7 personas.
   - Tuile À faire, essai Business, mode test signalé.
   - Dock du proto.
-- **J2** : boîte de réception (Activité), page Tâches, recherche ⌘K, moment d'activation mis en scène.
+- **J2** : Activité (boîte de réception et tâches), recherche ⌘K, moment d'activation mis en scène.
 - **J3** : assistant IA dans la boîte de réception, retour depuis une notification.
 - Hors périmètre :
   - le contenu des autres sections ;
@@ -178,20 +181,18 @@ Mobile d'abord, puis web ; clair et sombre.
 - [ ] CA4 : les trois piliers se reconnaissent d'un coup d'œil sur mobile comme sur le web.
 - [ ] CA5 : navigation : 5 onglets au plus sur mobile (cibles de 44 px, onglet actif annoncé, retour en haut au réappui), menu latéral au clavier sur le web.
 - [ ] CA6 : montants exacts et alignés, signe moins (−) pour les débits, aucune valeur vide affichée en tiret.
-- [ ] CA7 : essai Business et mode test visibles quand ils s'appliquent, absents sinon.
+- [ ] CA7 : essai Business et mode test visibles quand ils s'appliquent, absents sinon ; aucun solde affiché sans compte pro ouvert.
 - [ ] CA8 : uniquement des composants `ui/` et des tokens ; chaque écart dans `audit-ds.md`.
 - [ ] CA9 : aucun tiret cadratin ou demi-cadratin, aucun émoji dans l'interface.
 
 ## 10. Challenge
-Réponses du 2026-10-23 : Q1 à Q7 (D3 à D9).
+Réponses du 2026-10-23 : Q1 à Q7 (D3 à D9), Q10, Q11, Q13 (D12 à D14).
 
 Questions ouvertes :
 - Q8 : tâches de départ masquables ? Proposition : chacune a « C'est déjà fait » ou « Ignorer », sauf les obligations.
 - Q9 : règles du mode test, à valider avec le PM.
-- Q10 : la capture est-elle une maquette à reproduire (comme le Figma de l'onboarding) ou une direction parmi d'autres ? Y a-t-il un fichier Figma ?
-- Q11 : compte pro sur l'accueil dès J1 (tuile Solde avec états non ouvert, en cours, ouvert) ?
-- Q12 : les premiers pas deviennent-ils des tâches de « À faire », sans checklist séparée ?
-- Q13 : « Activité » est-il la boîte de réception ? « Tâches » est-elle une page à part ou le « Tout voir » de la tuile ?
+- Q12 : place des premiers pas (pistes a, b, c en section 4). Romain ne sait pas encore : comparaison visuelle en page artifact au début de la phase 2.
+- Q14 : compte pro en cours d'ouverture (KYC chez Swan) : quel état sur l'accueil ? Proposition : la tâche « Finaliser l'ouverture de mon compte pro » dans À faire, pas de tuile Solde.
 
 Grilling (`templates/grilling.md`) :
 - **Besoin** : échec = un bento de tuiles vides au premier jour, ou un tableau de bord SaaS dense (anti-référence de PRODUCT.md).
