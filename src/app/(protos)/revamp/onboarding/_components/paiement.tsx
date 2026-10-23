@@ -92,6 +92,8 @@ export function Paiement({ formuleId, onOpenChange }: PaiementProps) {
         mention: `${f.abonnement} inclus 6 mois puis ${f.mensuel}, sans engagement`,
         features: RAPPEL_PAIEMENT,
       }}
+      // App : actions de 52 px comme le reste de l'app (D12, point 34 de l'audit DS).
+      platform={app ? "app" : "web"}
       onBack={mobile || app ? undefined : () => changer(false)}
       promo={promo}
       onApplyPromo={(code) => {
