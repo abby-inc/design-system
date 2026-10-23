@@ -151,11 +151,14 @@ export function Paiement({ formuleId, onOpenChange }: PaiementProps) {
         {/* -m-2 : le contenu de la Dialog a 24 px de marge, le panneau du Figma est à 16 px des bords. */}
         <div className="relative -m-2 flex min-h-147.5">
           <div className="w-115 shrink-0 rounded-3xl bg-background p-6">{formulaire}</div>
-          <div aria-hidden className="relative ml-6 flex-1">
-            <span className="ob-pop absolute top-55.5 -left-19.5" style={{ animationDelay: "120ms" }}>
+          {/* Visuel étendu jusqu'aux bords de la carte (-my-4 -mr-4) et coupé là : Billy déborde de la carte comme
+              dans le Figma, sans ajouter de défilement dans la Dialog (6 px en bas, 113 px à droite, retour du 23/10).
+              Positions décalées de 16 px vers le bas pour compenser le -my-4. */}
+          <div aria-hidden className="relative -my-4 -mr-4 ml-6 flex-1 overflow-hidden rounded-r-3xl">
+            <span className="ob-pop absolute top-59.5 -left-19.5" style={{ animationDelay: "120ms" }}>
               <Mascotte expression="clin-doeil" color="rose" size="hero" className="max-w-none" />
             </span>
-            <span className="ob-pop absolute top-16 left-9.75">
+            <span className="ob-pop absolute top-20 left-9.75">
               <Picto name="folder" color="fluo" size="hero" className="max-w-none" />
             </span>
           </div>
