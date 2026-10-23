@@ -50,7 +50,8 @@ const A11Y = [
 /** Un exemple de la section Alignement, légendé « Bon » ou « À éviter ». */
 function AlignExample({ label, good = false, children }: { label: string; good?: boolean; children: ReactNode }) {
   return (
-    <figure className="flex min-w-0 flex-col gap-2">
+    // 320 px au plus : les titres passent sur deux lignes, là où l'alignement se voit.
+    <figure className="flex w-full max-w-80 min-w-0 flex-col gap-2">
       {children}
       <figcaption className="text-body-sm text-muted-foreground">
         <span className={good ? "text-label-sm text-success-soft-foreground" : "text-label-sm text-destructive"}>
@@ -301,7 +302,7 @@ export default function ItemPage() {
                       </ItemMedia>
                       <ItemContent>
                         <ItemTitle>Mon entreprise est déjà créée</ItemTitle>
-                        <ItemDescription>Je retrouve mes informations</ItemDescription>
+                        <ItemDescription>Je retrouve mes informations légales en quelques secondes</ItemDescription>
                       </ItemContent>
                       <ItemActions>
                         <ChevronRight className="icon-md" />
@@ -317,7 +318,7 @@ export default function ItemPage() {
                       </ItemMedia>
                       <ItemContent>
                         <ItemTitle>Mon entreprise est déjà créée</ItemTitle>
-                        <ItemDescription>Je retrouve mes informations</ItemDescription>
+                        <ItemDescription>Je retrouve mes informations légales en quelques secondes</ItemDescription>
                       </ItemContent>
                       <ItemActions>
                         <ChevronRight className="icon-md" />
