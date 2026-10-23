@@ -60,6 +60,8 @@ export default function Situation() {
               <Item
                 asChild
                 variant="outline"
+                // Lignes de navigation : icône et flèche centrées sur le texte (choix C du 23/10).
+                align="center"
                 className={cn(plusTard && choix.id === "immatriculation" && "inset-ring-primary")}
               >
                 <button type="button" onClick={() => choisir(choix.id)}>
