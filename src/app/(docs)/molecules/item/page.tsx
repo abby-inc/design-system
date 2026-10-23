@@ -48,7 +48,7 @@ const A11Y = [
 
 const PROPS = [
   ["variant", "default (défaut, liste ouverte) · outline (ligne seule ou choix) · muted (fond gris)"],
-  ["align", "start (défaut) : média et actions face à la première ligne · center : tout centré en hauteur (navigation avec grande icône et chevron)"],
+  ["align", "center (défaut) : média, contenu et actions centrés en hauteur · start : en exception, média et actions face à la première ligne du titre"],
   ["asChild", "Rend l'enfant à la place du div : <a>, Link, <button> (navigation) ou <label> (choix). La ligne devient cliquable."],
   ["ItemMedia", "Emplacement de gauche : Decorative Icon, Radio, Checkbox, Spinner"],
   ["ItemContent", "Emplacement central : ItemTitle, ItemDescription, contenu libre"],
@@ -245,10 +245,24 @@ export default function ItemPage() {
         {
           title: "Alignement",
           description:
-            "align=\"start\" (défaut) : média et actions face à la première ligne du titre, pour un choix ou un titre long. align=\"center\" : tout centré en hauteur, pour une ligne de navigation avec une grande icône et un chevron.",
+            "Par défaut, tout se centre en hauteur : média, contenu et actions, y compris un Radio ou une Checkbox sur un titre de deux lignes (décision du 23/10). align=\"start\" reste possible en exception : média et actions face à la première ligne du titre.",
           children: (
             <Preview>
               <div className="grid w-full items-start gap-6 lg:grid-cols-2">
+                <Item variant="outline" align="start" asChild>
+                  <a href="#alignement">
+                    <ItemMedia>
+                      <DecorativeIcon icon={<Building2 />} tone="highlight" size="md" roundness="round" />
+                    </ItemMedia>
+                    <ItemContent>
+                      <ItemTitle>Mon entreprise est déjà créée</ItemTitle>
+                      <ItemDescription>align=&quot;start&quot;, en exception : icône et chevron restent en haut</ItemDescription>
+                    </ItemContent>
+                    <ItemActions>
+                      <ChevronRight className="icon-md" />
+                    </ItemActions>
+                  </a>
+                </Item>
                 <Item variant="outline" asChild>
                   <a href="#alignement">
                     <ItemMedia>
@@ -256,21 +270,7 @@ export default function ItemPage() {
                     </ItemMedia>
                     <ItemContent>
                       <ItemTitle>Mon entreprise est déjà créée</ItemTitle>
-                      <ItemDescription>align=&quot;start&quot; : icône et chevron restent en haut</ItemDescription>
-                    </ItemContent>
-                    <ItemActions>
-                      <ChevronRight className="icon-md" />
-                    </ItemActions>
-                  </a>
-                </Item>
-                <Item variant="outline" align="center" asChild>
-                  <a href="#alignement">
-                    <ItemMedia>
-                      <DecorativeIcon icon={<Building2 />} tone="highlight" size="md" roundness="round" />
-                    </ItemMedia>
-                    <ItemContent>
-                      <ItemTitle>Mon entreprise est déjà créée</ItemTitle>
-                      <ItemDescription>align=&quot;center&quot; : tout est centré en hauteur</ItemDescription>
+                      <ItemDescription>Par défaut : tout est centré en hauteur</ItemDescription>
                     </ItemContent>
                     <ItemActions>
                       <ChevronRight className="icon-md" />
