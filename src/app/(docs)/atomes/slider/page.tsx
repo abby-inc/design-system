@@ -56,7 +56,7 @@ export default function SliderPage() {
         },
       ]}
       states={{
-        description: "La poignée suit le glisser. Focus au clavier (Tab) : halo gris. Désactivé : grisé.",
+        description: "La poignée suit le glisser. Focus au clavier (Tab) : halo gris. Désactivé : le Slider passe à 30 % d'opacité, plus pâle que les autres composants (50 %) : son remplissage marine plein restait trop foncé à 50 % et semblait encore actif.",
         children: (
           <Preview>
             <div className="flex w-full max-w-xs flex-col gap-6">

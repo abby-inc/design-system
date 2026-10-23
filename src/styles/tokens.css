@@ -457,6 +457,8 @@
 
   /* Opacité — état Disabled : tout le composant passe à 50 %. */
   --opacity-disabled: 50%;
+  /* Désactivé plus pâle (30 %) pour un composant à grand aplat foncé, où 50 % reste trop marqué : Slider (décision du 23/10). */
+  --opacity-disabled-strong: 30%;
 
   /* Averta CY : police de l'interface (src/fonts, chargée par next/font/local). Inter en secours. */
   --font-sans: var(--font-averta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
