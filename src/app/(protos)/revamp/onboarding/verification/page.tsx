@@ -32,13 +32,9 @@ export default function Verification() {
   const [reste, setReste] = useState(0);
   const champ = useRef<HTMLInputElement>(null);
 
-  // Le champ, désactivé pendant la vérification ou le renvoi, perd le focus : on le rend, code sélectionné, pour
-  // retaper le code d'un coup (la frappe remplace la sélection) au lieu d'effacer six chiffres un par un.
+  // Le champ, désactivé pendant la vérification ou le renvoi, perd le focus : on le rend, sur la première case.
   function rendreLeFocus() {
-    requestAnimationFrame(() => {
-      champ.current?.focus();
-      champ.current?.select();
-    });
+    requestAnimationFrame(() => champ.current?.focus());
   }
 
   useEffect(() => {
@@ -52,6 +48,9 @@ export default function Verification() {
     const reponse = await verifierCode(valeur);
     setVerification(false);
     if (reponse === "ok") return aller("profil");
+    // Code refusé : les chiffres s'effacent pour retaper d'un coup, le champ reste en erreur avec son message
+    // jusqu'au premier chiffre du nouveau code (retour de Romain, 23/10).
+    setCode("");
     setErreur(reponse);
     rendreLeFocus();
   }
