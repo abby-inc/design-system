@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { Sidebar } from "@/components/docs/sidebar";
-import { Button } from "@/components/ui/button";
+import { OngletsEspaces } from "@/components/espaces/onglets-espaces";
 import { ThemeToggle } from "@/components/docs/theme-toggle";
 import { UserMenu } from "@/components/docs/user-menu";
 
@@ -13,10 +13,10 @@ export default function DocsLayout({ children }: LayoutProps<"/">) {
           <span className="size-3 rounded-full bg-highlight" aria-hidden />
           Abby Design System
         </Link>
+        <div className="absolute left-1/2 hidden -translate-x-1/2 md:block">
+          <OngletsEspaces />
+        </div>
         <div className="flex items-center gap-1">
-          <Button asChild variant="ghost" size="sm">
-            <Link href="/revamp/onboarding">Onboarding</Link>
-          </Button>
           <ThemeToggle />
           {/* La session est lue à la requête : elle arrive en streaming. */}
           <Suspense fallback={null}>

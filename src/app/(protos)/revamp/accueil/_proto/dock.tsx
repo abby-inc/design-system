@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useTheme } from "next-themes";
 import { useCallback, useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
-import { ArrowLeft, ChevronDown, Moon, RotateCcw, SlidersHorizontal, Sun } from "lucide-react";
+import { ChevronDown, Moon, RotateCcw, SlidersHorizontal, Sun } from "lucide-react";
+import { SelecteurEspace } from "@/components/espaces/selecteur-espace";
 import { PERSONAS, type ComptePro, type Formule, type Maturite, type PersonaId, type PistePremiersPas } from "../_lib/donnees";
 import { useEtat, type Variante, type Vue } from "../_lib/etat";
 import { VARIANTES } from "../_components/variantes";
@@ -53,9 +53,7 @@ export function Dock() {
     <div className="proto-dock">
       <Selecteur />
       <nav className="proto-picker proto-outils" aria-label="Outils du proto">
-        <Link href="/" className="proto-picker-item proto-outils-icone-seule" title="Revenir au design system" aria-label="Revenir au design system">
-          <ArrowLeft aria-hidden className="proto-outils-icone" />
-        </Link>
+        <SelecteurEspace />
         <span className="proto-picker-divider" aria-hidden="true" />
         <span role="group" aria-label="Plateforme (touche M)" className="proto-outils-groupe">
           {(["web", "app"] as Vue[]).map((vue) => (

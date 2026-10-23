@@ -1,0 +1,45 @@
+/* Menu des espaces : même habit que le menu Outils du proto, ancré à gauche (le sélecteur ouvre la pilule).
+   Sélecteurs doublés : ce fichier peut se charger avant le picker.css du proto. */
+.proto-outils-menu.espace-menu {
+  left: 0;
+  transform: none;
+}
+
+.espace-menu .espace-menu-item {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  color: #fff;
+  text-decoration: none;
+}
+
+.espace-menu .espace-menu-item[data-active] {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.espace-menu .espace-menu-item[aria-disabled] {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.espace-menu .espace-menu-item[aria-disabled]:hover {
+  background: transparent;
+}
+
+.espace-menu-ligne {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.espace-menu-aide {
+  font-size: 11px;
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.espace-menu-bientot {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.6);
+}

@@ -1,10 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useTheme } from "next-themes";
 import { useEffect, useRef, useState, type KeyboardEvent as ToucheReact } from "react";
 import {
-  ArrowLeft,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -14,6 +12,7 @@ import {
   SlidersHorizontal,
   Sun,
 } from "lucide-react";
+import { SelecteurEspace } from "@/components/espaces/selecteur-espace";
 import { ECRANS } from "../_lib/ecrans";
 import { ECRANS_APP } from "../_lib/natif";
 import type { Vue } from "../_lib/proto";
@@ -61,10 +60,7 @@ export function Outils({ slug, onEcran, vue, onVue, onDemo, onReinitialiser, onR
   const suivant = ecranVoisin(vue, slug, 1);
   return (
     <nav className="proto-picker proto-outils" aria-label="Outils du proto">
-      <Link href="/" className="proto-picker-item" title="Revenir au design system">
-        <ArrowLeft aria-hidden className="proto-outils-icone" />
-        Design system
-      </Link>
+      <SelecteurEspace />
       <span className="proto-picker-divider" aria-hidden="true" />
       <span role="group" aria-label="Écran" className="proto-outils-groupe">
         <button
