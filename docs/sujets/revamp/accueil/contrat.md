@@ -1,7 +1,7 @@
 # Contrat · Accueil et navigation de l'app
 
 Chantier : revamp
-Statut : brouillon v2, en attente de validation ✋ (phase 1, 2026-10-23). La v2 intègre le principe produit et la capture de référence envoyés par Romain le 2026-10-23.
+Statut : ✋ validé le 2026-10-23 (v2). Phase 2 en cours. La v2 intègre le principe produit et la capture de référence envoyés par Romain le 2026-10-23.
 Sources lues :
 - Principe produit, plateformes et architecture, texte de Romain (2026-10-23), résumé en section 2.
 - Capture d'un accueil web en bento : `reference-accueil-bento-web.webp` (dans ce dossier), simple inspiration (D12).
