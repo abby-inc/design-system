@@ -6,7 +6,8 @@ import { PERSONAS, type ComptePro, type Formule, type Maturite, type PersonaId, 
 import { useEtat } from "../_lib/etat";
 
 // Panneau « Scénario » (choix B du 23/10) : le cas affiché par le proto, réglage par réglage, tous les choix visibles.
-// Sans voile : l'accueil reste visible et change à chaque choix. Rangé comme le panneau Démo de l'onboarding.
+// Avec le voile du DS (demande du 23/10) : l'accueil reste visible derrière et change à chaque choix. Rangé comme le
+// panneau Démo de l'onboarding.
 
 type Reglage = {
   cle: "persona" | "maturite" | "piste" | "formule" | "compte";
@@ -74,7 +75,7 @@ export function PanneauScenario({ open, onOpenChange }: { open: boolean; onOpenC
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" showOverlay={false}>
+      <SheetContent side="right">
         <SheetTitle>Scénario</SheetTitle>
         <SheetDescription>Le cas affiché par le proto. Le lien de la page le garde.</SheetDescription>
         <SheetBody className="flex flex-col gap-6">
