@@ -4,6 +4,7 @@ import type { CSSProperties } from "react";
 import { CircleCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Mascotte } from "@/components/ui/mascotte";
 import { Item, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from "@/components/ui/item";
 import { Testimonial } from "@/components/ui/testimonial";
 import { Ecran } from "../_components/ecran";
@@ -44,7 +45,8 @@ export default function Offre() {
     <Testimonial
       style={rang(1)}
       quote="Cet outil m’est d’une grande aide, simple et facile à prendre en main."
-      author="Chloé Wilthien, graphiste"
+      // Citation d'exemple (specs 5) : nom d'homme pour aller avec la photo (choix du 23/10).
+      author="Thomas Girard, graphiste"
       image="/photos/testimonial-ordinateur.jpg"
       imagePosition="50% 20%"
       className="ob-monte aspect-auto min-h-55 w-full @3xl:h-full"
@@ -76,6 +78,11 @@ export default function Offre() {
           cas.
         </CardTitle>
       </CardHeader>
+      {/* Billy au pied de la carte (choix B du 23/10) : sur ordinateur, la carte s'étire à la hauteur des colonnes
+          voisines et restait vide. Décoratif ; absent quand les blocs s'empilent (la carte suit son texte). */}
+      <CardContent className="mt-auto hidden justify-center @3xl:flex">
+        <Mascotte expression="content" color="rose" size="xl" />
+      </CardContent>
     </Card>
   );
 
