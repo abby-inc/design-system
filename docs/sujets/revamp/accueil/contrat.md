@@ -48,11 +48,12 @@ Subtilités à remonter à la tech :
 ## 4. Solution idéale
 **Un accueil qui grandit avec l'utilisateur.** Au premier jour, il dit quoi faire ; une fois les premiers pas faits, il dit où en est l'argent et ce qui attend une action.
 
-- **Coquille** : sur mobile, barre d'onglets native (Accueil en premier) ; sur le web, menu latéral. Les autres sections existent en coquille (titre et état vide), pour juger l'accueil dans son contexte. Architecture reprise de l'app actuelle (Q7).
+- **Coquille, repensée (D9)** : sur mobile, barre d'onglets native (Accueil en premier) ; sur le web, menu latéral. Architecture à proposer en phase 2 à partir de l'existant (mobile : Accueil, Facturation, Déclarations, Compte, Menu ; web : Analyse, Facturation, Comptabilité, Productivité, Plus, Paramètres) et du positionnement « compte pro, facturation et comptabilité au même endroit ». Les sections existent en coquille (titre et état vide). Les onglets peuvent dépendre du persona (aujourd'hui « Déclarations » seulement pour une EI).
 - **En-tête** : `NavigationHeader` (app principal, web principal), titre « Accueil » sur les deux plateformes (aujourd'hui « Analyse » sur le web). Le prénom porte le bonjour, sans émoji (PRODUCT.md : pas d'interface ludique).
 - **Premiers pas** (J1, le cœur du sujet) : une liste courte, 3 à 6 étapes, choisie selon le persona (tableau ci-dessous). Une étape = un titre, une phrase qui dit pourquoi, une action. Ordre : ce qui est bloquant d'abord (déclarer l'entreprise, facturation électronique), puis ce qui rapporte (première facture), puis le confort (banque, seuils). Une étape faite se coche et descend ; « C'est déjà fait » sur chaque étape. Quand tout est fait, la liste laisse la place à l'activité, sans confettis.
 - **Essai Business** (parcours A, B, C qui l'ont activé) : une ligne discrète « Essai Business · {n} jours restants », lien vers les formules. Rien pour la version gratuite au-delà d'une mention dans le menu.
 - **Création d'entreprise** (D) : en tête, le suivi du dossier en trois étapes, les mêmes que l'onboarding (formule choisie ✓, déclaration à faire, dossier au greffe), avec « Déclarer mon entreprise » en action principale. Quand le SIRET arrive, l'accueil bascule vers le persona micro correspondant.
+- **Mode test (personas sans SIRET, D8)** : la première facture se prépare normalement. À l'envoi, l'app demande le SIRET, ou propose de continuer en mode test pour découvrir la fonction. Proposition à confirmer : en mode test, la facture porte la mention « Facture d'essai, sans valeur », ne part pas au client (envoi à soi-même ou aperçu) et ne compte pas dans le chiffre d'affaires ; le mode se signale sur l'accueil et se quitte en ajoutant le SIRET.
 - **Activité** (J2, après les premiers pas) : « À traiter » d'abord (factures en retard, déclaration URSSAF à faire, TVA à déclarer), puis les chiffres du mois qui comptent pour le persona (encaissé, cotisations à prévoir, plafond), jamais un tableau de bord dense.
 
 ### Premiers pas par persona
@@ -65,7 +66,7 @@ Subtilités à remonter à la tech :
 | Micro en SAP | EI micro, SAP | Facturation électronique · Avance immédiate · Synchroniser un client URSSAF · Première demande · Connecter l'URSSAF · Alertes de seuils |
 | Micro en TVA et SAP | EI micro, TVA, SAP | Facturation électronique · Configurer la TVA · Avance immédiate · Synchroniser un client URSSAF · Première demande · Connecter l'URSSAF |
 | Autre entreprise (société, EI au réel) | Forme juridique hors micro | Facturation électronique · Configurer la TVA · Première facture · Compte bancaire |
-| Rien (B, et C sous réserve de Q5) | Pas d'entreprise renseignée | Renseigner mon entreprise (B) ou Ajouter mon SIRET (C) · Première facture (Q6) · Compte bancaire |
+| Rien (B, et C : D7) | Pas d'entreprise renseignée | Renseigner mon entreprise (B) ou Ajouter mon SIRET (C) · Première facture, en mode test possible (D8) · Compte bancaire |
 | Création d'entreprise (D) | Formule de création payée | Suivi du dossier en tête · Déclarer mon entreprise · le reste se débloque au SIRET |
 
 ## 5. Mini audit
@@ -78,6 +79,8 @@ Subtilités à remonter à la tech :
 | Suivi du dossier de création | `ProcessStep` | | | J1 |
 | Ligne d'essai Business | `Badge`, `Button` lien | | | J1 |
 | Sélection des personas et de l'état (proto) | Dock du proto | | Outil local, recopié, hors DS | J1 |
+| Architecture de navigation repensée | | Arbitrages produit (sections, onglets selon persona) | | J1 |
+| Mode test sans SIRET (mention, envoi, exclusion du CA) | | Règles métier et API | N'existe pas | J1 pour l'accueil, la facture elle-même hors périmètre |
 | Bascule premiers pas vers activité | | Règle de bascule (toutes faites ? ignorer ?) | | J1 |
 | « À traiter » (factures en retard, déclarations) | `Item`, `Badge` | | | J2 |
 | Chiffres du mois (montant, libellé, tendance) | `Card` | | Carte de chiffre : local, puis audit DS | J2 |
@@ -103,10 +106,13 @@ Trois variantes en phase 2, comparées en page artifact (captures web et mobile,
 | D4 | Périmètre J1 : accueil et coquille de navigation (onglets mobile, menu web) | Réponse de Romain | Romain, 2026-10-23 |
 | D5 | L'accueil s'adapte à 7 personas : micro en SAP, micro en TVA, micro en TVA et SAP, micro sans rien, autre entreprise, rien, création d'entreprise | Réponse de Romain | Romain, 2026-10-23 |
 | D6 | Pas de compte pro Swan sur l'accueil en J1 | Réponse de Romain | Romain, 2026-10-23 |
+| D7 | « En cours d'immatriculation » (C) relève du persona « rien », avec l'étape « Ajouter mon SIRET » (Q5) | Réponse de Romain | Romain, 2026-10-23 |
+| D8 | Sans SIRET, la première facture se prépare ; à l'envoi, on demande le SIRET ou on laisse continuer en mode test pour découvrir les fonctions (Q6) | Réponse de Romain | Romain, 2026-10-23 |
+| D9 | La navigation (coquille) est repensée dans ce sujet, et non reprise telle quelle (Q7) | Réponse de Romain | Romain, 2026-10-23 |
 
 ## 8. Périmètre par jalon
 Proposé, à confirmer :
-- **J1** : coquille (onglets mobile, menu web, sections vides) ; accueil « premiers pas » pour les 7 personas ; essai Business ; suivi du dossier de création (D) ; dock du proto pour choisir persona, essai et étapes faites ; web et app côte à côte, clair et sombre.
+- **J1** : proposition d'architecture de navigation et coquille (onglets mobile, menu web, sections vides) ; accueil « premiers pas » pour les 7 personas ; essai Business ; suivi du dossier de création (D) ; dock du proto pour choisir persona, essai et étapes faites ; web et app côte à côte, clair et sombre.
 - **J2** : accueil en activité (« À traiter », chiffres du mois par persona, plafonds), et la bascule depuis les premiers pas.
 - **J3** : compte pro Swan sur l'accueil (solde, ouverture), retour depuis une notification.
 - Hors périmètre : contenu des autres sections (Facturation, Déclarations, Compte, Menu), parcours ouverts par les étapes (la facture, l'URSSAF, la déclaration de création), vraies API.
@@ -120,6 +126,7 @@ Web et mobile, clair et sombre.
 - [ ] CA5 : essai Business : jours restants visibles, absent en version gratuite.
 - [ ] CA6 : coquille : barre d'onglets native sur mobile (cibles de 44 px, onglet actif annoncé), menu latéral au clavier sur le web, retour en haut au réappui de l'onglet Accueil (D-12461).
 - [ ] CA7 : uniquement des composants `ui/` et des tokens ; chaque écart dans `audit-ds.md` ; rien importé de `onboarding/`.
+- [ ] CA9 : mode test : un persona sans SIRET voit sur l'accueil qu'il est en mode test et comment en sortir.
 - [ ] CA8 : aucun texte avec tiret cadratin ou demi-cadratin, aucun émoji dans l'interface.
 
 ## 10. Challenge
@@ -130,9 +137,10 @@ Questions posées et réponses (2026-10-23) :
 - Q4 compte pro : pas en J1 (D6).
 
 Questions ouvertes :
-- Q5 : « en cours d'immatriculation » (C) est-il le persona « rien », ou un cas de « création » sans formule payée ? Proposition : « rien », avec l'étape « Ajouter mon SIRET ».
-- Q6 : une facture sans SIRET n'est pas conforme, alors que « Tout est prêt » (D23) promet « Créez votre première facture quand vous voulez » pour B et C. Proposition : garder l'étape, la facture se prépare et le SIRET est demandé avant l'envoi. À confirmer avec le PM.
-- Q7 : la coquille reprend-elle l'architecture actuelle (mobile : Accueil, Facturation, Déclarations, Compte, Menu ; web : Facturation, Comptabilité, Productivité, Plus) ? Proposition : oui en J1, la refonte de la navigation est un sujet à part.
+- Q5 : persona de C : « rien » avec SIRET (D7).
+- Q6 : facture sans SIRET : SIRET à l'envoi, ou mode test (D8). Règles du mode test (mention, envoi, CA) à confirmer avec le PM.
+- Q7 : navigation repensée dans ce sujet (D9).
+- Q9 : mode test, règles proposées en section 4 (mention « Facture d'essai, sans valeur », pas d'envoi au client, hors CA) : à valider avec le PM.
 - Q8 : la liste des premiers pas peut-elle se masquer avant la fin ? Aujourd'hui « Ignorer la liste » après 30 jours. Proposition : se replie dès le début, se masque après 30 jours (comme aujourd'hui).
 
 Grilling (`templates/grilling.md`) :
