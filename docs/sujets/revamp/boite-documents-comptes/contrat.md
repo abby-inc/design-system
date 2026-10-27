@@ -254,7 +254,7 @@ Questions ouvertes (2026-10-27) :
 - Q1 : factures reçues : boîte et Documents (D5).
 - Q2 : un seul mode test, le global (D6).
 - Q3 : vue « Tous les comptes » (D11).
-- Q7 : neutres moins prononcés (gris actuel, neutre pur, sable à un quart ou à moitié, sable avec fond en 50), page https://claude.ai/artifact/ en attente.
+- Q7 : neutres moins prononcés (gris actuel, neutre pur, sable à un quart ou à moitié, sable avec fond en 50), page https://claude.ai/artifact/H32HvARpk5XKZmpgjysYvy, en attente.
 - Q6 : couleur du fond et de la sidebar (« le gris vient d'où ? ») : rampe grey bleutée des rôles muted et sidebar. Options en page de comparaison (https://claude.ai/artifact/BBmaX4vJDfcHw3GUxuSCrY), reco : neutres chauds, changement de tokens dans le DS.
 - Q4 : catégorie et TVA proposées : dessinées comme acquises (D7).
 - Q5 : limites de formule en J2 (D8).
