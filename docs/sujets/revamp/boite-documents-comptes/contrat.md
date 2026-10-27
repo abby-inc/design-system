@@ -223,6 +223,7 @@ Pour chaque section, trois variantes en phase 2, comparées en page artifact (we
 | D16 | Fond de l'espace App : neutres chauds (option D), les rôles gris passent sur une rampe chaude ; changement de tokens dans le DS. Le beige actuel ne convient pas (trop vert) : nouvelle rampe à choisir | Comparaison des fonds, retour de Romain | Romain, 2026-10-27 |
 | D17 | ~~ Rampe des neutres chauds : « sable » (50 #faf8f6, 100 #f3eeea, 200 #e4ddd7, 300 #cfc6be), appliquée dans le proto via `fond.css` ; à créer dans `tokens.css` (déclinée jusqu'à 900, contrastes vérifiés) par la coordination ~~ : jugée trop prononcée, à revoir (Q7) | Comparaison des rampes (https://claude.ai/artifact/QFbc62oncsrV12z3wydcNe) | Romain, 2026-10-27 |
 | D18 | Un seul conteneur blanc (colonnes séparées par des filets) ; hiérarchie gardée (groupes avec compteur, titres plus grands). États des composants (survol, focus, ligne ouverte, cartes, filets) : ceux du DS, comme l'onboarding ; seule la coquille (sidebar, bande autour du conteneur) prend une teinte chaude, à choisir (Q7) | Retours de Romain | Romain, 2026-10-27 |
+| D19 | Teinte de la coquille : sable (#faf8f6) | Q7 | Romain, 2026-10-27 |
 
 ## 8. Périmètre par jalon
 Proposé, à confirmer :
@@ -255,7 +256,8 @@ Questions ouvertes (2026-10-27) :
 - Q1 : factures reçues : boîte et Documents (D5).
 - Q2 : un seul mode test, le global (D6).
 - Q3 : vue « Tous les comptes » (D11).
-- Q7 : teinte de la coquille seule (gris, sable à un quart, sable, sable plus marqué), page https://claude.ai/artifact/WQy4s1JDFjqueSjJcN1w9C, en attente.
+- Q7 : teinte de la coquille : sable (D19).
+- Q8 : contraste du rose de la sidebar sur le sable (entrée active, compteur, bouton de l'essai), page https://claude.ai/artifact/ABH2jpKGeEvKirmc9v5ELF, en attente.
 - Q6 : couleur du fond et de la sidebar (« le gris vient d'où ? ») : rampe grey bleutée des rôles muted et sidebar. Options en page de comparaison (https://claude.ai/artifact/BBmaX4vJDfcHw3GUxuSCrY), reco : neutres chauds, changement de tokens dans le DS.
 - Q4 : catégorie et TVA proposées : dessinées comme acquises (D7).
 - Q5 : limites de formule en J2 (D8).

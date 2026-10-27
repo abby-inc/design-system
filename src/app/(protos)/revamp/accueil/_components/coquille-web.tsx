@@ -30,7 +30,7 @@ import { cn } from "@/lib/utils";
 import { ESSAI, NOM_COMPLET, PERSONAS } from "../_lib/donnees";
 import { useEtat } from "../_lib/etat";
 import { RACINE, useLien } from "../_lib/lien";
-import { useFond } from "../_lib/style-ui";
+import { useFond, useRose, type OptionRose } from "../_lib/style-ui";
 import "./fond.css";
 import { Progression } from "./progression";
 
@@ -62,10 +62,50 @@ export const NAVIGATION = [
   { id: "analyses", libelle: "Analyses", icone: ChartColumn, chemin: null },
 ] as const;
 
-// Entrée de menu (choix A « rose » du 27/10) : actif rose de marque, survol rose pâle.
-const ENTREE = {
-  actif: "bg-highlight-subtle text-highlight-soft-foreground",
-  survol: "hover:bg-highlight-subtle/60 hover:text-foreground",
+// Rose de la sidebar (choix A du 27/10) sur la coquille sable : options de contraste en comparaison (useRose).
+// actif : entrée active ; survol ; icone : icône active ; compteur : variante du Badge ; carte et bouton : essai.
+const ROSE: Record<
+  OptionRose,
+  {
+    actif: string;
+    survol: string;
+    icone?: string;
+    compteur: "soft" | "outline";
+    carte: "rose" | "rose-soutenu" | "blanche";
+    carteLiseré?: boolean;
+    bouton: "secondary" | "outline";
+  }
+> = {
+  "0": {
+    actif: "bg-highlight-subtle text-highlight-soft-foreground",
+    survol: "hover:bg-highlight-subtle/60 hover:text-foreground",
+    compteur: "soft",
+    carte: "rose",
+    bouton: "secondary",
+  },
+  a: {
+    actif: "bg-highlight-soft text-highlight-soft-foreground",
+    survol: "hover:bg-highlight-subtle hover:text-foreground",
+    compteur: "outline",
+    carte: "rose-soutenu",
+    bouton: "outline",
+  },
+  b: {
+    actif: "bg-background text-highlight-soft-foreground shadow-xs",
+    survol: "hover:bg-background/70 hover:text-foreground",
+    icone: "text-highlight-text",
+    compteur: "soft",
+    carte: "blanche",
+    bouton: "secondary",
+  },
+  c: {
+    actif: "bg-highlight-subtle text-highlight-soft-foreground inset-ring inset-ring-highlight-border",
+    survol: "hover:bg-highlight-subtle/60 hover:text-foreground",
+    compteur: "outline",
+    carte: "rose",
+    carteLiseré: true,
+    bouton: "outline",
+  },
 };
 
 export function CoquilleWeb({
@@ -98,6 +138,7 @@ export function CoquilleWeb({
 function MenuLateral({ aTraiter }: { aTraiter: number }) {
   const { etat } = useEtat();
   const persona = PERSONAS.find((p) => p.id === etat.persona)!;
+  const rose = useRose();
   const pathname = usePathname();
   const lien = useLien();
   return (
@@ -128,15 +169,16 @@ function MenuLateral({ aTraiter }: { aTraiter: number }) {
                 className={cn(
                   "flex items-center gap-3 rounded-lg px-3 py-2.5 text-label-md transition-colors duration-fast",
                   "outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
-                  actif ? ENTREE.actif : ENTREE.survol,
+                  actif ? ROSE[rose].actif : ROSE[rose].survol,
                 )}
               >
-                <Icone aria-hidden className="icon-md" />
+                <Icone aria-hidden className={cn("icon-md", actif && ROSE[rose].icone)} />
                 <span className="flex-1">{libelle}</span>
                 {id === "boite" && aTraiter > 0 && (
                   <Badge
-                    variant="soft"
-                    tone="highlight"
+                    {...(ROSE[rose].compteur === "outline"
+                      ? { variant: "outline" as const }
+                      : { variant: "soft" as const, tone: "highlight" as const })}
                     size="sm"
                     aria-label={`${aTraiter} à traiter`}
                   >
@@ -183,8 +225,15 @@ function MenuLateral({ aTraiter }: { aTraiter: number }) {
 
 /** Essai Business : jours restants en texte, la barre n'est qu'un appui. Absent en version gratuite (CA7). */
 export function CarteEssai({ className }: { className?: string }) {
+  const option = ROSE[useRose()];
+  const carte =
+    option.carte === "blanche"
+      ? ({ variant: "outline", tone: "neutral" } as const)
+      : option.carte === "rose-soutenu"
+        ? ({ variant: "solid", tone: "highlight" } as const)
+        : ({ variant: "soft", tone: "highlight" } as const);
   return (
-    <Card variant="soft" tone="highlight" size="sm" className={className}>
+    <Card {...carte} size="sm" className={cn(option.carteLiseré && "inset-ring inset-ring-highlight-border", className)}>
       <CardHeader>
         <CardTitle
           as="h2"
@@ -203,7 +252,7 @@ export function CarteEssai({ className }: { className?: string }) {
         <p>Tout est débloqué pendant l’essai, sans carte bancaire.</p>
       </CardContent>
       <CardFooter>
-        <Button size="sm" variant="secondary" className="w-full">
+        <Button size="sm" variant={option.bouton} className="w-full">
           Choisir ma formule
         </Button>
       </CardFooter>
