@@ -6,6 +6,9 @@ import { CoquilleWeb } from "../_components/coquille-web";
 import { BoiteProvider, useBoite } from "../_lib/boite";
 import { CadreProvider } from "../_lib/cadre";
 import { EtatProvider, useEtat } from "../_lib/etat";
+import { useFond } from "../_lib/style-ui";
+import { cn } from "@/lib/utils";
+import "../_components/fond.css";
 import { Dock } from "./dock";
 
 // Lecteur de l'espace App : la page (accueil, boîte de réception, comptes, documents) dans la coquille web (fenêtre
@@ -24,11 +27,17 @@ export function Lecteur({ children }: { children: ReactNode }) {
 function Ecran({ children }: { children: ReactNode }) {
   const { etat } = useEtat();
   const { aTraiter } = useBoite();
+  const fond = useFond();
   const [conteneur, setConteneur] = useState<HTMLElement | null>(null);
   if (etat.vue === "app") {
     return (
       <CadreProvider valeur={{ app: true, conteneur }}>
-        <div className="flex min-h-dvh justify-center overflow-auto bg-muted px-6 pt-8 pb-28">
+        <div
+          className={cn(
+            "flex min-h-dvh justify-center overflow-auto bg-muted px-6 pt-8 pb-28",
+            fond.racine,
+          )}
+        >
           <CoquilleApp aTraiter={aTraiter} onEcran={setConteneur}>
             {children}
           </CoquilleApp>

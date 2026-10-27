@@ -221,6 +221,7 @@ Pour chaque section, trois variantes en phase 2, comparées en page artifact (we
 | D14 | Sidebar web : entrée active en rose de marque (highlight-subtle), survol rose pâle (option A) | Retour UI « trop froid », comparaison | Romain, 2026-10-27 |
 | D15 | Boîte, Comptes, Documents (consultation) : panneaux, surfaces blanches posées sur un fond de recul (option B) ; page à hauteur de fenêtre, sans défilement de page | Retour UI « manque de hiérarchie », comparaison | Romain, 2026-10-27 |
 | D16 | Fond de l'espace App : neutres chauds (option D), les rôles gris passent sur une rampe chaude ; changement de tokens dans le DS. Le beige actuel ne convient pas (trop vert) : nouvelle rampe à choisir | Comparaison des fonds, retour de Romain | Romain, 2026-10-27 |
+| D17 | Rampe des neutres chauds : « sable » (50 #faf8f6, 100 #f3eeea, 200 #e4ddd7, 300 #cfc6be), appliquée dans le proto via `fond.css` ; à créer dans `tokens.css` (déclinée jusqu'à 900, contrastes vérifiés) par la coordination | Comparaison des rampes (https://claude.ai/artifact/QFbc62oncsrV12z3wydcNe) | Romain, 2026-10-27 |
 
 ## 8. Périmètre par jalon
 Proposé, à confirmer :
