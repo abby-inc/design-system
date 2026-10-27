@@ -38,9 +38,7 @@ function Ecran({ children }: { children: ReactNode }) {
   }
   return (
     <CadreProvider valeur={{ app: false, conteneur: null }}>
-      <div className="pb-24">
-        <CoquilleWeb aTraiter={aTraiter}>{children}</CoquilleWeb>
-      </div>
+      <CoquilleWeb aTraiter={aTraiter}>{children}</CoquilleWeb>
     </CadreProvider>
   );
 }

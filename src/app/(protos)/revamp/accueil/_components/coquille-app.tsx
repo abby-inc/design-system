@@ -98,7 +98,7 @@ export function LigneEssai() {
   return (
     <a
       href="#"
-      className="mx-4 mb-2 flex items-center gap-2 rounded-xl bg-highlight-subtle px-3 py-2.5 text-label-sm text-highlight-soft-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+      className="mx-4 mb-2 flex items-center gap-2 rounded-lg bg-highlight-subtle px-3 py-2.5 text-label-sm text-highlight-soft-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
     >
       <span className="flex-1">
         Essai Business, {ESSAI.restants} jours restants

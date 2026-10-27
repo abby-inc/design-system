@@ -170,8 +170,8 @@ function Consultation({ document: d, onRetour }: { document: Document; onRetour:
   }
 
   return (
-    <div className="flex min-h-[calc(100dvh-5.5rem)]">
-      <div className="flex min-w-0 flex-1 flex-col gap-4 bg-muted p-8">
+    <div className="flex h-full">
+      <div className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto bg-muted p-8">
         <Button variant="ghost" iconLeft={<ArrowLeft />} className="self-start" onClick={onRetour}>
           Documents
         </Button>
@@ -179,7 +179,7 @@ function Consultation({ document: d, onRetour }: { document: Document; onRetour:
           <Apercu document={d} />
         </div>
       </div>
-      <aside className="flex w-80 shrink-0 flex-col gap-5 border-l border-border p-6">
+      <aside className="flex w-80 shrink-0 flex-col gap-5 overflow-y-auto border-l border-border p-6">
         <div className="flex flex-col gap-1">
           <h1 className="text-heading-sm">{d.titre}</h1>
           <p className="text-body-sm text-muted-foreground">

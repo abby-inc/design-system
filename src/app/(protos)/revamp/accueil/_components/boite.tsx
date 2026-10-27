@@ -26,6 +26,7 @@ import { NavigationHeader } from "@/components/ui/navigation-header";
 import { cn } from "@/lib/utils";
 import { useAConfirmer, useBoite } from "../_lib/boite";
 import { useCadre } from "../_lib/cadre";
+import { useStyleUi } from "../_lib/style-ui";
 import {
   DECLARATION,
   MOTIF_REFUS,
@@ -43,6 +44,7 @@ import { IconeSource } from "./source";
 
 export function Boite() {
   const { app } = useCadre();
+  const { hi } = useStyleUi();
   const { elements, traites } = useBoite();
   const [ouvert, setOuvert] = useParametre("e");
   const premier =
@@ -67,18 +69,36 @@ export function Boite() {
   }
 
   const affiche = courant ?? premier;
+  // Option « panneaux » (hi=b) : liste et détail en deux surfaces posées sur un fond muted.
+  const panneaux = hi === "b";
   return (
-    <div className="flex min-h-[calc(100dvh-5.5rem)]">
-      <div className="flex w-104 shrink-0 flex-col gap-4 border-r border-border p-6">
+    <div className={cn("flex h-full", panneaux && "gap-3 bg-muted p-3")}>
+      <div
+        className={cn(
+          "flex w-104 shrink-0 flex-col gap-4 overflow-y-auto p-6",
+          panneaux ? "rounded-2xl bg-background" : "border-r border-border",
+        )}
+      >
         <div className="flex flex-col gap-1">
-          <h1 className="text-heading-lg">Boîte de réception</h1>
+          <h1
+            className={
+              hi === "a" ? "font-brand text-brand-lg italic" : "text-heading-lg"
+            }
+          >
+            Boîte de réception
+          </h1>
           <p className="text-body-sm text-muted-foreground">
             {sousTitre(elements, traites)}
           </p>
         </div>
         <Liste courant={affiche?.id ?? null} onOuvrir={setOuvert} />
       </div>
-      <div className="min-w-0 flex-1 p-8">
+      <div
+        className={cn(
+          "min-w-0 flex-1 overflow-y-auto p-8",
+          panneaux && "rounded-2xl bg-background",
+        )}
+      >
         {affiche ? <Detail element={affiche} /> : <RienATraiter />}
       </div>
     </div>
@@ -170,12 +190,26 @@ function Groupe({
   courant: string | null;
   onOuvrir: (id: string) => void;
 }) {
+  const { hi } = useStyleUi();
   if (elements.length === 0) return null;
   return (
     <section aria-label={titre} className="flex flex-col gap-1">
-      <h2 className="px-1 pb-1 text-label-sm text-muted-foreground">
-        {titre} <span className="tabular-nums">({elements.length})</span>
-      </h2>
+      {hi === "0" ? (
+        <h2 className="px-1 pb-1 text-label-sm text-muted-foreground">
+          {titre} <span className="tabular-nums">({elements.length})</span>
+        </h2>
+      ) : (
+        <h2 className="flex items-center gap-2 px-1 pb-1 text-label-md text-foreground">
+          {titre}
+          <Badge
+            variant="soft"
+            tone={titre === "À traiter" ? "highlight" : "neutral"}
+            size="sm"
+          >
+            {String(elements.length)}
+          </Badge>
+        </h2>
+      )}
       <LignesElements
         elements={elements}
         courant={courant}
@@ -196,6 +230,7 @@ function LignesElements({
   onOuvrir: (id: string) => void;
   attenue?: boolean;
 }) {
+  const { hi } = useStyleUi();
   return (
     <ul className="flex flex-col gap-1">
       {elements.map((e) => (
@@ -203,7 +238,10 @@ function LignesElements({
           <Item
             asChild
             variant={e.id === courant ? "muted" : "default"}
-            className="gap-3 p-3"
+            className={cn(
+              "gap-3 p-3",
+              hi === "c" && e.id === courant && "bg-highlight-subtle",
+            )}
           >
             <button
               type="button"
@@ -217,7 +255,12 @@ function LignesElements({
                 <span className="text-body-xs text-muted-foreground">
                   {e.source} · {e.quand}
                 </span>
-                <ItemTitle className={cn(attenue && "text-muted-foreground")}>
+                <ItemTitle
+                  className={cn(
+                    attenue && "text-muted-foreground",
+                    hi === "a" && "text-label-lg",
+                  )}
+                >
                   {e.titre}
                 </ItemTitle>
                 <ItemDescription>{e.resume}</ItemDescription>
@@ -281,6 +324,7 @@ function DetailApp({
 }
 
 function Detail({ element }: { element: Element }) {
+  const { hi } = useStyleUi();
   const { traites } = useBoite();
   const fait = traites.has(element.id);
   return (
@@ -289,7 +333,12 @@ function Detail({ element }: { element: Element }) {
       aria-labelledby={`titre-${element.id}`}
     >
       <header className="flex flex-col gap-2">
-        <span className="flex items-center gap-2 text-body-sm text-muted-foreground">
+        <span
+          className={cn(
+            "flex items-center gap-2 text-body-sm",
+            hi === "c" ? "text-highlight-text" : "text-muted-foreground",
+          )}
+        >
           {element.source} · {element.quand}
           {element.urgent && !fait && (
             <Badge variant="soft" tone="warning" size="sm">
@@ -297,7 +346,10 @@ function Detail({ element }: { element: Element }) {
             </Badge>
           )}
         </span>
-        <h2 id={`titre-${element.id}`} className="text-heading-md">
+        <h2
+          id={`titre-${element.id}`}
+          className={hi === "0" ? "text-heading-md" : "text-heading-lg"}
+        >
           {element.titre}
         </h2>
       </header>
@@ -482,7 +534,7 @@ function DetailRefus({ element, fait }: { element: Element; fait: boolean }) {
           <p className="text-body-sm text-muted-foreground">
             Motif du refus indiqué par le client
           </p>
-          <blockquote className="rounded-xl bg-background p-4 text-body-md">
+          <blockquote className="rounded-lg bg-background p-4 text-body-md">
             {MOTIF_REFUS}
           </blockquote>
         </CardContent>

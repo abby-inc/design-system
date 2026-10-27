@@ -212,10 +212,10 @@ function ComptesWeb() {
   const courant = id ?? TOUS;
   const t = TRANSACTIONS.find((x) => x.id === transaction) ?? null;
   return (
-    <div className="flex min-h-[calc(100dvh-5.5rem)]">
+    <div className="flex h-full">
       <nav
         aria-label="Mes comptes"
-        className="flex w-64 shrink-0 flex-col gap-1 border-r border-border p-4"
+        className="flex w-64 shrink-0 flex-col gap-1 overflow-y-auto border-r border-border p-4"
       >
         <h2 className="px-2 pb-2 text-label-sm text-muted-foreground">
           Mes comptes
@@ -234,7 +234,7 @@ function ComptesWeb() {
           Ajouter un compte
         </Button>
       </nav>
-      <div className="flex min-w-0 flex-1 flex-col gap-6 p-8">
+      <div className="flex min-w-0 flex-1 flex-col gap-6 overflow-y-auto p-8">
         <VueCompte
           compteId={courant}
           onTransaction={setTransaction}
@@ -244,7 +244,7 @@ function ComptesWeb() {
       {t && (
         <aside
           aria-label="Détail de la transaction"
-          className="w-96 shrink-0 border-l border-border p-6"
+          className="w-96 shrink-0 overflow-y-auto border-l border-border p-6"
         >
           <DetailTransaction
             transaction={t}
