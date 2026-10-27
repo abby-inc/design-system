@@ -11,7 +11,9 @@ import {
   type KeyboardEvent as ToucheReact,
 } from "react";
 import { ChevronDown, ChevronRight, Moon, RotateCcw, SlidersHorizontal, Sun } from "lucide-react";
+import { usePathname } from "next/navigation";
 import { SelecteurEspace } from "@/components/espaces/selecteur-espace";
+import { RACINE } from "../_lib/lien";
 import { useEtat, type Variante, type Vue } from "../_lib/etat";
 import { VARIANTES } from "../_components/variantes";
 import { PanneauScenario } from "./panneau-scenario";
@@ -26,6 +28,9 @@ export function Dock() {
   const { resolvedTheme, setTheme } = useTheme();
   const [replie, setReplie] = useDockReplie();
   const [scenario, setScenario] = useState(false);
+  // Variantes : seulement sur l'accueil. Boîte, Comptes et Documents ont une seule version (D10 du sujet
+  // boite-documents-comptes) : pas de sélecteur.
+  const avecVariantes = usePathname() === RACINE;
 
   useEffect(() => {
     function touche(event: KeyboardEvent) {
@@ -33,9 +38,9 @@ export function Dock() {
       if (/^(INPUT|TEXTAREA|SELECT)$/.test(cible.tagName) || cible.isContentEditable) return;
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       const n = Number.parseInt(event.key, 10);
-      if (n >= 1 && n <= VARIANTES.length) changer({ variante: n as Variante });
-      else if (event.key === "ArrowRight") changer({ variante: ((etat.variante % 3) + 1) as Variante });
-      else if (event.key === "ArrowLeft") changer({ variante: (((etat.variante + 1) % 3) + 1) as Variante });
+      if (avecVariantes && n >= 1 && n <= VARIANTES.length) changer({ variante: n as Variante });
+      else if (avecVariantes && event.key === "ArrowRight") changer({ variante: ((etat.variante % 3) + 1) as Variante });
+      else if (avecVariantes && event.key === "ArrowLeft") changer({ variante: (((etat.variante + 1) % 3) + 1) as Variante });
       else if (event.key === "m" || event.key === "M") changer({ vue: etat.vue === "web" ? "app" : "web" });
       else if (event.key === "h" || event.key === "H") setReplie((avant) => !avant);
       else if (event.key === "s" || event.key === "S") setScenario((avant) => !avant);
@@ -43,7 +48,7 @@ export function Dock() {
     }
     document.addEventListener("keydown", touche);
     return () => document.removeEventListener("keydown", touche);
-  }, [changer, etat.variante, etat.vue, resolvedTheme, setReplie, setTheme]);
+  }, [avecVariantes, changer, etat.variante, etat.vue, resolvedTheme, setReplie, setTheme]);
 
   if (replie) {
     return (
@@ -64,7 +69,7 @@ export function Dock() {
   return (
     // Panneau Scénario ouvert (440 px à droite, 8 px du bord) : la barre se décale pour rester à côté.
     <div className="proto-dock" style={scenario ? { transform: "translateX(calc(-50% - 224px))" } : undefined}>
-      <Selecteur />
+      {avecVariantes && <Selecteur />}
       <nav className="proto-picker proto-outils" aria-label="Outils du proto">
         <SelecteurEspace />
         <span className="proto-picker-divider" aria-hidden="true" />

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import type { ReactNode } from "react";
 import {
   ArrowRight,
@@ -46,6 +47,7 @@ import { Progression } from "./progression";
 export function Tuile({
   titre,
   lien,
+  href = "#",
   description,
   children,
   pied,
@@ -53,6 +55,8 @@ export function Tuile({
 }: {
   titre: string;
   lien?: string;
+  /** Destination du lien de la tuile (page de l'app). */
+  href?: string;
   description?: ReactNode;
   children?: ReactNode;
   pied?: ReactNode;
@@ -66,7 +70,9 @@ export function Tuile({
         {lien && (
           <CardAction>
             <Button asChild variant="link" size="sm" iconRight={<ArrowRight />}>
-              <a href="#">{lien}</a>
+              <Link href={href} scroll={false}>
+                {lien}
+              </Link>
             </Button>
           </CardAction>
         )}
@@ -261,7 +267,8 @@ function Courbe({ hauteur }: { hauteur: number }) {
 /** Compte pro (D13) : jamais de solde à zéro. Non ouvert : invitation ; en cours : une tâche (Q14), pas de tuile. */
 export function TuileComptePro({ className }: { className?: string }) {
   const { etat } = useEtat();
-  if (etat.compte === "en-cours") return null;
+  // Ouverture en cours (pièces, vérification) : une tâche, pas de tuile (Q14). Refusé : rien à proposer ici.
+  if (etat.compte === "pieces" || etat.compte === "en-cours" || etat.compte === "refuse") return null;
   if (etat.compte === "non-ouvert") {
     return (
       <Tuile titre="Compte pro" className={className}>

@@ -4,7 +4,11 @@
 export type PersonaId = "micro" | "micro-tva" | "micro-sap" | "micro-tva-sap" | "societe" | "rien" | "creation";
 export type Maturite = "premier-jour" | "actif";
 export type Formule = "essai" | "gratuite" | "creation";
-export type ComptePro = "non-ouvert" | "en-cours" | "ouvert";
+/**
+ * États du compte pro, d'après Swan (sources/swan.md du sujet boîte-documents-comptes) : non ouvert, pièces demandées
+ * (WaitingForInformation), vérification en cours (Pending, compte limité), ouvert, suspendu, refusé.
+ */
+export type ComptePro = "non-ouvert" | "pieces" | "en-cours" | "ouvert" | "suspendu" | "refuse";
 /** Place des premiers pas au premier jour (Q12) : a dans À faire, b tuile à part, c groupe épinglé. */
 export type PistePremiersPas = "a" | "b" | "c";
 export type Pilier = "facturer" | "argent" | "documents";
@@ -110,8 +114,13 @@ export function tachesPreparees(persona: PersonaId) {
 
 /** Tâche ajoutée selon l'état du compte pro (Q14 : ouverture en cours = une tâche, jamais un solde à zéro). */
 export function tacheComptePro(compte: ComptePro): Tache | null {
-  if (compte !== "en-cours") return null;
-  return { id: "kyc", titre: "Finaliser l’ouverture de mon compte pro", raison: "Pièce d’identité à envoyer", pilier: "argent" };
+  if (compte === "pieces")
+    return { id: "kyc", titre: "Envoyer la pièce demandée pour mon compte pro", raison: "Justificatif de domicile", pilier: "argent", urgente: true };
+  if (compte === "en-cours")
+    return { id: "kyc", titre: "Vérification de mon compte pro en cours", raison: "Moins de 72 h ouvrées", pilier: "argent" };
+  if (compte === "suspendu")
+    return { id: "kyc", titre: "Mon compte pro est suspendu", raison: "Pièce à fournir", pilier: "argent", urgente: true, obligation: true };
+  return null;
 }
 
 export type Facture = { numero: string; client: string; montant: string; statut: "retard" | "envoyee" | "brouillon"; echeance?: string };

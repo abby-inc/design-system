@@ -216,6 +216,8 @@ Pour chaque section, trois variantes en phase 2, comparées en page artifact (we
 | D9 | Phase 2 en cible B · code : proto dans `src/app/(protos)/revamp/boite-documents-comptes/`, coquille recopiée de l'accueil | Réponse de Romain | Romain, 2026-10-27 |
 | D10 | Une première version des trois sections ensemble, puis des variantes là où ça coince (au lieu de trois variantes par section d'emblée) | Réponse de Romain | Romain, 2026-10-27 |
 | D11 | Une vue « Tous les comptes » existe : transactions de tous les comptes mélangées, total des seuls comptes réels (Q3) | Réponse de Romain | Romain, 2026-10-27 |
+| D12 | Le proto vit dans l'espace App : pages `/revamp/accueil/boite`, `/comptes`, `/documents`, même coquille et même dock que l'accueil (remplace l'emplacement de D9) | Réponse de Romain | Romain, 2026-10-27 |
+| D13 | Première version : boîte en liste et détail, Comptes avec colonne « Mes comptes » (web) et sélecteur en feuille (app), Documents en liste par famille | D10 : une version, puis des variantes là où ça coince | Proposé, à valider sur la page de revue |
 
 ## 8. Périmètre par jalon
 Proposé, à confirmer :

@@ -1,13 +1,16 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { ArrowUpRight, ChevronDown, FileText, Plus, Receipt, ScrollText } from "lucide-react";
+import { ArrowUpRight, ChevronDown, FileText, Plus, Receipt, ScrollText, Search } from "lucide-react";
+import { IconButton } from "@/components/ui/icon-button";
+import { NavigationHeader } from "@/components/ui/navigation-header";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { PRENOM, type Pilier } from "../_lib/donnees";
 import { useEtat, type Variante } from "../_lib/etat";
 import { TuileAFaire, TuilePremiersPas } from "./a-faire";
+import { LigneEssai } from "./coquille-app";
 import {
   PILIERS,
   TuileChiffreAffaires,
@@ -166,6 +169,29 @@ function MenuCreer() {
 /* ---------- App ---------- */
 
 export function AccueilApp() {
+  const { etat } = useEtat();
+  return (
+    <>
+      <NavigationHeader
+        platform="app"
+        title="Accueil"
+        subtitle={`Bonjour, ${PRENOM}`}
+        actions={
+          <>
+            <IconButton variant="secondary" size="sm" aria-label="Rechercher" icon={<Search />} />
+            <IconButton variant="primary" size="sm" aria-label="Créer" icon={<Plus />} />
+          </>
+        }
+      />
+      {etat.formule === "essai" && <LigneEssai />}
+      <main className="flex flex-col gap-3 px-4 pt-2 pb-6">
+        <ContenuApp />
+      </main>
+    </>
+  );
+}
+
+function ContenuApp() {
   const { etat } = useEtat();
   if (etat.variante === 2) {
     return (

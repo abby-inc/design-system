@@ -34,7 +34,7 @@ export function PanneauScenario({ open, onOpenChange }: { open: boolean; onOpenC
     {
       cle: "piste",
       titre: "Premiers pas (Q12)",
-      aide: etat.maturite === "premier-jour" ? undefined : "Seulement au premier jour.",
+      aide: etat.maturite === "premier-jour" ? "Accueil seulement." : "Accueil, au premier jour seulement.",
       desactive: etat.maturite !== "premier-jour",
       choix: [
         { valeur: "a", libelle: "a, dans À faire" },
@@ -57,10 +57,14 @@ export function PanneauScenario({ open, onOpenChange }: { open: boolean; onOpenC
     {
       cle: "compte",
       titre: "Compte pro",
+      aide: "États de Swan : pièces demandées, vérification (compte limité), suspendu, refusé.",
       choix: [
         { valeur: "non-ouvert", libelle: "Non ouvert" },
-        { valeur: "en-cours", libelle: "En cours" },
+        { valeur: "pieces", libelle: "Pièces demandées" },
+        { valeur: "en-cours", libelle: "Vérification" },
         { valeur: "ouvert", libelle: "Ouvert" },
+        { valeur: "suspendu", libelle: "Suspendu" },
+        { valeur: "refuse", libelle: "Refusé" },
       ],
     },
   ];

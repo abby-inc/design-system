@@ -4,9 +4,10 @@ import { Sparkles } from "lucide-react";
 import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/components/ui/item";
 import { premiersPas, tacheComptePro, tachesPreparees, type PersonaId, type Pilier, type Tache } from "../_lib/donnees";
 import { useEtat, type Etat } from "../_lib/etat";
+import { RACINE, useLien } from "../_lib/lien";
 import { EnTetePremiersPas, ListeTaches, Tuile } from "./tuiles";
 
-// Tuile À faire : le résumé d'Activité (D14), avec ce qu'Abby a préparé. Au premier jour, la place des premiers pas
+// Tuile À faire : le résumé de la boîte de réception (D14, renommée D3 du sujet boite-documents-comptes), avec ce qu'Abby a préparé. Au premier jour, la place des premiers pas
 // suit la piste choisie dans le dock (Q12) : a dans la liste, b tuile à part, c groupe épinglé en tête.
 
 export function tachesDuJour(etat: Etat): { premiers: Tache[]; autres: Tache[] } {
@@ -44,6 +45,7 @@ const filtrer = (taches: Tache[], pilier?: Pilier) => (pilier ? taches.filter((t
 export function TuileAFaire({ pilier, className }: { pilier?: Pilier; className?: string }) {
   const { etat } = useEtat();
   const { premiers, autres } = tachesDuJour(etat);
+  const versBoite = useLien()(`${RACINE}/boite`);
   const premierJour = etat.maturite === "premier-jour";
   const p = filtrer(premiers, pilier);
   const a = filtrer(autres, pilier);
@@ -54,7 +56,7 @@ export function TuileAFaire({ pilier, className }: { pilier?: Pilier; className?
   if (premierJour && etat.piste === "b") {
     if (a.length === 0 && !aVenir) return null;
     return (
-      <Tuile titre={titre} lien={pilier ? undefined : "Tout voir"} className={className}>
+      <Tuile titre={titre} lien={pilier ? undefined : "Tout voir"} href={versBoite} className={className}>
         {a.length > 0 && <ListeTaches taches={a} />}
         {aVenir}
       </Tuile>
@@ -64,7 +66,7 @@ export function TuileAFaire({ pilier, className }: { pilier?: Pilier; className?
   // Piste c : groupe épinglé « Premiers pas » en tête, avec sa progression, puis le reste.
   if (premierJour && etat.piste === "c" && p.length > 0) {
     return (
-      <Tuile titre={titre} lien={pilier ? undefined : "Tout voir"} className={className}>
+      <Tuile titre={titre} lien={pilier ? undefined : "Tout voir"} href={versBoite} className={className}>
         <section aria-label="Premiers pas" className="flex flex-col gap-1 rounded-2xl">
           <h3 className="px-1 pt-1 text-label-sm text-muted-foreground">Premiers pas</h3>
           <EnTetePremiersPas taches={p} />
@@ -86,7 +88,7 @@ export function TuileAFaire({ pilier, className }: { pilier?: Pilier; className?
   // Par piliers (V3) : un pilier sans tâche n'affiche pas de tuile vide.
   if (pilier && toutes.length === 0 && !aVenir) return null;
   return (
-    <Tuile titre={titre} lien={pilier ? undefined : "Tout voir"} className={className}>
+    <Tuile titre={titre} lien={pilier ? undefined : "Tout voir"} href={versBoite} className={className}>
       <ListeTaches taches={toutes} vide={pilier ? "Rien à faire ici." : undefined} />
       {aVenir}
     </Tuile>

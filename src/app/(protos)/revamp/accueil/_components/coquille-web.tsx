@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import {
   ChartColumn,
@@ -21,18 +23,20 @@ import { Logo } from "@/components/ui/logo";
 import { cn } from "@/lib/utils";
 import { ESSAI, NOM_COMPLET, PERSONAS } from "../_lib/donnees";
 import { useEtat } from "../_lib/etat";
+import { RACINE, useLien } from "../_lib/lien";
 import { Progression } from "./progression";
 
 // Coquille web (D9, D14) : menu latéral qui suit le parcours, barre du haut avec recherche et assistant.
 // Le DS n'a ni menu latéral ni barre de recherche globale : composants locaux, notés dans audit-ds.md.
 
+// « Boîte de réception » remplace « Activité » (D3 du sujet boite-documents-comptes). chemin null : pas encore conçue.
 export const NAVIGATION = [
-  { id: "accueil", libelle: "Accueil", icone: House },
-  { id: "activite", libelle: "Activité", icone: Inbox },
-  { id: "facturation", libelle: "Facturation", icone: FileText },
-  { id: "comptes", libelle: "Comptes", icone: Landmark },
-  { id: "documents", libelle: "Documents", icone: Folder },
-  { id: "analyses", libelle: "Analyses", icone: ChartColumn },
+  { id: "accueil", libelle: "Accueil", icone: House, chemin: RACINE },
+  { id: "boite", libelle: "Boîte de réception", icone: Inbox, chemin: `${RACINE}/boite` },
+  { id: "facturation", libelle: "Facturation", icone: FileText, chemin: null },
+  { id: "comptes", libelle: "Comptes", icone: Landmark, chemin: `${RACINE}/comptes` },
+  { id: "documents", libelle: "Documents", icone: Folder, chemin: `${RACINE}/documents` },
+  { id: "analyses", libelle: "Analyses", icone: ChartColumn, chemin: null },
 ] as const;
 
 export function CoquilleWeb({ aTraiter, children }: { aTraiter: number; children: ReactNode }) {
@@ -50,18 +54,21 @@ export function CoquilleWeb({ aTraiter, children }: { aTraiter: number; children
 function MenuLateral({ aTraiter }: { aTraiter: number }) {
   const { etat } = useEtat();
   const persona = PERSONAS.find((p) => p.id === etat.persona)!;
+  const pathname = usePathname();
+  const lien = useLien();
   return (
     <nav aria-label="Navigation principale" className="sticky top-0 flex h-dvh w-60 shrink-0 flex-col gap-6 px-3 py-4 text-sidebar-foreground max-lg:hidden">
       <a href="#" className="px-3 pt-1 text-foreground" aria-label="Abby, accueil">
         <Logo mascotte={false} size="small" alt="" />
       </a>
       <ul className="flex flex-col gap-1">
-        {NAVIGATION.map(({ id, libelle, icone: Icone }) => {
-          const actif = id === "accueil";
+        {NAVIGATION.map(({ id, libelle, icone: Icone, chemin }) => {
+          const actif = chemin !== null && (chemin === RACINE ? pathname === RACINE : pathname.startsWith(chemin));
           return (
             <li key={id}>
-              <a
-                href="#"
+              <Link
+                href={chemin ? lien(chemin) : "#"}
+                scroll={false}
                 aria-current={actif ? "page" : undefined}
                 className={cn(
                   "flex items-center gap-3 rounded-xl px-3 py-2.5 text-label-md transition-colors duration-fast",
@@ -73,12 +80,12 @@ function MenuLateral({ aTraiter }: { aTraiter: number }) {
               >
                 <Icone aria-hidden className="icon-md" />
                 <span className="flex-1">{libelle}</span>
-                {id === "activite" && aTraiter > 0 && (
+                {id === "boite" && aTraiter > 0 && (
                   <Badge variant="soft" tone="highlight" size="sm" aria-label={`${aTraiter} à traiter`}>
                     {String(aTraiter)}
                   </Badge>
                 )}
-              </a>
+              </Link>
             </li>
           );
         })}
