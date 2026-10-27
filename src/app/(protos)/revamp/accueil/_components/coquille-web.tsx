@@ -70,7 +70,7 @@ const ROSE: Record<
     actif: string;
     survol: string;
     icone?: string;
-    compteur: "soft" | "outline";
+    compteur: "soft" | "outline" | "solid";
     carte: "rose" | "rose-soutenu" | "blanche";
     carteLiseré?: boolean;
     bouton: "secondary" | "outline";
@@ -95,6 +95,13 @@ const ROSE: Record<
     survol: "hover:bg-background/70 hover:text-foreground",
     icone: "text-highlight-text",
     compteur: "soft",
+    carte: "blanche",
+    bouton: "secondary",
+  },
+  d: {
+    actif: "bg-background text-foreground shadow-xs",
+    survol: "hover:bg-background/70 hover:text-foreground",
+    compteur: "solid",
     carte: "blanche",
     bouton: "secondary",
   },
@@ -178,7 +185,9 @@ function MenuLateral({ aTraiter }: { aTraiter: number }) {
                   <Badge
                     {...(ROSE[rose].compteur === "outline"
                       ? { variant: "outline" as const }
-                      : { variant: "soft" as const, tone: "highlight" as const })}
+                      : ROSE[rose].compteur === "solid"
+                        ? { variant: "solid" as const, tone: "neutral" as const }
+                        : { variant: "soft" as const, tone: "highlight" as const })}
                     size="sm"
                     aria-label={`${aTraiter} à traiter`}
                   >
@@ -248,6 +257,7 @@ export function CarteEssai({ className }: { className?: string }) {
           valeur={ESSAI.total - ESSAI.restants}
           total={ESSAI.total}
           libelle={`Essai Business, jour ${ESSAI.total - ESSAI.restants} sur ${ESSAI.total}`}
+          className={option.carte === "blanche" ? "bg-muted" : undefined}
         />
         <p>Tout est débloqué pendant l’essai, sans carte bancaire.</p>
       </CardContent>

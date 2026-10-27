@@ -16,10 +16,10 @@ export function useFond() {
 
 // Retour du 27/10 : sur le sable, le rose de la sidebar manque de contraste (entrée active, compteur, carte d'essai).
 // Options en comparaison, paramètre d'adresse rose= (temporaire, retiré une fois le choix fait).
-// 0 actuel, a rose soutenu, b blanc et rose, c rose pâle avec liseré.
-export type OptionRose = "0" | "a" | "b" | "c";
+// 0 actuel, a rose soutenu, b blanc et rose, c rose pâle avec liseré, d blanc sans rose.
+export type OptionRose = "0" | "a" | "b" | "c" | "d";
 
 export function useRose(): OptionRose {
   const valeur = useSearchParams().get("rose");
-  return valeur === "a" || valeur === "b" || valeur === "c" ? valeur : "0";
+  return valeur === "a" || valeur === "b" || valeur === "c" || valeur === "d" ? valeur : "0";
 }
