@@ -16,9 +16,10 @@ import { PLANCHE, type OptionEtat } from "../_lib/etats-ligne";
 // Planche de comparaison des états d'une ligne (outil du proto, hors parcours) : chaque état est figé par ses classes,
 // pour le voir sans survoler ni tabuler. Options décrites dans _lib/etats-ligne.ts.
 const OPTIONS: { id: OptionEtat; nom: string }[] = [
-  { id: "0", nom: "Actuel (DS)" },
-  { id: "a", nom: "A · Calme" },
-  { id: "b", nom: "B · Contour" },
+  { id: "b", nom: "B (avant)" },
+  { id: "plein", nom: "Plein partout" },
+  { id: "contour", nom: "Contour partout" },
+  { id: "mixte", nom: "Mixte" },
 ];
 
 const ETATS = [
@@ -34,7 +35,7 @@ export default function Page() {
   return (
     <div className="flex flex-col gap-8 p-8">
       <h1 className="text-heading-lg">États d’une ligne</h1>
-      <div className="grid grid-cols-[8rem_repeat(3,minmax(0,1fr))] items-center gap-x-6 gap-y-3">
+      <div className="grid grid-cols-[8rem_repeat(4,minmax(0,1fr))] items-center gap-x-6 gap-y-3">
         <span />
         {OPTIONS.map((o) => (
           <span key={o.id} className="text-label-md">
