@@ -264,6 +264,7 @@ Questions ouvertes (2026-10-27) :
 - Q9 : états des lignes : B, contour (D21).
 - Q10 : survol d'une ligne choisie : ne bouge pas (accepté dans les nouvelles options).
 - Q11 : états des lignes : plein partout (D22).
+- Q12 (27/10) : échelle de textes et contours appliqués (avant / après), intensité du sable (moyen par défaut), trois approches pour Documents (tableau par défaut) : https://claude.ai/artifact/4nuDd2B4PgwDN446zjqgHu, en attente.
 - Q6 : couleur du fond et de la sidebar (« le gris vient d'où ? ») : rampe grey bleutée des rôles muted et sidebar. Options en page de comparaison (https://claude.ai/artifact/BBmaX4vJDfcHw3GUxuSCrY), reco : neutres chauds, changement de tokens dans le DS.
 - Q4 : catégorie et TVA proposées : dessinées comme acquises (D7).
 - Q5 : limites de formule en J2 (D8).

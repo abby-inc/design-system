@@ -16,3 +16,22 @@ html:not(.dark) .proto-neutres-chauds {
   --neutre-200: #e4ddd7;
   --neutre-300: #cfc6be;
 }
+
+/* Retour du 27/10 : « le sable de la sidebar n'est plus assez présent ». Intensités comparées (paramètre sable=). */
+.proto-neutre-sable-moyen {
+  --neutre-50: #f6f2ee;
+  --neutre-100: #ece5df;
+  --neutre-200: #ddd3cb;
+}
+
+.proto-neutre-sable-fort {
+  --neutre-50: #f3eeea;
+  --neutre-100: #e8dfd8;
+  --neutre-200: #d8ccc2;
+}
+
+.proto-neutre-sable-tres {
+  --neutre-50: #efe8e2;
+  --neutre-100: #e4d9d0;
+  --neutre-200: #d3c5ba;
+}

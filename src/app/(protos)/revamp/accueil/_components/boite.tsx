@@ -72,7 +72,7 @@ export function Boite() {
     <div className="flex h-full">
       <div className="flex w-104 shrink-0 flex-col gap-4 overflow-y-auto border-r border-border p-6">
         <div className="flex flex-col gap-1">
-          <h1 className="text-heading-lg">Boîte de réception</h1>
+          <h1 className="text-heading-md">Boîte de réception</h1>
           <p className="text-body-sm text-muted-foreground">
             {sousTitre(elements, traites)}
           </p>
@@ -175,7 +175,7 @@ function Groupe({
   return (
     <section aria-label={titre} className="flex flex-col gap-1">
       {
-        <h2 className="flex items-center gap-2 px-1 pb-1 text-label-md text-foreground">
+        <h2 className="flex items-center gap-2 px-1 pb-1 text-label-sm text-muted-foreground">
           {titre}
           <Badge
             variant="soft"
@@ -227,14 +227,13 @@ function LignesElements({
               <ItemMedia>
                 <IconeSource source={e.source} urgent={e.urgent && !attenue} />
               </ItemMedia>
-              <ItemContent>
-                <span className="text-body-xs text-muted-foreground">
-                  {e.source} · {e.quand}
-                </span>
+              <ItemContent className="gap-0.5">
                 <ItemTitle className={cn(attenue && "text-muted-foreground")}>
                   {e.titre}
                 </ItemTitle>
-                <ItemDescription>{e.resume}</ItemDescription>
+                <span className="text-body-xs text-muted-foreground">
+                  {e.source} · {e.quand}
+                </span>
               </ItemContent>
               <ItemActions>
                 {attenue ? (
@@ -256,7 +255,7 @@ function LignesElements({
 
 function RienATraiter() {
   return (
-    <Empty variant="soft">
+    <Empty variant="outline">
       <EmptyContent>
         <EmptyTitle>Rien à traiter</EmptyTitle>
         <EmptyDescription>
@@ -299,13 +298,13 @@ function Detail({ element }: { element: Element }) {
   const fait = traites.has(element.id);
   return (
     <article
-      className="flex max-w-2xl flex-1 flex-col gap-6"
+      className="flex max-w-xl flex-1 flex-col gap-5"
       aria-labelledby={`titre-${element.id}`}
     >
       <header className="flex flex-col gap-2">
         <span
           className={cn(
-            "flex items-center gap-2 text-body-sm",
+            "flex items-center gap-2 text-body-xs",
             "text-muted-foreground",
           )}
         >
@@ -316,7 +315,7 @@ function Detail({ element }: { element: Element }) {
             </Badge>
           )}
         </span>
-        <h2 id={`titre-${element.id}`} className="text-heading-lg">
+        <h2 id={`titre-${element.id}`} className="text-heading-md">
           {element.titre}
         </h2>
       </header>
@@ -350,7 +349,7 @@ function ContenuDetail({ element, fait }: { element: Element; fait: boolean }) {
     case "facture-acceptee":
       return (
         <>
-          <p className="text-body-md text-muted-foreground">{element.resume}</p>
+          <p className="text-body-sm text-muted-foreground">{element.resume}</p>
           <Actions>
             <Button variant="outline">Voir la facture</Button>
           </Actions>
@@ -359,9 +358,8 @@ function ContenuDetail({ element, fait }: { element: Element; fait: boolean }) {
     case "tache":
       return (
         <>
-          <p className="text-body-md text-muted-foreground">
-            {element.resume}. Abby te guide pas à pas, tu peux t’arrêter et
-            reprendre plus tard.
+          <p className="text-body-sm text-muted-foreground">
+            {element.resume}. Abby te guide, tu peux reprendre plus tard.
           </p>
           <ActionsPrincipales
             element={element}
@@ -422,12 +420,11 @@ function DetailDeclaration({
   const lien = useLien();
   return (
     <>
-      <p className="text-body-md text-muted-foreground">
-        Abby l’a préparée à partir de tes {DECLARATION.factures} factures payées
-        ce trimestre. Vérifie le montant, puis valide : Abby la transmet à
-        l’URSSAF.
+      <p className="text-body-sm text-muted-foreground">
+        Préparée à partir de tes {DECLARATION.factures} factures payées. Une fois
+        validée, Abby la transmet à l’URSSAF.
       </p>
-      <Card variant="soft">
+      <Card variant="outline">
         <CardContent className="gap-4">
           <Ligne libelle="Période" valeur={DECLARATION.periode} />
           <Ligne
@@ -488,7 +485,7 @@ function Ligne({
 function DetailRefus({ element, fait }: { element: Element; fait: boolean }) {
   return (
     <>
-      <Card variant="soft">
+      <Card variant="outline">
         <CardHeader>
           <CardTitle className="flex justify-between gap-4">
             <span>F-2026-091 · Studio Vallée</span>
@@ -501,14 +498,11 @@ function DetailRefus({ element, fait }: { element: Element; fait: boolean }) {
           <p className="text-body-sm text-muted-foreground">
             Motif du refus indiqué par le client
           </p>
-          <blockquote className="rounded-lg bg-background p-4 text-body-md">
+          <blockquote className="text-body-md">
             {MOTIF_REFUS}
           </blockquote>
         </CardContent>
       </Card>
-      <p className="text-body-md text-muted-foreground">
-        Tu peux corriger la facture et la renvoyer, ou l’annuler avec un avoir.
-      </p>
       <ActionsPrincipales
         element={element}
         fait={fait}
@@ -539,7 +533,7 @@ function DetailTransactions({
   const choisies = aConfirmer.filter((t) => !decochees.has(t.id));
   if (fait || aConfirmer.length === 0) {
     return (
-      <p className="text-body-md text-muted-foreground">
+      <p className="text-body-sm text-muted-foreground">
         Toutes les transactions de la semaine sont confirmées. Elles sont
         reportées dans tes livres.
       </p>
@@ -547,16 +541,15 @@ function DetailTransactions({
   }
   return (
     <>
-      <p className="text-body-md text-muted-foreground">
-        Abby a proposé une catégorie et une TVA pour chacune. Décoche celles à
-        revoir, puis confirme : elles partent dans tes livres.
+      <p className="text-body-sm text-muted-foreground">
+        Catégorie et TVA proposées par Abby. Décoche celles à revoir.
       </p>
-      <ul className="flex flex-col gap-1" aria-label="Transactions à confirmer">
+      <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-2xl ring-1 ring-border" aria-label="Transactions à confirmer">
         {aConfirmer.map((t) => {
           const coche = !decochees.has(t.id);
           return (
             <li key={t.id}>
-              <Item variant="muted" className="gap-3 p-3">
+              <Item className="gap-3 rounded-none p-3">
                 <ItemMedia>
                   <Checkbox
                     checked={coche}
@@ -625,7 +618,7 @@ function DetailFactureRecue({
 }) {
   return (
     <>
-      <Card variant="soft">
+      <Card variant="outline">
         <CardContent className="gap-4">
           <Ligne libelle="Fournisseur" valeur="Free Pro" />
           <Ligne libelle="Facture" valeur="FP-88213, du 22 oct." />
@@ -640,10 +633,8 @@ function DetailFactureRecue({
           />
         </CardContent>
       </Card>
-      <p className="text-body-md text-muted-foreground">
-        Reçue par la facturation électronique. Abby l’a rapprochée du
-        prélèvement : elle sert de justificatif, et elle est rangée dans
-        Documents.
+      <p className="text-body-sm text-muted-foreground">
+        Rapprochée du prélèvement du 23 oct. : elle sert de justificatif.
       </p>
       <ActionsPrincipales
         element={element}
@@ -673,21 +664,20 @@ function DetailJustificatifs({
   );
   if (fait || manquants.length === 0) {
     return (
-      <p className="text-body-md text-muted-foreground">
+      <p className="text-body-sm text-muted-foreground">
         Tous tes justificatifs sont rattachés.
       </p>
     );
   }
   return (
     <>
-      <p className="text-body-md text-muted-foreground">
-        Dépose-les en vrac : photos, PDF, e-mails transférés. Abby lit chaque
-        pièce et la rattache à la bonne transaction.
+      <p className="text-body-sm text-muted-foreground">
+        Photos, PDF ou e-mails, en vrac : Abby rattache chaque pièce.
       </p>
-      <ul className="flex flex-col gap-1">
+      <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-2xl ring-1 ring-border">
         {manquants.map((t) => (
           <li key={t.id}>
-            <Item variant="muted" className="items-center gap-3 p-3">
+            <Item className="items-center gap-3 rounded-none p-3">
               <ItemContent>
                 <ItemTitle>{t.nom}</ItemTitle>
                 <ItemDescription>{`${t.jour}, ${t.categorie}`}</ItemDescription>
@@ -734,7 +724,7 @@ function DetailComptePro({
   const { etat } = useEtat();
   if (etat.compte === "en-cours") {
     return (
-      <p className="text-body-md text-muted-foreground">
+      <p className="text-body-sm text-muted-foreground">
         Swan vérifie ton identité, en moins de 72 h ouvrées. D’ici là, ton
         compte est limité : pas de paiement par carte, et 150 € de solde au
         plus. Rien à faire de ton côté, Abby te prévient ici dès que c’est prêt.
@@ -744,7 +734,7 @@ function DetailComptePro({
   const suspendu = etat.compte === "suspendu";
   return (
     <>
-      <p className="text-body-md text-muted-foreground">
+      <p className="text-body-sm text-muted-foreground">
         {suspendu
           ? "Swan a suspendu ton compte en attendant une pièce. Les virements que tu reçois arrivent toujours ; les paiements par carte et les virements sortants sont bloqués."
           : "Pour finir d’ouvrir ton compte, Swan demande un justificatif de domicile de moins de 3 mois : facture d’énergie, de box internet ou avis d’imposition."}

@@ -351,6 +351,12 @@ export type Document = {
   etat: string;
   /** État qui demande une action : mis en avant. */
   attention?: boolean;
+  /** Nature du document, pour le classement (variantes de Documents). */
+  type: "Livres" | "Déclarations" | "Attestations" | "Factures" | "Bilans" | "Mes fichiers";
+  /** Période de rattachement, pour la vue par période. */
+  groupe: "Octobre 2026" | "3e trimestre 2026" | "Année 2026" | "Année 2025" | "Mes fichiers";
+  /** Action proposée quand le document demande quelque chose. */
+  action?: string;
 };
 
 export const DOCUMENTS: Document[] = [
@@ -360,6 +366,8 @@ export const DOCUMENTS: Document[] = [
     titre: "Livre des recettes",
     periode: "2026",
     etat: "À jour, 42 lignes",
+    type: "Livres",
+    groupe: "Année 2026",
   },
   {
     id: "livre-achats",
@@ -368,6 +376,9 @@ export const DOCUMENTS: Document[] = [
     periode: "2026",
     etat: "6 transactions à confirmer",
     attention: true,
+    type: "Livres",
+    groupe: "Année 2026",
+    action: "Confirmer 6 transactions",
   },
   {
     id: "declaration-ca",
@@ -376,6 +387,9 @@ export const DOCUMENTS: Document[] = [
     periode: "3e trimestre 2026",
     etat: "Prête à valider",
     attention: true,
+    type: "Déclarations",
+    groupe: "3e trimestre 2026",
+    action: "Valider la déclaration",
   },
   {
     id: "attestation",
@@ -383,6 +397,8 @@ export const DOCUMENTS: Document[] = [
     titre: "Attestation de vigilance URSSAF",
     periode: "Octobre 2026",
     etat: "À jour",
+    type: "Attestations",
+    groupe: "Octobre 2026",
   },
   {
     id: "recap",
@@ -390,6 +406,8 @@ export const DOCUMENTS: Document[] = [
     titre: "Récapitulatif annuel",
     periode: "2025",
     etat: "Définitif",
+    type: "Bilans",
+    groupe: "Année 2025",
   },
   {
     id: "factures-emises",
@@ -397,6 +415,8 @@ export const DOCUMENTS: Document[] = [
     titre: "Factures émises",
     periode: "2026",
     etat: "18 factures",
+    type: "Factures",
+    groupe: "Année 2026",
   },
   {
     id: "factures-recues",
@@ -404,6 +424,8 @@ export const DOCUMENTS: Document[] = [
     titre: "Factures reçues",
     periode: "2026",
     etat: "7 factures",
+    type: "Factures",
+    groupe: "Année 2026",
   },
   {
     id: "contrat-sv",
@@ -411,6 +433,8 @@ export const DOCUMENTS: Document[] = [
     titre: "Contrat Studio Vallée",
     periode: "Ajouté le 2 sept.",
     etat: "PDF, 240 Ko",
+    type: "Mes fichiers",
+    groupe: "Mes fichiers",
   },
   {
     id: "insee",
@@ -418,6 +442,8 @@ export const DOCUMENTS: Document[] = [
     titre: "Avis de situation INSEE",
     periode: "Ajouté le 14 janv.",
     etat: "PDF, 96 Ko",
+    type: "Mes fichiers",
+    groupe: "Mes fichiers",
   },
   {
     id: "rc-pro",
@@ -425,6 +451,8 @@ export const DOCUMENTS: Document[] = [
     titre: "Attestation d’assurance RC Pro",
     periode: "Ajouté le 3 mars",
     etat: "PDF, 180 Ko",
+    type: "Mes fichiers",
+    groupe: "Mes fichiers",
   },
 ];
 

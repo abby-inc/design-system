@@ -154,10 +154,10 @@ function PremiereVisite() {
       )}
     >
       <div className="flex flex-col gap-2">
-        <h1 className={app ? "text-heading-lg" : "text-display-lg"}>
+        <h1 className="text-heading-lg">
           Ta compta part de tes transactions
         </h1>
-        <p className="text-body-md text-muted-foreground">
+        <p className="text-body-sm text-muted-foreground">
           Chaque entrée ou sortie d’argent devient une transaction. Abby la
           range, et en tire tes livres et tes déclarations. D’où viennent les
           tiennes ?
@@ -438,7 +438,7 @@ function VueCompte({
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex min-w-0 flex-col gap-1">
           {!app && (
-            <h1 className="text-heading-lg">
+            <h1 className="text-heading-md">
               {compte?.nom ?? "Tous les comptes"}
             </h1>
           )}
@@ -509,7 +509,7 @@ function BandeauComptePro() {
   switch (etat.compte) {
     case "non-ouvert":
       return (
-        <Card variant="soft">
+        <Card variant="outline">
           <CardHeader>
             <CardTitle as="h2">Un compte pro relié à ta compta</CardTitle>
           </CardHeader>
@@ -554,6 +554,7 @@ function BandeauComptePro() {
     case "refuse":
       return (
         <Alert
+          variant="outline"
           tone="neutral"
           title="Ta demande n’a pas pu aboutir"
           description="Swan n’a pas pu ouvrir ton compte. Tu peux connecter ta banque à la place, ou nous écrire."
@@ -679,7 +680,7 @@ function ListeTransactions({
         ))}
       </ChoiceChipGroup>
       {visibles.length === 0 ? (
-        <p className="py-6 text-body-md text-muted-foreground">
+        <p className="py-6 text-body-sm text-muted-foreground">
           Rien ici : tout est en ordre.
         </p>
       ) : (
@@ -814,7 +815,7 @@ function DetailTransaction({
         }
         <p
           className={cn(
-            "text-heading-lg tabular-nums",
+            "text-heading-md tabular-nums",
             t.montant > 0 && "text-success",
           )}
         >
@@ -833,7 +834,7 @@ function DetailTransaction({
           tone="highlight"
           icon={<Sparkles />}
           title="Proposé par Abby"
-          description="Vérifie la catégorie et la TVA, puis confirme."
+          description="Vérifie la catégorie et la TVA."
         />
       )}
 
@@ -937,14 +938,15 @@ function Virements() {
   return (
     <div className="flex flex-col gap-4">
       <Alert
+        variant="outline"
         tone="neutral"
         title="Chaque virement se valide avec Swan"
-        description="Après « Faire un virement », Swan te demande de confirmer sur ton téléphone. C’est la double authentification de ta banque."
+        description="Swan te demande de confirmer sur ton téléphone."
       />
-      <ul className="flex flex-col gap-1">
+      <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-2xl ring-1 ring-border">
         {virements.map((v) => (
           <li key={v.nom}>
-            <Item className="items-center gap-3 p-3">
+            <Item className="items-center gap-3 rounded-none p-3">
               <ItemContent>
                 <ItemTitle>{v.nom}</ItemTitle>
                 <ItemDescription>{v.quand}</ItemDescription>
@@ -1006,7 +1008,7 @@ function Rib({ compte }: { compte: Compte }) {
       ? "FR76 1679 8000 0100 0012 3448 21"
       : "FR76 1820 6002 0465 0012 7781 932";
   return (
-    <Card variant="soft" className="max-w-xl">
+    <Card variant="outline" className="max-w-xl">
       <CardContent className="gap-3">
         <Ligne libelle="Titulaire" valeur="Romain Saguin EI" />
         <Ligne libelle="IBAN" valeur={iban} mono />

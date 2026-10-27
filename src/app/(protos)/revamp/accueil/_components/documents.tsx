@@ -1,19 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
-import {
-  ArrowLeft,
-  ChevronRight,
-  Download,
-  FileSpreadsheet,
-  FileText,
-  Info,
-  Plus,
-  Send,
-} from "lucide-react";
+import { useState } from "react";
+import { ArrowLeft, Download, FileSpreadsheet, Info, Send } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -24,21 +14,12 @@ import {
   DialogFooter,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { DecorativeIcon } from "@/components/ui/decorative-icon";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import {
-  Item,
-  ItemActions,
-  ItemContent,
-  ItemDescription,
-  ItemMedia,
-  ItemTitle,
-} from "@/components/ui/item";
 import { NavigationHeader } from "@/components/ui/navigation-header";
-import { Select, SelectItem } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { useCadre } from "../_lib/cadre";
+import { ListeDocuments } from "./documents-liste";
 import {
   DECLARATION,
   DOCUMENTS,
@@ -54,124 +35,10 @@ import { RACINE, useLien, useParametre } from "../_lib/lien";
 // Télécharger en PDF, Exporter en CSV, Envoyer à mon comptable. Chaque ligne d'un livre mène à sa transaction (CA5).
 
 export function Documents() {
-  const { app } = useCadre();
   const [doc, setDoc] = useParametre("doc");
   const courant = DOCUMENTS.find((d) => d.id === doc) ?? null;
-  if (courant)
-    return <Consultation document={courant} onRetour={() => setDoc(null)} />;
-  return (
-    <>
-      {app && <NavigationHeader platform="app" title="Documents" />}
-      <div
-        className={cn(
-          "flex w-full flex-col gap-8",
-          app ? "px-4 pt-1 pb-6" : "mx-auto max-w-4xl px-6 py-8",
-        )}
-      >
-        {!app && (
-          <header className="flex flex-wrap items-end justify-between gap-4">
-            <div className="flex flex-col gap-1">
-              <h1 className="text-heading-lg">Documents</h1>
-              <p className="text-body-md text-muted-foreground">
-                Abby les tient à jour à partir de tes transactions et de tes
-                factures.
-              </p>
-            </div>
-            <ChoixAnnee />
-          </header>
-        )}
-        {app && <ChoixAnnee />}
-        <Famille
-          titre="Tenus par Abby"
-          documents={DOCUMENTS.filter((d) => d.famille === "abby")}
-          onOuvrir={setDoc}
-        />
-        <Famille
-          titre="Mes fichiers"
-          documents={DOCUMENTS.filter((d) => d.famille === "mes-fichiers")}
-          onOuvrir={setDoc}
-          action={
-            <Button variant="outline" size="sm" iconLeft={<Plus />}>
-              Importer
-            </Button>
-          }
-        />
-      </div>
-    </>
-  );
-}
-
-function ChoixAnnee() {
-  const { app, conteneur } = useCadre();
-  return (
-    <div className="w-40">
-      <Select
-        defaultValue="2026"
-        aria-label="Année"
-        presentation={app ? "sheet" : undefined}
-        container={conteneur}
-      >
-        {["2026", "2025", "2024"].map((a) => (
-          <SelectItem key={a} value={a}>
-            {a}
-          </SelectItem>
-        ))}
-      </Select>
-    </div>
-  );
-}
-
-function Famille({
-  titre,
-  documents,
-  onOuvrir,
-  action,
-}: {
-  titre: string;
-  documents: Document[];
-  onOuvrir: (id: string) => void;
-  action?: ReactNode;
-}) {
-  return (
-    <section aria-label={titre} className="flex flex-col gap-2">
-      <div className="flex items-center justify-between gap-2 px-1">
-        <h2 className="text-label-lg">{titre}</h2>
-        {action}
-      </div>
-      <ul className="flex flex-col gap-1">
-        {documents.map((d) => (
-          <li key={d.id}>
-            <Item asChild variant="muted" align="center" className="gap-3 p-3">
-              <button type="button" onClick={() => onOuvrir(d.id)}>
-                <ItemMedia>
-                  <DecorativeIcon
-                    icon={<FileText />}
-                    tone="neutral"
-                    size="sm"
-                    className="bg-background"
-                  />
-                </ItemMedia>
-                <ItemContent className="gap-0.5">
-                  <ItemTitle>{d.titre}</ItemTitle>
-                  <ItemDescription>
-                    {d.periode} · {d.etat}
-                  </ItemDescription>
-                </ItemContent>
-                <ItemActions>
-                  {d.attention && (
-                    <Badge variant="soft" tone="warning" size="sm">
-                      À traiter
-                    </Badge>
-                  )}
-                  <ChevronRight aria-hidden />
-                </ItemActions>
-              </button>
-            </Item>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
+  if (courant) return <Consultation document={courant} onRetour={() => setDoc(null)} />;
+  return <ListeDocuments onOuvrir={setDoc} />;
 }
 
 /* ---------- Consultation ---------- */
@@ -207,6 +74,7 @@ function Consultation({
   );
   const aide = abby && (
     <Alert
+      variant="outline"
       tone="neutral"
       icon={<Info />}
       title="Une ligne à corriger ?"
