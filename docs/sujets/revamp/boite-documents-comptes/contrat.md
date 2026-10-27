@@ -1,7 +1,7 @@
 # Contrat · Boîte de réception, documents et comptes
 
 Chantier : revamp
-Statut : brouillon, en attente de validation ✋ (phase 1, 2026-10-27)
+Statut : ✋ validé le 2026-10-27. Phase 2 en cours.
 Sources lues (résumés dans `sources/`) :
 - Wireframes de Romain « Abby, wireframes nouvelle navigation » (artifact 9mxyaPSDLCmxt9FuzAmtA6), pages V1 (24 sept.), V2 et V3, et leurs notes pour Corentin : `sources/wireframes.md`.
 - App actuelle (monorepo Abby, web v2 et mobile) et tickets Linear : `sources/existant-app.md`.
