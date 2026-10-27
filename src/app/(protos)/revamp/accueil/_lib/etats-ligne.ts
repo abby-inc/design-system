@@ -28,9 +28,10 @@ const ETATS: Record<OptionEtat, { repos: string; choisie: string }> = {
   },
 };
 
+/** Option B « contour » retenue le 27/10 par défaut ; etat=0 ou etat=a pour revoir les autres. */
 export function useEtatsLigne() {
-  const option = (useSearchParams().get("etat") ?? "0") as OptionEtat;
-  return ETATS[option] ?? ETATS["0"];
+  const option = (useSearchParams().get("etat") ?? "b") as OptionEtat;
+  return ETATS[option] ?? ETATS.b;
 }
 
 /** Rendu figé d'un état, pour la planche de comparaison (sans pseudo-classes). */

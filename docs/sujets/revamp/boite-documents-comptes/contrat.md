@@ -225,6 +225,7 @@ Pour chaque section, trois variantes en phase 2, comparées en page artifact (we
 | D18 | Un seul conteneur blanc (colonnes séparées par des filets) ; hiérarchie gardée (groupes avec compteur, titres plus grands). États des composants (survol, focus, ligne ouverte, cartes, filets) : ceux du DS, comme l'onboarding ; seule la coquille (sidebar, bande autour du conteneur) prend une teinte chaude, à choisir (Q7) | Retours de Romain | Romain, 2026-10-27 |
 | D19 | Teinte de la coquille : sable (#faf8f6) | Q7 | Romain, 2026-10-27 |
 | D20 | Sidebar sur le sable : entrée active en pastille blanche (texte marine, ombre légère), compteur marine plein, carte d'essai blanche ; le rose reste aux contenus (option D) | Q8, contraste du rose sur le sable | Romain, 2026-10-27 |
+| D21 | États des lignes cliquables (option B « contour ») : choisie en blanc avec filet et ombre légère, comme l'entrée active de la sidebar ; focus clavier en bordure de 2 px sans halo ; survol gris très clair. Surcharge dans le proto, à porter dans l'Item du DS (audit). Survol d'une ligne choisie : identique à choisie pour l'instant (Q10) | Comparaison des états | Romain, 2026-10-27 |
 
 ## 8. Périmètre par jalon
 Proposé, à confirmer :
@@ -259,7 +260,8 @@ Questions ouvertes (2026-10-27) :
 - Q3 : vue « Tous les comptes » (D11).
 - Q7 : teinte de la coquille : sable (D19).
 - Q8 : contraste du rose sur le sable : blanc sans rose (D20).
-- Q9 : états des lignes cliquables (survol, choisie, focus), jugés trop présents, page https://claude.ai/artifact/8xLLe7HwbS22CarLUSE6iU, en attente.
+- Q9 : états des lignes : B, contour (D21).
+- Q10 : survol d'une ligne choisie : identique (rien ne se passe au clic) ou léger retour (filet plus foncé) ?
 - Q6 : couleur du fond et de la sidebar (« le gris vient d'où ? ») : rampe grey bleutée des rôles muted et sidebar. Options en page de comparaison (https://claude.ai/artifact/BBmaX4vJDfcHw3GUxuSCrY), reco : neutres chauds, changement de tokens dans le DS.
 - Q4 : catégorie et TVA proposées : dessinées comme acquises (D7).
 - Q5 : limites de formule en J2 (D8).
