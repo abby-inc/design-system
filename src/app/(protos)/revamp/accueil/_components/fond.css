@@ -1,14 +1,48 @@
-/* Option de fond D (comparaison du 27/10) : simulation de neutres chauds, limitée au proto et au thème clair.
-   Les rôles muted, sidebar, border, secondary et card-hover sont remappés sur la rampe beige du DS, au lieu de la rampe
-   grise (gris bleuté). Pas une valeur en dur : des primitives du DS. Si Romain la retient, le changement se fait dans
-   tokens.css (audit DS), et ce fichier disparaît. */
+/* Neutres chauds de l'espace App (D16 du 27/10), thème clair, limités au proto.
+   Les rôles muted, sidebar, border, secondary, card-hover et surface-subtle passent d'une rampe grise (froide, bleutée)
+   à une rampe chaude. Rampe « beige » : celle du DS (jugée trop verte). Rampes « sable », « lin », « pierre » :
+   propositions de nouvelles primitives, à comparer ; la retenue ira dans tokens.css (audit DS, point 13) et ce fichier
+   disparaîtra. Les valeurs hexadécimales ci-dessous sont des propositions de primitives, pas des couleurs de composant. */
 html:not(.dark) .proto-neutres-chauds {
-  --color-muted: var(--beige-100);
-  --color-muted-hover: var(--beige-200);
-  --color-secondary: var(--beige-100);
-  --color-sidebar: var(--beige-50);
-  --color-sidebar-accent: var(--beige-100);
-  --color-border: var(--beige-200);
-  --color-card-hover: var(--beige-50);
-  --color-surface-subtle: var(--beige-50);
+  --color-muted: var(--neutre-100);
+  --color-muted-hover: var(--neutre-200);
+  --color-muted-pressed: var(--neutre-300);
+  --color-secondary: var(--neutre-100);
+  --color-sidebar: var(--neutre-50);
+  --color-sidebar-accent: var(--neutre-100);
+  --color-border: var(--neutre-200);
+  --color-card-hover: var(--neutre-50);
+  --color-surface-subtle: var(--neutre-50);
+}
+
+/* Beige du DS : le vert l'emporte sur le rouge dans 100 et 200. */
+.proto-neutre-beige {
+  --neutre-50: var(--beige-50);
+  --neutre-100: var(--beige-100);
+  --neutre-200: var(--beige-200);
+  --neutre-300: var(--beige-300);
+}
+
+/* Sable : chaud, une pointe de rose, en écho au bubblegum. */
+.proto-neutre-sable {
+  --neutre-50: #faf8f6;
+  --neutre-100: #f3eeea;
+  --neutre-200: #e4ddd7;
+  --neutre-300: #cfc6be;
+}
+
+/* Lin : chaud, tirant vers le jaune paille, sans vert. */
+.proto-neutre-lin {
+  --neutre-50: #faf9f5;
+  --neutre-100: #f3f0e8;
+  --neutre-200: #e3ded2;
+  --neutre-300: #cec7b8;
+}
+
+/* Pierre : grège discret, le moins coloré des trois. */
+.proto-neutre-pierre {
+  --neutre-50: #f9f8f7;
+  --neutre-100: #f1eeeb;
+  --neutre-200: #e2dedb;
+  --neutre-300: #ccc7c2;
 }

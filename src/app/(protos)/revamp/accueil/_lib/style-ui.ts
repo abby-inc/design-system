@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 // Fond de l'espace App en cours de comparaison (retour de Romain du 27/10 : « le gris vient d'où ? », couleur de la
 // sidebar). Paramètre d'adresse du proto, temporaire : retiré une fois le choix fait.
 // coquille : fond derrière la sidebar et autour de la page. recul : fond sous les panneaux (boîte, comptes).
-export type OptionFond = "0" | "a" | "b" | "c" | "d";
+export type OptionFond = "0" | "a" | "b" | "c" | "d" | "sable" | "lin" | "pierre";
 
 const FONDS: Record<OptionFond, { coquille: string; recul: string; cadre?: string; racine?: string }> = {
   // Actuel : sidebar grey-50, recul muted (grey-100, gris bleuté).
@@ -17,7 +17,11 @@ const FONDS: Record<OptionFond, { coquille: string; recul: string; cadre?: strin
   // Gris clair partout : sidebar grey-50 jusque sous les panneaux, moins de contraste.
   c: { coquille: "bg-sidebar", recul: "bg-sidebar" },
   // Neutres chauds : même structure que l'actuel, rôles gris remappés sur la rampe beige (fond.css, thème clair).
-  d: { coquille: "bg-sidebar", recul: "bg-muted", racine: "proto-neutres-chauds" },
+  d: { coquille: "bg-sidebar", recul: "bg-muted", racine: "proto-neutres-chauds proto-neutre-beige" },
+  // Neutres chauds sur une nouvelle rampe (D16 : le beige du DS est trop vert). Propositions dans fond.css.
+  sable: { coquille: "bg-sidebar", recul: "bg-muted", racine: "proto-neutres-chauds proto-neutre-sable" },
+  lin: { coquille: "bg-sidebar", recul: "bg-muted", racine: "proto-neutres-chauds proto-neutre-lin" },
+  pierre: { coquille: "bg-sidebar", recul: "bg-muted", racine: "proto-neutres-chauds proto-neutre-pierre" },
 };
 
 export function useFond() {
