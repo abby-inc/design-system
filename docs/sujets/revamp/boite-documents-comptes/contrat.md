@@ -147,7 +147,7 @@ Une transaction est l'unité de la compta : catégorie, TVA et justificatif. Ell
   - États dessinés depuis Swan : pas ouvert (invitation), ouverture en cours (pièces demandées, vérification de moins de 72 h), limité, actif, suspendu, refusé. Un bandeau en tête du compte dit l'état et l'action, et la même action est dans la boîte.
   - Virements et cartes avec l'étape d'accord Swan.
 - **Première visite** : les trois choix des wireframes. Le compte en saisie manuelle existe déjà, rien n'est irréversible, et « Plus tard » est possible.
-- **Formules** : un état verrouillé lisible (« Disponible en Pro ») sur la synchronisation bancaire et sur la catégorisation des transactions du compte pro, selon la règle produit à confirmer.
+- **Formules (J2, D8)** : un état verrouillé lisible (« Disponible en Pro ») sur la synchronisation bancaire et sur la catégorisation des transactions du compte pro, selon la règle produit à confirmer.
 
 ### Documents
 - **Deux familles** :
@@ -163,7 +163,7 @@ Une transaction est l'unité de la compta : catégorie, TVA et justificatif. Ell
 - **Mode test global** :
   - Bandeau et teinte sur toute l'app, données d'exemple dans chaque section, tout débloqué, rien n'est envoyé.
   - « Quitter le mode test » ramène au compte réel.
-  - Lien avec le mode test sans SIRET de l'accueil (D8) : à trancher (Q2).
+  - Sans SIRET, la facture d'essai est un cas de ce mode (D6).
 - **Chat qui agit** :
   - Ouvert depuis un élément de la boîte (« Déposer mes justificatifs ») ou depuis le bouton assistant.
   - Plein écran pour une action d'écriture ; l'interface reste pour consulter.
@@ -209,6 +209,10 @@ Pour chaque section, trois variantes en phase 2, comparées en page artifact (we
 | D2 | Les wireframes V1 à V3 sont une base de réflexion, pas une maquette qui fait foi | Réponse de Romain | Romain, 2026-10-27 |
 | D3 | L'entrée de navigation s'appelle « Boîte de réception » (remplace « Activité », D14 de l'accueil) | Réponse de Romain | Romain, 2026-10-27 |
 | D4 | Périmètre : boîte, documents, comptes, plus la première visite de Comptes, le mode test global et le chat qui agit | Réponse de Romain | Romain, 2026-10-27 |
+| D5 | Factures reçues : à valider ou contester dans la boîte, rangées dans Documents, rapprochées de leur transaction dans Comptes (Q1) | Réponse de Romain | Romain, 2026-10-27 |
+| D6 | Un seul mode test, le global ; sans SIRET, la facture d'essai devient un cas de ce mode (Q2, remplace D8 de l'accueil) | Réponse de Romain | Romain, 2026-10-27 |
+| D7 | Catégorie et TVA proposées par Abby dessinées comme acquises ; le moteur est remonté à la tech (Q4) | Réponse de Romain | Romain, 2026-10-27 |
+| D8 | Limites de formule sur Comptes en J2, pas en J1 (Q5) | Réponse de Romain | Romain, 2026-10-27 |
 
 ## 8. Périmètre par jalon
 Proposé, à confirmer :
@@ -238,16 +242,11 @@ Mobile d'abord, puis web ; clair et sombre.
 
 ## 10. Challenge
 Questions ouvertes (2026-10-27) :
-- Q1 : factures reçues (facturation électronique). Proposition :
-  - à valider dans la boîte ;
-  - rangées dans Documents ;
-  - rapprochées de leur transaction dans Comptes.
-
-  La note des wireframes en faisait des transactions « en attente ».
-- Q2 : mode test global et mode test sans SIRET de l'accueil (D8) : un seul mode ? Proposition : un seul, le global ; sans SIRET, la facture d'essai devient un cas de ce mode.
+- Q1 : factures reçues : boîte et Documents (D5).
+- Q2 : un seul mode test, le global (D6).
 - Q3 : pas de vue « tous les comptes » (V3). Proposition : on la garde absente, mais la colonne ou le sélecteur montre le solde de chaque compte.
-- Q4 : catégorie et TVA proposées par Abby. On les dessine comme acquises et on le remonte à la tech, ou on dessine aussi le cas « à catégoriser » sans proposition ?
-- Q5 : gratuit, Start, Pro, Business. Quelles limites dessiner sur Comptes en J1 ?
+- Q4 : catégorie et TVA proposées : dessinées comme acquises (D7).
+- Q5 : limites de formule en J2 (D8).
 
 Grilling (`templates/grilling.md`) :
 - **Besoin** : échec = une boîte qui devient une file de notifications à vider, ou une compta qui demande de comprendre la comptabilité.
