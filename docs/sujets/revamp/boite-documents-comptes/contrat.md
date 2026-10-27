@@ -213,6 +213,9 @@ Pour chaque section, trois variantes en phase 2, comparées en page artifact (we
 | D6 | Un seul mode test, le global ; sans SIRET, la facture d'essai devient un cas de ce mode (Q2, remplace D8 de l'accueil) | Réponse de Romain | Romain, 2026-10-27 |
 | D7 | Catégorie et TVA proposées par Abby dessinées comme acquises ; le moteur est remonté à la tech (Q4) | Réponse de Romain | Romain, 2026-10-27 |
 | D8 | Limites de formule sur Comptes en J2, pas en J1 (Q5) | Réponse de Romain | Romain, 2026-10-27 |
+| D9 | Phase 2 en cible B · code : proto dans `src/app/(protos)/revamp/boite-documents-comptes/`, coquille recopiée de l'accueil | Réponse de Romain | Romain, 2026-10-27 |
+| D10 | Une première version des trois sections ensemble, puis des variantes là où ça coince (au lieu de trois variantes par section d'emblée) | Réponse de Romain | Romain, 2026-10-27 |
+| D11 | Une vue « Tous les comptes » existe : transactions de tous les comptes mélangées, total des seuls comptes réels (Q3) | Réponse de Romain | Romain, 2026-10-27 |
 
 ## 8. Périmètre par jalon
 Proposé, à confirmer :
@@ -244,7 +247,7 @@ Mobile d'abord, puis web ; clair et sombre.
 Questions ouvertes (2026-10-27) :
 - Q1 : factures reçues : boîte et Documents (D5).
 - Q2 : un seul mode test, le global (D6).
-- Q3 : pas de vue « tous les comptes » (V3). Proposition : on la garde absente, mais la colonne ou le sélecteur montre le solde de chaque compte.
+- Q3 : vue « Tous les comptes » (D11).
 - Q4 : catégorie et TVA proposées : dessinées comme acquises (D7).
 - Q5 : limites de formule en J2 (D8).
 
