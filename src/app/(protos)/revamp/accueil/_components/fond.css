@@ -1,17 +1,12 @@
-/* Neutres chauds de l'espace App (D16 et D17 du 27/10), thème clair, limités au proto.
-   Les rôles muted, sidebar, border, secondary, card-hover et surface-subtle passent de la rampe grise (froide, bleutée)
-   à la rampe « sable » retenue par Romain. Elle ira dans tokens.css (audit DS, point 13) et ce fichier disparaîtra.
-   Les valeurs hexadécimales ci-dessous sont les primitives proposées, pas des couleurs de composant. */
+/* Neutres chauds de l'espace App, thème clair, limités au proto.
+   Retour du 27/10 : seule la coquille se réchauffe (sidebar et fond autour des panneaux). Les rôles des composants
+   (muted, card-hover, border, secondary) gardent les valeurs du DS : survols, focus, cartes et lignes restent ceux de
+   l'onboarding. La rampe retenue ira dans tokens.css (audit DS, point 13) et ce fichier disparaîtra.
+   Les valeurs hexadécimales ci-dessous sont des primitives proposées, pas des couleurs de composant. */
 html:not(.dark) .proto-neutres-chauds {
-  --color-muted: var(--neutre-100);
-  --color-muted-hover: var(--neutre-200);
-  --color-muted-pressed: var(--neutre-300);
-  --color-secondary: var(--neutre-100);
   --color-sidebar: var(--neutre-50);
   --color-sidebar-accent: var(--neutre-100);
-  --color-border: var(--neutre-200);
-  --color-card-hover: var(--neutre-50);
-  --color-surface-subtle: var(--neutre-50);
+  --color-sidebar-border: var(--neutre-200);
 }
 
 /* Sable : chaud, une pointe de rose, en écho au bubblegum. */
@@ -45,4 +40,11 @@ html:not(.dark) .proto-neutres-chauds {
   --neutre-100: #f0f0f0;
   --neutre-200: #e2e2e2;
   --neutre-300: #c9c9c9;
+}
+
+/* Sable plus marqué pour la coquille : la sidebar prend le 100 du sable. */
+.proto-neutre-sable-fort {
+  --neutre-50: #f3eeea;
+  --neutre-100: #e4ddd7;
+  --neutre-200: #cfc6be;
 }

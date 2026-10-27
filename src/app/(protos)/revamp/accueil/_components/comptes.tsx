@@ -60,7 +60,6 @@ import {
 import { cn } from "@/lib/utils";
 import { useAConfirmer, useBoite } from "../_lib/boite";
 import { useCadre } from "../_lib/cadre";
-import { useFond } from "../_lib/style-ui";
 import {
   CATEGORIES,
   COMPTES,
@@ -212,13 +211,11 @@ function ComptesWeb() {
   const [transaction, setTransaction] = useParametre("t");
   const courant = id ?? TOUS;
   const t = TRANSACTIONS.find((x) => x.id === transaction) ?? null;
-  const fond = useFond();
-  // Panneaux (choix B du 27/10) : comptes, transactions et détail en surfaces posées sur le fond de recul.
   return (
-    <div className={cn("flex h-full gap-3 p-3", fond.recul)}>
+    <div className="flex h-full">
       <nav
         aria-label="Mes comptes"
-        className="flex w-64 shrink-0 flex-col gap-1 overflow-y-auto rounded-2xl bg-background p-4"
+        className="flex w-64 shrink-0 flex-col gap-1 overflow-y-auto border-r border-border p-4"
       >
         <h2 className="px-2 pb-2 text-label-sm text-muted-foreground">
           Mes comptes
@@ -237,7 +234,7 @@ function ComptesWeb() {
           Ajouter un compte
         </Button>
       </nav>
-      <div className="flex min-w-0 flex-1 flex-col gap-6 overflow-y-auto rounded-2xl bg-background p-8">
+      <div className="flex min-w-0 flex-1 flex-col gap-6 overflow-y-auto p-8">
         <VueCompte
           compteId={courant}
           onTransaction={setTransaction}
@@ -247,7 +244,7 @@ function ComptesWeb() {
       {t && (
         <aside
           aria-label="Détail de la transaction"
-          className="w-96 shrink-0 overflow-y-auto rounded-2xl bg-background p-6"
+          className="w-96 shrink-0 overflow-y-auto border-l border-border p-6"
         >
           <DetailTransaction
             transaction={t}

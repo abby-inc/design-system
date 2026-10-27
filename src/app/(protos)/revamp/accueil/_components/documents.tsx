@@ -39,7 +39,6 @@ import { NavigationHeader } from "@/components/ui/navigation-header";
 import { Select, SelectItem } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { useCadre } from "../_lib/cadre";
-import { useFond } from "../_lib/style-ui";
 import {
   DECLARATION,
   DOCUMENTS,
@@ -186,7 +185,6 @@ function Consultation({
 }) {
   const { app } = useCadre();
   const [envoi, setEnvoi] = useState(false);
-  const fond = useFond();
   const abby = d.famille === "abby";
   const actions = (
     <div className={cn("flex flex-col gap-2", app && "mt-auto")}>
@@ -240,8 +238,8 @@ function Consultation({
   }
 
   return (
-    <div className={cn("flex h-full gap-3 p-3", fond.recul)}>
-      <div className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto rounded-2xl bg-background p-8">
+    <div className="flex h-full">
+      <div className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto p-8">
         <Button
           variant="ghost"
           iconLeft={<ArrowLeft />}
@@ -254,7 +252,7 @@ function Consultation({
           <Apercu document={d} />
         </div>
       </div>
-      <aside className="flex w-80 shrink-0 flex-col gap-5 overflow-y-auto rounded-2xl bg-background p-6">
+      <aside className="flex w-80 shrink-0 flex-col gap-5 overflow-y-auto border-l border-border p-6">
         <div className="flex flex-col gap-1">
           <h1 className="text-heading-sm">{d.titre}</h1>
           <p className="text-body-sm text-muted-foreground">

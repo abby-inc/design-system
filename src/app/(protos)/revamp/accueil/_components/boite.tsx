@@ -26,7 +26,6 @@ import { NavigationHeader } from "@/components/ui/navigation-header";
 import { cn } from "@/lib/utils";
 import { useAConfirmer, useBoite } from "../_lib/boite";
 import { useCadre } from "../_lib/cadre";
-import { useFond } from "../_lib/style-ui";
 import {
   DECLARATION,
   MOTIF_REFUS,
@@ -44,7 +43,6 @@ import { IconeSource } from "./source";
 
 export function Boite() {
   const { app } = useCadre();
-  const fond = useFond();
   const { elements, traites } = useBoite();
   const [ouvert, setOuvert] = useParametre("e");
   const premier =
@@ -69,10 +67,9 @@ export function Boite() {
   }
 
   const affiche = courant ?? premier;
-  // Panneaux (choix B du 27/10) : liste et détail en deux surfaces posées sur le fond de recul.
   return (
-    <div className={cn("flex h-full gap-3 p-3", fond.recul)}>
-      <div className="flex w-104 shrink-0 flex-col gap-4 overflow-y-auto rounded-2xl bg-background p-6">
+    <div className="flex h-full">
+      <div className="flex w-104 shrink-0 flex-col gap-4 overflow-y-auto border-r border-border p-6">
         <div className="flex flex-col gap-1">
           <h1 className="text-heading-lg">Boîte de réception</h1>
           <p className="text-body-sm text-muted-foreground">
@@ -81,7 +78,7 @@ export function Boite() {
         </div>
         <Liste courant={affiche?.id ?? null} onOuvrir={setOuvert} />
       </div>
-      <div className="min-w-0 flex-1 overflow-y-auto rounded-2xl bg-background p-8">
+      <div className="min-w-0 flex-1 overflow-y-auto p-8">
         {affiche ? <Detail element={affiche} /> : <RienATraiter />}
       </div>
     </div>
