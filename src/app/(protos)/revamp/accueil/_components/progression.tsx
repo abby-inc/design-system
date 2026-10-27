@@ -23,7 +23,10 @@ export function Progression({
       aria-valuemin={0}
       aria-valuemax={total}
       aria-valuenow={valeur}
-      className={cn("h-1.5 w-full overflow-hidden rounded-full bg-background", className)}
+      className={cn(
+        "h-1.5 w-full overflow-hidden rounded-full bg-background",
+        className,
+      )}
     >
       <div
         className="h-full rounded-full bg-primary transition-[width] duration-300 ease-out motion-reduce:transition-none"

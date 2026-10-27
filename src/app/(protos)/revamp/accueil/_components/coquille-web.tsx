@@ -30,7 +30,8 @@ import { cn } from "@/lib/utils";
 import { ESSAI, NOM_COMPLET, PERSONAS } from "../_lib/donnees";
 import { useEtat } from "../_lib/etat";
 import { RACINE, useLien } from "../_lib/lien";
-import { useStyleUi, type OptionSidebar } from "../_lib/style-ui";
+import { useFond } from "../_lib/style-ui";
+import "./fond.css";
 import { Progression } from "./progression";
 
 // Coquille web (D9, D14) : menu latéral qui suit le parcours, barre du haut avec recherche et assistant.
@@ -61,28 +62,10 @@ export const NAVIGATION = [
   { id: "analyses", libelle: "Analyses", icone: ChartColumn, chemin: null },
 ] as const;
 
-// Entrée de menu selon l'option de sidebar comparée (useStyleUi) : état actif, survol, icône active.
-const ENTREE: Record<
-  OptionSidebar,
-  { actif: string; survol: string; icone?: string }
-> = {
-  "0": {
-    actif: "bg-sidebar-accent text-sidebar-accent-foreground",
-    survol: "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
-  },
-  a: {
-    actif: "bg-highlight-subtle text-highlight-soft-foreground",
-    survol: "hover:bg-highlight-subtle/60 hover:text-foreground",
-  },
-  b: {
-    actif: "bg-primary text-primary-foreground",
-    survol: "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
-  },
-  c: {
-    actif: "bg-background text-foreground shadow-xs",
-    survol: "hover:bg-background/70 hover:text-foreground",
-    icone: "text-highlight-text",
-  },
+// Entrée de menu (choix A « rose » du 27/10) : actif rose de marque, survol rose pâle.
+const ENTREE = {
+  actif: "bg-highlight-subtle text-highlight-soft-foreground",
+  survol: "hover:bg-highlight-subtle/60 hover:text-foreground",
 };
 
 export function CoquilleWeb({
@@ -92,13 +75,19 @@ export function CoquilleWeb({
   aTraiter: number;
   children: ReactNode;
 }) {
+  const fond = useFond();
   return (
     // Hauteur de la fenêtre, sans défilement de page : seul le contenu de main défile (comme une app).
-    <div className="flex h-dvh overflow-hidden bg-sidebar">
+    <div className={cn("flex h-dvh overflow-hidden", fond.coquille, fond.racine)}>
       <MenuLateral aTraiter={aTraiter} />
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <BarreHaut />
-        <main className="mr-3 mb-3 min-h-0 flex-1 overflow-y-auto rounded-3xl bg-background">
+        <main
+          className={cn(
+            "mr-3 mb-3 min-h-0 flex-1 overflow-y-auto rounded-3xl bg-background",
+            fond.cadre,
+          )}
+        >
           {children}
         </main>
       </div>
@@ -111,8 +100,6 @@ function MenuLateral({ aTraiter }: { aTraiter: number }) {
   const persona = PERSONAS.find((p) => p.id === etat.persona)!;
   const pathname = usePathname();
   const lien = useLien();
-  const { sb } = useStyleUi();
-  const entree = ENTREE[sb];
   return (
     <nav
       aria-label="Navigation principale"
@@ -141,13 +128,10 @@ function MenuLateral({ aTraiter }: { aTraiter: number }) {
                 className={cn(
                   "flex items-center gap-3 rounded-lg px-3 py-2.5 text-label-md transition-colors duration-fast",
                   "outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
-                  actif ? entree.actif : entree.survol,
+                  actif ? ENTREE.actif : ENTREE.survol,
                 )}
               >
-                <Icone
-                  aria-hidden
-                  className={cn("icon-md", actif && entree.icone)}
-                />
+                <Icone aria-hidden className="icon-md" />
                 <span className="flex-1">{libelle}</span>
                 {id === "boite" && aTraiter > 0 && (
                   <Badge
@@ -169,14 +153,14 @@ function MenuLateral({ aTraiter }: { aTraiter: number }) {
         {etat.formule === "essai" && <CarteEssai />}
         <a
           href="#"
-          className="mt-3 flex items-center gap-3 rounded-lg px-3 py-2.5 text-label-md outline-none hover:bg-sidebar-accent focus-visible:ring-[3px] focus-visible:ring-ring"
+          className="mt-3 flex items-center gap-3 rounded-lg px-3 py-2.5 text-label-md outline-none hover:bg-highlight-subtle/60 focus-visible:ring-[3px] focus-visible:ring-ring"
         >
           <Settings aria-hidden className="icon-md" />
           Paramètres
         </a>
         <button
           type="button"
-          className="flex items-center gap-3 rounded-lg px-3 py-2 text-left outline-none hover:bg-sidebar-accent focus-visible:ring-[3px] focus-visible:ring-ring"
+          className="flex items-center gap-3 rounded-lg px-3 py-2 text-left outline-none hover:bg-highlight-subtle/60 focus-visible:ring-[3px] focus-visible:ring-ring"
         >
           <span
             aria-hidden
@@ -228,11 +212,15 @@ export function CarteEssai({ className }: { className?: string }) {
 }
 
 function BarreHaut() {
+  const fond = useFond();
   return (
     <header className="flex items-center gap-3 py-3 pr-3 pl-3 lg:pl-0">
       <button
         type="button"
-        className="flex h-10 w-full max-w-lg items-center gap-2 rounded-lg bg-background px-3 text-left text-body-sm text-muted-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+        className={cn(
+          "flex h-10 w-full max-w-lg items-center gap-2 rounded-lg bg-background px-3 text-left text-body-sm text-muted-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
+          fond.cadre,
+        )}
       >
         <Search aria-hidden className="icon-sm" />
         <span className="flex-1 truncate">

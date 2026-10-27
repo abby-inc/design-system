@@ -2,21 +2,51 @@
 
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { ArrowLeft, ChevronRight, Download, FileSpreadsheet, FileText, Info, Plus, Send } from "lucide-react";
+import {
+  ArrowLeft,
+  ChevronRight,
+  Download,
+  FileSpreadsheet,
+  FileText,
+  Info,
+  Plus,
+  Send,
+} from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogBody,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { DecorativeIcon } from "@/components/ui/decorative-icon";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/components/ui/item";
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemMedia,
+  ItemTitle,
+} from "@/components/ui/item";
 import { NavigationHeader } from "@/components/ui/navigation-header";
 import { Select, SelectItem } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { useCadre } from "../_lib/cadre";
-import { DECLARATION, DOCUMENTS, LIVRE_RECETTES, montantTexte, type Document } from "../_lib/compta";
+import { useFond } from "../_lib/style-ui";
+import {
+  DECLARATION,
+  DOCUMENTS,
+  LIVRE_RECETTES,
+  montantTexte,
+  type Document,
+} from "../_lib/compta";
 import { NOM_COMPLET } from "../_lib/donnees";
 import { RACINE, useLien, useParametre } from "../_lib/lien";
 
@@ -28,22 +58,35 @@ export function Documents() {
   const { app } = useCadre();
   const [doc, setDoc] = useParametre("doc");
   const courant = DOCUMENTS.find((d) => d.id === doc) ?? null;
-  if (courant) return <Consultation document={courant} onRetour={() => setDoc(null)} />;
+  if (courant)
+    return <Consultation document={courant} onRetour={() => setDoc(null)} />;
   return (
     <>
       {app && <NavigationHeader platform="app" title="Documents" />}
-      <div className={cn("flex w-full flex-col gap-8", app ? "px-4 pt-1 pb-6" : "mx-auto max-w-4xl px-6 py-8")}>
+      <div
+        className={cn(
+          "flex w-full flex-col gap-8",
+          app ? "px-4 pt-1 pb-6" : "mx-auto max-w-4xl px-6 py-8",
+        )}
+      >
         {!app && (
           <header className="flex flex-wrap items-end justify-between gap-4">
             <div className="flex flex-col gap-1">
               <h1 className="text-heading-lg">Documents</h1>
-              <p className="text-body-md text-muted-foreground">Abby les tient à jour à partir de tes transactions et de tes factures.</p>
+              <p className="text-body-md text-muted-foreground">
+                Abby les tient à jour à partir de tes transactions et de tes
+                factures.
+              </p>
             </div>
             <ChoixAnnee />
           </header>
         )}
         {app && <ChoixAnnee />}
-        <Famille titre="Tenus par Abby" documents={DOCUMENTS.filter((d) => d.famille === "abby")} onOuvrir={setDoc} />
+        <Famille
+          titre="Tenus par Abby"
+          documents={DOCUMENTS.filter((d) => d.famille === "abby")}
+          onOuvrir={setDoc}
+        />
         <Famille
           titre="Mes fichiers"
           documents={DOCUMENTS.filter((d) => d.famille === "mes-fichiers")}
@@ -63,7 +106,12 @@ function ChoixAnnee() {
   const { app, conteneur } = useCadre();
   return (
     <div className="w-40">
-      <Select defaultValue="2026" aria-label="Année" presentation={app ? "sheet" : undefined} container={conteneur}>
+      <Select
+        defaultValue="2026"
+        aria-label="Année"
+        presentation={app ? "sheet" : undefined}
+        container={conteneur}
+      >
         {["2026", "2025", "2024"].map((a) => (
           <SelectItem key={a} value={a}>
             {a}
@@ -97,7 +145,12 @@ function Famille({
             <Item asChild variant="muted" align="center" className="gap-3 p-3">
               <button type="button" onClick={() => onOuvrir(d.id)}>
                 <ItemMedia>
-                  <DecorativeIcon icon={<FileText />} tone="neutral" size="sm" className="bg-background" />
+                  <DecorativeIcon
+                    icon={<FileText />}
+                    tone="neutral"
+                    size="sm"
+                    className="bg-background"
+                  />
                 </ItemMedia>
                 <ItemContent className="gap-0.5">
                   <ItemTitle>{d.titre}</ItemTitle>
@@ -124,9 +177,16 @@ function Famille({
 
 /* ---------- Consultation ---------- */
 
-function Consultation({ document: d, onRetour }: { document: Document; onRetour: () => void }) {
+function Consultation({
+  document: d,
+  onRetour,
+}: {
+  document: Document;
+  onRetour: () => void;
+}) {
   const { app } = useCadre();
   const [envoi, setEnvoi] = useState(false);
+  const fond = useFond();
   const abby = d.famille === "abby";
   const actions = (
     <div className={cn("flex flex-col gap-2", app && "mt-auto")}>
@@ -138,7 +198,11 @@ function Consultation({ document: d, onRetour }: { document: Document; onRetour:
           Exporter en CSV
         </Button>
       )}
-      <Button variant="outline" iconLeft={<Send />} onClick={() => setEnvoi(true)}>
+      <Button
+        variant="outline"
+        iconLeft={<Send />}
+        onClick={() => setEnvoi(true)}
+      >
         Envoyer à mon comptable
       </Button>
     </div>
@@ -155,7 +219,13 @@ function Consultation({ document: d, onRetour }: { document: Document; onRetour:
   if (app) {
     return (
       <>
-        <NavigationHeader platform="app" type="stack" title={d.titre} onBack={onRetour} backLabel="Documents" />
+        <NavigationHeader
+          platform="app"
+          type="stack"
+          title={d.titre}
+          onBack={onRetour}
+          backLabel="Documents"
+        />
         <div className="flex flex-1 flex-col gap-4 px-4 pt-2 pb-6">
           <p className="text-body-sm text-muted-foreground">
             {d.periode} · {d.etat}
@@ -170,16 +240,21 @@ function Consultation({ document: d, onRetour }: { document: Document; onRetour:
   }
 
   return (
-    <div className="flex h-full">
-      <div className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto bg-muted p-8">
-        <Button variant="ghost" iconLeft={<ArrowLeft />} className="self-start" onClick={onRetour}>
+    <div className={cn("flex h-full gap-3 p-3", fond.recul)}>
+      <div className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto rounded-2xl bg-background p-8">
+        <Button
+          variant="ghost"
+          iconLeft={<ArrowLeft />}
+          className="self-start"
+          onClick={onRetour}
+        >
           Documents
         </Button>
-        <div className="mx-auto w-full max-w-2xl rounded-2xl bg-background p-8 shadow-sm">
+        <div className="mx-auto w-full max-w-2xl rounded-2xl bg-background p-8 shadow-sm ring-1 ring-border">
           <Apercu document={d} />
         </div>
       </div>
-      <aside className="flex w-80 shrink-0 flex-col gap-5 overflow-y-auto border-l border-border p-6">
+      <aside className="flex w-80 shrink-0 flex-col gap-5 overflow-y-auto rounded-2xl bg-background p-6">
         <div className="flex flex-col gap-1">
           <h1 className="text-heading-sm">{d.titre}</h1>
           <p className="text-body-sm text-muted-foreground">
@@ -203,18 +278,26 @@ function Apercu({ document: d }: { document: Document }) {
       <div className="flex flex-col gap-4">
         <div>
           <p className="text-label-lg">Livre des recettes 2026</p>
-          <p className="text-body-sm text-muted-foreground">{NOM_COMPLET} EI · SIRET 912 345 678 00012</p>
+          <p className="text-body-sm text-muted-foreground">
+            {NOM_COMPLET} EI · SIRET 912 345 678 00012
+          </p>
         </div>
         <ul className="flex flex-col divide-y divide-border">
           {LIVRE_RECETTES.map((l) => {
             const contenu = (
               <>
-                <span className="w-14 shrink-0 text-body-sm text-muted-foreground">{l.date}</span>
+                <span className="w-14 shrink-0 text-body-sm text-muted-foreground">
+                  {l.date}
+                </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-label-md">{l.libelle}</span>
-                  <span className="block text-body-xs text-muted-foreground">{l.mode}</span>
+                  <span className="block text-body-xs text-muted-foreground">
+                    {l.mode}
+                  </span>
                 </span>
-                <span className="text-label-md tabular-nums">{montantTexte(l.montant, false)}</span>
+                <span className="text-label-md tabular-nums">
+                  {montantTexte(l.montant, false)}
+                </span>
               </>
             );
             return (
@@ -245,30 +328,49 @@ function Apercu({ document: d }: { document: Document }) {
   if (d.id === "declaration-ca") {
     return (
       <div className="flex flex-col gap-4">
-        <p className="text-label-lg">Déclaration de chiffre d’affaires, {DECLARATION.periode}</p>
+        <p className="text-label-lg">
+          Déclaration de chiffre d’affaires, {DECLARATION.periode}
+        </p>
         <Card variant="soft">
           <CardContent className="gap-3">
             <div className="flex justify-between gap-4">
-              <span className="text-muted-foreground">Prestations de services</span>
-              <span className="text-label-md tabular-nums">{montantTexte(DECLARATION.ca, false)}</span>
+              <span className="text-muted-foreground">
+                Prestations de services
+              </span>
+              <span className="text-label-md tabular-nums">
+                {montantTexte(DECLARATION.ca, false)}
+              </span>
             </div>
             <div className="flex justify-between gap-4">
-              <span className="text-muted-foreground">Cotisations estimées</span>
-              <span className="text-label-md tabular-nums">{montantTexte(DECLARATION.cotisations, false)}</span>
+              <span className="text-muted-foreground">
+                Cotisations estimées
+              </span>
+              <span className="text-label-md tabular-nums">
+                {montantTexte(DECLARATION.cotisations, false)}
+              </span>
             </div>
           </CardContent>
         </Card>
-        <p className="text-body-sm text-muted-foreground">Prête à valider dans la boîte de réception avant le {DECLARATION.echeance}.</p>
+        <p className="text-body-sm text-muted-foreground">
+          Prête à valider dans la boîte de réception avant le{" "}
+          {DECLARATION.echeance}.
+        </p>
       </div>
     );
   }
   return (
     <div className="flex flex-col gap-3">
       <p className="text-label-lg">{d.titre}</p>
-      <p className="text-body-sm text-muted-foreground">Aperçu du document, {d.periode.toLowerCase()}.</p>
+      <p className="text-body-sm text-muted-foreground">
+        Aperçu du document, {d.periode.toLowerCase()}.
+      </p>
       <div aria-hidden className="flex flex-col gap-2 pt-2">
         {[92, 78, 85, 60, 88, 70].map((largeur, i) => (
-          <span key={i} className="h-2 rounded-full bg-muted" style={{ width: `${largeur}%` }} />
+          <span
+            key={i}
+            className="h-2 rounded-full bg-muted"
+            style={{ width: `${largeur}%` }}
+          />
         ))}
       </div>
     </div>
@@ -276,15 +378,30 @@ function Apercu({ document: d }: { document: Document }) {
 }
 
 /** Envoyer à mon comptable : n'existe pas dans l'app aujourd'hui (contrat, mini audit). */
-function EnvoiComptable({ open, onOpenChange, titre }: { open: boolean; onOpenChange: (open: boolean) => void; titre: string }) {
+function EnvoiComptable({
+  open,
+  onOpenChange,
+  titre,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  titre: string;
+}) {
   const { app, conteneur } = useCadre();
   return (
-    <Dialog open={open} onOpenChange={onOpenChange} presentation={app ? "sheet" : undefined}>
+    <Dialog
+      open={open}
+      onOpenChange={onOpenChange}
+      presentation={app ? "sheet" : undefined}
+    >
       <DialogContent container={conteneur}>
         <DialogTitle>Envoyer à mon comptable</DialogTitle>
         <DialogDescription>{titre}, en PDF et en CSV.</DialogDescription>
         <DialogBody className="flex flex-col gap-4">
-          <Field label="E-mail du comptable" hint="Abby le retient pour la prochaine fois.">
+          <Field
+            label="E-mail du comptable"
+            hint="Abby le retient pour la prochaine fois."
+          >
             <Input type="email" placeholder="cabinet@exemple.fr" />
           </Field>
         </DialogBody>

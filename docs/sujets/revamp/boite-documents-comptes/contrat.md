@@ -218,6 +218,8 @@ Pour chaque section, trois variantes en phase 2, comparées en page artifact (we
 | D11 | Une vue « Tous les comptes » existe : transactions de tous les comptes mélangées, total des seuls comptes réels (Q3) | Réponse de Romain | Romain, 2026-10-27 |
 | D12 | Le proto vit dans l'espace App : pages `/revamp/accueil/boite`, `/comptes`, `/documents`, même coquille et même dock que l'accueil (remplace l'emplacement de D9) | Réponse de Romain | Romain, 2026-10-27 |
 | D13 | Première version : boîte en liste et détail, Comptes avec colonne « Mes comptes » (web) et sélecteur en feuille (app), Documents en liste par famille | D10 : une version, puis des variantes là où ça coince | Proposé, à valider sur la page de revue |
+| D14 | Sidebar web : entrée active en rose de marque (highlight-subtle), survol rose pâle (option A) | Retour UI « trop froid », comparaison | Romain, 2026-10-27 |
+| D15 | Boîte, Comptes, Documents (consultation) : panneaux, surfaces blanches posées sur un fond de recul (option B) ; page à hauteur de fenêtre, sans défilement de page | Retour UI « manque de hiérarchie », comparaison | Romain, 2026-10-27 |
 
 ## 8. Périmètre par jalon
 Proposé, à confirmer :
@@ -250,6 +252,7 @@ Questions ouvertes (2026-10-27) :
 - Q1 : factures reçues : boîte et Documents (D5).
 - Q2 : un seul mode test, le global (D6).
 - Q3 : vue « Tous les comptes » (D11).
+- Q6 : couleur du fond et de la sidebar (« le gris vient d'où ? ») : rampe grey bleutée des rôles muted et sidebar. Options en page de comparaison (https://claude.ai/artifact/ ci-dessous), reco : neutres chauds, changement de tokens dans le DS.
 - Q4 : catégorie et TVA proposées : dessinées comme acquises (D7).
 - Q5 : limites de formule en J2 (D8).
 

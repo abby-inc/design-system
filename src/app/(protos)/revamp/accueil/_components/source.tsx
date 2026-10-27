@@ -1,4 +1,11 @@
-import { Bell, FileText, Flag, Landmark, Receipt, type LucideIcon } from "lucide-react";
+import {
+  Bell,
+  FileText,
+  Flag,
+  Landmark,
+  Receipt,
+  type LucideIcon,
+} from "lucide-react";
 import { DecorativeIcon } from "@/components/ui/decorative-icon";
 import type { Element } from "../_lib/compta";
 
@@ -11,7 +18,19 @@ const ICONES: Record<Element["source"], LucideIcon> = {
   "Premiers pas": Flag,
 };
 
-export function IconeSource({ source, urgent = false }: { source: Element["source"]; urgent?: boolean }) {
+export function IconeSource({
+  source,
+  urgent = false,
+}: {
+  source: Element["source"];
+  urgent?: boolean;
+}) {
   const Icone = ICONES[source];
-  return <DecorativeIcon icon={<Icone />} tone={urgent ? "highlight" : "neutral"} size="sm" />;
+  return (
+    <DecorativeIcon
+      icon={<Icone />}
+      tone={urgent ? "highlight" : "neutral"}
+      size="sm"
+    />
+  );
 }

@@ -1,0 +1,14 @@
+/* Option de fond D (comparaison du 27/10) : simulation de neutres chauds, limitée au proto et au thème clair.
+   Les rôles muted, sidebar, border, secondary et card-hover sont remappés sur la rampe beige du DS, au lieu de la rampe
+   grise (gris bleuté). Pas une valeur en dur : des primitives du DS. Si Romain la retient, le changement se fait dans
+   tokens.css (audit DS), et ce fichier disparaît. */
+html:not(.dark) .proto-neutres-chauds {
+  --color-muted: var(--beige-100);
+  --color-muted-hover: var(--beige-200);
+  --color-secondary: var(--beige-100);
+  --color-sidebar: var(--beige-50);
+  --color-sidebar-accent: var(--beige-100);
+  --color-border: var(--beige-200);
+  --color-card-hover: var(--beige-50);
+  --color-surface-subtle: var(--beige-50);
+}
