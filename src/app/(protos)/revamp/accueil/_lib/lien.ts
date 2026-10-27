@@ -13,14 +13,17 @@ export function useLien() {
   return (chemin: string, extra?: Record<string, string>) => {
     const url = new URLSearchParams(params.toString());
     for (const cle of PROPRES) url.delete(cle);
-    for (const [cle, valeur] of Object.entries(extra ?? {})) url.set(cle, valeur);
+    for (const [cle, valeur] of Object.entries(extra ?? {}))
+      url.set(cle, valeur);
     const recherche = url.toString();
     return recherche ? `${chemin}?${recherche}` : chemin;
   };
 }
 
 /** Un paramètre propre à la page (élément ouvert, compte, transaction, document), lu et écrit dans l'adresse. */
-export function useParametre(cle: string): [string | null, (valeur: string | null) => void] {
+export function useParametre(
+  cle: string,
+): [string | null, (valeur: string | null) => void] {
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -30,7 +33,9 @@ export function useParametre(cle: string): [string | null, (valeur: string | nul
     if (suivante === null) url.delete(cle);
     else url.set(cle, suivante);
     const recherche = url.toString();
-    router.replace(recherche ? `${pathname}?${recherche}` : pathname, { scroll: false });
+    router.replace(recherche ? `${pathname}?${recherche}` : pathname, {
+      scroll: false,
+    });
   };
   return [valeur, changer];
 }

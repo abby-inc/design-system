@@ -1,6 +1,12 @@
 "use client";
 
-import { createContext, use, useCallback, useState, type ReactNode } from "react";
+import {
+  createContext,
+  use,
+  useCallback,
+  useState,
+  type ReactNode,
+} from "react";
 import { premiersPas, tacheComptePro } from "./donnees";
 import { ELEMENTS_ACTIF, TRANSACTIONS, type Element } from "./compta";
 import { useEtat } from "./etat";
@@ -28,14 +34,37 @@ export function BoiteProvider({ children }: { children: ReactNode }) {
   const [deposes, setDeposes] = useState<Set<string>>(() => new Set());
 
   const elements = elementsDe(etat.maturite, etat.persona, etat.compte);
-  const ajouter = (set: Set<string>, ids: string[]) => new Set([...set, ...ids]);
-  const traiter = useCallback((id: string) => setTraites((avant) => ajouter(avant, [id])), []);
-  const confirmer = useCallback((ids: string[]) => setConfirmees((avant) => ajouter(avant, ids)), []);
-  const deposer = useCallback((ids: string[]) => setDeposes((avant) => ajouter(avant, ids)), []);
-  const aTraiter = elements.filter((e) => e.aTraiter && !traites.has(e.id)).length;
+  const ajouter = (set: Set<string>, ids: string[]) =>
+    new Set([...set, ...ids]);
+  const traiter = useCallback(
+    (id: string) => setTraites((avant) => ajouter(avant, [id])),
+    [],
+  );
+  const confirmer = useCallback(
+    (ids: string[]) => setConfirmees((avant) => ajouter(avant, ids)),
+    [],
+  );
+  const deposer = useCallback(
+    (ids: string[]) => setDeposes((avant) => ajouter(avant, ids)),
+    [],
+  );
+  const aTraiter = elements.filter(
+    (e) => e.aTraiter && !traites.has(e.id),
+  ).length;
 
   return (
-    <BoiteContexte value={{ elements, traites, traiter, confirmees, confirmer, deposes, deposer, aTraiter }}>
+    <BoiteContexte
+      value={{
+        elements,
+        traites,
+        traiter,
+        confirmees,
+        confirmer,
+        deposes,
+        deposer,
+        aTraiter,
+      }}
+    >
       {children}
     </BoiteContexte>
   );
@@ -55,13 +84,31 @@ function elementsDe(
 ): Element[] {
   const kyc = tacheComptePro(compte);
   const elementCompte: Element[] = kyc
-    ? [{ id: "kyc", type: "compte-pro", source: "Compte pro", quand: "Hier", titre: kyc.titre, resume: kyc.raison, aTraiter: compte !== "en-cours", urgent: kyc.urgente }]
+    ? [
+        {
+          id: "kyc",
+          type: "compte-pro",
+          source: "Compte pro",
+          quand: "Hier",
+          titre: kyc.titre,
+          resume: kyc.raison,
+          aTraiter: compte !== "en-cours",
+          urgent: kyc.urgente,
+        },
+      ]
     : [];
   if (maturite === "premier-jour") {
     return [
-      ...premiersPas(persona).map(
-        (t): Element => ({ id: t.id, type: "tache", source: "Premiers pas", quand: "Aujourd’hui", titre: t.titre, resume: t.raison, aTraiter: true, urgent: t.urgente }),
-      ),
+      ...premiersPas(persona).map((t): Element => ({
+        id: t.id,
+        type: "tache",
+        source: "Premiers pas",
+        quand: "Aujourd’hui",
+        titre: t.titre,
+        resume: t.raison,
+        aTraiter: true,
+        urgent: t.urgente,
+      })),
       ...elementCompte,
     ];
   }

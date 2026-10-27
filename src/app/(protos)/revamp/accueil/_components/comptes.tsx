@@ -60,6 +60,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useAConfirmer, useBoite } from "../_lib/boite";
 import { useCadre } from "../_lib/cadre";
+import { useEtatsLigne } from "../_lib/etats-ligne";
 import {
   CATEGORIES,
   COMPTES,
@@ -297,6 +298,7 @@ function ListeComptes({
         ),
     })),
   ];
+  const etats = useEtatsLigne();
   return (
     <ul className="flex flex-col gap-1">
       {lignes.map((l) => (
@@ -305,7 +307,10 @@ function ListeComptes({
             asChild
             variant={l.id === courant ? "muted" : "default"}
             align="center"
-            className="gap-3 p-2.5"
+            className={cn(
+              "gap-3 p-2.5",
+              l.id === courant ? etats.choisie : etats.repos,
+            )}
           >
             <button
               type="button"
@@ -719,9 +724,14 @@ function LigneTransaction({
   ouverte: boolean;
   onOuvrir: () => void;
 }) {
+  const etats = useEtatsLigne();
   const compte = COMPTES.find((c) => c.id === t.compte)!;
   return (
-    <Item asChild variant={ouverte ? "muted" : "default"} className="gap-3 p-3">
+    <Item
+      asChild
+      variant={ouverte ? "muted" : "default"}
+      className={cn("gap-3 p-3", ouverte ? etats.choisie : etats.repos)}
+    >
       <button
         type="button"
         aria-current={ouverte ? "true" : undefined}

@@ -1,8 +1,21 @@
 "use client";
 
 import { ChoiceChip, ChoiceChipGroup } from "@/components/ui/choice-chip";
-import { Sheet, SheetBody, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
-import { PERSONAS, type ComptePro, type Formule, type Maturite, type PersonaId, type PistePremiersPas } from "../_lib/donnees";
+import {
+  Sheet,
+  SheetBody,
+  SheetContent,
+  SheetDescription,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import {
+  PERSONAS,
+  type ComptePro,
+  type Formule,
+  type Maturite,
+  type PersonaId,
+  type PistePremiersPas,
+} from "../_lib/donnees";
 import { useEtat } from "../_lib/etat";
 
 // Panneau « Scénario » (choix B du 23/10) : le cas affiché par le proto, réglage par réglage, tous les choix visibles.
@@ -17,12 +30,22 @@ type Reglage = {
   desactive?: boolean;
 };
 
-export function PanneauScenario({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+export function PanneauScenario({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
   const { etat, changer } = useEtat();
   const creation = etat.persona === "creation";
 
   const reglages: Reglage[] = [
-    { cle: "persona", titre: "Persona", choix: PERSONAS.map((p) => ({ valeur: p.id, libelle: p.libelle })) },
+    {
+      cle: "persona",
+      titre: "Persona",
+      choix: PERSONAS.map((p) => ({ valeur: p.id, libelle: p.libelle })),
+    },
     {
       cle: "maturite",
       titre: "Maturité",
@@ -34,7 +57,10 @@ export function PanneauScenario({ open, onOpenChange }: { open: boolean; onOpenC
     {
       cle: "piste",
       titre: "Premiers pas (Q12)",
-      aide: etat.maturite === "premier-jour" ? "Accueil seulement." : "Accueil, au premier jour seulement.",
+      aide:
+        etat.maturite === "premier-jour"
+          ? "Accueil seulement."
+          : "Accueil, au premier jour seulement.",
       desactive: etat.maturite !== "premier-jour",
       choix: [
         { valeur: "a", libelle: "a, dans À faire" },
@@ -45,7 +71,9 @@ export function PanneauScenario({ open, onOpenChange }: { open: boolean; onOpenC
     {
       cle: "formule",
       titre: "Formule",
-      aide: creation ? "La création d’entreprise a sa propre formule." : undefined,
+      aide: creation
+        ? "La création d’entreprise a sa propre formule."
+        : undefined,
       desactive: creation,
       choix: creation
         ? [{ valeur: "creation", libelle: "Formule de création" }]
@@ -81,11 +109,16 @@ export function PanneauScenario({ open, onOpenChange }: { open: boolean; onOpenC
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right">
         <SheetTitle>Scénario</SheetTitle>
-        <SheetDescription>Le cas affiché par le proto. Le lien de la page le garde.</SheetDescription>
+        <SheetDescription>
+          Le cas affiché par le proto. Le lien de la page le garde.
+        </SheetDescription>
         <SheetBody className="flex flex-col gap-6">
           {reglages.map((reglage) => (
             <div key={reglage.cle} className="flex flex-col gap-1">
-              <ChoiceChipGroup legend={reglage.titre} disabled={reglage.desactive}>
+              <ChoiceChipGroup
+                legend={reglage.titre}
+                disabled={reglage.desactive}
+              >
                 {reglage.choix.map((choix) => (
                   <ChoiceChip
                     key={choix.valeur}
@@ -98,7 +131,11 @@ export function PanneauScenario({ open, onOpenChange }: { open: boolean; onOpenC
                   </ChoiceChip>
                 ))}
               </ChoiceChipGroup>
-              {reglage.aide && <p className="text-body-sm text-muted-foreground">{reglage.aide}</p>}
+              {reglage.aide && (
+                <p className="text-body-sm text-muted-foreground">
+                  {reglage.aide}
+                </p>
+              )}
             </div>
           ))}
         </SheetBody>

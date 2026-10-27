@@ -43,7 +43,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .proto-picker[data-ready] .proto-picker-highlight { transition: none; }
+  .proto-picker[data-ready] .proto-picker-highlight {
+    transition: none;
+  }
 }
 
 .proto-picker-item {

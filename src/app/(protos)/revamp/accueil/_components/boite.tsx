@@ -26,6 +26,7 @@ import { NavigationHeader } from "@/components/ui/navigation-header";
 import { cn } from "@/lib/utils";
 import { useAConfirmer, useBoite } from "../_lib/boite";
 import { useCadre } from "../_lib/cadre";
+import { useEtatsLigne } from "../_lib/etats-ligne";
 import {
   DECLARATION,
   MOTIF_REFUS,
@@ -205,6 +206,7 @@ function LignesElements({
   onOuvrir: (id: string) => void;
   attenue?: boolean;
 }) {
+  const etats = useEtatsLigne();
   return (
     <ul className="flex flex-col gap-1">
       {elements.map((e) => (
@@ -212,7 +214,10 @@ function LignesElements({
           <Item
             asChild
             variant={e.id === courant ? "muted" : "default"}
-            className="gap-3 p-3"
+            className={cn(
+              "gap-3 p-3",
+              e.id === courant ? etats.choisie : etats.repos,
+            )}
           >
             <button
               type="button"

@@ -10,7 +10,14 @@ import {
   useSyncExternalStore,
   type KeyboardEvent as ToucheReact,
 } from "react";
-import { ChevronDown, ChevronRight, Moon, RotateCcw, SlidersHorizontal, Sun } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronRight,
+  Moon,
+  RotateCcw,
+  SlidersHorizontal,
+  Sun,
+} from "lucide-react";
 import { usePathname } from "next/navigation";
 import { SelecteurEspace } from "@/components/espaces/selecteur-espace";
 import { RACINE } from "../_lib/lien";
@@ -35,20 +42,39 @@ export function Dock() {
   useEffect(() => {
     function touche(event: KeyboardEvent) {
       const cible = event.target as HTMLElement;
-      if (/^(INPUT|TEXTAREA|SELECT)$/.test(cible.tagName) || cible.isContentEditable) return;
+      if (
+        /^(INPUT|TEXTAREA|SELECT)$/.test(cible.tagName) ||
+        cible.isContentEditable
+      )
+        return;
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       const n = Number.parseInt(event.key, 10);
-      if (avecVariantes && n >= 1 && n <= VARIANTES.length) changer({ variante: n as Variante });
-      else if (avecVariantes && event.key === "ArrowRight") changer({ variante: ((etat.variante % 3) + 1) as Variante });
-      else if (avecVariantes && event.key === "ArrowLeft") changer({ variante: (((etat.variante + 1) % 3) + 1) as Variante });
-      else if (event.key === "m" || event.key === "M") changer({ vue: etat.vue === "web" ? "app" : "web" });
-      else if (event.key === "h" || event.key === "H") setReplie((avant) => !avant);
-      else if (event.key === "s" || event.key === "S") setScenario((avant) => !avant);
-      else if (event.key === "d" || event.key === "D") setTheme(resolvedTheme === "dark" ? "light" : "dark");
+      if (avecVariantes && n >= 1 && n <= VARIANTES.length)
+        changer({ variante: n as Variante });
+      else if (avecVariantes && event.key === "ArrowRight")
+        changer({ variante: ((etat.variante % 3) + 1) as Variante });
+      else if (avecVariantes && event.key === "ArrowLeft")
+        changer({ variante: (((etat.variante + 1) % 3) + 1) as Variante });
+      else if (event.key === "m" || event.key === "M")
+        changer({ vue: etat.vue === "web" ? "app" : "web" });
+      else if (event.key === "h" || event.key === "H")
+        setReplie((avant) => !avant);
+      else if (event.key === "s" || event.key === "S")
+        setScenario((avant) => !avant);
+      else if (event.key === "d" || event.key === "D")
+        setTheme(resolvedTheme === "dark" ? "light" : "dark");
     }
     document.addEventListener("keydown", touche);
     return () => document.removeEventListener("keydown", touche);
-  }, [avecVariantes, changer, etat.variante, etat.vue, resolvedTheme, setReplie, setTheme]);
+  }, [
+    avecVariantes,
+    changer,
+    etat.variante,
+    etat.vue,
+    resolvedTheme,
+    setReplie,
+    setTheme,
+  ]);
 
   if (replie) {
     return (
@@ -68,12 +94,21 @@ export function Dock() {
 
   return (
     // Panneau Scénario ouvert (440 px à droite, 8 px du bord) : la barre se décale pour rester à côté.
-    <div className="proto-dock" style={scenario ? { transform: "translateX(calc(-50% - 224px))" } : undefined}>
+    <div
+      className="proto-dock"
+      style={
+        scenario ? { transform: "translateX(calc(-50% - 224px))" } : undefined
+      }
+    >
       {avecVariantes && <Selecteur />}
       <nav className="proto-picker proto-outils" aria-label="Outils du proto">
         <SelecteurEspace />
         <span className="proto-picker-divider" aria-hidden="true" />
-        <span role="group" aria-label="Plateforme (touche M)" className="proto-outils-groupe">
+        <span
+          role="group"
+          aria-label="Plateforme (touche M)"
+          className="proto-outils-groupe"
+        >
           {(["web", "app"] as Vue[]).map((vue) => (
             <button
               key={vue}
@@ -157,7 +192,9 @@ function MenuOutils({ onReinitialiser }: { onReinitialiser: () => void }) {
 
   // Flèches haut et bas d'un élément à l'autre, Échap pour fermer (motif menu de l'ARIA APG).
   function clavier(event: ToucheReact<HTMLDivElement>) {
-    const items = [...(menu.current?.querySelectorAll<HTMLElement>("[role=menuitem]") ?? [])];
+    const items = [
+      ...(menu.current?.querySelectorAll<HTMLElement>("[role=menuitem]") ?? []),
+    ];
     const rang = items.indexOf(document.activeElement as HTMLElement);
     if (event.key === "Escape") {
       event.preventDefault();
@@ -189,8 +226,19 @@ function MenuOutils({ onReinitialiser }: { onReinitialiser: () => void }) {
         <ChevronDown aria-hidden className="proto-outils-icone" />
       </button>
       {ouvert && (
-        <div ref={menu} role="menu" aria-label="Outils" className="proto-outils-menu" onKeyDown={clavier}>
-          <button type="button" role="menuitem" className="proto-outils-menu-item" onClick={() => agir(onReinitialiser)}>
+        <div
+          ref={menu}
+          role="menu"
+          aria-label="Outils"
+          className="proto-outils-menu"
+          onKeyDown={clavier}
+        >
+          <button
+            type="button"
+            role="menuitem"
+            className="proto-outils-menu-item"
+            onClick={() => agir(onReinitialiser)}
+          >
             <RotateCcw aria-hidden className="proto-outils-icone" />
             Recommencer la démo
           </button>
@@ -245,13 +293,19 @@ function Selecteur() {
   }, [etat.variante]);
 
   useEffect(() => {
-    const id = requestAnimationFrame(() => requestAnimationFrame(() => nav.current?.setAttribute("data-ready", "")));
+    const id = requestAnimationFrame(() =>
+      requestAnimationFrame(() => nav.current?.setAttribute("data-ready", "")),
+    );
     return () => cancelAnimationFrame(id);
   }, []);
 
   return (
     <nav ref={nav} className="proto-picker" aria-label="Variantes du prototype">
-      <span ref={surbrillance} className="proto-picker-highlight" aria-hidden="true" />
+      <span
+        ref={surbrillance}
+        className="proto-picker-highlight"
+        aria-hidden="true"
+      />
       {VARIANTES.map((v, i) => (
         <button
           key={v.id}
@@ -291,12 +345,16 @@ function suivreReplie(rappel: () => void) {
 
 function useDockReplie() {
   const replie = useSyncExternalStore(suivreReplie, lireReplie, () => false);
-  const setReplie = useCallback((valeur: boolean | ((avant: boolean) => boolean)) => {
-    const suivant = typeof valeur === "function" ? valeur(lireReplie()) : valeur;
-    try {
-      localStorage.setItem(CLE_DOCK, suivant ? "1" : "0");
-    } catch {}
-    window.dispatchEvent(new Event(EVENEMENT_DOCK));
-  }, []);
+  const setReplie = useCallback(
+    (valeur: boolean | ((avant: boolean) => boolean)) => {
+      const suivant =
+        typeof valeur === "function" ? valeur(lireReplie()) : valeur;
+      try {
+        localStorage.setItem(CLE_DOCK, suivant ? "1" : "0");
+      } catch {}
+      window.dispatchEvent(new Event(EVENEMENT_DOCK));
+    },
+    [],
+  );
   return [replie, setReplie] as const;
 }

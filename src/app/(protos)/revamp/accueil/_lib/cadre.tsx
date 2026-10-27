@@ -9,7 +9,13 @@ type Cadre = { app: boolean; conteneur: HTMLElement | null };
 
 const CadreContexte = createContext<Cadre>({ app: false, conteneur: null });
 
-export function CadreProvider({ valeur, children }: { valeur: Cadre; children: ReactNode }) {
+export function CadreProvider({
+  valeur,
+  children,
+}: {
+  valeur: Cadre;
+  children: ReactNode;
+}) {
   return <CadreContexte value={valeur}>{children}</CadreContexte>;
 }
 
