@@ -1,11 +1,9 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useSearchParams } from "next/navigation";
-import { ChevronRight, Download, FileText, Plus } from "lucide-react";
+import { Download, FileText, Plus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { IconButton } from "@/components/ui/icon-button";
 import { NavigationHeader } from "@/components/ui/navigation-header";
 import { Select, SelectItem } from "@/components/ui/select";
@@ -13,21 +11,10 @@ import { cn } from "@/lib/utils";
 import { useCadre } from "../_lib/cadre";
 import { DOCUMENTS, type Document } from "../_lib/compta";
 
-// Liste des documents, trois variantes en comparaison (retour du 27/10 « trouve une autre UI/UX ») : paramètre d'adresse
-// vdoc= (temporaire). 1 « tableau » : une table dense, état et téléchargement sur la ligne. 2 « à traiter d'abord » :
-// ce qui demande une action en cartes avec son bouton, puis tout le reste rangé par nature. 3 « par période » : les
-// documents rangés comme le calendrier fiscal (mois, trimestre, année). Consultation commune (documents.tsx).
-export type VarianteDocuments = "1" | "2" | "3";
-
-export const VARIANTES_DOCUMENTS: { id: VarianteDocuments; nom: string }[] = [
-  { id: "1", nom: "Tableau" },
-  { id: "2", nom: "À traiter d’abord" },
-  { id: "3", nom: "Par période" },
-];
-
+// Liste des documents en tableau (choix du 28/10, D24) : une table dense, période, état et téléchargement sur la
+// ligne ; « Tenus par Abby » puis « Mes fichiers ». Consultation dans documents.tsx.
 export function ListeDocuments({ onOuvrir }: { onOuvrir: (id: string) => void }) {
   const { app } = useCadre();
-  const variante = (useSearchParams().get("vdoc") ?? "1") as VarianteDocuments;
   return (
     <>
       {app && <NavigationHeader platform="app" title="Documents" />}
@@ -41,7 +28,7 @@ export function ListeDocuments({ onOuvrir }: { onOuvrir: (id: string) => void })
             </Button>
           </div>
         </header>
-        {variante === "2" ? <ATraiterDabord onOuvrir={onOuvrir} /> : variante === "3" ? <ParPeriode onOuvrir={onOuvrir} /> : <Tableau onOuvrir={onOuvrir} />}
+        <Tableau onOuvrir={onOuvrir} />
       </div>
     </>
   );
@@ -77,7 +64,7 @@ function EtatDocument({ document: d }: { document: Document }) {
   );
 }
 
-/* ---------- 1 · Tableau ---------- */
+/* ---------- Tableau ---------- */
 
 function Tableau({ onOuvrir }: { onOuvrir: (id: string) => void }) {
   const { app } = useCadre();
@@ -136,108 +123,3 @@ function Tableau({ onOuvrir }: { onOuvrir: (id: string) => void }) {
     </Encadre>
   );
 }
-
-/* ---------- 2 · À traiter d'abord ---------- */
-
-function ATraiterDabord({ onOuvrir }: { onOuvrir: (id: string) => void }) {
-  const aTraiter = DOCUMENTS.filter((d) => d.attention);
-  const types = ["Livres", "Déclarations", "Attestations", "Factures", "Bilans", "Mes fichiers"] as const;
-  return (
-    <>
-      {aTraiter.length > 0 && (
-        <section aria-labelledby="docs-a-traiter" className="flex flex-col gap-3">
-          <h2 id="docs-a-traiter" className="text-label-sm text-muted-foreground">
-            À traiter
-          </h2>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {aTraiter.map((d) => (
-              <Card key={d.id} variant="outline">
-                <CardHeader>
-                  <CardTitle as="h3">{d.titre}</CardTitle>
-                  <CardDescription>
-                    {d.periode} · {d.etat}
-                  </CardDescription>
-                </CardHeader>
-                <CardFooter>
-                  <Button size="sm">{d.action}</Button>
-                  <Button size="sm" variant="ghost" onClick={() => onOuvrir(d.id)}>
-                    Voir
-                  </Button>
-                </CardFooter>
-              </Card>
-            ))}
-          </div>
-        </section>
-      )}
-      <section aria-labelledby="docs-a-jour" className="flex flex-col gap-3">
-        <h2 id="docs-a-jour" className="text-label-sm text-muted-foreground">
-          À jour
-        </h2>
-        <Encadre>
-          {types.map((type) => {
-            const docs = DOCUMENTS.filter((d) => d.type === type && !d.attention);
-            if (docs.length === 0) return null;
-            return (
-              <div key={type} className="border-b border-border px-4 py-3 last:border-b-0">
-                <h3 className="pb-1 text-label-md">{type}</h3>
-                <ul className="flex flex-col">
-                  {docs.map((d) => (
-                    <li key={d.id}>
-                      <button
-                        type="button"
-                        onClick={() => onOuvrir(d.id)}
-                        className="-mx-2 flex w-[calc(100%+1rem)] items-center gap-3 rounded-lg px-2 py-1.5 text-left outline-none transition-colors duration-fast hover:bg-card-hover focus-visible:inset-ring-2 focus-visible:inset-ring-focus-border"
-                      >
-                        <span className="min-w-0 flex-1 truncate text-body-sm">{d.titre}</span>
-                        <span className="text-body-xs text-muted-foreground">{d.periode}</span>
-                        <ChevronRight aria-hidden className="icon-sm text-muted-foreground" />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            );
-          })}
-        </Encadre>
-      </section>
-    </>
-  );
-}
-
-/* ---------- 3 · Par période ---------- */
-
-function ParPeriode({ onOuvrir }: { onOuvrir: (id: string) => void }) {
-  const { app } = useCadre();
-  const groupes = ["Octobre 2026", "3e trimestre 2026", "Année 2026", "Année 2025", "Mes fichiers"] as const;
-  return (
-    <ol className={cn("flex flex-col", !app && "gap-0")}>
-      {groupes.map((groupe, i) => {
-        const docs = DOCUMENTS.filter((d) => d.groupe === groupe);
-        if (docs.length === 0) return null;
-        return (
-          <li key={groupe} className={cn("grid gap-3 py-4", !app && "grid-cols-[10rem_minmax(0,1fr)] gap-6", i > 0 && "border-t border-border")}>
-            <h2 className="pt-3 text-label-md">{groupe}</h2>
-            <Encadre>
-              <ul className="divide-y divide-border">
-                {docs.map((d) => (
-                  <li key={d.id}>
-                    <button
-                      type="button"
-                      onClick={() => onOuvrir(d.id)}
-                      className="flex w-full items-center gap-3 px-4 py-3 text-left outline-none transition-colors duration-fast hover:bg-card-hover focus-visible:inset-ring-2 focus-visible:inset-ring-focus-border"
-                    >
-                      <span className="min-w-0 flex-1 truncate text-label-md">{d.titre}</span>
-                      <EtatDocument document={d} />
-                      <ChevronRight aria-hidden className="icon-sm text-muted-foreground" />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </Encadre>
-          </li>
-        );
-      })}
-    </ol>
-  );
-}
-

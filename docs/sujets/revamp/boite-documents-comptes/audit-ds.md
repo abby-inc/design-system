@@ -18,7 +18,7 @@ Comparaison du proto (pages `boite`, `comptes`, `documents` de l'espace App, `sr
 | 7 | Composant modifié | `NavigationHeader` app, sélecteur de compte | Le sélecteur de compte (bouton et feuille) est posé sous l'en-tête, faute d'emplacement prévu | Emplacement « titre déroulant » dans l'en-tête app | simple | ⬜ créer · ⬜ modifier · ⬜ reporter |
 | 8 | Incohérence | Montant signé (`montantTexte`) | Signe moins U+2212 et couleur success des crédits recodés à la main, comme dans l'accueil | Utilitaire de format des montants dans `lib/` | simple | ⬜ créer · ⬜ modifier · ⬜ reporter |
 | 12 | Composant modifié | ChoiceChip cochée au survol (repéré par la coordination, 2026-10-23) | Au survol, `bg-card-hover` passe devant `bg-primary` : la chip cochée perd son fond, illisible en sombre. Visible ici sur les filtres de transactions | Survol propre à l'état coché | simple | ⬜ créer · ⬜ modifier · ⬜ reporter |
-| 13 | Token détourné | Sidebar froide (`sidebar` sur grey-50, qui tire vers le bleu) | Romain trouve la coquille froide (27/10). Remapper tous les neutres (muted, border…) changeait les survols et cartes de l'onboarding : refusé. Seule la coquille se réchauffe dans le proto (`fond.css`) | Une teinte chaude pour `sidebar` (et `sidebar-accent`, `sidebar-border`) dans `tokens.css`, valeur à choisir (Q7) ; les autres neutres ne bougent pas | simple | ⬜ créer · ⬜ modifier · ⬜ reporter |
+| 13 | Token détourné | Sidebar froide (`sidebar` sur grey-50, qui tire vers le bleu) | Romain trouve la coquille froide (27/10). Remapper tous les neutres (muted, border…) changeait les survols et cartes de l'onboarding : refusé. Seule la coquille se réchauffe dans le proto (`fond.css`) | Une teinte chaude pour `sidebar` dans `tokens.css` : #f6f2ee, `sidebar-accent` #ece5df, `sidebar-border` #ddd3cb (D23) ; les autres neutres ne bougent pas ; thème sombre inchangé | simple | ⬜ créer · ⬜ modifier · ⬜ reporter |
 | 14 | Composant modifié | États d'`Item` cliquable (D22) | Choisie qui fonce trop au survol (grey-200), focus en halo 3 px plus bordure, cumulés au survol : jugés trop présents. Surchargé dans le proto (`_lib/etats-ligne.ts`) | Dans `item.tsx` : choisie au survol = muted mêlé à 40 % de muted-hover ; focus = bordure 2 px focus-border, sans halo ; vérifier l'onboarding et le reste du DS (le focus est commun, `focus.ts`) | simple | ⬜ créer · ⬜ modifier · ⬜ reporter |
 
 ## 3. Plus tard ou à ignorer
@@ -26,7 +26,7 @@ Comparaison du proto (pages `boite`, `comptes`, `documents` de l'espace App, `sr
 |---|---|---|---|---|
 | 9 | Cartes bancaires (onglet Cartes) | Rendu en `Card` simple, sans visuel de carte | Assets de carte du compte pro (Swan, marque) | ⬜ plus tard · ⬜ ignorer |
 | 10 | Étape d'accord Swan (virement, carte) | Seulement annoncée par une `Alert` | J2 : dessin du parcours de consentement | ⬜ plus tard · ⬜ ignorer |
-| 11 | Tableau de transactions sur le web | Liste d'`Item` plutôt qu'un tableau à colonnes | Décision tableau ou liste (variantes Comptes) | ⬜ plus tard · ⬜ ignorer |
+| 11 | Tableau (Documents, D25 ; peut-être Comptes) | Grille locale à colonnes et filets (`documents-liste.tsx`) ; le DS n'a pas de Table | Composant `Table` du DS (en-têtes, lignes cliquables, actions de ligne, version mobile empilée) | ⬜ plus tard · ⬜ ignorer |
 
 ## Exécution
 Une fois les décisions prises, pour chaque « créer » ou « modifier » : composant dans `src/components/ui/`, page de doc `ComponentDoc`, ligne dans `nav.ts`, deux thèmes vérifiés. Rien n'est fait par cette session (garde-fou : `src/components/ui/` hors de son périmètre).

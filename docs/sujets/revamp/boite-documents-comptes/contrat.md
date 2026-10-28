@@ -227,6 +227,9 @@ Pour chaque section, trois variantes en phase 2, comparées en page artifact (we
 | D20 | Sidebar sur le sable : entrée active en pastille blanche (texte marine, ombre légère), compteur marine plein, carte d'essai blanche ; le rose reste aux contenus (option D) | Q8, contraste du rose sur le sable | Romain, 2026-10-27 |
 | D21 | ~~ États des lignes cliquables (option B « contour ») : choisie en blanc avec filet et ombre légère, comme l'entrée active de la sidebar ; focus clavier en bordure de 2 px sans halo ; survol gris très clair. Surcharge dans le proto, à porter dans l'Item du DS (audit). Survol d'une ligne choisie : identique à choisie pour l'instant (Q10) ~~ : survol plein et choisie en filet incohérents, ombre à éviter (Q11) | Comparaison des états | Romain, 2026-10-27 |
 | D22 | États des lignes cliquables « plein partout », sans ombre, gris du DS : survol card-hover (grey-50), choisie muted (grey-100), choisie au survol un cran plus foncé (muted mêlé à 40 % de muted-hover), focus clavier en bordure de 2 px sans halo. Surcharge dans le proto, à porter dans l'Item du DS | Q11 | Romain, 2026-10-27 |
+| D23 | Coquille en sable « moyen » : sidebar #f6f2ee (accent #ece5df, filet #ddd3cb), remplace la teinte de D19 | Retour « pas assez présent », comparaison | Romain, 2026-10-28 |
+| D24 | Échelle de textes de l'espace App : titre de page heading-md ; titre de groupe label-sm gris avec compteur ; ligne de liste en 2 lignes (titre label-md, puis source et moment en body-xs) ; titre de détail heading-md ; texte de détail body-sm, une phrase ; montant clé heading-md, heading-lg pour le solde d'un compte. Contextes en contour (Card outline, cadre à filets, Alert outline) au lieu de cartes grises | Retour « trop de texte, trop grand, trop petit », comparaison | Romain, 2026-10-28 |
+| D25 | Documents en tableau : document, période, état, téléchargement sur la ligne ; « Tenus par Abby » puis « Mes fichiers » ; import et année en tête | Comparaison de trois approches | Romain, 2026-10-28 |
 
 ## 8. Périmètre par jalon
 Proposé, à confirmer :
@@ -264,7 +267,7 @@ Questions ouvertes (2026-10-27) :
 - Q9 : états des lignes : B, contour (D21).
 - Q10 : survol d'une ligne choisie : ne bouge pas (accepté dans les nouvelles options).
 - Q11 : états des lignes : plein partout (D22).
-- Q12 (27/10) : échelle de textes et contours appliqués (avant / après), intensité du sable (moyen par défaut), trois approches pour Documents (tableau par défaut) : https://claude.ai/artifact/4nuDd2B4PgwDN446zjqgHu, en attente.
+- Q12 : textes et contours, sable moyen, Documents en tableau (D23 à D25).
 - Q6 : couleur du fond et de la sidebar (« le gris vient d'où ? ») : rampe grey bleutée des rôles muted et sidebar. Options en page de comparaison (https://claude.ai/artifact/BBmaX4vJDfcHw3GUxuSCrY), reco : neutres chauds, changement de tokens dans le DS.
 - Q4 : catégorie et TVA proposées : dessinées comme acquises (D7).
 - Q5 : limites de formule en J2 (D8).

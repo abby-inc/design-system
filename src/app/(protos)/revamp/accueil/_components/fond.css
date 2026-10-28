@@ -1,37 +1,9 @@
-/* Neutres chauds de l'espace App, thème clair, limités au proto.
-   Retour du 27/10 : seule la coquille se réchauffe (sidebar et fond autour des panneaux). Les rôles des composants
-   (muted, card-hover, border, secondary) gardent les valeurs du DS : survols, focus, cartes et lignes restent ceux de
-   l'onboarding. La rampe retenue ira dans tokens.css (audit DS, point 13) et ce fichier disparaîtra.
-   Les valeurs hexadécimales ci-dessous sont des primitives proposées, pas des couleurs de composant. */
+/* Coquille chaude de l'espace App (D19, D23 du sujet boite-documents-comptes), thème clair, limitée au proto.
+   Seule la coquille (sidebar, bande autour du conteneur) prend le sable « moyen » ; les rôles des composants (muted,
+   card-hover, border, secondary) gardent les valeurs du DS. À porter dans tokens.css (audit DS, point 13), puis ce
+   fichier disparaît. Les valeurs hexadécimales ci-dessous sont les primitives proposées, pas des couleurs de composant. */
 html:not(.dark) .proto-neutres-chauds {
-  --color-sidebar: var(--neutre-50);
-  --color-sidebar-accent: var(--neutre-100);
-  --color-sidebar-border: var(--neutre-200);
-}
-
-/* Sable : chaud, une pointe de rose, en écho au bubblegum. */
-.proto-neutre-sable {
-  --neutre-50: #faf8f6;
-  --neutre-100: #f3eeea;
-  --neutre-200: #e4ddd7;
-  --neutre-300: #cfc6be;
-}
-
-/* Retour du 27/10 : « le sable de la sidebar n'est plus assez présent ». Intensités comparées (paramètre sable=). */
-.proto-neutre-sable-moyen {
-  --neutre-50: #f6f2ee;
-  --neutre-100: #ece5df;
-  --neutre-200: #ddd3cb;
-}
-
-.proto-neutre-sable-fort {
-  --neutre-50: #f3eeea;
-  --neutre-100: #e8dfd8;
-  --neutre-200: #d8ccc2;
-}
-
-.proto-neutre-sable-tres {
-  --neutre-50: #efe8e2;
-  --neutre-100: #e4d9d0;
-  --neutre-200: #d3c5ba;
+  --color-sidebar: #f6f2ee;
+  --color-sidebar-accent: #ece5df;
+  --color-sidebar-border: #ddd3cb;
 }
