@@ -8,3 +8,11 @@ html:not(.dark) .proto-neutres-chauds {
   --color-sidebar-border: #ddd3cb;
 }
 
+
+/* Couleur de l'assistant (dégradé de l'étoile, ia.tsx), relevée sur le brouillon « POC Abby v6 chaud ». À porter dans
+   tokens.css comme rôle IA (audit DS), dans les deux thèmes. */
+.proto-neutres-chauds {
+  --proto-ia-debut: #fb9fcb;
+  --proto-ia-milieu: #fb7ffa;
+  --proto-ia-fin: #d6a1fe;
+}

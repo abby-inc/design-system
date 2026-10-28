@@ -33,6 +33,7 @@ import { useHaut } from "../_lib/mise-en-page";
 import { RACINE, useLien } from "../_lib/lien";
 import { useFond } from "../_lib/style-ui";
 import "./fond.css";
+import { EtoileIA } from "./ia";
 import { Progression } from "./progression";
 
 // Coquille web (D9, D14) : menu latéral qui suit le parcours, barre du haut avec recherche et assistant.
@@ -133,13 +134,13 @@ function MenuLateral({ aTraiter }: { aTraiter: number }) {
             <a href="#" className="text-foreground" aria-label="Abby, accueil">
               <Logo mascotte={false} size="small" alt="" />
             </a>
-            {/* L'assistant en rose, comme le brouillon POC v6 : seule couleur de marque de la sidebar. */}
+            {/* L'assistant à sa couleur, le dégradé du brouillon POC v6 (ia.tsx). */}
             <IconButton
               variant="ghost"
               size="sm"
               aria-label="Demander à l’assistant"
-              icon={<Sparkles />}
-              className="text-highlight-text [&_svg]:icon-sm"
+              icon={<EtoileIA />}
+              className="[&_svg]:icon-sm"
             />
           </div>
           <Recherche taille="compacte" />
@@ -268,8 +269,8 @@ function BarreHaut({ fine = false }: { fine?: boolean }) {
           variant="outline"
           size={fine ? "sm" : "md"}
           aria-label="Demander à l’assistant"
-          icon={<Sparkles />}
-          className={cn(fine && "text-highlight-text [&_svg]:icon-sm")}
+          icon={fine ? <EtoileIA /> : <Sparkles />}
+          className={cn(fine && "rounded-full [&_svg]:icon-sm")}
         />
       </div>
     </header>
