@@ -317,7 +317,14 @@ function ComptesWeb() {
             />
           </div>
         )}
-        <div className="mx-auto flex max-w-3xl flex-col gap-10 px-8 py-14">
+        {/* Colonne de 64 rem au plus pour les listes, 42 rem pour le détail (un formulaire étiré se lit mal) ;
+            en dessous, toute la largeur avec 32 px de marge. */}
+        <div
+          className={cn(
+            "mx-auto flex flex-col gap-10 px-8 py-14",
+            t ? "max-w-2xl" : "max-w-5xl",
+          )}
+        >
           {t ? (
             <DetailTransaction transaction={t} />
           ) : (
