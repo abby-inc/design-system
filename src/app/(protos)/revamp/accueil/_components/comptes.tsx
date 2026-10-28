@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -63,6 +64,7 @@ import { cn } from "@/lib/utils";
 import { useAConfirmer, useBoite } from "../_lib/boite";
 import { useCadre } from "../_lib/cadre";
 import { useMiseEnPage } from "../_lib/mise-en-page";
+import { EtoileIA } from "./ia";
 import {
   BandeauGroupe,
   BarreOutils,
@@ -223,6 +225,7 @@ function ComptesWeb() {
   const courant = id ?? TOUS;
   const t = TRANSACTIONS.find((x) => x.id === transaction) ?? null;
   const miseEnPage = useMiseEnPage();
+  const variante = useVarianteComptes();
   const compte = comptes.find((c) => c.id === courant) ?? null;
   const totalReel = comptes.reduce(
     (s, c) => s + (c.type !== "manuel" && c.solde !== null ? c.solde : 0),
@@ -307,6 +310,18 @@ function ComptesWeb() {
 
   // Direction B (cadre=centre, d'après Wise) : une colonne centrée. Solde en grand, actions en pastilles, comptes en
   // cartes, puis les transactions ; une transaction ouverte prend la colonne, avec un retour rond.
+  if (miseEnPage === "centre" && variante && !t)
+    return (
+      <ComptesBrouillon
+        variante={variante}
+        comptes={comptes}
+        courant={courant}
+        totalReel={totalReel}
+        onChoisir={(c) => setId(c === TOUS ? null : c)}
+        onTransaction={setTransaction}
+      />
+    );
+
   if (miseEnPage === "centre") {
     return (
       <div className="relative h-full overflow-y-auto">
@@ -818,10 +833,13 @@ function ListeTransactions({
   compteId,
   onTransaction,
   transactionOuverte,
+  onAjouter,
 }: {
   compteId: string;
   onTransaction: (id: string) => void;
   transactionOuverte: string | null;
+  /** Variantes du brouillon : la liste porte sa barre d'outils (filtres, « Catégoriser », ajout), sans titre. */
+  onAjouter?: () => void;
 }) {
   const { confirmees, deposes } = useBoite();
   const lien = useLien();
@@ -926,17 +944,46 @@ function ListeTransactions({
         aria-labelledby="titre-transactions"
         className="flex flex-col gap-6"
       >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="titre-transactions" className="text-heading-md">
-            Transactions
-          </h2>
-          <Pastilles
-            libelle="Filtrer les transactions"
-            options={filtres}
-            valeur={filtre}
-            onChoisir={setFiltre}
-          />
-        </div>
+        {onAjouter ? (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="titre-transactions" className="sr-only">
+              Transactions
+            </h2>
+            <Pastilles
+              libelle="Filtrer les transactions"
+              options={filtres}
+              valeur={filtre}
+              onChoisir={setFiltre}
+            />
+            <div className="flex flex-wrap gap-2">
+              {nAConfirmer > 0 && aConfirmerTous.length > 0 && (
+                <Button asChild variant="outline" iconLeft={<EtoileIA />}>
+                  <Link
+                    href={lien(`${RACINE}/boite`, { e: "transactions" })}
+                    scroll={false}
+                  >
+                    Catégoriser
+                  </Link>
+                </Button>
+              )}
+              <Button iconLeft={<Plus />} onClick={onAjouter}>
+                Ajouter une transaction
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="titre-transactions" className="text-heading-md">
+              Transactions
+            </h2>
+            <Pastilles
+              libelle="Filtrer les transactions"
+              options={filtres}
+              valeur={filtre}
+              onChoisir={setFiltre}
+            />
+          </div>
+        )}
         {visibles.length === 0
           ? vide
           : jours.map((jour) => (
@@ -1487,6 +1534,292 @@ function Ligne({
         {valeur}
       </span>
     </div>
+  );
+}
+
+/* ---------- Variantes d'après le brouillon « POC Abby v6 chaud » (retour du 28/10) ---------- */
+
+// Paramètre comptes= (temporaire, à comparer). Commun : titre « Comptes », comptes en cartes, « Ajouter un compte » en
+// pointillés, onglets du compte, barre d'outils (filtres, « Catégoriser » à l'étoile de l'assistant, ajout), et nos
+// lignes de transactions (préférées à son tableau). v1 : cartes du brouillon (type en badge, solde, détail). v2 : le
+// solde en grand en tête, comme Wise, puis les cartes. v3 : les comptes en pastilles sur une ligne, plus de place aux
+// transactions. avant : la version précédente.
+type VarianteComptes = "v1" | "v2" | "v3";
+
+function useVarianteComptes(): VarianteComptes | null {
+  const valeur = useSearchParams().get("comptes");
+  if (valeur === "avant") return null;
+  return valeur === "v2" || valeur === "v3" ? valeur : "v1";
+}
+
+const TYPE_COMPTE: Record<Compte["type"], string> = {
+  pro: "Compte pro",
+  banque: "Banque connectée",
+  manuel: "Saisie manuelle",
+};
+
+function ComptesBrouillon({
+  variante,
+  comptes,
+  courant,
+  totalReel,
+  onChoisir,
+  onTransaction,
+}: {
+  variante: VarianteComptes;
+  comptes: Compte[];
+  courant: string;
+  totalReel: number;
+  onChoisir: (id: string) => void;
+  onTransaction: (id: string) => void;
+}) {
+  const { etat } = useEtat();
+  const compte = comptes.find((c) => c.id === courant) ?? null;
+  const onglets = compte
+    ? ONGLETS_COMPTE[compte.type]
+    : [{ id: "transactions", libelle: "Transactions" }];
+  const [onglet, setOnglet] = useParametre("onglet");
+  const actif = onglets.find((o) => o.id === onglet)?.id ?? "transactions";
+  const [ajout, setAjout] = useState(false);
+  const proSansCompte = compte?.type === "pro" && compte.solde === null;
+  const solde = compte ? compte.solde : totalReel;
+  const virement = etat.compte === "ouvert" && compte?.type !== "manuel";
+  return (
+    <div className="h-full overflow-y-auto">
+      <div className="mx-auto flex max-w-5xl flex-col gap-6 px-8 pt-6 pb-14">
+        {variante === "v2" ? (
+          <header className="flex flex-col gap-4">
+            <div className="flex flex-col gap-1">
+              <h1 className="text-body-sm text-muted-foreground">
+                {compte ? compte.nom : "Solde total"}
+              </h1>
+              {solde !== null && (
+                <p className="text-heading-lg tabular-nums">
+                  {montantTexte(solde, false)}
+                </p>
+              )}
+            </div>
+            {virement && (
+              <div className="flex flex-wrap gap-2">
+                <Button className="rounded-full" iconLeft={<ArrowUpRight />}>
+                  Faire un virement
+                </Button>
+                <Button
+                  variant="secondary"
+                  className="rounded-full"
+                  iconLeft={<Upload />}
+                >
+                  Importer un relevé
+                </Button>
+              </div>
+            )}
+          </header>
+        ) : (
+          <header className="flex items-end justify-between gap-4">
+            <div className="flex flex-col gap-1">
+              <h1 className="text-heading-md">Comptes</h1>
+              <p className="text-body-sm text-muted-foreground tabular-nums">
+                {montantTexte(totalReel, false)} sur tes comptes réels
+              </p>
+            </div>
+            {virement && (
+              <Button variant="outline" size="sm" iconLeft={<ArrowUpRight />}>
+                Faire un virement
+              </Button>
+            )}
+          </header>
+        )}
+
+        {variante === "v3" ? (
+          <PastillesComptes
+            comptes={comptes}
+            courant={courant}
+            totalReel={totalReel}
+            onChoisir={onChoisir}
+          />
+        ) : (
+          <CartesBrouillon
+            comptes={comptes}
+            courant={courant}
+            totalReel={totalReel}
+            onChoisir={onChoisir}
+          />
+        )}
+
+        {compte?.type === "pro" && <BandeauComptePro />}
+
+        {!proSansCompte && (
+          <Onglets
+            libelle="Sections du compte"
+            onglets={onglets}
+            actif={actif}
+            onChoisir={(o) => setOnglet(o === "transactions" ? null : o)}
+          />
+        )}
+        {!proSansCompte && actif === "transactions" && (
+          <ListeTransactions
+            compteId={courant}
+            onTransaction={onTransaction}
+            transactionOuverte={null}
+            onAjouter={() => setAjout(true)}
+          />
+        )}
+        {!proSansCompte && actif === "virements" && <Virements />}
+        {!proSansCompte && actif === "cartes" && <Cartes />}
+        {!proSansCompte && actif === "rib" && compte && <Rib compte={compte} />}
+        <AjoutTransaction open={ajout} onOpenChange={setAjout} />
+      </div>
+    </div>
+  );
+}
+
+/** Ce qu'affiche une carte de compte : solde, ou l'état du compte pro tant qu'il n'a pas de solde. */
+function useResumeComptes(comptes: Compte[], totalReel: number) {
+  const { etat } = useEtat();
+  return [
+    {
+      id: TOUS,
+      type: "Tous les comptes",
+      valeur: montantTexte(totalReel, false),
+      detail: "Comptes réels",
+      icone: <Layers />,
+      nom: "Tous",
+    },
+    ...comptes.map((c) => ({
+      id: c.id,
+      type: TYPE_COMPTE[c.type],
+      valeur:
+        c.solde !== null
+          ? montantTexte(c.solde, false)
+          : c.type === "pro"
+            ? (etatComptePro(etat.compte) ?? "Pas de solde")
+            : "Pas de solde",
+      detail: c.type === "banque" ? c.nom : c.detail,
+      icone:
+        c.type === "pro" ? (
+          <Landmark />
+        ) : c.type === "banque" ? (
+          <Building2 />
+        ) : (
+          <PenLine />
+        ),
+      nom: c.nom,
+    })),
+  ];
+}
+
+/** v1, v2 : cartes du brouillon, type en badge, solde, détail ; la carte d'ajout en pointillés. */
+function CartesBrouillon({
+  comptes,
+  courant,
+  totalReel,
+  onChoisir,
+}: {
+  comptes: Compte[];
+  courant: string;
+  totalReel: number;
+  onChoisir: (id: string) => void;
+}) {
+  const cartes = useResumeComptes(comptes, totalReel);
+  return (
+    <nav aria-label="Mes comptes">
+      <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
+        {cartes.map((c) => {
+          const choisi = c.id === courant;
+          return (
+            <li key={c.id}>
+              <button
+                type="button"
+                aria-current={choisi ? "true" : undefined}
+                onClick={() => onChoisir(c.id)}
+                className={cn(
+                  "flex h-full w-full flex-col items-start gap-3 rounded-2xl p-4 text-left outline-none transition-colors duration-fast focus-visible:ring-[3px] focus-visible:ring-ring",
+                  choisi
+                    ? "bg-background inset-ring-2 inset-ring-foreground"
+                    : "bg-muted hover:bg-muted-hover",
+                )}
+              >
+                <Badge variant="outline" size="sm">
+                  {c.type}
+                </Badge>
+                <span className="flex w-full min-w-0 flex-col gap-0.5">
+                  <span className="text-heading-sm tabular-nums">
+                    {c.valeur}
+                  </span>
+                  <span className="truncate text-body-xs text-muted-foreground">
+                    {c.detail}
+                  </span>
+                </span>
+              </button>
+            </li>
+          );
+        })}
+        <li>
+          <button
+            type="button"
+            className="flex h-full min-h-28 w-full flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-border text-label-md text-muted-foreground outline-none transition-colors duration-fast hover:bg-card-hover hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring"
+          >
+            <Plus aria-hidden className="icon-md" />
+            Ajouter un compte
+          </button>
+        </li>
+      </ul>
+    </nav>
+  );
+}
+
+/** v3 : les comptes en pastilles sur une ligne, nom et solde ; le choisi en marine plein, comme les filtres. */
+function PastillesComptes({
+  comptes,
+  courant,
+  totalReel,
+  onChoisir,
+}: {
+  comptes: Compte[];
+  courant: string;
+  totalReel: number;
+  onChoisir: (id: string) => void;
+}) {
+  const cartes = useResumeComptes(comptes, totalReel);
+  return (
+    <nav aria-label="Mes comptes" className="flex flex-wrap gap-2">
+      {cartes.map((c) => {
+        const choisi = c.id === courant;
+        return (
+          <button
+            key={c.id}
+            type="button"
+            aria-current={choisi ? "true" : undefined}
+            onClick={() => onChoisir(c.id)}
+            className={cn(
+              "flex h-12 items-center gap-2.5 rounded-full pr-5 pl-2 text-left outline-none transition-colors duration-fast focus-visible:ring-[3px] focus-visible:ring-ring",
+              choisi
+                ? "bg-primary text-primary-foreground"
+                : "bg-muted hover:bg-muted-hover",
+            )}
+          >
+            <span
+              aria-hidden
+              className="flex size-8 items-center justify-center rounded-full bg-background text-foreground [&_svg]:icon-sm"
+            >
+              {c.icone}
+            </span>
+            <span className="text-label-md">{c.nom}</span>
+            <span
+              className={cn(
+                "text-body-sm tabular-nums",
+                choisi ? "text-primary-foreground/80" : "text-muted-foreground",
+              )}
+            >
+              {c.valeur}
+            </span>
+          </button>
+        );
+      })}
+      <Button variant="ghost" iconLeft={<Plus />} className="h-12 rounded-full">
+        Ajouter un compte
+      </Button>
+    </nav>
   );
 }
 
