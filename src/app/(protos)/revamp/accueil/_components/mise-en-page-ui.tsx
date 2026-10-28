@@ -102,7 +102,7 @@ export function IconeRonde({
   ton = "neutre",
 }: {
   children: ReactNode;
-  ton?: "neutre" | "accent";
+  ton?: "neutre" | "accent" | "blanc";
 }) {
   return (
     <span
@@ -111,7 +111,9 @@ export function IconeRonde({
         "flex size-12 shrink-0 items-center justify-center rounded-full [&_svg]:icon-md",
         ton === "accent"
           ? "bg-highlight-soft text-highlight-soft-foreground"
-          : "bg-muted text-foreground",
+          : ton === "blanc"
+            ? "bg-background text-foreground"
+            : "bg-muted text-foreground",
       )}
     >
       {children}
