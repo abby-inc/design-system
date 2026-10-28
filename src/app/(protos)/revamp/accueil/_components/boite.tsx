@@ -165,7 +165,7 @@ export function Boite() {
         >
           {enTeteCompact ? (
             <header className="flex items-baseline gap-3">
-              <h1 className="text-heading-md">Boîte de réception</h1>
+              <h1 className="text-heading-sm">Boîte de réception</h1>
               <p className="text-body-sm text-muted-foreground">
                 {sousTitre(elements, traites)}
               </p>

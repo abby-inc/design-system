@@ -16,11 +16,10 @@ export function useMiseEnPage(): MiseEnPage {
   return valeur === "dense" || valeur === "actuel" ? valeur : "centre";
 }
 
-
 // Haut d'écran (retour du 28/10 : « 1/3 de l'écran sans contenu »), paramètre haut= (temporaire, à comparer).
 // actuel : barre de recherche au-dessus du conteneur, en-tête titre puis sous-titre. lateral : la recherche et
 // l'assistant montent dans la sidebar, le conteneur prend toute la hauteur. compact : en-tête sur une ligne, titre
-// plus petit et compte à côté. tout : les deux.
+// plus petit et compte à côté. tout : les deux, retenu par défaut le 28/10 (titre, recherche et assistant réduits).
 export type Haut = "actuel" | "lateral" | "compact" | "tout";
 
 export function useHaut() {
@@ -28,7 +27,9 @@ export function useHaut() {
   const haut: Haut =
     valeur === "lateral" || valeur === "compact" || valeur === "tout"
       ? valeur
-      : "actuel";
+      : valeur === "actuel"
+        ? "actuel"
+        : "tout";
   return {
     haut,
     barreLaterale: haut === "lateral" || haut === "tout",

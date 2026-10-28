@@ -133,11 +133,13 @@ function MenuLateral({ aTraiter }: { aTraiter: number }) {
             <a href="#" className="text-foreground" aria-label="Abby, accueil">
               <Logo mascotte={false} size="small" alt="" />
             </a>
+            {/* L'assistant en rose, comme le brouillon POC v6 : seule couleur de marque de la sidebar. */}
             <IconButton
               variant="ghost"
               size="sm"
               aria-label="Demander à l’assistant"
               icon={<Sparkles />}
+              className="text-highlight-text [&_svg]:icon-sm"
             />
           </div>
           <Recherche compacte />
@@ -274,8 +276,10 @@ function Recherche({ compacte = false }: { compacte?: boolean }) {
     <button
       type="button"
       className={cn(
-        "flex h-10 w-full items-center gap-2 rounded-lg bg-background px-3 text-left text-body-sm text-muted-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
-        compacte ? "shadow-xs" : "max-w-lg",
+        "flex w-full items-center gap-2 rounded-lg bg-background text-left text-muted-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
+        compacte
+          ? "h-8 px-2.5 text-body-xs shadow-xs"
+          : "h-10 max-w-lg px-3 text-body-sm",
         fond.cadre,
       )}
     >
@@ -285,7 +289,14 @@ function Recherche({ compacte = false }: { compacte?: boolean }) {
           ? "Rechercher"
           : "Rechercher une facture, une transaction, un document"}
       </span>
-      <kbd className="rounded-md bg-muted px-1.5 py-0.5 text-body-xs">⌘K</kbd>
+      <kbd
+        className={cn(
+          "rounded-md bg-muted px-1.5 text-body-xs",
+          compacte ? "py-0" : "py-0.5",
+        )}
+      >
+        ⌘K
+      </kbd>
     </button>
   );
 }
