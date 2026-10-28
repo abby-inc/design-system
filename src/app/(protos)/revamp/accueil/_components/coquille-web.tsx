@@ -33,7 +33,7 @@ import { useHaut } from "../_lib/mise-en-page";
 import { RACINE, useLien } from "../_lib/lien";
 import { useFond } from "../_lib/style-ui";
 import "./fond.css";
-import { EtoileIA } from "./ia";
+import { BoutonIA } from "./ia";
 import { Progression } from "./progression";
 
 // Coquille web (D9, D14) : menu latéral qui suit le parcours, barre du haut avec recherche et assistant.
@@ -134,14 +134,8 @@ function MenuLateral({ aTraiter }: { aTraiter: number }) {
             <a href="#" className="text-foreground" aria-label="Abby, accueil">
               <Logo mascotte={false} size="small" alt="" />
             </a>
-            {/* L'assistant à sa couleur, le dégradé du brouillon POC v6 (ia.tsx). */}
-            <IconButton
-              variant="ghost"
-              size="sm"
-              aria-label="Demander à l’assistant"
-              icon={<EtoileIA />}
-              className="[&_svg]:icon-sm"
-            />
+            {/* L'assistant à sa couleur et à son survol (BoutonIA, ia.tsx). */}
+            <BoutonIA aria-label="Demander à l’assistant" />
           </div>
           <Recherche taille="compacte" />
         </div>
@@ -265,13 +259,16 @@ function BarreHaut({ fine = false }: { fine?: boolean }) {
     >
       <Recherche taille={fine ? "fine" : "large"} />
       <div className="ml-auto flex items-center gap-2">
-        <IconButton
-          variant="outline"
-          size={fine ? "sm" : "md"}
-          aria-label="Demander à l’assistant"
-          icon={fine ? <EtoileIA /> : <Sparkles />}
-          className={cn(fine && "rounded-full [&_svg]:icon-sm")}
-        />
+        {fine ? (
+          <BoutonIA aria-label="Demander à l’assistant" />
+        ) : (
+          <IconButton
+            variant="outline"
+            size="md"
+            aria-label="Demander à l’assistant"
+            icon={<Sparkles />}
+          />
+        )}
       </div>
     </header>
   );

@@ -16,65 +16,52 @@ html:not(.dark) .proto-neutres-chauds {
   --proto-ia-fin: #d6a1fe;
 }
 
-/* Bouton de l'assistant (BoutonIA, ia.tsx), survol relevé sur le brouillon « POC Abby v6 chaud » : le contour devient
-   un dégradé ambre, rose, magenta, lavande, ciel qui défile en continu ; le fond prend un voile rose (gardé, retour du
-   28/10) ; l'étoile fait un quart de tour en grossissant un peu. Sans mouvement si l'utilisateur le demande. */
+/* Bouton de l'assistant (BoutonIA, ia.tsx), survol relevé sur le brouillon « POC Abby v6 chaud ». Contour de 1 px fait
+   de deux fonds (padding-box / border-box), donc régulier tout autour : au repos la couleur de bordure du DS ; au survol
+   un dégradé ambre, rose, magenta, lavande, ciel qui défile lentement, et un voile rose au fond (gardé, retour du
+   28/10). L'étoile fait un quart de tour en grossissant un peu. Sans mouvement si l'utilisateur le demande. */
 .proto-neutres-chauds {
   --proto-ia-ambre: #f8d393;
   --proto-ia-ciel: #a7d5f9;
 }
 .proto-bouton-ia {
-  position: relative;
-  isolation: isolate;
-  transition: background-color 150ms ease-out;
-}
-.proto-bouton-ia::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  padding: 1.5px;
-  background: linear-gradient(
-      90deg,
-      var(--proto-ia-ambre),
-      var(--proto-ia-debut),
-      var(--proto-ia-milieu),
-      var(--proto-ia-fin),
-      var(--proto-ia-ciel),
-      var(--proto-ia-ambre)
-    )
-    0 0 / 200% 100%;
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#000 0 0) content-box exclude,
-    linear-gradient(#000 0 0);
-  opacity: 0;
-  transition: opacity 150ms ease-out;
+  --proto-ia-voile: var(--color-background);
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--proto-ia-voile), var(--proto-ia-voile)) padding-box,
+    linear-gradient(var(--color-border), var(--color-border)) border-box;
 }
 .proto-bouton-ia svg {
-  transition: transform 200ms cubic-bezier(0.2, 0, 0, 1);
+  transition: transform 300ms cubic-bezier(0.2, 0, 0, 1);
 }
 .proto-bouton-ia:hover {
-  background-image: linear-gradient(
-    120deg,
-    color-mix(in srgb, var(--proto-ia-debut) 14%, var(--color-background)),
-    color-mix(in srgb, var(--proto-ia-fin) 14%, var(--color-background))
-  );
-}
-.proto-bouton-ia:hover::before {
-  opacity: 1;
-  animation: proto-ia-contour 2.4s linear infinite;
+  background:
+    linear-gradient(
+        120deg,
+        color-mix(in srgb, var(--proto-ia-debut) 12%, var(--color-background)),
+        color-mix(in srgb, var(--proto-ia-fin) 12%, var(--color-background))
+      )
+      padding-box,
+    linear-gradient(
+        90deg,
+        var(--proto-ia-ambre),
+        var(--proto-ia-debut),
+        var(--proto-ia-milieu),
+        var(--proto-ia-fin),
+        var(--proto-ia-ciel),
+        var(--proto-ia-ambre)
+      )
+      0 0 / 200% 100% border-box;
+  animation: proto-ia-contour 4s linear infinite;
 }
 .proto-bouton-ia:hover svg {
-  transform: rotate(90deg) scale(1.12);
+  transform: rotate(90deg) scale(1.1);
 }
 @keyframes proto-ia-contour {
   to {
-    background-position: 200% 0;
+    background-position:
+      0 0,
+      -200% 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -84,7 +71,7 @@ html:not(.dark) .proto-neutres-chauds {
   .proto-bouton-ia:hover svg {
     transform: none;
   }
-  .proto-bouton-ia:hover::before {
+  .proto-bouton-ia:hover {
     animation: none;
   }
 }

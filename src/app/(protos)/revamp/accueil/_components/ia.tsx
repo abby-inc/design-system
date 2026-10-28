@@ -37,7 +37,7 @@ export function EtoileIA({ className }: { className?: string }) {
 }
 
 /** Bouton d'une action de l'assistant (« Expliquer », « Catégoriser ») : pilule à contour, l'étoile devant, survol au
- * dégradé IA (fond.css). Toujours au même endroit : en tête du contenu, à droite. */
+ * dégradé IA (fond.css). Sans texte (rond, aria-label obligatoire) pour le bouton de l'assistant de la barre du haut. */
 export function BoutonIA({
   children,
   className,
@@ -47,7 +47,8 @@ export function BoutonIA({
     <button
       type="button"
       className={cn(
-        "proto-bouton-ia inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-background px-3 text-label-sm text-foreground inset-ring inset-ring-border outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
+        "proto-bouton-ia inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-full text-label-sm text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
+        children ? "px-3" : "w-8",
         className,
       )}
       {...props}
