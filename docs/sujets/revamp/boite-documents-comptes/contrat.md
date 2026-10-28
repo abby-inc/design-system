@@ -269,7 +269,8 @@ Questions ouvertes (2026-10-27) :
 - Q11 : états des lignes : plein partout (D22).
 - Q12 : textes et contours, sable moyen, Documents en tableau (D23 à D25).
 - Q13 (28/10, tranchée) : mise en page dans le conteneur blanc. Sidebar et barre du haut fixes ; rail, barre haute, en-tête, tiroir et pile écartés ; direction centrée (Wise) retenue face à dense (Linear). Colonne de 64 rem au plus pour les listes, 42 rem pour le détail, toute la largeur en dessous avec 32 px de marge. Centrée par défaut ; `cadre=actuel|dense` rejouables le temps de valider. Comparaison : https://claude.ai/artifact/FYyE6WFQbaJP7XZYMoiDkb.
-- Q14 (ouverte, 28/10) : présence de la marque dans la direction centrée (« chez Wise on capte qu'on est chez eux »). Trois niveaux derrière `marque=` : typo (Playfair italique), typo + picto (reco, solde gardé en Averta), typo + mascotte. Fait sans attendre : blanc au-dessus du titre réduit (56 à 32 px), urgence en badge ambre au lieu du rose. Comparaison : https://claude.ai/artifact/FYyE6WFQbaJP7XZYMoiDkb.
+- Q14 (28/10) : marque dans la direction centrée. Typo, picto et mascotte écartés (« rien qui va ») ; à reprendre plus tard. Gardé : titre remonté (32 px), urgence en badge ambre au lieu du rose.
+- Q15 (ouverte, 28/10) : Boîte avec le contenu à côté de la notification (liste 22 rem, détail collant) ; Documents façon Google Drive (dossiers par type en tuiles, fichiers en vignettes avec aperçu, bascule vers le tableau). Comparaison : https://claude.ai/artifact/FYyE6WFQbaJP7XZYMoiDkb.
 - Q6 : couleur du fond et de la sidebar (« le gris vient d'où ? ») : rampe grey bleutée des rôles muted et sidebar. Options en page de comparaison (https://claude.ai/artifact/BBmaX4vJDfcHw3GUxuSCrY), reco : neutres chauds, changement de tokens dans le DS.
 - Q4 : catégorie et TVA proposées : dessinées comme acquises (D7).
 - Q5 : limites de formule en J2 (D8).

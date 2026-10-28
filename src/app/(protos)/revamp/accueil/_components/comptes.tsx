@@ -66,12 +66,10 @@ import { useMiseEnPage } from "../_lib/mise-en-page";
 import {
   BandeauGroupe,
   BarreOutils,
-  EnTeteMarque,
   IconeRonde,
   Pastilles,
   RetourRond,
   TitreFilet,
-  useClasseTitre,
 } from "./mise-en-page-ui";
 import { useEtatsLigne } from "../_lib/etats-ligne";
 import {
@@ -224,7 +222,6 @@ function ComptesWeb() {
   const courant = id ?? TOUS;
   const t = TRANSACTIONS.find((x) => x.id === transaction) ?? null;
   const miseEnPage = useMiseEnPage();
-  const classeSolde = useClasseTitre("solde");
   const compte = comptes.find((c) => c.id === courant) ?? null;
   const totalReel = comptes.reduce(
     (s, c) => s + (c.type !== "manuel" && c.solde !== null ? c.solde : 0),
@@ -332,13 +329,13 @@ function ComptesWeb() {
             <DetailTransaction transaction={t} />
           ) : (
             <>
-              <EnTeteMarque picto="chart" couleur="cyan">
+              <header className="flex flex-col gap-5">
                 <div className="flex flex-col gap-1">
                   <h1 className="text-body-md text-muted-foreground">
                     {compte ? compte.nom : "Solde total"}
                   </h1>
                   {solde !== null && (
-                    <p className={cn(classeSolde, "tabular-nums")}>
+                    <p className="text-heading-lg tabular-nums">
                       {montantTexte(solde, false)}
                     </p>
                   )}
@@ -362,7 +359,7 @@ function ComptesWeb() {
                     Importer un relevé
                   </Button>
                 </div>
-              </EnTeteMarque>
+              </header>
               <CartesComptes
                 comptes={comptes}
                 courant={courant}

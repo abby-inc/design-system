@@ -49,14 +49,7 @@ import {
 import { useEtat } from "../_lib/etat";
 import { RACINE, useLien, useParametre } from "../_lib/lien";
 import { useMiseEnPage } from "../_lib/mise-en-page";
-import {
-  BarreOutils,
-  EnTeteMarque,
-  IconeRonde,
-  RetourRond,
-  TitreFilet,
-  useClasseTitre,
-} from "./mise-en-page-ui";
+import { BarreOutils, IconeRonde, TitreFilet } from "./mise-en-page-ui";
 import { ICONES_SOURCE, IconeSource } from "./source";
 
 // Boîte de réception (contrat boite-documents-comptes, section 4) : une seule liste en deux groupes, « À traiter » puis
@@ -66,7 +59,6 @@ import { ICONES_SOURCE, IconeSource } from "./source";
 export function Boite() {
   const { app } = useCadre();
   const miseEnPage = useMiseEnPage();
-  const classeTitre = useClasseTitre();
   const { elements, traites } = useBoite();
   const [ouvert, setOuvert] = useParametre("e");
   const premier =
@@ -158,40 +150,25 @@ export function Boite() {
 
   // Direction B (cadre=centre, d'après Wise) : une colonne de lecture centrée, grand titre, lignes aérées à icône ronde ;
   // le détail prend la colonne, avec un retour rond.
+  // Direction B (cadre=centre, d'après Wise, retenue) : colonne centrée de 64 rem ; la liste et le détail de la
+  // notification restent côte à côte (retour du 28/10), le détail suit le défilement.
   if (miseEnPage === "centre") {
+    const affiche = courant ?? premier;
     return (
-      <div className="relative h-full overflow-y-auto">
-        {courant && (
-          <div className="absolute top-8 left-8">
-            <RetourRond
-              libelle="Retour à la boîte de réception"
-              onRetour={() => setOuvert(null)}
-            />
+      <div className="h-full overflow-y-auto">
+        <div className="mx-auto flex max-w-5xl flex-col gap-8 px-8 pt-8 pb-14">
+          <header className="flex flex-col gap-2">
+            <h1 className="text-heading-lg">Boîte de réception</h1>
+            <p className="text-body-md text-muted-foreground">
+              {sousTitre(elements, traites)}
+            </p>
+          </header>
+          <div className="grid grid-cols-[minmax(0,22rem)_minmax(0,1fr)] gap-10">
+            <ListeCentree courant={affiche?.id ?? null} onOuvrir={setOuvert} />
+            <div className="sticky top-8 self-start border-l border-border pl-10">
+              {affiche ? <Detail element={affiche} /> : <RienATraiter />}
+            </div>
           </div>
-        )}
-        {/* Colonne de 64 rem au plus pour les listes, 42 rem pour le détail (un formulaire étiré se lit mal) ;
-            en dessous, toute la largeur avec 32 px de marge. */}
-        <div
-          className={cn(
-            "mx-auto flex flex-col gap-10 px-8 pt-8 pb-14",
-            courant ? "max-w-2xl" : "max-w-5xl",
-          )}
-        >
-          {courant ? (
-            <Detail element={courant} />
-          ) : (
-            <>
-              <EnTeteMarque picto="bell" couleur="rose">
-                <div className="flex flex-col gap-2">
-                  <h1 className={classeTitre}>Boîte de réception</h1>
-                  <p className="text-body-md text-muted-foreground">
-                    {sousTitre(elements, traites)}
-                  </p>
-                </div>
-              </EnTeteMarque>
-              <ListeCentree onOuvrir={setOuvert} />
-            </>
-          )}
         </div>
       </div>
     );
@@ -507,7 +484,13 @@ function Proprietes({ element }: { element: Element }) {
 }
 
 /** Direction centrée : lignes aérées à icône ronde, groupes titrés sur un filet. */
-function ListeCentree({ onOuvrir }: { onOuvrir: (id: string) => void }) {
+function ListeCentree({
+  courant,
+  onOuvrir,
+}: {
+  courant: string | null;
+  onOuvrir: (id: string) => void;
+}) {
   const { elements, traites } = useBoite();
   const groupes = [
     {
@@ -536,15 +519,19 @@ function ListeCentree({ onOuvrir }: { onOuvrir: (id: string) => void }) {
                 <li key={e.id}>
                   <button
                     type="button"
+                    aria-current={e.id === courant ? "true" : undefined}
                     onClick={() => onOuvrir(e.id)}
-                    className="flex w-full items-center gap-4 rounded-2xl px-3 py-3 text-left outline-none transition-colors duration-fast hover:bg-card-hover focus-visible:inset-ring-2 focus-visible:inset-ring-focus-border"
+                    className={cn(
+                      "flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-left outline-none transition-colors duration-fast focus-visible:inset-ring-2 focus-visible:inset-ring-focus-border",
+                      e.id === courant ? "bg-muted" : "hover:bg-card-hover",
+                    )}
                   >
                     <IconeRonde>
                       <Icone />
                     </IconeRonde>
                     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                       {/* L'urgence se dit en mots (badge ambre), pas en rose : le rose reste à ce qu'Abby propose. */}
-                      <span className="flex flex-wrap items-center gap-2 text-label-lg">
+                      <span className="flex flex-wrap items-center gap-2 text-label-md">
                         {e.titre}
                         {e.urgent && (
                           <Badge variant="soft" tone="warning" size="sm">
@@ -552,14 +539,10 @@ function ListeCentree({ onOuvrir }: { onOuvrir: (id: string) => void }) {
                           </Badge>
                         )}
                       </span>
-                      <span className="text-body-sm text-muted-foreground">
+                      <span className="text-body-xs text-muted-foreground">
                         {e.source} · {e.quand}
                       </span>
                     </span>
-                    <ChevronRight
-                      aria-hidden
-                      className="icon-md shrink-0 text-muted-foreground"
-                    />
                   </button>
                 </li>
               );

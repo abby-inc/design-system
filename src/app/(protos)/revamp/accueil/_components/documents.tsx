@@ -19,6 +19,8 @@ import { Input } from "@/components/ui/input";
 import { NavigationHeader } from "@/components/ui/navigation-header";
 import { cn } from "@/lib/utils";
 import { useCadre } from "../_lib/cadre";
+import { useMiseEnPage } from "../_lib/mise-en-page";
+import { DocumentsDrive } from "./documents-drive";
 import { ListeDocuments } from "./documents-liste";
 import {
   DECLARATION,
@@ -35,10 +37,14 @@ import { RACINE, useLien, useParametre } from "../_lib/lien";
 // Télécharger en PDF, Exporter en CSV, Envoyer à mon comptable. Chaque ligne d'un livre mène à sa transaction (CA5).
 
 export function Documents() {
+  const { app } = useCadre();
+  const miseEnPage = useMiseEnPage();
   const [doc, setDoc] = useParametre("doc");
   const courant = DOCUMENTS.find((d) => d.id === doc) ?? null;
   if (courant)
     return <Consultation document={courant} onRetour={() => setDoc(null)} />;
+  if (!app && miseEnPage === "centre")
+    return <DocumentsDrive onOuvrir={setDoc} />;
   return <ListeDocuments onOuvrir={setDoc} />;
 }
 
