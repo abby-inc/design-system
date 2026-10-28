@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { cn } from "@/lib/utils";
 
+// Contextes en contour, jamais de fond gris (D23) : cartes, pastilles, icônes et boutons secondaires en filet.
 // Pièces communes aux deux directions de mise en page (cadre=dense, cadre=centre). Locales au proto : à porter dans le
 // DS (audit) selon la direction retenue.
 
@@ -45,12 +46,9 @@ export function Pastilles<T extends string | null>({
         <Button
           key={o.libelle}
           size="sm"
-          variant={o.valeur === valeur ? "secondary" : "ghost"}
+          variant={o.valeur === valeur ? "primary" : "outline"}
           aria-pressed={o.valeur === valeur}
-          className={cn(
-            "rounded-full",
-            o.valeur !== valeur && "inset-ring inset-ring-border",
-          )}
+          className="rounded-full"
           onClick={() => onChoisir(o.valeur)}
         >
           {o.libelle}
@@ -88,7 +86,7 @@ export function RetourRond({
 }) {
   return (
     <IconButton
-      variant="secondary"
+      variant="outline"
       size="lg"
       aria-label={libelle}
       icon={<ArrowLeft />}
@@ -113,7 +111,7 @@ export function IconeRonde({
         "flex size-12 shrink-0 items-center justify-center rounded-full [&_svg]:icon-md",
         ton === "accent"
           ? "bg-highlight-soft text-highlight-soft-foreground"
-          : "bg-muted text-foreground",
+          : "bg-background text-foreground inset-ring inset-ring-border",
       )}
     >
       {children}
