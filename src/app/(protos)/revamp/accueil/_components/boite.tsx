@@ -1227,6 +1227,40 @@ function BoiteBrouillon({
   );
 }
 
+// Couleur de l'urgence (retour du 28/10 : « un pb de couleur », le beige et le brun du soft warning), paramètre
+// urgence= (temporaire). avant : soft warning. contour : contour neutre, seule l'horloge en orange. marine : plein
+// marine, comme le compteur de la sidebar (par défaut, reco). rouge : soft destructive.
+function BadgeUrgent() {
+  const urgence = useSearchParams().get("urgence");
+  if (urgence === "avant")
+    return (
+      <Badge variant="soft" tone="warning" size="sm" iconLeft={<Clock />}>
+        À faire vite
+      </Badge>
+    );
+  if (urgence === "contour")
+    return (
+      <Badge
+        variant="outline"
+        size="sm"
+        iconLeft={<Clock className="text-warning" />}
+      >
+        À faire vite
+      </Badge>
+    );
+  if (urgence === "rouge")
+    return (
+      <Badge variant="soft" tone="destructive" size="sm" iconLeft={<Clock />}>
+        À faire vite
+      </Badge>
+    );
+  return (
+    <Badge size="sm" iconLeft={<Clock />}>
+      À faire vite
+    </Badge>
+  );
+}
+
 /** État d'un élément en badge : l'urgence en ambre et en mots, le reste en contour neutre. */
 function BadgeEtat({ element: e, fait }: { element: Element; fait: boolean }) {
   if (fait)
@@ -1235,12 +1269,7 @@ function BadgeEtat({ element: e, fait }: { element: Element; fait: boolean }) {
         Traité
       </Badge>
     );
-  if (e.aTraiter && e.urgent)
-    return (
-      <Badge variant="soft" tone="warning" size="sm" iconLeft={<Clock />}>
-        À faire vite
-      </Badge>
-    );
+  if (e.aTraiter && e.urgent) return <BadgeUrgent />;
   if (e.aTraiter)
     return (
       <Badge variant="outline" size="sm" iconLeft={<Clock />}>
