@@ -535,7 +535,7 @@ function CartesComptes({
   ];
   return (
     <nav aria-label="Mes comptes">
-      <ul className="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-3">
+      <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {cartes.map((c) => {
           const choisi = c.id === courant;
           return (
