@@ -36,7 +36,9 @@ import {
 } from "../_lib/compta";
 import { useEtat } from "../_lib/etat";
 import { RACINE, useLien, useParametre } from "../_lib/lien";
+import { useMiseEnPage } from "../_lib/mise-en-page";
 import { IconeSource } from "./source";
+import { Tiroir } from "./tiroir";
 
 // Boîte de réception (contrat boite-documents-comptes, section 4) : une seule liste en deux groupes, « À traiter » puis
 // « Pour info », et « Traité » replié en bas. Un élément = une décision. Web : liste et détail côte à côte.
@@ -44,6 +46,7 @@ import { IconeSource } from "./source";
 
 export function Boite() {
   const { app } = useCadre();
+  const miseEnPage = useMiseEnPage();
   const { elements, traites } = useBoite();
   const [ouvert, setOuvert] = useParametre("e");
   const premier =
@@ -64,6 +67,30 @@ export function Boite() {
           <Liste courant={null} onOuvrir={setOuvert} />
         </div>
       </>
+    );
+  }
+
+  // Concept B (cadre=tiroir) : liste pleine largeur, détail en tiroir à droite, rien d'ouvert par défaut.
+  if (miseEnPage === "tiroir") {
+    return (
+      <div className="relative h-full">
+        <div className="mx-auto flex h-full max-w-3xl flex-col gap-4 overflow-y-auto px-6 py-8">
+          <div className="flex flex-col gap-1">
+            <h1 className="text-heading-md">Boîte de réception</h1>
+            <p className="text-body-sm text-muted-foreground">
+              {sousTitre(elements, traites)}
+            </p>
+          </div>
+          <Liste courant={courant?.id ?? null} onOuvrir={setOuvert} />
+        </div>
+        <Tiroir
+          ouvert={courant !== null}
+          onFermer={() => setOuvert(null)}
+          titre="Détail"
+        >
+          {courant && <Detail element={courant} />}
+        </Tiroir>
+      </div>
     );
   }
 
@@ -421,8 +448,8 @@ function DetailDeclaration({
   return (
     <>
       <p className="text-body-sm text-muted-foreground">
-        Préparée à partir de tes {DECLARATION.factures} factures payées. Une fois
-        validée, Abby la transmet à l’URSSAF.
+        Préparée à partir de tes {DECLARATION.factures} factures payées. Une
+        fois validée, Abby la transmet à l’URSSAF.
       </p>
       <Card variant="outline">
         <CardContent className="gap-4">
@@ -498,9 +525,7 @@ function DetailRefus({ element, fait }: { element: Element; fait: boolean }) {
           <p className="text-body-sm text-muted-foreground">
             Motif du refus indiqué par le client
           </p>
-          <blockquote className="text-body-md">
-            {MOTIF_REFUS}
-          </blockquote>
+          <blockquote className="text-body-md">{MOTIF_REFUS}</blockquote>
         </CardContent>
       </Card>
       <ActionsPrincipales
@@ -544,7 +569,10 @@ function DetailTransactions({
       <p className="text-body-sm text-muted-foreground">
         Catégorie et TVA proposées par Abby. Décoche celles à revoir.
       </p>
-      <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-2xl ring-1 ring-border" aria-label="Transactions à confirmer">
+      <ul
+        className="flex flex-col divide-y divide-border overflow-hidden rounded-2xl ring-1 ring-border"
+        aria-label="Transactions à confirmer"
+      >
         {aConfirmer.map((t) => {
           const coche = !decochees.has(t.id);
           return (

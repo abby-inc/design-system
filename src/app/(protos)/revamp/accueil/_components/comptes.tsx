@@ -60,6 +60,8 @@ import {
 import { cn } from "@/lib/utils";
 import { useAConfirmer, useBoite } from "../_lib/boite";
 import { useCadre } from "../_lib/cadre";
+import { useMiseEnPage } from "../_lib/mise-en-page";
+import { Tiroir } from "./tiroir";
 import { useEtatsLigne } from "../_lib/etats-ligne";
 import {
   CATEGORIES,
@@ -154,9 +156,7 @@ function PremiereVisite() {
       )}
     >
       <div className="flex flex-col gap-2">
-        <h1 className="text-heading-lg">
-          Ta compta part de tes transactions
-        </h1>
+        <h1 className="text-heading-lg">Ta compta part de tes transactions</h1>
         <p className="text-body-sm text-muted-foreground">
           Chaque entrée ou sortie d’argent devient une transaction. Abby la
           range, et en tire tes livres et tes déclarations. D’où viennent les
@@ -212,6 +212,54 @@ function ComptesWeb() {
   const [transaction, setTransaction] = useParametre("t");
   const courant = id ?? TOUS;
   const t = TRANSACTIONS.find((x) => x.id === transaction) ?? null;
+  const miseEnPage = useMiseEnPage();
+  // Concept B (cadre=tiroir) : « Mes comptes » en segments en tête, transactions pleine largeur, détail en tiroir.
+  if (miseEnPage === "tiroir") {
+    const totalReel = comptes.reduce(
+      (s, c) => s + (c.type !== "manuel" && c.solde !== null ? c.solde : 0),
+      0,
+    );
+    return (
+      <div className="relative h-full">
+        <div className="mx-auto flex h-full max-w-4xl flex-col gap-6 overflow-y-auto px-6 py-8">
+          <ChoiceChipGroup
+            legend="Mes comptes"
+            hideLegend
+            className="flex flex-wrap gap-2"
+          >
+            {[
+              { id: TOUS, nom: "Tous les comptes", solde: totalReel },
+              ...comptes.map((c) => ({ id: c.id, nom: c.nom, solde: c.solde })),
+            ].map((c) => (
+              <ChoiceChip
+                key={c.id}
+                name="compte"
+                value={c.id}
+                checked={courant === c.id}
+                onChange={() => setId(c.id === TOUS ? null : c.id)}
+              >
+                {c.solde !== null
+                  ? `${c.nom} · ${montantTexte(c.solde, false)}`
+                  : c.nom}
+              </ChoiceChip>
+            ))}
+          </ChoiceChipGroup>
+          <VueCompte
+            compteId={courant}
+            onTransaction={setTransaction}
+            transactionOuverte={transaction}
+          />
+        </div>
+        <Tiroir
+          ouvert={t !== null}
+          onFermer={() => setTransaction(null)}
+          titre="Détail de la transaction"
+        >
+          {t && <DetailTransaction transaction={t} />}
+        </Tiroir>
+      </div>
+    );
+  }
   return (
     <div className="flex h-full">
       <nav

@@ -37,7 +37,8 @@ import { RACINE, useLien, useParametre } from "../_lib/lien";
 export function Documents() {
   const [doc, setDoc] = useParametre("doc");
   const courant = DOCUMENTS.find((d) => d.id === doc) ?? null;
-  if (courant) return <Consultation document={courant} onRetour={() => setDoc(null)} />;
+  if (courant)
+    return <Consultation document={courant} onRetour={() => setDoc(null)} />;
   return <ListeDocuments onOuvrir={setDoc} />;
 }
 
