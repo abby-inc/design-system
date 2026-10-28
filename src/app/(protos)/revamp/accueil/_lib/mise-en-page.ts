@@ -2,13 +2,15 @@
 
 import { useSearchParams } from "next/navigation";
 
-// Mise en page du conteneur général, trois concepts en comparaison (critique du 28/10) : paramètre d'adresse cadre=
-// (temporaire). actuel : sidebar, barre de recherche, un conteneur blanc. rail : sidebar de 80 px, icône et libellé
-// court. tiroir : liste pleine largeur, détail en tiroir à droite. barre : navigation horizontale dans la barre du haut,
-// conteneur pleine largeur.
-export type MiseEnPage = "actuel" | "rail" | "tiroir" | "barre";
+// Mise en page dans le conteneur blanc (retour du 28/10 : la sidebar et la barre du haut ne bougent pas), paramètre
+// d'adresse cadre= (temporaire). actuel : colonnes séparées par des filets. tiroir : liste centrée, détail en tiroir
+// à droite. entete : un en-tête de page sur toute la largeur, puis liste et détail alignés dessous. pile : une chose à
+// la fois, la liste puis le détail en pleine page avec retour et « suivant ».
+export type MiseEnPage = "actuel" | "tiroir" | "entete" | "pile";
 
 export function useMiseEnPage(): MiseEnPage {
   const valeur = useSearchParams().get("cadre");
-  return valeur === "rail" || valeur === "tiroir" || valeur === "barre" ? valeur : "actuel";
+  return valeur === "tiroir" || valeur === "entete" || valeur === "pile"
+    ? valeur
+    : "actuel";
 }

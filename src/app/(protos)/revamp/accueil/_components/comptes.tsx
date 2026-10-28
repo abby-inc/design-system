@@ -8,6 +8,7 @@ import {
   Building2,
   Check,
   ChevronDown,
+  ChevronLeft,
   ChevronRight,
   Copy,
   CreditCard,
@@ -213,6 +214,7 @@ function ComptesWeb() {
   const courant = id ?? TOUS;
   const t = TRANSACTIONS.find((x) => x.id === transaction) ?? null;
   const miseEnPage = useMiseEnPage();
+  const { confirmees } = useBoite();
   // Concept B (cadre=tiroir) : « Mes comptes » en segments en tête, transactions pleine largeur, détail en tiroir.
   if (miseEnPage === "tiroir") {
     const totalReel = comptes.reduce(
@@ -260,6 +262,121 @@ function ComptesWeb() {
       </div>
     );
   }
+  // Concept C (cadre=entete) : « Comptes » et la rangée des comptes en en-tête de page, puis transactions et détail.
+  if (miseEnPage === "entete") {
+    return (
+      <div className="flex h-full flex-col">
+        <header className="flex flex-col gap-4 border-b border-border px-8 py-6">
+          <div className="flex items-center justify-between gap-3">
+            <h1 className="text-heading-md">Comptes</h1>
+            <Button variant="ghost" size="sm" iconLeft={<Plus />}>
+              Ajouter un compte
+            </Button>
+          </div>
+          <nav aria-label="Mes comptes">
+            <ListeComptes
+              comptes={comptes}
+              courant={courant}
+              onChoisir={(c) => setId(c === TOUS ? null : c)}
+              enLigne
+            />
+          </nav>
+        </header>
+        <div className="flex min-h-0 flex-1">
+          <div className="flex min-w-0 flex-1 flex-col gap-6 overflow-y-auto px-8 py-6">
+            <VueCompte
+              compteId={courant}
+              onTransaction={setTransaction}
+              transactionOuverte={transaction}
+            />
+          </div>
+          {t && (
+            <aside
+              aria-label="Détail de la transaction"
+              className="w-96 shrink-0 overflow-y-auto border-l border-border p-6"
+            >
+              <DetailTransaction
+                transaction={t}
+                onFermer={() => setTransaction(null)}
+              />
+            </aside>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // Concept D (cadre=pile) : les comptes en rangée et les transactions ; une transaction ouverte prend la page, avec
+  // retour et « suivante à confirmer ».
+  if (miseEnPage === "pile") {
+    if (t) {
+      const file = TRANSACTIONS.filter(
+        (x) =>
+          (courant === TOUS || x.compte === courant) &&
+          x.aConfirmer &&
+          !confirmees.has(x.id),
+      );
+      const rang = file.findIndex((x) => x.id === t.id);
+      const suivante = rang >= 0 ? file[rang + 1] : file[0];
+      return (
+        <div className="h-full overflow-y-auto">
+          <div className="mx-auto flex max-w-xl flex-col gap-6 px-6 py-8">
+            <nav
+              aria-label="Fil"
+              className="flex items-center justify-between gap-3"
+            >
+              <Button
+                variant="ghost"
+                size="sm"
+                iconLeft={<ChevronLeft />}
+                className="-ml-3"
+                onClick={() => setTransaction(null)}
+              >
+                Comptes
+              </Button>
+              {rang >= 0 && (
+                <span className="text-body-xs text-muted-foreground tabular-nums">
+                  {rang + 1} sur {file.length} à confirmer
+                </span>
+              )}
+            </nav>
+            <DetailTransaction transaction={t} />
+            {suivante && suivante.id !== t.id && (
+              <div className="flex justify-end border-t border-border pt-4">
+                <Button
+                  variant="ghost"
+                  iconRight={<ChevronRight />}
+                  onClick={() => setTransaction(suivante.id)}
+                >
+                  Suivante : {suivante.nom}
+                </Button>
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+    return (
+      <div className="h-full overflow-y-auto">
+        <div className="mx-auto flex max-w-4xl flex-col gap-6 px-6 py-8">
+          <nav aria-label="Mes comptes">
+            <ListeComptes
+              comptes={comptes}
+              courant={courant}
+              onChoisir={(c) => setId(c === TOUS ? null : c)}
+              enLigne
+            />
+          </nav>
+          <VueCompte
+            compteId={courant}
+            onTransaction={setTransaction}
+            transactionOuverte={null}
+          />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex h-full">
       <nav
@@ -309,10 +426,13 @@ function ListeComptes({
   comptes,
   courant,
   onChoisir,
+  enLigne = false,
 }: {
   comptes: Compte[];
   courant: string;
   onChoisir: (id: string) => void;
+  /** En-tête de page (cadre=entete, pile) : les comptes en rangée au lieu d'une colonne. */
+  enLigne?: boolean;
 }) {
   const { etat } = useEtat();
   const totalReel = comptes.reduce(
@@ -348,7 +468,13 @@ function ListeComptes({
   ];
   const etats = useEtatsLigne();
   return (
-    <ul className="flex flex-col gap-1">
+    <ul
+      className={cn(
+        enLigne
+          ? "grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-2"
+          : "flex flex-col gap-1",
+      )}
+    >
       {lignes.map((l) => (
         <li key={l.id}>
           <Item
@@ -474,6 +600,8 @@ function VueCompte({
   const [onglet, setOnglet] = useParametre("onglet");
   const actif = onglets.find((o) => o.id === onglet)?.id ?? "transactions";
   const [ajout, setAjout] = useState(false);
+  // Sous un en-tête de page « Comptes », le nom du compte descend d'un niveau.
+  const Titre = useMiseEnPage() === "entete" ? "h2" : "h1";
 
   const proSansCompte = compte?.type === "pro" && compte.solde === null;
   const totalReel = comptes.reduce(
@@ -486,9 +614,9 @@ function VueCompte({
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex min-w-0 flex-col gap-1">
           {!app && (
-            <h1 className="text-heading-md">
+            <Titre className="text-heading-md">
               {compte?.nom ?? "Tous les comptes"}
-            </h1>
+            </Titre>
           )}
           <p className="text-body-sm text-muted-foreground">
             {compte?.detail ??

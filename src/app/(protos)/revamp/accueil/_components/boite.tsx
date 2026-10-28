@@ -2,7 +2,13 @@
 
 import Link from "next/link";
 import { useRef, useState, type ReactNode } from "react";
-import { Check, ChevronDown, ChevronRight, Upload } from "lucide-react";
+import {
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Upload,
+} from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -90,6 +96,87 @@ export function Boite() {
         >
           {courant && <Detail element={courant} />}
         </Tiroir>
+      </div>
+    );
+  }
+
+  // Concept C (cadre=entete) : l'en-tête de page prend toute la largeur, liste et détail s'alignent dessous.
+  if (miseEnPage === "entete") {
+    const affiche = courant ?? premier;
+    return (
+      <div className="flex h-full flex-col">
+        <header className="flex flex-col gap-1 border-b border-border px-8 py-6">
+          <h1 className="text-heading-md">Boîte de réception</h1>
+          <p className="text-body-sm text-muted-foreground">
+            {sousTitre(elements, traites)}
+          </p>
+        </header>
+        <div className="flex min-h-0 flex-1">
+          <div className="w-104 shrink-0 overflow-y-auto border-r border-border px-4 py-6">
+            <Liste courant={affiche?.id ?? null} onOuvrir={setOuvert} />
+          </div>
+          <div className="min-w-0 flex-1 overflow-y-auto px-8 py-6">
+            {affiche ? <Detail element={affiche} /> : <RienATraiter />}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Concept D (cadre=pile) : une chose à la fois. La liste, puis le détail en pleine page, avec retour et « suivant ».
+  if (miseEnPage === "pile") {
+    const file = elements.filter((e) => e.aTraiter && !traites.has(e.id));
+    const rang = courant ? file.findIndex((e) => e.id === courant.id) : -1;
+    const suivant = rang >= 0 ? file[rang + 1] : file[0];
+    return (
+      <div className="h-full overflow-y-auto">
+        <div className="mx-auto flex max-w-2xl flex-col gap-6 px-6 py-8">
+          {courant ? (
+            <>
+              <nav
+                aria-label="Fil"
+                className="flex items-center justify-between gap-3"
+              >
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  iconLeft={<ChevronLeft />}
+                  className="-ml-3"
+                  onClick={() => setOuvert(null)}
+                >
+                  Boîte de réception
+                </Button>
+                {rang >= 0 && (
+                  <span className="text-body-xs text-muted-foreground tabular-nums">
+                    {rang + 1} sur {file.length}
+                  </span>
+                )}
+              </nav>
+              <Detail element={courant} />
+              {suivant && suivant.id !== courant.id && (
+                <div className="flex justify-end border-t border-border pt-4">
+                  <Button
+                    variant="ghost"
+                    iconRight={<ChevronRight />}
+                    onClick={() => setOuvert(suivant.id)}
+                  >
+                    Suivant : {suivant.titre}
+                  </Button>
+                </div>
+              )}
+            </>
+          ) : (
+            <>
+              <div className="flex flex-col gap-1">
+                <h1 className="text-heading-md">Boîte de réception</h1>
+                <p className="text-body-sm text-muted-foreground">
+                  {sousTitre(elements, traites)}
+                </p>
+              </div>
+              <Liste courant={null} onOuvrir={setOuvert} />
+            </>
+          )}
+        </div>
       </div>
     );
   }
