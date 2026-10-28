@@ -12,6 +12,7 @@ import {
   Clock,
   Ellipsis,
   Flame,
+  Inbox,
   Info,
   ListFilter,
   Upload,
@@ -26,6 +27,7 @@ import {
   Empty,
   EmptyContent,
   EmptyDescription,
+  EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
 import {
@@ -1170,6 +1172,8 @@ function BoiteBrouillon({
   const liste = listes[actif];
   const affiche = liste.find((e) => e.id === ouvert) ?? liste[0];
   const pourInfo = listes["pour-info"];
+  // vide=cadre rejoue l'option A (cadre dans la colonne de liste) le temps de comparer.
+  const videCadre = useSearchParams().get("vide") === "cadre";
   return (
     <VarianteContexte value={variante}>
       <div className="h-full overflow-y-auto">
@@ -1196,10 +1200,10 @@ function BoiteBrouillon({
             actif={actif}
             onChoisir={(id) => setOnglet(id === "tout" ? null : id)}
           />
-          <div className="grid grid-cols-[minmax(0,22rem)_minmax(0,1fr)] gap-6">
-            {liste.length === 0 ? (
-              <RienATraiter />
-            ) : (
+          {liste.length === 0 ? (
+            <VideOnglet onglet={actif} cadre={videCadre} />
+          ) : (
+            <div className="grid grid-cols-[minmax(0,22rem)_minmax(0,1fr)] gap-6">
               <ul className="flex flex-col gap-1">
                 {liste.map((e) => (
                   <li key={e.id}>
@@ -1212,13 +1216,13 @@ function BoiteBrouillon({
                   </li>
                 ))}
               </ul>
-            )}
-            {affiche && (
-              <div className="sticky top-6 self-start rounded-3xl bg-muted p-6">
-                <DetailBrouillon element={affiche} />
-              </div>
-            )}
-          </div>
+              {affiche && (
+                <div className="sticky top-6 self-start rounded-3xl bg-muted p-6">
+                  <DetailBrouillon element={affiche} />
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </VarianteContexte>
@@ -1332,5 +1336,54 @@ function Tuile({ libelle, valeur }: { libelle: string; valeur: string }) {
       <span className="text-body-xs text-muted-foreground">{libelle}</span>
       <span className="text-heading-sm tabular-nums">{valeur}</span>
     </div>
+  );
+}
+
+/** État vide propre à chaque onglet (retour du 28/10 : « Rien à traiter » sous « Traité » ne voulait rien dire). */
+const VIDES: Record<
+  string,
+  { titre: string; texte: string; icone: ReactNode }
+> = {
+  tout: {
+    titre: "Ta boîte est vide",
+    texte:
+      "Abby dépose ici ce qu’il prépare pour toi et ce qui se passe sur tes factures et tes comptes.",
+    icone: <Inbox />,
+  },
+  "a-traiter": {
+    titre: "Rien à traiter",
+    texte: "Tout est fait. Abby te prévient ici dès qu’une décision t’attend.",
+    icone: <CircleCheck />,
+  },
+  "pour-info": {
+    titre: "Aucune info pour l’instant",
+    texte: "Les paiements reçus et les réponses de tes clients arrivent ici.",
+    icone: <Info />,
+  },
+  traite: {
+    titre: "Rien de traité pour l’instant",
+    texte:
+      "Ce que tu valides ou ranges passe ici, pour le retrouver plus tard.",
+    icone: <Check />,
+  },
+};
+
+function VideOnglet({ onglet, cadre }: { onglet: string; cadre: boolean }) {
+  const vide = VIDES[onglet] ?? VIDES.tout;
+  return (
+    <Empty
+      variant={cadre ? "outline" : "ghost"}
+      className={cn(cadre ? "max-w-[22rem]" : "py-16")}
+    >
+      {!cadre && (
+        <EmptyMedia>
+          <IconeRonde>{vide.icone}</IconeRonde>
+        </EmptyMedia>
+      )}
+      <EmptyContent>
+        <EmptyTitle>{vide.titre}</EmptyTitle>
+        <EmptyDescription>{vide.texte}</EmptyDescription>
+      </EmptyContent>
+    </Empty>
   );
 }
