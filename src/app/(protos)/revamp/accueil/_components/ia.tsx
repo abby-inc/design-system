@@ -1,7 +1,6 @@
 "use client";
 
 import { useId, type ComponentProps } from "react";
-import { useSearchParams } from "next/navigation";
 import { cn } from "@/lib/utils";
 
 // Couleur de l'assistant (retour du 28/10 : « une couleur bien particulière, dégradé »), relevée sur le brouillon
@@ -44,12 +43,9 @@ export function BoutonIA({
   className,
   ...props
 }: ComponentProps<"button">) {
-  // Piste d'animation de l'étoile au survol (fond.css), à comparer : respire, eclat, scintille.
-  const etoile = useSearchParams().get("etoile") ?? "respire";
   return (
     <button
       type="button"
-      data-etoile={etoile}
       className={cn(
         "proto-bouton-ia inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-full text-label-sm text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
         children ? "px-3" : "w-8",

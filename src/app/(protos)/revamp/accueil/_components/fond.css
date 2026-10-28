@@ -65,35 +65,13 @@ html:not(.dark) .proto-neutres-chauds {
   }
 }
 
-/* Animation de l'étoile au survol (retour du 28/10 : « une belle animation bien smooth »), trois pistes à comparer,
-   attribut data-etoile posé par BoutonIA d'après le paramètre etoile= (temporaire).
-   respire : l'étoile gonfle et dégonfle doucement, en boucle.
-   eclat : elle grossit d'un coup de ressort et s'entoure d'un halo rose, puis reste.
-   scintille : elle se contracte puis s'étire comme un scintillement, une fois par cycle. */
+/* Animation de l'étoile au survol (choix du 28/10, « scintille ») : elle se contracte puis s'étire en tournant à peine,
+   une fois par cycle de 1,8 s, tant que la souris reste. Coupée si l'utilisateur demande moins de mouvement. */
 .proto-bouton-ia svg {
   transform-origin: center;
-  transition:
-    transform 450ms cubic-bezier(0.34, 1.56, 0.64, 1),
-    filter 300ms ease-out;
 }
-.proto-bouton-ia[data-etoile="respire"]:hover svg {
-  animation: proto-etoile-respire 1.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
-}
-.proto-bouton-ia[data-etoile="eclat"]:hover svg {
-  transform: scale(1.18);
-  filter: drop-shadow(0 0 3px color-mix(in srgb, #fb7ffa 70%, transparent));
-}
-.proto-bouton-ia[data-etoile="scintille"]:hover svg {
+.proto-bouton-ia:hover svg {
   animation: proto-etoile-scintille 1.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
-}
-@keyframes proto-etoile-respire {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.18);
-  }
 }
 @keyframes proto-etoile-scintille {
   0%,
@@ -109,10 +87,7 @@ html:not(.dark) .proto-neutres-chauds {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .proto-bouton-ia svg,
   .proto-bouton-ia:hover svg {
     animation: none;
-    transition: none;
-    transform: none;
   }
 }
