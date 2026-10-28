@@ -15,3 +15,15 @@ export function useMiseEnPage(): MiseEnPage {
   const valeur = useSearchParams().get("cadre");
   return valeur === "dense" || valeur === "actuel" ? valeur : "centre";
 }
+
+// Présence de la marque dans la direction centrée (retour du 28/10 : « chez Wise on capte qu'on est chez eux »),
+// paramètre marque= (temporaire), niveaux cumulatifs. sobre : rien. typo : titres et solde en Playfair italique (font-brand).
+// picto : typo et un picto Buzzman dans l'en-tête de page. mascotte : typo et la mascotte à la place du picto.
+export type Marque = "sobre" | "typo" | "picto" | "mascotte";
+
+export function useMarque(): Marque {
+  const valeur = useSearchParams().get("marque");
+  return valeur === "typo" || valeur === "picto" || valeur === "mascotte"
+    ? valeur
+    : "sobre";
+}

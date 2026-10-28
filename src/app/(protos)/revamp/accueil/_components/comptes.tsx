@@ -66,10 +66,12 @@ import { useMiseEnPage } from "../_lib/mise-en-page";
 import {
   BandeauGroupe,
   BarreOutils,
+  EnTeteMarque,
   IconeRonde,
   Pastilles,
   RetourRond,
   TitreFilet,
+  useClasseTitre,
 } from "./mise-en-page-ui";
 import { useEtatsLigne } from "../_lib/etats-ligne";
 import {
@@ -222,6 +224,7 @@ function ComptesWeb() {
   const courant = id ?? TOUS;
   const t = TRANSACTIONS.find((x) => x.id === transaction) ?? null;
   const miseEnPage = useMiseEnPage();
+  const classeSolde = useClasseTitre("solde");
   const compte = comptes.find((c) => c.id === courant) ?? null;
   const totalReel = comptes.reduce(
     (s, c) => s + (c.type !== "manuel" && c.solde !== null ? c.solde : 0),
@@ -321,7 +324,7 @@ function ComptesWeb() {
             en dessous, toute la largeur avec 32 px de marge. */}
         <div
           className={cn(
-            "mx-auto flex flex-col gap-10 px-8 py-14",
+            "mx-auto flex flex-col gap-10 px-8 pt-8 pb-14",
             t ? "max-w-2xl" : "max-w-5xl",
           )}
         >
@@ -329,13 +332,13 @@ function ComptesWeb() {
             <DetailTransaction transaction={t} />
           ) : (
             <>
-              <header className="flex flex-col gap-5">
+              <EnTeteMarque picto="chart" couleur="cyan">
                 <div className="flex flex-col gap-1">
                   <h1 className="text-body-md text-muted-foreground">
                     {compte ? compte.nom : "Solde total"}
                   </h1>
                   {solde !== null && (
-                    <p className="text-heading-lg tabular-nums">
+                    <p className={cn(classeSolde, "tabular-nums")}>
                       {montantTexte(solde, false)}
                     </p>
                   )}
@@ -359,7 +362,7 @@ function ComptesWeb() {
                     Importer un relevé
                   </Button>
                 </div>
-              </header>
+              </EnTeteMarque>
               <CartesComptes
                 comptes={comptes}
                 courant={courant}

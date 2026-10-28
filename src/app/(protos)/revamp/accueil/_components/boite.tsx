@@ -51,9 +51,11 @@ import { RACINE, useLien, useParametre } from "../_lib/lien";
 import { useMiseEnPage } from "../_lib/mise-en-page";
 import {
   BarreOutils,
+  EnTeteMarque,
   IconeRonde,
   RetourRond,
   TitreFilet,
+  useClasseTitre,
 } from "./mise-en-page-ui";
 import { ICONES_SOURCE, IconeSource } from "./source";
 
@@ -64,6 +66,7 @@ import { ICONES_SOURCE, IconeSource } from "./source";
 export function Boite() {
   const { app } = useCadre();
   const miseEnPage = useMiseEnPage();
+  const classeTitre = useClasseTitre();
   const { elements, traites } = useBoite();
   const [ouvert, setOuvert] = useParametre("e");
   const premier =
@@ -170,7 +173,7 @@ export function Boite() {
             en dessous, toute la largeur avec 32 px de marge. */}
         <div
           className={cn(
-            "mx-auto flex flex-col gap-10 px-8 py-14",
+            "mx-auto flex flex-col gap-10 px-8 pt-8 pb-14",
             courant ? "max-w-2xl" : "max-w-5xl",
           )}
         >
@@ -178,12 +181,14 @@ export function Boite() {
             <Detail element={courant} />
           ) : (
             <>
-              <header className="flex flex-col gap-2">
-                <h1 className="text-heading-lg">Boîte de réception</h1>
-                <p className="text-body-md text-muted-foreground">
-                  {sousTitre(elements, traites)}
-                </p>
-              </header>
+              <EnTeteMarque picto="bell" couleur="rose">
+                <div className="flex flex-col gap-2">
+                  <h1 className={classeTitre}>Boîte de réception</h1>
+                  <p className="text-body-md text-muted-foreground">
+                    {sousTitre(elements, traites)}
+                  </p>
+                </div>
+              </EnTeteMarque>
               <ListeCentree onOuvrir={setOuvert} />
             </>
           )}
@@ -534,11 +539,19 @@ function ListeCentree({ onOuvrir }: { onOuvrir: (id: string) => void }) {
                     onClick={() => onOuvrir(e.id)}
                     className="flex w-full items-center gap-4 rounded-2xl px-3 py-3 text-left outline-none transition-colors duration-fast hover:bg-card-hover focus-visible:inset-ring-2 focus-visible:inset-ring-focus-border"
                   >
-                    <IconeRonde ton={e.urgent ? "accent" : "neutre"}>
+                    <IconeRonde>
                       <Icone />
                     </IconeRonde>
                     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                      <span className="text-label-lg">{e.titre}</span>
+                      {/* L'urgence se dit en mots (badge ambre), pas en rose : le rose reste à ce qu'Abby propose. */}
+                      <span className="flex flex-wrap items-center gap-2 text-label-lg">
+                        {e.titre}
+                        {e.urgent && (
+                          <Badge variant="soft" tone="warning" size="sm">
+                            À faire vite
+                          </Badge>
+                        )}
+                      </span>
                       <span className="text-body-sm text-muted-foreground">
                         {e.source} · {e.quand}
                       </span>
@@ -601,7 +614,7 @@ function Detail({ element }: { element: Element }) {
       <header className="flex flex-col gap-2">
         {miseEnPage === "centre" && (
           <div className="pb-2">
-            <IconeRonde ton={element.urgent && !fait ? "accent" : "neutre"}>
+            <IconeRonde>
               <Icone />
             </IconeRonde>
           </div>
