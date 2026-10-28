@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -64,7 +64,7 @@ import { cn } from "@/lib/utils";
 import { useAConfirmer, useBoite } from "../_lib/boite";
 import { useCadre } from "../_lib/cadre";
 import { useMiseEnPage } from "../_lib/mise-en-page";
-import { EtoileIA } from "./ia";
+import { BoutonIA, EtoileIA } from "./ia";
 import {
   BandeauGroupe,
   BarreOutils,
@@ -842,6 +842,7 @@ function ListeTransactions({
 }) {
   const { confirmees, deposes } = useBoite();
   const lien = useLien();
+  const router = useRouter();
   const aConfirmerTous = useAConfirmer();
   const [filtre, setFiltre] = useParametre("filtre");
   const duCompte = TRANSACTIONS.filter(
@@ -956,14 +957,14 @@ function ListeTransactions({
             />
             <div className="flex flex-wrap gap-2">
               {nAConfirmer > 0 && aConfirmerTous.length > 0 && (
-                <Button asChild variant="outline" iconLeft={<EtoileIA />}>
-                  <Link
-                    href={lien(`${RACINE}/boite`, { e: "transactions" })}
-                    scroll={false}
-                  >
-                    Catégoriser
-                  </Link>
-                </Button>
+                <BoutonIA
+                  className="h-10 px-4 text-label-md"
+                  onClick={() =>
+                    router.push(lien(`${RACINE}/boite`, { e: "transactions" }))
+                  }
+                >
+                  Catégoriser
+                </BoutonIA>
               )}
               <Button iconLeft={<Plus />} onClick={onAjouter}>
                 Ajouter une transaction

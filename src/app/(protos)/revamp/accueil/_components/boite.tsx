@@ -53,7 +53,7 @@ import {
 import { useEtat } from "../_lib/etat";
 import { RACINE, useLien, useParametre } from "../_lib/lien";
 import { useHaut, useMiseEnPage } from "../_lib/mise-en-page";
-import { EtoileIA } from "./ia";
+import { BoutonIA } from "./ia";
 import {
   BarreOutils,
   IconeRonde,
@@ -729,14 +729,11 @@ function ContenuDetail({ element, fait }: { element: Element; fait: boolean }) {
 function Actions({ children }: { children: ReactNode }) {
   const { app } = useCadre();
   const variante = use(VarianteContexte);
-  // Brouillon POC v6 : actions alignées à droite, la principale au bout, « Expliquer » (l'assistant) en premier.
+  // Brouillon POC v6 : actions alignées à droite, la principale au bout. « Expliquer » est monté en tête du contenu.
   if (variante && !app)
     return (
       <div className="flex flex-row-reverse flex-wrap items-center gap-2 pt-1">
         {children}
-        <Button variant="outline" iconLeft={<EtoileIA />}>
-          Expliquer
-        </Button>
       </div>
     );
   return (
@@ -1141,6 +1138,15 @@ function useVarianteBoite(): VarianteBoite | null {
 
 const VarianteContexte = createContext<VarianteBoite | null>(null);
 
+// Fond du contenu de la notification (retour du 28/10 : « pas convaincu par le gris »), paramètre contenu= (temporaire).
+// blanc : carte blanche à contour. nu : à même la page, sans fond. clair : gris très clair (surface-subtle).
+type FondContenu = "blanc" | "nu" | "clair";
+
+function useFondContenu(): FondContenu {
+  const valeur = useSearchParams().get("contenu");
+  return valeur === "nu" || valeur === "clair" ? valeur : "blanc";
+}
+
 const ONGLETS_BOITE = [
   { id: "tout", libelle: "Tout" },
   { id: "a-traiter", libelle: "À traiter" },
@@ -1172,6 +1178,7 @@ function BoiteBrouillon({
   const liste = listes[actif];
   const affiche = liste.find((e) => e.id === ouvert) ?? liste[0];
   const pourInfo = listes["pour-info"];
+  const contenu = useFondContenu();
   return (
     <VarianteContexte value={variante}>
       <div className="h-full overflow-y-auto">
@@ -1215,7 +1222,15 @@ function BoiteBrouillon({
                 ))}
               </ul>
               {affiche && (
-                <div className="sticky top-6 self-start rounded-3xl bg-muted p-6">
+                <div
+                  className={cn(
+                    "sticky top-6 self-start",
+                    contenu === "blanc" &&
+                      "rounded-3xl bg-background p-6 inset-ring inset-ring-border",
+                    contenu === "nu" && "pt-1",
+                    contenu === "clair" && "rounded-3xl bg-surface-subtle p-6",
+                  )}
+                >
                   <DetailBrouillon element={affiche} />
                 </div>
               )}
@@ -1301,15 +1316,14 @@ function DetailBrouillon({ element }: { element: Element }) {
       className="flex flex-col gap-5"
       aria-labelledby={`titre-${element.id}`}
     >
+      {/* La source ne revient pas en badge (elle répète le titre) ; l'assistant a sa place fixe, en haut à droite. */}
       <header className="flex flex-col gap-3">
-        <span className="flex flex-wrap items-center gap-2">
+        <span className="flex items-center gap-2">
           <BadgeEtat element={element} fait={fait} />
-          <Badge variant="outline" size="sm">
-            {element.source}
-          </Badge>
-          <span className="text-body-xs text-muted-foreground">
+          <span className="flex-1 text-body-xs text-muted-foreground">
             {element.quand}
           </span>
+          <BoutonIA>Expliquer</BoutonIA>
         </span>
         <h2 id={`titre-${element.id}`} className="text-heading-md">
           {element.titre}
@@ -1329,8 +1343,14 @@ function DetailBrouillon({ element }: { element: Element }) {
 
 /** Chiffre clé en tuile blanche, comme les montants de la déclaration du brouillon. */
 function Tuile({ libelle, valeur }: { libelle: string; valeur: string }) {
+  const contenu = useFondContenu();
   return (
-    <div className="flex flex-col gap-1 rounded-2xl bg-background p-4">
+    <div
+      className={cn(
+        "flex flex-col gap-1 rounded-2xl p-4",
+        contenu === "clair" ? "bg-background" : "bg-muted",
+      )}
+    >
       <span className="text-body-xs text-muted-foreground">{libelle}</span>
       <span className="text-heading-sm tabular-nums">{valeur}</span>
     </div>

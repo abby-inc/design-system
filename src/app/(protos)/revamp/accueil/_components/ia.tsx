@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { useId, type ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 // Couleur de l'assistant (retour du 28/10 : « une couleur bien particulière, dégradé »), relevée sur le brouillon
@@ -33,5 +33,27 @@ export function EtoileIA({ className }: { className?: string }) {
         d="M12 1.5c.7 5.9 4.6 9.8 10.5 10.5-5.9.7-9.8 4.6-10.5 10.5-.7-5.9-4.6-9.8-10.5-10.5C7.4 11.3 11.3 7.4 12 1.5Z"
       />
     </svg>
+  );
+}
+
+/** Bouton d'une action de l'assistant (« Expliquer », « Catégoriser ») : pilule à contour, l'étoile devant, survol au
+ * dégradé IA (fond.css). Toujours au même endroit : en tête du contenu, à droite. */
+export function BoutonIA({
+  children,
+  className,
+  ...props
+}: ComponentProps<"button">) {
+  return (
+    <button
+      type="button"
+      className={cn(
+        "proto-bouton-ia inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-background px-3 text-label-sm text-foreground inset-ring inset-ring-border outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
+        className,
+      )}
+      {...props}
+    >
+      <EtoileIA className="icon-sm" />
+      {children}
+    </button>
   );
 }
