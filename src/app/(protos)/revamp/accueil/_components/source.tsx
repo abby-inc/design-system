@@ -10,7 +10,7 @@ import { DecorativeIcon } from "@/components/ui/decorative-icon";
 import type { Element } from "../_lib/compta";
 
 // Icône de la source d'un élément de la boîte : la même dans la liste, le détail et l'accueil.
-const ICONES: Record<Element["source"], LucideIcon> = {
+export const ICONES_SOURCE: Record<Element["source"], LucideIcon> = {
   Facturation: FileText,
   Comptes: Landmark,
   Déclarations: Receipt,
@@ -25,7 +25,7 @@ export function IconeSource({
   source: Element["source"];
   urgent?: boolean;
 }) {
-  const Icone = ICONES[source];
+  const Icone = ICONES_SOURCE[source];
   return (
     <DecorativeIcon
       icon={<Icone />}

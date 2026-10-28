@@ -8,7 +8,6 @@ import {
   Building2,
   Check,
   ChevronDown,
-  ChevronLeft,
   ChevronRight,
   Copy,
   CreditCard,
@@ -19,6 +18,7 @@ import {
   Plus,
   Sparkles,
   Upload,
+  X,
 } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -41,6 +41,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
+import { IconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
 import {
   Item,
@@ -62,7 +63,14 @@ import { cn } from "@/lib/utils";
 import { useAConfirmer, useBoite } from "../_lib/boite";
 import { useCadre } from "../_lib/cadre";
 import { useMiseEnPage } from "../_lib/mise-en-page";
-import { Tiroir } from "./tiroir";
+import {
+  BandeauGroupe,
+  BarreOutils,
+  IconeRonde,
+  Pastilles,
+  RetourRond,
+  TitreFilet,
+} from "./mise-en-page-ui";
 import { useEtatsLigne } from "../_lib/etats-ligne";
 import {
   CATEGORIES,
@@ -214,164 +222,151 @@ function ComptesWeb() {
   const courant = id ?? TOUS;
   const t = TRANSACTIONS.find((x) => x.id === transaction) ?? null;
   const miseEnPage = useMiseEnPage();
-  const { confirmees } = useBoite();
-  // Concept B (cadre=tiroir) : « Mes comptes » en segments en tête, transactions pleine largeur, détail en tiroir.
-  if (miseEnPage === "tiroir") {
-    const totalReel = comptes.reduce(
-      (s, c) => s + (c.type !== "manuel" && c.solde !== null ? c.solde : 0),
-      0,
-    );
+  const compte = comptes.find((c) => c.id === courant) ?? null;
+  const totalReel = comptes.reduce(
+    (s, c) => s + (c.type !== "manuel" && c.solde !== null ? c.solde : 0),
+    0,
+  );
+  const solde = compte ? compte.solde : totalReel;
+  const choixComptes = [
+    { valeur: TOUS, libelle: "Tous" },
+    ...comptes.map((c) => ({ valeur: c.id, libelle: c.nom })),
+  ];
+
+  // Direction A (cadre=dense, d'après Linear) : une barre d'outils (titre, comptes en pastilles, solde), puis la liste
+  // pleine largeur en lignes serrées, groupées par jour en bandeaux gris ; le détail en volet à droite.
+  if (miseEnPage === "dense") {
     return (
-      <div className="relative h-full">
-        <div className="mx-auto flex h-full max-w-4xl flex-col gap-6 overflow-y-auto px-6 py-8">
-          <ChoiceChipGroup
-            legend="Mes comptes"
-            hideLegend
-            className="flex flex-wrap gap-2"
+      <div className="flex h-full">
+        <div className="flex min-w-0 flex-1 flex-col">
+          <BarreOutils
+            outils={
+              <>
+                {solde !== null && (
+                  <span className="pr-2 text-label-md tabular-nums">
+                    {montantTexte(solde, false)}
+                  </span>
+                )}
+                <IconButton
+                  variant="ghost"
+                  size="sm"
+                  aria-label="Ajouter un compte"
+                  icon={<Plus />}
+                />
+              </>
+            }
           >
-            {[
-              { id: TOUS, nom: "Tous les comptes", solde: totalReel },
-              ...comptes.map((c) => ({ id: c.id, nom: c.nom, solde: c.solde })),
-            ].map((c) => (
-              <ChoiceChip
-                key={c.id}
-                name="compte"
-                value={c.id}
-                checked={courant === c.id}
-                onChange={() => setId(c.id === TOUS ? null : c.id)}
-              >
-                {c.solde !== null
-                  ? `${c.nom} · ${montantTexte(c.solde, false)}`
-                  : c.nom}
-              </ChoiceChip>
-            ))}
-          </ChoiceChipGroup>
-          <VueCompte
-            compteId={courant}
-            onTransaction={setTransaction}
-            transactionOuverte={transaction}
-          />
-        </div>
-        <Tiroir
-          ouvert={t !== null}
-          onFermer={() => setTransaction(null)}
-          titre="Détail de la transaction"
-        >
-          {t && <DetailTransaction transaction={t} />}
-        </Tiroir>
-      </div>
-    );
-  }
-  // Concept C (cadre=entete) : « Comptes » et la rangée des comptes en en-tête de page, puis transactions et détail.
-  if (miseEnPage === "entete") {
-    return (
-      <div className="flex h-full flex-col">
-        <header className="flex flex-col gap-4 border-b border-border px-8 py-6">
-          <div className="flex items-center justify-between gap-3">
-            <h1 className="text-heading-md">Comptes</h1>
-            <Button variant="ghost" size="sm" iconLeft={<Plus />}>
-              Ajouter un compte
-            </Button>
-          </div>
-          <nav aria-label="Mes comptes">
-            <ListeComptes
-              comptes={comptes}
-              courant={courant}
+            <h1 className="pr-2 text-label-md">Comptes</h1>
+            <Pastilles
+              libelle="Mes comptes"
+              options={choixComptes}
+              valeur={courant}
               onChoisir={(c) => setId(c === TOUS ? null : c)}
-              enLigne
             />
-          </nav>
-        </header>
-        <div className="flex min-h-0 flex-1">
-          <div className="flex min-w-0 flex-1 flex-col gap-6 overflow-y-auto px-8 py-6">
-            <VueCompte
+          </BarreOutils>
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            {compte?.type === "pro" && (
+              <div className="border-b border-border p-4">
+                <BandeauComptePro />
+              </div>
+            )}
+            <ListeTransactions
               compteId={courant}
               onTransaction={setTransaction}
               transactionOuverte={transaction}
             />
           </div>
-          {t && (
-            <aside
-              aria-label="Détail de la transaction"
-              className="w-96 shrink-0 overflow-y-auto border-l border-border p-6"
-            >
-              <DetailTransaction
-                transaction={t}
-                onFermer={() => setTransaction(null)}
-              />
-            </aside>
-          )}
         </div>
+        {t && (
+          <aside
+            aria-label="Détail de la transaction"
+            className="flex w-96 shrink-0 flex-col border-l border-border"
+          >
+            <BarreOutils
+              outils={
+                <IconButton
+                  variant="ghost"
+                  size="sm"
+                  aria-label="Fermer le détail"
+                  icon={<X />}
+                  onClick={() => setTransaction(null)}
+                />
+              }
+            >
+              <span className="text-label-md">Transaction</span>
+            </BarreOutils>
+            <div className="min-h-0 flex-1 overflow-y-auto p-6">
+              <DetailTransaction transaction={t} />
+            </div>
+          </aside>
+        )}
       </div>
     );
   }
 
-  // Concept D (cadre=pile) : les comptes en rangée et les transactions ; une transaction ouverte prend la page, avec
-  // retour et « suivante à confirmer ».
-  if (miseEnPage === "pile") {
-    if (t) {
-      const file = TRANSACTIONS.filter(
-        (x) =>
-          (courant === TOUS || x.compte === courant) &&
-          x.aConfirmer &&
-          !confirmees.has(x.id),
-      );
-      const rang = file.findIndex((x) => x.id === t.id);
-      const suivante = rang >= 0 ? file[rang + 1] : file[0];
-      return (
-        <div className="h-full overflow-y-auto">
-          <div className="mx-auto flex max-w-xl flex-col gap-6 px-6 py-8">
-            <nav
-              aria-label="Fil"
-              className="flex items-center justify-between gap-3"
-            >
-              <Button
-                variant="ghost"
-                size="sm"
-                iconLeft={<ChevronLeft />}
-                className="-ml-3"
-                onClick={() => setTransaction(null)}
-              >
-                Comptes
-              </Button>
-              {rang >= 0 && (
-                <span className="text-body-xs text-muted-foreground tabular-nums">
-                  {rang + 1} sur {file.length} à confirmer
-                </span>
-              )}
-            </nav>
-            <DetailTransaction transaction={t} />
-            {suivante && suivante.id !== t.id && (
-              <div className="flex justify-end border-t border-border pt-4">
-                <Button
-                  variant="ghost"
-                  iconRight={<ChevronRight />}
-                  onClick={() => setTransaction(suivante.id)}
-                >
-                  Suivante : {suivante.nom}
-                </Button>
-              </div>
-            )}
-          </div>
-        </div>
-      );
-    }
+  // Direction B (cadre=centre, d'après Wise) : une colonne centrée. Solde en grand, actions en pastilles, comptes en
+  // cartes, puis les transactions ; une transaction ouverte prend la colonne, avec un retour rond.
+  if (miseEnPage === "centre") {
     return (
-      <div className="h-full overflow-y-auto">
-        <div className="mx-auto flex max-w-4xl flex-col gap-6 px-6 py-8">
-          <nav aria-label="Mes comptes">
-            <ListeComptes
-              comptes={comptes}
-              courant={courant}
-              onChoisir={(c) => setId(c === TOUS ? null : c)}
-              enLigne
+      <div className="relative h-full overflow-y-auto">
+        {t && (
+          <div className="absolute top-8 left-8">
+            <RetourRond
+              libelle="Retour aux comptes"
+              onRetour={() => setTransaction(null)}
             />
-          </nav>
-          <VueCompte
-            compteId={courant}
-            onTransaction={setTransaction}
-            transactionOuverte={null}
-          />
+          </div>
+        )}
+        <div className="mx-auto flex max-w-3xl flex-col gap-10 px-8 py-14">
+          {t ? (
+            <DetailTransaction transaction={t} />
+          ) : (
+            <>
+              <header className="flex flex-col gap-5">
+                <div className="flex flex-col gap-1">
+                  <h1 className="text-body-md text-muted-foreground">
+                    {compte ? compte.nom : "Solde total"}
+                  </h1>
+                  {solde !== null && (
+                    <p className="text-heading-lg tabular-nums">
+                      {montantTexte(solde, false)}
+                    </p>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <Button className="rounded-full" iconLeft={<ArrowUpRight />}>
+                    Faire un virement
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    className="rounded-full"
+                    iconLeft={<Plus />}
+                  >
+                    Ajouter une transaction
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    className="rounded-full"
+                    iconLeft={<Upload />}
+                  >
+                    Importer un relevé
+                  </Button>
+                </div>
+              </header>
+              <CartesComptes
+                comptes={comptes}
+                courant={courant}
+                totalReel={totalReel}
+                onChoisir={(c) => setId(c === TOUS ? null : c)}
+              />
+              {compte?.type === "pro" && <BandeauComptePro />}
+              <ListeTransactions
+                compteId={courant}
+                onTransaction={setTransaction}
+                transactionOuverte={null}
+              />
+            </>
+          )}
         </div>
       </div>
     );
@@ -426,13 +421,10 @@ function ListeComptes({
   comptes,
   courant,
   onChoisir,
-  enLigne = false,
 }: {
   comptes: Compte[];
   courant: string;
   onChoisir: (id: string) => void;
-  /** En-tête de page (cadre=entete, pile) : les comptes en rangée au lieu d'une colonne. */
-  enLigne?: boolean;
 }) {
   const { etat } = useEtat();
   const totalReel = comptes.reduce(
@@ -468,13 +460,7 @@ function ListeComptes({
   ];
   const etats = useEtatsLigne();
   return (
-    <ul
-      className={cn(
-        enLigne
-          ? "grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-2"
-          : "flex flex-col gap-1",
-      )}
-    >
+    <ul className="flex flex-col gap-1">
       {lignes.map((l) => (
         <li key={l.id}>
           <Item
@@ -505,6 +491,84 @@ function ListeComptes({
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Direction centrée : les comptes en cartes, comme les comptes de Wise. */
+function CartesComptes({
+  comptes,
+  courant,
+  totalReel,
+  onChoisir,
+}: {
+  comptes: Compte[];
+  courant: string;
+  totalReel: number;
+  onChoisir: (id: string) => void;
+}) {
+  const { etat } = useEtat();
+  const cartes = [
+    {
+      id: TOUS,
+      nom: "Tous les comptes",
+      detail: montantTexte(totalReel, false),
+      icone: <Layers />,
+    },
+    ...comptes.map((c) => ({
+      id: c.id,
+      nom: c.nom,
+      detail:
+        c.solde !== null
+          ? montantTexte(c.solde, false)
+          : c.type === "pro"
+            ? (etatComptePro(etat.compte) ?? c.detail)
+            : "Pas de solde",
+      icone:
+        c.type === "pro" ? (
+          <Landmark />
+        ) : c.type === "banque" ? (
+          <Building2 />
+        ) : (
+          <PenLine />
+        ),
+    })),
+  ];
+  return (
+    <nav aria-label="Mes comptes">
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-3">
+        {cartes.map((c) => {
+          const choisi = c.id === courant;
+          return (
+            <li key={c.id}>
+              <button
+                type="button"
+                aria-current={choisi ? "true" : undefined}
+                onClick={() => onChoisir(c.id)}
+                className={cn(
+                  "flex h-full w-full flex-col items-start gap-6 rounded-3xl p-4 text-left outline-none transition-colors duration-fast focus-visible:ring-[3px] focus-visible:ring-ring",
+                  choisi
+                    ? "bg-muted inset-ring-2 inset-ring-foreground"
+                    : "bg-surface-subtle hover:bg-muted",
+                )}
+              >
+                <span
+                  aria-hidden
+                  className="flex size-9 items-center justify-center rounded-full bg-background [&_svg]:icon-sm"
+                >
+                  {c.icone}
+                </span>
+                <span className="flex flex-col gap-0.5">
+                  <span className="text-label-md">{c.nom}</span>
+                  <span className="text-body-sm text-muted-foreground tabular-nums">
+                    {c.detail}
+                  </span>
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
   );
 }
 
@@ -600,8 +664,6 @@ function VueCompte({
   const [onglet, setOnglet] = useParametre("onglet");
   const actif = onglets.find((o) => o.id === onglet)?.id ?? "transactions";
   const [ajout, setAjout] = useState(false);
-  // Sous un en-tête de page « Comptes », le nom du compte descend d'un niveau.
-  const Titre = useMiseEnPage() === "entete" ? "h2" : "h1";
 
   const proSansCompte = compte?.type === "pro" && compte.solde === null;
   const totalReel = comptes.reduce(
@@ -614,9 +676,9 @@ function VueCompte({
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex min-w-0 flex-col gap-1">
           {!app && (
-            <Titre className="text-heading-md">
+            <h1 className="text-heading-md">
               {compte?.nom ?? "Tous les comptes"}
-            </Titre>
+            </h1>
           )}
           <p className="text-body-sm text-muted-foreground">
             {compte?.detail ??
@@ -810,6 +872,120 @@ function ListeTransactions({
         : true,
   );
   const jours = [...new Set(visibles.map((t) => t.jour))];
+  const miseEnPage = useMiseEnPage();
+  const filtres = [
+    { valeur: null, libelle: "Toutes" },
+    { valeur: "a-confirmer", libelle: `À confirmer (${nAConfirmer})` },
+    {
+      valeur: "sans-justificatif",
+      libelle: `Sans justificatif (${nSansJustif})`,
+    },
+  ];
+  const lignes = (jour: string) =>
+    visibles
+      .filter((t) => t.jour === jour)
+      .map((t) => ({
+        t,
+        props: {
+          transaction: t,
+          avecCompte: compteId === TOUS,
+          aConfirmer: estAConfirmer(t),
+          sansJustif: estSansJustif(t),
+          ouverte: t.id === transactionOuverte,
+          onOuvrir: () => onTransaction(t.id),
+        },
+      }));
+  const vide = (
+    <p className="px-4 py-6 text-body-sm text-muted-foreground">
+      Rien ici : tout est en ordre.
+    </p>
+  );
+
+  // Direction dense : filtres en pastilles sur une ligne, jours en bandeaux gris, lignes serrées.
+  if (miseEnPage === "dense") {
+    return (
+      <div className="flex flex-col">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-2">
+          <Pastilles
+            libelle="Filtrer les transactions"
+            options={filtres}
+            valeur={filtre}
+            onChoisir={setFiltre}
+          />
+          {nAConfirmer > 0 && aConfirmerTous.length > 0 && (
+            <Button
+              asChild
+              variant="ghost"
+              size="sm"
+              iconLeft={<Sparkles />}
+              className="text-highlight-text"
+            >
+              <Link
+                href={lien(`${RACINE}/boite`, { e: "transactions" })}
+                scroll={false}
+              >
+                {nAConfirmer} catégories proposées par Abby
+              </Link>
+            </Button>
+          )}
+        </div>
+        {visibles.length === 0
+          ? vide
+          : jours.map((jour) => (
+              <section key={jour} aria-label={jour}>
+                <BandeauGroupe titre={jour} nombre={lignes(jour).length} />
+                <ul>
+                  {lignes(jour).map(({ t, props }) => (
+                    <li key={t.id}>
+                      <LigneDense {...props} />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+      </div>
+    );
+  }
+
+  // Direction centrée : titre « Transactions », jours sur un filet, lignes aérées à icône ronde.
+  if (miseEnPage === "centre") {
+    return (
+      <section
+        aria-labelledby="titre-transactions"
+        className="flex flex-col gap-6"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="titre-transactions" className="text-heading-md">
+            Transactions
+          </h2>
+          <Pastilles
+            libelle="Filtrer les transactions"
+            options={filtres}
+            valeur={filtre}
+            onChoisir={setFiltre}
+          />
+        </div>
+        {visibles.length === 0
+          ? vide
+          : jours.map((jour) => (
+              <section
+                key={jour}
+                aria-label={jour}
+                className="flex flex-col gap-2"
+              >
+                <TitreFilet>{jour}</TitreFilet>
+                <ul className="-mx-3 flex flex-col">
+                  {lignes(jour).map(({ t, props }) => (
+                    <li key={t.id}>
+                      <LigneCentree {...props} />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+      </section>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-4">
@@ -883,6 +1059,116 @@ function ListeTransactions({
         ))
       )}
     </div>
+  );
+}
+
+type ProprietesLigne = {
+  transaction: Transaction;
+  avecCompte: boolean;
+  aConfirmer: boolean;
+  sansJustif: boolean;
+  ouverte: boolean;
+  onOuvrir: () => void;
+};
+
+/** Direction dense : une ligne de 44 px, nom, catégorie et pièces à gauche, compte et montant à droite. */
+function LigneDense({
+  transaction: t,
+  avecCompte,
+  aConfirmer,
+  sansJustif,
+  ouverte,
+  onOuvrir,
+}: ProprietesLigne) {
+  const compte = COMPTES.find((c) => c.id === t.compte)!;
+  const Sens = t.montant > 0 ? ArrowDownLeft : ArrowUpRight;
+  return (
+    <button
+      type="button"
+      aria-current={ouverte ? "true" : undefined}
+      onClick={onOuvrir}
+      className={cn(
+        "flex h-11 w-full items-center gap-3 px-4 text-left outline-none transition-colors duration-fast focus-visible:inset-ring-2 focus-visible:inset-ring-focus-border",
+        ouverte ? "bg-muted" : "hover:bg-card-hover",
+      )}
+    >
+      <Sens aria-hidden className="icon-sm shrink-0 text-muted-foreground" />
+      <span className="w-40 shrink-0 truncate text-label-md">{t.nom}</span>
+      <span className="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden">
+        <Badge
+          variant="soft"
+          tone={aConfirmer ? "info" : "neutral"}
+          size="sm"
+          iconLeft={aConfirmer ? <Sparkles /> : undefined}
+        >
+          {aConfirmer ? `${t.categorie}, à confirmer` : t.categorie}
+        </Badge>
+        {sansJustif && (
+          <Badge variant="soft" tone="warning" size="sm">
+            Sans justificatif
+          </Badge>
+        )}
+      </span>
+      {avecCompte && (
+        <span className="w-32 shrink-0 truncate text-body-xs text-muted-foreground max-lg:hidden">
+          {compte.nom}
+        </span>
+      )}
+      <span
+        className={cn(
+          "w-28 shrink-0 text-right text-label-md tabular-nums",
+          t.montant > 0 && "text-success",
+        )}
+      >
+        {montantTexte(t.montant)}
+      </span>
+    </button>
+  );
+}
+
+/** Direction centrée : icône ronde, nom en grand, catégorie et compte dessous, montant à droite. */
+function LigneCentree({
+  transaction: t,
+  avecCompte,
+  aConfirmer,
+  sansJustif,
+  onOuvrir,
+}: ProprietesLigne) {
+  const compte = COMPTES.find((c) => c.id === t.compte)!;
+  const Sens = t.montant > 0 ? ArrowDownLeft : ArrowUpRight;
+  // Sobre : sous-titre gris, seul « à confirmer » prend l'accent (pas de pastille rose sur chaque ligne).
+  const sousTitre = (
+    <>
+      {t.categorie}
+      {aConfirmer && (
+        <span className="text-highlight-text"> · à confirmer</span>
+      )}
+      {sansJustif && " · sans justificatif"}
+      {avecCompte && ` · ${compte.nom}`}
+    </>
+  );
+  return (
+    <button
+      type="button"
+      onClick={onOuvrir}
+      className="flex w-full items-center gap-4 rounded-2xl px-3 py-3 text-left outline-none transition-colors duration-fast hover:bg-card-hover focus-visible:inset-ring-2 focus-visible:inset-ring-focus-border"
+    >
+      <IconeRonde>
+        <Sens />
+      </IconeRonde>
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="text-label-lg">{t.nom}</span>
+        <span className="text-body-sm text-muted-foreground">{sousTitre}</span>
+      </span>
+      <span
+        className={cn(
+          "shrink-0 text-label-lg tabular-nums",
+          t.montant > 0 && "text-success",
+        )}
+      >
+        {montantTexte(t.montant)}
+      </span>
+    </button>
   );
 }
 
@@ -976,12 +1262,19 @@ function DetailTransaction({
   const sansJustif = t.justificatif === "manquant" && !deposes.has(t.id);
   const compte = COMPTES.find((c) => c.id === t.compte)!;
   const presentation = app ? ("sheet" as const) : undefined;
+  const miseEnPage = useMiseEnPage();
   return (
     <div key={t.id} className="flex h-full flex-col gap-5">
       <div className="flex flex-col gap-1">
         {
           <div className="flex items-start justify-between gap-2">
-            <h2 className="text-heading-sm">{t.nom}</h2>
+            <h2
+              className={
+                miseEnPage === "centre" ? "text-heading-lg" : "text-heading-sm"
+              }
+            >
+              {t.nom}
+            </h2>
             {onFermer && (
               <Button variant="ghost" size="sm" onClick={onFermer}>
                 Fermer

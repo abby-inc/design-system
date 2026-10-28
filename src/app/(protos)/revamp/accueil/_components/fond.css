@@ -8,10 +8,3 @@ html:not(.dark) .proto-neutres-chauds {
   --color-sidebar-border: #ddd3cb;
 }
 
-/* Entrée du tiroir de détail (concept B, comparaison du 28/10) : glisse de 16 px depuis la droite. Outil du proto. */
-@keyframes tiroir-entree {
-  from {
-    opacity: 0;
-    transform: translateX(16px);
-  }
-}

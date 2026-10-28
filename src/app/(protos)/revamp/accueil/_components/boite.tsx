@@ -5,8 +5,13 @@ import { useRef, useState, type ReactNode } from "react";
 import {
   Check,
   ChevronDown,
-  ChevronLeft,
   ChevronRight,
+  Circle,
+  CircleCheck,
+  Clock,
+  Ellipsis,
+  Flame,
+  ListFilter,
   Upload,
 } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
@@ -14,6 +19,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
+import { IconButton } from "@/components/ui/icon-button";
 import {
   Empty,
   EmptyContent,
@@ -43,8 +49,13 @@ import {
 import { useEtat } from "../_lib/etat";
 import { RACINE, useLien, useParametre } from "../_lib/lien";
 import { useMiseEnPage } from "../_lib/mise-en-page";
-import { IconeSource } from "./source";
-import { Tiroir } from "./tiroir";
+import {
+  BarreOutils,
+  IconeRonde,
+  RetourRond,
+  TitreFilet,
+} from "./mise-en-page-ui";
+import { ICONES_SOURCE, IconeSource } from "./source";
 
 // Boîte de réception (contrat boite-documents-comptes, section 4) : une seule liste en deux groupes, « À traiter » puis
 // « Pour info », et « Traité » replié en bas. Un élément = une décision. Web : liste et détail côte à côte.
@@ -76,104 +87,97 @@ export function Boite() {
     );
   }
 
-  // Concept B (cadre=tiroir) : liste pleine largeur, détail en tiroir à droite, rien d'ouvert par défaut.
-  if (miseEnPage === "tiroir") {
-    return (
-      <div className="relative h-full">
-        <div className="mx-auto flex h-full max-w-3xl flex-col gap-4 overflow-y-auto px-6 py-8">
-          <div className="flex flex-col gap-1">
-            <h1 className="text-heading-md">Boîte de réception</h1>
-            <p className="text-body-sm text-muted-foreground">
-              {sousTitre(elements, traites)}
-            </p>
-          </div>
-          <Liste courant={courant?.id ?? null} onOuvrir={setOuvert} />
-        </div>
-        <Tiroir
-          ouvert={courant !== null}
-          onFermer={() => setOuvert(null)}
-          titre="Détail"
-        >
-          {courant && <Detail element={courant} />}
-        </Tiroir>
-      </div>
-    );
-  }
-
-  // Concept C (cadre=entete) : l'en-tête de page prend toute la largeur, liste et détail s'alignent dessous.
-  if (miseEnPage === "entete") {
+  // Direction A (cadre=dense, d'après Linear) : deux volets à barre d'outils fine, lignes serrées, détail centré et
+  // propriétés à droite.
+  if (miseEnPage === "dense") {
     const affiche = courant ?? premier;
+    const n = elements.filter((e) => e.aTraiter && !traites.has(e.id)).length;
     return (
-      <div className="flex h-full flex-col">
-        <header className="flex flex-col gap-1 border-b border-border px-8 py-6">
-          <h1 className="text-heading-md">Boîte de réception</h1>
-          <p className="text-body-sm text-muted-foreground">
-            {sousTitre(elements, traites)}
-          </p>
-        </header>
-        <div className="flex min-h-0 flex-1">
-          <div className="w-104 shrink-0 overflow-y-auto border-r border-border px-4 py-6">
-            <Liste courant={affiche?.id ?? null} onOuvrir={setOuvert} />
-          </div>
-          <div className="min-w-0 flex-1 overflow-y-auto px-8 py-6">
-            {affiche ? <Detail element={affiche} /> : <RienATraiter />}
+      <div className="flex h-full">
+        <div className="flex w-96 shrink-0 flex-col border-r border-border">
+          <BarreOutils
+            outils={
+              <IconButton
+                variant="ghost"
+                size="sm"
+                aria-label="Filtrer"
+                icon={<ListFilter />}
+              />
+            }
+          >
+            <h1 className="text-label-md">Boîte de réception</h1>
+            <span className="text-body-xs text-muted-foreground tabular-nums">
+              {n}
+            </span>
+          </BarreOutils>
+          <div className="min-h-0 flex-1 overflow-y-auto p-2">
+            <ListeDense courant={affiche?.id ?? null} onOuvrir={setOuvert} />
           </div>
         </div>
-      </div>
-    );
-  }
-
-  // Concept D (cadre=pile) : une chose à la fois. La liste, puis le détail en pleine page, avec retour et « suivant ».
-  if (miseEnPage === "pile") {
-    const file = elements.filter((e) => e.aTraiter && !traites.has(e.id));
-    const rang = courant ? file.findIndex((e) => e.id === courant.id) : -1;
-    const suivant = rang >= 0 ? file[rang + 1] : file[0];
-    return (
-      <div className="h-full overflow-y-auto">
-        <div className="mx-auto flex max-w-2xl flex-col gap-6 px-6 py-8">
-          {courant ? (
+        <div className="flex min-w-0 flex-1 flex-col">
+          {affiche ? (
             <>
-              <nav
-                aria-label="Fil"
-                className="flex items-center justify-between gap-3"
-              >
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  iconLeft={<ChevronLeft />}
-                  className="-ml-3"
-                  onClick={() => setOuvert(null)}
-                >
-                  Boîte de réception
-                </Button>
-                {rang >= 0 && (
-                  <span className="text-body-xs text-muted-foreground tabular-nums">
-                    {rang + 1} sur {file.length}
-                  </span>
-                )}
-              </nav>
-              <Detail element={courant} />
-              {suivant && suivant.id !== courant.id && (
-                <div className="flex justify-end border-t border-border pt-4">
-                  <Button
+              <BarreOutils
+                outils={
+                  <IconButton
                     variant="ghost"
-                    iconRight={<ChevronRight />}
-                    onClick={() => setOuvert(suivant.id)}
-                  >
-                    Suivant : {suivant.titre}
-                  </Button>
+                    size="sm"
+                    aria-label="Plus d’actions"
+                    icon={<Ellipsis />}
+                  />
+                }
+              >
+                <span className="truncate text-body-sm text-muted-foreground">
+                  {affiche.source}
+                  <ChevronRight
+                    aria-hidden
+                    className="mx-1 inline icon-xs align-middle"
+                  />
+                  <span className="text-foreground">{affiche.titre}</span>
+                </span>
+              </BarreOutils>
+              <div className="flex min-h-0 flex-1 overflow-y-auto">
+                <div className="mx-auto w-full max-w-2xl px-10 py-10">
+                  <Detail element={affiche} />
                 </div>
-              )}
+                <Proprietes element={affiche} />
+              </div>
             </>
           ) : (
+            <div className="p-8">
+              <RienATraiter />
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // Direction B (cadre=centre, d'après Wise) : une colonne de lecture centrée, grand titre, lignes aérées à icône ronde ;
+  // le détail prend la colonne, avec un retour rond.
+  if (miseEnPage === "centre") {
+    return (
+      <div className="relative h-full overflow-y-auto">
+        {courant && (
+          <div className="absolute top-8 left-8">
+            <RetourRond
+              libelle="Retour à la boîte de réception"
+              onRetour={() => setOuvert(null)}
+            />
+          </div>
+        )}
+        <div className="mx-auto flex max-w-3xl flex-col gap-10 px-8 py-14">
+          {courant ? (
+            <Detail element={courant} />
+          ) : (
             <>
-              <div className="flex flex-col gap-1">
-                <h1 className="text-heading-md">Boîte de réception</h1>
-                <p className="text-body-sm text-muted-foreground">
+              <header className="flex flex-col gap-2">
+                <h1 className="text-heading-lg">Boîte de réception</h1>
+                <p className="text-body-md text-muted-foreground">
                   {sousTitre(elements, traites)}
                 </p>
-              </div>
-              <Liste courant={null} onOuvrir={setOuvert} />
+              </header>
+              <ListeCentree onOuvrir={setOuvert} />
             </>
           )}
         </div>
@@ -381,6 +385,172 @@ function RienATraiter() {
   );
 }
 
+/* ---------- Listes des directions dense et centrée ---------- */
+
+/** Direction dense : une ligne serrée par élément, la date à droite, « À traiter » puis « Pour info ». */
+function ListeDense({
+  courant,
+  onOuvrir,
+}: {
+  courant: string | null;
+  onOuvrir: (id: string) => void;
+}) {
+  const { elements, traites } = useBoite();
+  const groupes = [
+    {
+      titre: "À traiter",
+      elements: elements.filter((e) => e.aTraiter && !traites.has(e.id)),
+    },
+    {
+      titre: "Pour info",
+      elements: elements.filter((e) => !e.aTraiter && !traites.has(e.id)),
+    },
+    { titre: "Traité", elements: elements.filter((e) => traites.has(e.id)) },
+  ].filter((g) => g.elements.length > 0);
+  return (
+    <div className="flex flex-col gap-3">
+      {groupes.map((g) => (
+        <section key={g.titre} aria-label={g.titre}>
+          <h2 className="px-3 pt-1 pb-1.5 text-label-sm text-muted-foreground">
+            {g.titre}
+          </h2>
+          <ul className="flex flex-col">
+            {g.elements.map((e) => {
+              const choisi = e.id === courant;
+              return (
+                <li key={e.id}>
+                  <button
+                    type="button"
+                    aria-current={choisi ? "true" : undefined}
+                    onClick={() => onOuvrir(e.id)}
+                    className={cn(
+                      "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left outline-none transition-colors duration-fast focus-visible:inset-ring-2 focus-visible:inset-ring-focus-border",
+                      choisi ? "bg-muted" : "hover:bg-card-hover",
+                    )}
+                  >
+                    <IconeSource source={e.source} urgent={e.urgent} />
+                    <span className="flex min-w-0 flex-1 flex-col">
+                      <span
+                        className={cn(
+                          "truncate text-label-md",
+                          traites.has(e.id) && "text-muted-foreground",
+                        )}
+                      >
+                        {e.titre}
+                      </span>
+                      <span className="truncate text-body-xs text-muted-foreground">
+                        {e.source}
+                      </span>
+                    </span>
+                    <span className="shrink-0 self-start pt-0.5 text-body-xs text-muted-foreground">
+                      {e.quand}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
+    </div>
+  );
+}
+
+/** Direction dense : les propriétés de l'élément, en colonne à droite du détail. */
+function Proprietes({ element }: { element: Element }) {
+  const { traites } = useBoite();
+  const fait = traites.has(element.id);
+  const Icone = ICONES_SOURCE[element.source];
+  const lignes = [
+    { libelle: "Source", valeur: element.source, icone: <Icone /> },
+    { libelle: "Reçu", valeur: element.quand, icone: <Clock /> },
+    {
+      libelle: "État",
+      valeur: fait ? "Traité" : element.aTraiter ? "À traiter" : "Pour info",
+      icone: fait ? <CircleCheck /> : <Circle />,
+    },
+    ...(element.urgent && !fait
+      ? [{ libelle: "Priorité", valeur: "À faire vite", icone: <Flame /> }]
+      : []),
+  ];
+  return (
+    <aside
+      aria-label="Propriétés"
+      className="w-64 shrink-0 border-l border-border px-6 py-10"
+    >
+      <h3 className="pb-3 text-label-sm text-muted-foreground">Propriétés</h3>
+      <dl className="flex flex-col gap-3">
+        {lignes.map((l) => (
+          <div key={l.libelle} className="flex items-center gap-2 text-body-sm">
+            <dt className="sr-only">{l.libelle}</dt>
+            <span aria-hidden className="text-muted-foreground [&_svg]:icon-sm">
+              {l.icone}
+            </span>
+            <dd>{l.valeur}</dd>
+          </div>
+        ))}
+      </dl>
+    </aside>
+  );
+}
+
+/** Direction centrée : lignes aérées à icône ronde, groupes titrés sur un filet. */
+function ListeCentree({ onOuvrir }: { onOuvrir: (id: string) => void }) {
+  const { elements, traites } = useBoite();
+  const groupes = [
+    {
+      titre: "À traiter",
+      elements: elements.filter((e) => e.aTraiter && !traites.has(e.id)),
+    },
+    {
+      titre: "Pour info",
+      elements: elements.filter((e) => !e.aTraiter && !traites.has(e.id)),
+    },
+  ].filter((g) => g.elements.length > 0);
+  if (groupes.length === 0) return <RienATraiter />;
+  return (
+    <div className="flex flex-col gap-10">
+      {groupes.map((g) => (
+        <section
+          key={g.titre}
+          aria-label={g.titre}
+          className="flex flex-col gap-2"
+        >
+          <TitreFilet>{g.titre}</TitreFilet>
+          <ul className="-mx-3 flex flex-col">
+            {g.elements.map((e) => {
+              const Icone = ICONES_SOURCE[e.source];
+              return (
+                <li key={e.id}>
+                  <button
+                    type="button"
+                    onClick={() => onOuvrir(e.id)}
+                    className="flex w-full items-center gap-4 rounded-2xl px-3 py-3 text-left outline-none transition-colors duration-fast hover:bg-card-hover focus-visible:inset-ring-2 focus-visible:inset-ring-focus-border"
+                  >
+                    <IconeRonde ton={e.urgent ? "accent" : "neutre"}>
+                      <Icone />
+                    </IconeRonde>
+                    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                      <span className="text-label-lg">{e.titre}</span>
+                      <span className="text-body-sm text-muted-foreground">
+                        {e.source} · {e.quand}
+                      </span>
+                    </span>
+                    <ChevronRight
+                      aria-hidden
+                      className="icon-md shrink-0 text-muted-foreground"
+                    />
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
+    </div>
+  );
+}
+
 /* ---------- Détail ---------- */
 
 function DetailApp({
@@ -409,27 +579,43 @@ function DetailApp({
 
 function Detail({ element }: { element: Element }) {
   const { traites } = useBoite();
+  const miseEnPage = useMiseEnPage();
   const fait = traites.has(element.id);
+  const Icone = ICONES_SOURCE[element.source];
   return (
     <article
-      className="flex max-w-xl flex-1 flex-col gap-5"
+      className={cn(
+        "flex flex-1 flex-col gap-5",
+        miseEnPage === "actuel" && "max-w-xl",
+        miseEnPage === "centre" && "gap-8",
+      )}
       aria-labelledby={`titre-${element.id}`}
     >
       <header className="flex flex-col gap-2">
-        <span
-          className={cn(
-            "flex items-center gap-2 text-body-xs",
-            "text-muted-foreground",
-          )}
+        {miseEnPage === "centre" && (
+          <div className="pb-2">
+            <IconeRonde ton={element.urgent && !fait ? "accent" : "neutre"}>
+              <Icone />
+            </IconeRonde>
+          </div>
+        )}
+        {/* Direction dense : la source et la date passent dans les propriétés, à droite. */}
+        {miseEnPage !== "dense" && (
+          <span className="flex items-center gap-2 text-body-xs text-muted-foreground">
+            {element.source} · {element.quand}
+            {element.urgent && !fait && (
+              <Badge variant="soft" tone="warning" size="sm">
+                À faire vite
+              </Badge>
+            )}
+          </span>
+        )}
+        <h2
+          id={`titre-${element.id}`}
+          className={
+            miseEnPage === "actuel" ? "text-heading-md" : "text-heading-lg"
+          }
         >
-          {element.source} · {element.quand}
-          {element.urgent && !fait && (
-            <Badge variant="soft" tone="warning" size="sm">
-              À faire vite
-            </Badge>
-          )}
-        </span>
-        <h2 id={`titre-${element.id}`} className="text-heading-md">
           {element.titre}
         </h2>
       </header>

@@ -268,7 +268,7 @@ Questions ouvertes (2026-10-27) :
 - Q10 : survol d'une ligne choisie : ne bouge pas (accepté dans les nouvelles options).
 - Q11 : états des lignes : plein partout (D22).
 - Q12 : textes et contours, sable moyen, Documents en tableau (D23 à D25).
-- Q13 (ouverte, 28/10) : mise en page dans le conteneur blanc, après la critique Impeccable (22/40, archive `.impeccable/critique/`). Retour de Romain : sidebar et barre du haut ne bougent pas (rail et barre haute écartés). Trois pistes derrière `cadre=` : C en-tête de page (reco), B tiroir, D pile. Comparaison : https://claude.ai/artifact/FYyE6WFQbaJP7XZYMoiDkb. Le choix fait, retirer l'option et noter le composant éventuel (en-tête de page, Tiroir) dans l'audit DS.
+- Q13 (ouverte, 28/10) : mise en page dans le conteneur blanc, après la critique Impeccable (22/40, archive `.impeccable/critique/`). Sidebar et barre du haut fixes (rail et barre haute écartés) ; en-tête, tiroir et pile jugés « pas ouf ». Troisième tour d'après les références de Romain (Linear, Wise) : A dense (reco) et B centrée, derrière `cadre=dense|centre`. Comparaison : https://claude.ai/artifact/FYyE6WFQbaJP7XZYMoiDkb. Le choix fait, retirer l'option et noter les composants (barre d'outils, pastilles de filtre, bandeau de groupe, ou retour rond, icône ronde, carte de compte) dans l'audit DS.
 - Q6 : couleur du fond et de la sidebar (« le gris vient d'où ? ») : rampe grey bleutée des rôles muted et sidebar. Options en page de comparaison (https://claude.ai/artifact/BBmaX4vJDfcHw3GUxuSCrY), reco : neutres chauds, changement de tokens dans le DS.
 - Q4 : catégorie et TVA proposées : dessinées comme acquises (D7).
 - Q5 : limites de formule en J2 (D8).

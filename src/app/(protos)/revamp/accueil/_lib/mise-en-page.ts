@@ -2,15 +2,14 @@
 
 import { useSearchParams } from "next/navigation";
 
-// Mise en page dans le conteneur blanc (retour du 28/10 : la sidebar et la barre du haut ne bougent pas), paramètre
-// d'adresse cadre= (temporaire). actuel : colonnes séparées par des filets. tiroir : liste centrée, détail en tiroir
-// à droite. entete : un en-tête de page sur toute la largeur, puis liste et détail alignés dessous. pile : une chose à
-// la fois, la liste puis le détail en pleine page avec retour et « suivant ».
-export type MiseEnPage = "actuel" | "tiroir" | "entete" | "pile";
+// Mise en page dans le conteneur blanc (sidebar et barre du haut fixes), deux directions d'après les références
+// envoyées le 28/10, paramètre d'adresse cadre= (temporaire). actuel : colonnes séparées par des filets. dense (Linear) :
+// barre d'outils fine en tête de chaque volet, lignes serrées sur une ligne, groupes en bandeaux gris, propriétés à
+// droite du détail. centre (Wise) : une colonne de lecture centrée, grands titres, pastilles d'action, lignes aérées à
+// icône ronde, le détail en page avec un bouton retour rond.
+export type MiseEnPage = "actuel" | "dense" | "centre";
 
 export function useMiseEnPage(): MiseEnPage {
   const valeur = useSearchParams().get("cadre");
-  return valeur === "tiroir" || valeur === "entete" || valeur === "pile"
-    ? valeur
-    : "actuel";
+  return valeur === "dense" || valeur === "centre" ? valeur : "actuel";
 }
