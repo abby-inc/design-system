@@ -127,3 +127,47 @@ export function TitreFilet({ children }: { children: ReactNode }) {
     </h3>
   );
 }
+
+/** Onglets soulignés (Comptes, Boîte). Le DS n'a pas de Tabs : local, noté dans audit-ds.md (point 2). */
+export function Onglets({
+  libelle,
+  onglets,
+  actif,
+  onChoisir,
+}: {
+  libelle: string;
+  onglets: { id: string; libelle: string; nombre?: number }[];
+  actif: string;
+  onChoisir: (id: string) => void;
+}) {
+  return (
+    <div
+      role="tablist"
+      aria-label={libelle}
+      className="flex gap-1 border-b border-border"
+    >
+      {onglets.map((o) => (
+        <button
+          key={o.id}
+          type="button"
+          role="tab"
+          aria-selected={o.id === actif}
+          onClick={() => onChoisir(o.id)}
+          className={cn(
+            "-mb-px flex items-center gap-1.5 border-b-2 px-3 pb-2.5 pt-1 text-label-md outline-none transition-colors duration-fast focus-visible:ring-[3px] focus-visible:ring-ring",
+            o.id === actif
+              ? "border-foreground text-foreground"
+              : "border-transparent text-muted-foreground hover:text-foreground",
+          )}
+        >
+          {o.libelle}
+          {o.nombre !== undefined && o.nombre > 0 && (
+            <span className="text-body-xs text-muted-foreground tabular-nums">
+              {o.nombre}
+            </span>
+          )}
+        </button>
+      ))}
+    </div>
+  );
+}

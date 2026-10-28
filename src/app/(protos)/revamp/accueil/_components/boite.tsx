@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState, type ReactNode } from "react";
+import { createContext, use, useRef, useState, type ReactNode } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   Check,
   ChevronDown,
@@ -11,6 +12,7 @@ import {
   Clock,
   Ellipsis,
   Flame,
+  Info,
   ListFilter,
   Upload,
 } from "lucide-react";
@@ -49,7 +51,13 @@ import {
 import { useEtat } from "../_lib/etat";
 import { RACINE, useLien, useParametre } from "../_lib/lien";
 import { useHaut, useMiseEnPage } from "../_lib/mise-en-page";
-import { BarreOutils, IconeRonde, TitreFilet } from "./mise-en-page-ui";
+import { EtoileIA } from "./ia";
+import {
+  BarreOutils,
+  IconeRonde,
+  Onglets,
+  TitreFilet,
+} from "./mise-en-page-ui";
 import { ICONES_SOURCE, IconeSource } from "./source";
 
 // Boîte de réception (contrat boite-documents-comptes, section 4) : une seule liste en deux groupes, « À traiter » puis
@@ -60,6 +68,7 @@ export function Boite() {
   const { app } = useCadre();
   const miseEnPage = useMiseEnPage();
   const { enTete } = useHaut();
+  const variante = useVarianteBoite();
   const { elements, traites } = useBoite();
   const [ouvert, setOuvert] = useParametre("e");
   const premier =
@@ -153,6 +162,15 @@ export function Boite() {
   // le détail prend la colonne, avec un retour rond.
   // Direction B (cadre=centre, d'après Wise, retenue) : colonne centrée de 64 rem ; la liste et le détail de la
   // notification restent côte à côte (retour du 28/10), le détail suit le défilement.
+  if (miseEnPage === "centre" && variante)
+    return (
+      <BoiteBrouillon
+        variante={variante}
+        ouvert={ouvert}
+        onOuvrir={setOuvert}
+      />
+    );
+
   if (miseEnPage === "centre") {
     const affiche = courant ?? premier;
     return (
@@ -708,6 +726,17 @@ function ContenuDetail({ element, fait }: { element: Element; fait: boolean }) {
 /** Pied d'actions : en bas de l'écran dans l'app (sous le pouce), à la suite du contenu sur le web. */
 function Actions({ children }: { children: ReactNode }) {
   const { app } = useCadre();
+  const variante = use(VarianteContexte);
+  // Brouillon POC v6 : actions alignées à droite, la principale au bout, « Expliquer » (l'assistant) en premier.
+  if (variante && !app)
+    return (
+      <div className="flex flex-row-reverse flex-wrap items-center gap-2 pt-1">
+        {children}
+        <Button variant="outline" iconLeft={<EtoileIA />}>
+          Expliquer
+        </Button>
+      </div>
+    );
   return (
     <div
       className={cn(
@@ -752,27 +781,42 @@ function DetailDeclaration({
   fait: boolean;
 }) {
   const lien = useLien();
+  const variante = use(VarianteContexte);
   return (
     <>
       <p className="text-body-sm text-muted-foreground">
         Préparée à partir de tes {DECLARATION.factures} factures payées. Une
         fois validée, Abby la transmet à l’URSSAF.
       </p>
-      <Card variant="outline">
-        <CardContent className="gap-4">
-          <Ligne libelle="Période" valeur={DECLARATION.periode} />
-          <Ligne
-            libelle="Chiffre d’affaires encaissé"
+      {variante ? (
+        <div className="grid grid-cols-3 gap-2">
+          <Tuile
+            libelle="Chiffre d’affaires"
             valeur={montantTexte(DECLARATION.ca, false)}
-            fort
           />
-          <Ligne
+          <Tuile
             libelle="Cotisations estimées"
             valeur={montantTexte(DECLARATION.cotisations, false)}
           />
-          <Ligne libelle="À valider avant le" valeur={DECLARATION.echeance} />
-        </CardContent>
-      </Card>
+          <Tuile libelle="À valider avant le" valeur={DECLARATION.echeance} />
+        </div>
+      ) : (
+        <Card variant="outline">
+          <CardContent className="gap-4">
+            <Ligne libelle="Période" valeur={DECLARATION.periode} />
+            <Ligne
+              libelle="Chiffre d’affaires encaissé"
+              valeur={montantTexte(DECLARATION.ca, false)}
+              fort
+            />
+            <Ligne
+              libelle="Cotisations estimées"
+              valeur={montantTexte(DECLARATION.cotisations, false)}
+            />
+            <Ligne libelle="À valider avant le" valeur={DECLARATION.echeance} />
+          </CardContent>
+        </Card>
+      )}
       <ActionsPrincipales
         element={element}
         fait={fait}
@@ -877,7 +921,7 @@ function DetailTransactions({
         Catégorie et TVA proposées par Abby. Décoche celles à revoir.
       </p>
       <ul
-        className="flex flex-col divide-y divide-border overflow-hidden rounded-2xl ring-1 ring-border"
+        className="flex flex-col divide-y divide-border overflow-hidden rounded-2xl bg-background ring-1 ring-border"
         aria-label="Transactions à confirmer"
       >
         {aConfirmer.map((t) => {
@@ -1009,7 +1053,7 @@ function DetailJustificatifs({
       <p className="text-body-sm text-muted-foreground">
         Photos, PDF ou e-mails, en vrac : Abby rattache chaque pièce.
       </p>
-      <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-2xl ring-1 ring-border">
+      <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-2xl bg-background ring-1 ring-border">
         {manquants.map((t) => (
           <li key={t.id}>
             <Item className="items-center gap-3 rounded-none p-3">
@@ -1080,5 +1124,268 @@ function DetailComptePro({
         principale="Envoyer la pièce"
       />
     </>
+  );
+}
+
+/* ---------- Variantes d'après le brouillon « POC Abby v6 chaud » (retour du 28/10) ---------- */
+
+// Paramètre boite= (temporaire, à comparer). v1 : fidèle au brouillon, lignes à badge d'état et heure, détail dans une
+// surface grise. v2 : pareil, avec nos icônes rondes en tête de ligne. v3 : lignes de v1, détail en carte blanche
+// bordée. avant : la liste et le contenu séparés par un filet.
+type VarianteBoite = "v1" | "v2" | "v3";
+
+function useVarianteBoite(): VarianteBoite | null {
+  const valeur = useSearchParams().get("boite");
+  if (valeur === "avant") return null;
+  return valeur === "v2" || valeur === "v3" ? valeur : "v1";
+}
+
+const VarianteContexte = createContext<VarianteBoite | null>(null);
+
+const ONGLETS_BOITE = [
+  { id: "tout", libelle: "Tout" },
+  { id: "a-traiter", libelle: "À traiter" },
+  { id: "pour-info", libelle: "Pour info" },
+  { id: "traite", libelle: "Traité" },
+] as const;
+
+function BoiteBrouillon({
+  variante,
+  ouvert,
+  onOuvrir,
+}: {
+  variante: VarianteBoite;
+  ouvert: string | null;
+  onOuvrir: (id: string) => void;
+}) {
+  const { elements, traites, traiter } = useBoite();
+  const [onglet, setOnglet] = useParametre("onglet");
+  const enCours = elements
+    .filter((e) => !traites.has(e.id))
+    .sort((a, b) => Number(b.aTraiter) - Number(a.aTraiter));
+  const listes: Record<string, Element[]> = {
+    tout: enCours,
+    "a-traiter": enCours.filter((e) => e.aTraiter),
+    "pour-info": enCours.filter((e) => !e.aTraiter),
+    traite: elements.filter((e) => traites.has(e.id)),
+  };
+  const actif = onglet && onglet in listes ? onglet : "tout";
+  const liste = listes[actif];
+  const affiche = liste.find((e) => e.id === ouvert) ?? liste[0];
+  const pourInfo = listes["pour-info"];
+  return (
+    <VarianteContexte value={variante}>
+      <div className="h-full overflow-y-auto">
+        <div className="mx-auto flex max-w-5xl flex-col gap-5 px-8 pt-6 pb-14">
+          <header className="flex items-end justify-between gap-4">
+            <div className="flex flex-col gap-1">
+              <h1 className="text-heading-md">Boîte de réception</h1>
+              <p className="text-body-sm text-muted-foreground">
+                {sousTitre(elements, traites)}
+              </p>
+            </div>
+            {pourInfo.length > 0 && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => pourInfo.forEach((e) => traiter(e.id))}
+              >
+                Tout marquer comme lu
+              </Button>
+            )}
+          </header>
+          <Onglets
+            libelle="Filtrer la boîte"
+            onglets={ONGLETS_BOITE.map((o) => ({
+              ...o,
+              nombre: o.id === "a-traiter" ? listes[o.id].length : undefined,
+            }))}
+            actif={actif}
+            onChoisir={(id) => setOnglet(id === "tout" ? null : id)}
+          />
+          <div className="grid grid-cols-[minmax(0,22rem)_minmax(0,1fr)] gap-6">
+            {liste.length === 0 ? (
+              <RienATraiter />
+            ) : (
+              <ul className="flex flex-col gap-1">
+                {liste.map((e) => (
+                  <li key={e.id}>
+                    <LigneBrouillon
+                      element={e}
+                      fait={traites.has(e.id)}
+                      choisi={e.id === affiche?.id}
+                      avecIcone={variante === "v2"}
+                      onOuvrir={() => onOuvrir(e.id)}
+                    />
+                  </li>
+                ))}
+              </ul>
+            )}
+            {affiche && (
+              <div
+                className={cn(
+                  "sticky top-6 self-start rounded-3xl p-6",
+                  variante === "v3"
+                    ? "bg-background inset-ring inset-ring-border"
+                    : "bg-muted",
+                )}
+              >
+                <DetailBrouillon element={affiche} />
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </VarianteContexte>
+  );
+}
+
+/** État d'un élément en badge : l'urgence en ambre et en mots, le reste en contour neutre. */
+function BadgeEtat({ element: e, fait }: { element: Element; fait: boolean }) {
+  if (fait)
+    return (
+      <Badge variant="outline" size="sm" iconLeft={<CircleCheck />}>
+        Traité
+      </Badge>
+    );
+  if (e.aTraiter && e.urgent)
+    return (
+      <Badge variant="soft" tone="warning" size="sm" iconLeft={<Clock />}>
+        À faire vite
+      </Badge>
+    );
+  if (e.aTraiter)
+    return (
+      <Badge variant="outline" size="sm" iconLeft={<Clock />}>
+        À traiter
+      </Badge>
+    );
+  return (
+    <Badge variant="outline" size="sm" iconLeft={<Info />}>
+      Pour info
+    </Badge>
+  );
+}
+
+function LigneBrouillon({
+  element: e,
+  fait,
+  choisi,
+  avecIcone,
+  onOuvrir,
+}: {
+  element: Element;
+  fait: boolean;
+  choisi: boolean;
+  avecIcone: boolean;
+  onOuvrir: () => void;
+}) {
+  const Icone = ICONES_SOURCE[e.source];
+  return (
+    <button
+      type="button"
+      aria-current={choisi ? "true" : undefined}
+      onClick={onOuvrir}
+      className={cn(
+        "flex w-full items-start gap-3 rounded-2xl p-3 text-left outline-none transition-colors duration-fast focus-visible:inset-ring-2 focus-visible:inset-ring-focus-border",
+        choisi ? "bg-muted" : "hover:bg-card-hover",
+      )}
+    >
+      {avecIcone && (
+        <IconeRonde>
+          <Icone />
+        </IconeRonde>
+      )}
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
+        {avecIcone ? (
+          <span className="flex items-baseline justify-between gap-2">
+            <span
+              className={cn("text-label-md", fait && "text-muted-foreground")}
+            >
+              {e.titre}
+            </span>
+            <span className="shrink-0 text-body-xs text-muted-foreground">
+              {e.quand}
+            </span>
+          </span>
+        ) : (
+          <>
+            <span className="flex items-center justify-between gap-2">
+              <BadgeEtat element={e} fait={fait} />
+              <span className="shrink-0 text-body-xs text-muted-foreground">
+                {e.quand}
+              </span>
+            </span>
+            <span
+              className={cn(
+                "pt-0.5 text-label-md",
+                fait && "text-muted-foreground",
+              )}
+            >
+              {e.titre}
+            </span>
+          </>
+        )}
+        <span className="line-clamp-2 text-body-xs text-muted-foreground">
+          {e.resume}
+        </span>
+        {avecIcone && e.urgent && !fait && (
+          <span className="pt-0.5">
+            <BadgeEtat element={e} fait={fait} />
+          </span>
+        )}
+      </span>
+    </button>
+  );
+}
+
+function DetailBrouillon({ element }: { element: Element }) {
+  const { traites } = useBoite();
+  const fait = traites.has(element.id);
+  return (
+    <article
+      className="flex flex-col gap-5"
+      aria-labelledby={`titre-${element.id}`}
+    >
+      <header className="flex flex-col gap-3">
+        <span className="flex flex-wrap items-center gap-2">
+          <BadgeEtat element={element} fait={fait} />
+          <Badge variant="outline" size="sm">
+            {element.source}
+          </Badge>
+          <span className="text-body-xs text-muted-foreground">
+            {element.quand}
+          </span>
+        </span>
+        <h2 id={`titre-${element.id}`} className="text-heading-md">
+          {element.titre}
+        </h2>
+      </header>
+      {fait && (
+        <Alert
+          tone="success"
+          title="C’est fait"
+          description="Rangé dans Traité, l’onglet du bout."
+        />
+      )}
+      <ContenuDetail element={element} fait={fait} />
+    </article>
+  );
+}
+
+/** Chiffre clé en tuile blanche, comme les montants de la déclaration du brouillon. */
+function Tuile({ libelle, valeur }: { libelle: string; valeur: string }) {
+  const variante = use(VarianteContexte);
+  // Sur la carte blanche de v3, la tuile passe en gris pour rester visible.
+  return (
+    <div
+      className={cn(
+        "flex flex-col gap-1 rounded-2xl p-4",
+        variante === "v3" ? "bg-muted" : "bg-background",
+      )}
+    >
+      <span className="text-body-xs text-muted-foreground">{libelle}</span>
+      <span className="text-heading-sm tabular-nums">{valeur}</span>
+    </div>
   );
 }
