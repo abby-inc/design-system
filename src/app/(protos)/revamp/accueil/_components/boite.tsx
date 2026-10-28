@@ -1172,8 +1172,6 @@ function BoiteBrouillon({
   const liste = listes[actif];
   const affiche = liste.find((e) => e.id === ouvert) ?? liste[0];
   const pourInfo = listes["pour-info"];
-  // vide=cadre rejoue l'option A (cadre dans la colonne de liste) le temps de comparer.
-  const videCadre = useSearchParams().get("vide") === "cadre";
   return (
     <VarianteContexte value={variante}>
       <div className="h-full overflow-y-auto">
@@ -1201,7 +1199,7 @@ function BoiteBrouillon({
             onChoisir={(id) => setOnglet(id === "tout" ? null : id)}
           />
           {liste.length === 0 ? (
-            <VideOnglet onglet={actif} cadre={videCadre} />
+            <VideOnglet onglet={actif} />
           ) : (
             <div className="grid grid-cols-[minmax(0,22rem)_minmax(0,1fr)] gap-6">
               <ul className="flex flex-col gap-1">
@@ -1368,18 +1366,14 @@ const VIDES: Record<
   },
 };
 
-function VideOnglet({ onglet, cadre }: { onglet: string; cadre: boolean }) {
+/** Onglet vide : la page n'a plus deux colonnes, le message se centre sur toute la largeur (choix B du 28/10). */
+function VideOnglet({ onglet }: { onglet: string }) {
   const vide = VIDES[onglet] ?? VIDES.tout;
   return (
-    <Empty
-      variant={cadre ? "outline" : "ghost"}
-      className={cn(cadre ? "max-w-[22rem]" : "py-16")}
-    >
-      {!cadre && (
-        <EmptyMedia>
-          <IconeRonde>{vide.icone}</IconeRonde>
-        </EmptyMedia>
-      )}
+    <Empty className="py-16">
+      <EmptyMedia>
+        <IconeRonde>{vide.icone}</IconeRonde>
+      </EmptyMedia>
       <EmptyContent>
         <EmptyTitle>{vide.titre}</EmptyTitle>
         <EmptyDescription>{vide.texte}</EmptyDescription>
