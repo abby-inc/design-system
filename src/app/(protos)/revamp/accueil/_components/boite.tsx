@@ -1227,35 +1227,15 @@ function BoiteBrouillon({
   );
 }
 
-// Couleur de l'urgence (retour du 28/10 : « un pb de couleur », le beige et le brun du soft warning), paramètre
-// urgence= (temporaire). avant : soft warning. contour : contour neutre, seule l'horloge en orange. marine : plein
-// marine, comme le compteur de la sidebar (par défaut, reco). rouge : soft destructive.
+// Urgence (choix du 28/10) : contour neutre, seule l'horloge en orange. Le soft warning du DS (beige et brun) salissait
+// la ligne choisie ; il est noté à revoir dans l'audit DS (point 16).
 function BadgeUrgent() {
-  const urgence = useSearchParams().get("urgence");
-  if (urgence === "avant")
-    return (
-      <Badge variant="soft" tone="warning" size="sm" iconLeft={<Clock />}>
-        À faire vite
-      </Badge>
-    );
-  if (urgence === "contour")
-    return (
-      <Badge
-        variant="outline"
-        size="sm"
-        iconLeft={<Clock className="text-warning" />}
-      >
-        À faire vite
-      </Badge>
-    );
-  if (urgence === "rouge")
-    return (
-      <Badge variant="soft" tone="destructive" size="sm" iconLeft={<Clock />}>
-        À faire vite
-      </Badge>
-    );
   return (
-    <Badge size="sm" iconLeft={<Clock />}>
+    <Badge
+      variant="outline"
+      size="sm"
+      iconLeft={<Clock className="text-warning" />}
+    >
       À faire vite
     </Badge>
   );
