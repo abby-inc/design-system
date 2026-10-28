@@ -6,7 +6,6 @@ import {
   Check,
   ChevronDown,
   ChevronRight,
-  ChevronUp,
   Circle,
   CircleCheck,
   Clock,
@@ -155,8 +154,6 @@ export function Boite() {
   // notification restent côte à côte (retour du 28/10), le détail suit le défilement.
   if (miseEnPage === "centre") {
     const affiche = courant ?? premier;
-    const file = elements.filter((e) => e.aTraiter && !traites.has(e.id));
-    const rang = affiche ? file.findIndex((e) => e.id === affiche.id) : -1;
     return (
       <div className="h-full overflow-y-auto">
         <div className="mx-auto flex max-w-5xl flex-col gap-8 px-8 pt-8 pb-14">
@@ -166,43 +163,11 @@ export function Boite() {
               {sousTitre(elements, traites)}
             </p>
           </header>
-          {/* La ligne choisie et son contenu forment une seule surface grise : la ligne déborde jusqu'au panneau, sans
-              coin ni espace entre les deux (passe Impeccable layout du 28/10). */}
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,21rem)_minmax(0,1fr)] lg:gap-0">
+          <div className="grid grid-cols-[minmax(0,22rem)_minmax(0,1fr)] gap-10">
             <ListeCentree courant={affiche?.id ?? null} onOuvrir={setOuvert} />
-            <section
-              aria-label="Contenu de la notification"
-              className="flex flex-col self-start rounded-3xl bg-muted lg:sticky lg:top-8"
-            >
-              {rang >= 0 && (
-                <div className="flex items-center justify-between gap-3 px-8 pt-5">
-                  <span className="text-label-sm text-muted-foreground tabular-nums">
-                    {rang + 1} sur {file.length} à traiter
-                  </span>
-                  <span className="flex gap-1">
-                    <IconButton
-                      variant="ghost"
-                      size="sm"
-                      aria-label="Notification précédente"
-                      icon={<ChevronUp />}
-                      disabled={rang === 0}
-                      onClick={() => setOuvert(file[rang - 1].id)}
-                    />
-                    <IconButton
-                      variant="ghost"
-                      size="sm"
-                      aria-label="Notification suivante"
-                      icon={<ChevronDown />}
-                      disabled={rang === file.length - 1}
-                      onClick={() => setOuvert(file[rang + 1].id)}
-                    />
-                  </span>
-                </div>
-              )}
-              <div className={cn("px-8 pb-8", rang >= 0 ? "pt-3" : "pt-8")}>
-                {affiche ? <Detail element={affiche} /> : <RienATraiter />}
-              </div>
-            </section>
+            <div className="sticky top-8 self-start border-l border-border pl-10">
+              {affiche ? <Detail element={affiche} /> : <RienATraiter />}
+            </div>
           </div>
         </div>
       </div>
@@ -547,7 +512,7 @@ function ListeCentree({
           className="flex flex-col gap-2"
         >
           <TitreFilet>{g.titre}</TitreFilet>
-          <ul className="-ml-3 flex flex-col lg:mr-0">
+          <ul className="-mx-3 flex flex-col">
             {g.elements.map((e) => {
               const Icone = ICONES_SOURCE[e.source];
               return (
@@ -556,45 +521,26 @@ function ListeCentree({
                     type="button"
                     aria-current={e.id === courant ? "true" : undefined}
                     onClick={() => onOuvrir(e.id)}
-                    onKeyDown={(event) => {
-                      // Flèches haut et bas : passer d'une notification à l'autre sans quitter le clavier.
-                      if (event.key !== "ArrowDown" && event.key !== "ArrowUp")
-                        return;
-                      event.preventDefault();
-                      const tous = groupes.flatMap((x) => x.elements);
-                      const i = tous.findIndex((x) => x.id === e.id);
-                      const cible =
-                        tous[i + (event.key === "ArrowDown" ? 1 : -1)];
-                      if (!cible) return;
-                      onOuvrir(cible.id);
-                      document
-                        .querySelector<HTMLButtonElement>(
-                          `[data-element="${cible.id}"]`,
-                        )
-                        ?.focus();
-                    }}
-                    data-element={e.id}
                     className={cn(
-                      "flex w-full items-center gap-3 rounded-2xl py-3 pl-3 text-left outline-none transition-colors duration-fast focus-visible:inset-ring-2 focus-visible:inset-ring-focus-border",
-                      e.id === courant
-                        ? "bg-muted pr-3 lg:rounded-r-none lg:pr-6"
-                        : "pr-3 hover:bg-card-hover lg:mr-3",
+                      "flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-left outline-none transition-colors duration-fast focus-visible:inset-ring-2 focus-visible:inset-ring-focus-border",
+                      e.id === courant ? "bg-muted" : "hover:bg-card-hover",
                     )}
                   >
-                    <IconeRonde ton={e.id === courant ? "blanc" : "neutre"}>
+                    <IconeRonde>
                       <Icone />
                     </IconeRonde>
                     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                      <span className="text-label-md">{e.titre}</span>
-                      {/* L'urgence se dit en mots (badge ambre), pas en rose ; sur la ligne des métadonnées pour que
-                          toutes les lignes gardent la même hauteur. */}
-                      <span className="flex flex-wrap items-center gap-2 text-body-xs text-muted-foreground">
-                        {e.source} · {e.quand}
+                      {/* L'urgence se dit en mots (badge ambre), pas en rose : le rose reste à ce qu'Abby propose. */}
+                      <span className="flex flex-wrap items-center gap-2 text-label-md">
+                        {e.titre}
                         {e.urgent && (
                           <Badge variant="soft" tone="warning" size="sm">
                             À faire vite
                           </Badge>
                         )}
+                      </span>
+                      <span className="text-body-xs text-muted-foreground">
+                        {e.source} · {e.quand}
                       </span>
                     </span>
                   </button>
@@ -638,38 +584,43 @@ function Detail({ element }: { element: Element }) {
   const { traites } = useBoite();
   const miseEnPage = useMiseEnPage();
   const fait = traites.has(element.id);
-  const meta = (
-    <span className="flex flex-wrap items-center gap-2 text-body-xs text-muted-foreground">
-      {element.source} · {element.quand}
-      {element.urgent && !fait && (
-        <Badge variant="soft" tone="warning" size="sm">
-          À faire vite
-        </Badge>
-      )}
-    </span>
-  );
+  const Icone = ICONES_SOURCE[element.source];
   return (
     <article
       className={cn(
         "flex flex-1 flex-col gap-5",
         miseEnPage === "actuel" && "max-w-xl",
-        miseEnPage === "centre" && "gap-6",
+        miseEnPage === "centre" && "gap-8",
       )}
       aria-labelledby={`titre-${element.id}`}
     >
       <header className="flex flex-col gap-2">
-        {/* Direction dense : la source et la date passent dans les propriétés, à droite. Direction centrée : le titre
-            d'abord, la source et la date dessous (pas de surtitre). */}
-        {miseEnPage === "actuel" && meta}
+        {miseEnPage === "centre" && (
+          <div className="pb-2">
+            <IconeRonde>
+              <Icone />
+            </IconeRonde>
+          </div>
+        )}
+        {/* Direction dense : la source et la date passent dans les propriétés, à droite. */}
+        {miseEnPage !== "dense" && (
+          <span className="flex items-center gap-2 text-body-xs text-muted-foreground">
+            {element.source} · {element.quand}
+            {element.urgent && !fait && (
+              <Badge variant="soft" tone="warning" size="sm">
+                À faire vite
+              </Badge>
+            )}
+          </span>
+        )}
         <h2
           id={`titre-${element.id}`}
           className={
-            miseEnPage === "dense" ? "text-heading-lg" : "text-heading-md"
+            miseEnPage === "actuel" ? "text-heading-md" : "text-heading-lg"
           }
         >
           {element.titre}
         </h2>
-        {miseEnPage === "centre" && meta}
       </header>
       {fait && (
         <Alert

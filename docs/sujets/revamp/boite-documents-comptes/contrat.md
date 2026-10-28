@@ -270,7 +270,7 @@ Questions ouvertes (2026-10-27) :
 - Q12 : textes et contours, sable moyen, Documents en tableau (D23 à D25).
 - Q13 (28/10, tranchée) : mise en page dans le conteneur blanc. Sidebar et barre du haut fixes ; rail, barre haute, en-tête, tiroir et pile écartés ; direction centrée (Wise) retenue face à dense (Linear). Colonne de 64 rem au plus pour les listes, 42 rem pour le détail, toute la largeur en dessous avec 32 px de marge. Centrée par défaut ; `cadre=actuel|dense` rejouables le temps de valider. Comparaison : https://claude.ai/artifact/FYyE6WFQbaJP7XZYMoiDkb.
 - Q14 (28/10) : marque dans la direction centrée. Typo, picto et mascotte écartés (« rien qui va ») ; à reprendre plus tard. Gardé : titre remonté (32 px), urgence en badge ambre au lieu du rose.
-- Q15 (28/10, tranchée) : Boîte avec le contenu à côté de la notification (liste 22 rem, détail collant), à affiner (passe Impeccable layout) ; Documents façon Google Drive, vignettes par défaut (dossiers par type en tuiles, fichiers avec aperçu, bascule vers le tableau).
+- Q15 (28/10, tranchée) : Boîte avec le contenu à côté de la notification (liste 22 rem, détail collant). Passe Impeccable layout (ligne et contenu en une surface grise, « n sur N ») rejetée le 28/10 (« horrible »), version d'avant rétablie ; Documents façon Google Drive, vignettes par défaut (dossiers par type en tuiles, fichiers avec aperçu, bascule vers le tableau).
 - Q6 : couleur du fond et de la sidebar (« le gris vient d'où ? ») : rampe grey bleutée des rôles muted et sidebar. Options en page de comparaison (https://claude.ai/artifact/BBmaX4vJDfcHw3GUxuSCrY), reco : neutres chauds, changement de tokens dans le DS.
 - Q4 : catégorie et TVA proposées : dessinées comme acquises (D7).
 - Q5 : limites de formule en J2 (D8).
