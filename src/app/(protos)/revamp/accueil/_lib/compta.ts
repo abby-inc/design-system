@@ -241,6 +241,7 @@ export type TypeElement =
   | "facture-payee"
   | "facture-acceptee"
   | "compte-pro"
+  | "seuil-tva"
   | "tache";
 
 export type Element = {
@@ -251,10 +252,14 @@ export type Element = {
   quand: string;
   titre: string;
   resume: string;
-  /** À traiter (une décision t'attend) ou pour info. */
+  /** À traiter (une décision t'attend). Sinon : information d'Abby si `information`, activité (ce qui s'est passé)
+   * sinon. Onglets de la Boîte : Tout, À traiter, Informations, Activité (retour du 28/10). */
   aTraiter: boolean;
+  information?: boolean;
   /** Échéance proche : mise en avant. */
   urgent?: boolean;
+  /** Date limite affichée à côté de l'état quand l'élément est urgent (« Avant le 31 oct. »). */
+  echeance?: string;
   montant?: number;
 };
 
@@ -264,10 +269,11 @@ export const ELEMENTS_ACTIF: Element[] = [
     type: "declaration",
     source: "Déclarations",
     quand: "Ce matin",
-    titre: "Déclaration de chiffre d’affaires prête",
-    resume: "3e trimestre, à valider avant le 31 oct.",
+    titre: "Déclaration du 3e trimestre prête",
+    resume: "Préparée à partir de tes 7 factures payées",
     aTraiter: true,
     urgent: true,
+    echeance: "31 oct.",
     montant: 9850,
   },
   {
@@ -276,7 +282,7 @@ export const ELEMENTS_ACTIF: Element[] = [
     source: "Facturation",
     quand: "Il y a 2 h",
     titre: "Studio Vallée a refusé la facture F-2026-091",
-    resume: "Motif : montant différent du devis",
+    resume: "1 450,00 € facturés pour 1 250,00 € au devis",
     aTraiter: true,
     montant: 1450,
   },
@@ -295,7 +301,7 @@ export const ELEMENTS_ACTIF: Element[] = [
     source: "Facturation",
     quand: "Hier",
     titre: "Facture reçue de Free Pro",
-    resume: "39,99 €, à valider ou contester",
+    resume: "39,99 €, rapprochée du prélèvement d’hier",
     aTraiter: true,
     montant: 39.99,
   },
@@ -304,7 +310,7 @@ export const ELEMENTS_ACTIF: Element[] = [
     type: "justificatifs",
     source: "Comptes",
     quand: "Lundi",
-    titre: "3 justificatifs manquants",
+    titre: "4 justificatifs manquants",
     resume: "Dépose-les en vrac, Abby les rattache",
     aTraiter: true,
   },
@@ -324,14 +330,31 @@ export const ELEMENTS_ACTIF: Element[] = [
     source: "Facturation",
     quand: "Hier",
     titre: "Jean-Philippe Lemaire-Dubreuil a accepté F-2026-087",
-    resume: "Paiement attendu le 30 oct.",
+    resume: "1 200,00 €, paiement attendu le 30 oct.",
     aTraiter: false,
     montant: 1200,
   },
+  {
+    id: "seuil-tva",
+    type: "seuil-tva",
+    source: "Déclarations",
+    quand: "Lundi",
+    titre: "77 % du seuil de franchise de TVA atteint",
+    resume: "28 860,00 € encaissés en 2026 sur 37 500,00 €",
+    aTraiter: false,
+    information: true,
+  },
 ];
 
+/** Information d'Abby (onglet Informations) : le seuil de franchise en base de TVA, suivi sur l'année. */
+export const SEUIL_TVA = {
+  encaisse: 28860,
+  seuil: 37500,
+  majore: 41250,
+};
+
 export const MOTIF_REFUS =
-  "Le montant ne correspond pas au devis D-2026-014 signé le 2 octobre (1 250,00 €). Merci de renvoyer une facture corrigée.";
+  "Bonjour, le montant ne correspond pas à notre devis D-2026-014 signé le 2 octobre. Merci de nous renvoyer une facture corrigée.";
 
 export const DECLARATION = {
   periode: "3e trimestre 2026",
@@ -352,9 +375,20 @@ export type Document = {
   /** État qui demande une action : mis en avant. */
   attention?: boolean;
   /** Nature du document, pour le classement (variantes de Documents). */
-  type: "Livres" | "Déclarations" | "Attestations" | "Factures" | "Bilans" | "Mes fichiers";
+  type:
+    | "Livres"
+    | "Déclarations"
+    | "Attestations"
+    | "Factures"
+    | "Bilans"
+    | "Mes fichiers";
   /** Période de rattachement, pour la vue par période. */
-  groupe: "Octobre 2026" | "3e trimestre 2026" | "Année 2026" | "Année 2025" | "Mes fichiers";
+  groupe:
+    | "Octobre 2026"
+    | "3e trimestre 2026"
+    | "Année 2026"
+    | "Année 2025"
+    | "Mes fichiers";
   /** Action proposée quand le document demande quelque chose. */
   action?: string;
 };

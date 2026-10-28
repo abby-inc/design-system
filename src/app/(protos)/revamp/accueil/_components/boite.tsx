@@ -5,6 +5,7 @@ import { createContext, use, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   AlarmClock,
+  History,
   Check,
   ChevronDown,
   ChevronRight,
@@ -21,7 +22,7 @@ import {
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { IconButton } from "@/components/ui/icon-button";
 import {
@@ -47,6 +48,7 @@ import { useEtatsLigne } from "../_lib/etats-ligne";
 import {
   DECLARATION,
   MOTIF_REFUS,
+  SEUIL_TVA,
   TRANSACTIONS,
   montantTexte,
   type Element,
@@ -61,6 +63,7 @@ import {
   Onglets,
   TitreFilet,
 } from "./mise-en-page-ui";
+import { Progression } from "./progression";
 import { ICONES_SOURCE, IconeSource } from "./source";
 
 // Boîte de réception (contrat boite-documents-comptes, section 4) : une seule liste en deux groupes, « À traiter » puis
@@ -700,21 +703,38 @@ function ContenuDetail({ element, fait }: { element: Element; fait: boolean }) {
       return <DetailJustificatifs element={element} fait={fait} />;
     case "compte-pro":
       return <DetailComptePro element={element} fait={fait} />;
+    // Passe de cohérence du 28/10 : le contenu ne répète ni le titre ni le résumé de la ligne, il ajoute la suite.
     case "facture-payee":
-    case "facture-acceptee":
       return (
         <>
-          <p className="text-body-sm text-muted-foreground">{element.resume}</p>
+          <p className="text-body-sm text-muted-foreground">
+            La facture est soldée et le virement rapproché : rien à faire de ton
+            côté.
+          </p>
           <Actions>
             <Button variant="outline">Voir la facture</Button>
           </Actions>
         </>
       );
+    case "facture-acceptee":
+      return (
+        <>
+          <p className="text-body-sm text-muted-foreground">
+            Ton client l’a validée de son côté. Abby te prévient dès que le
+            paiement arrive.
+          </p>
+          <Actions>
+            <Button variant="outline">Voir la facture</Button>
+          </Actions>
+        </>
+      );
+    case "seuil-tva":
+      return <DetailSeuilTva />;
     case "tache":
       return (
         <>
           <p className="text-body-sm text-muted-foreground">
-            {element.resume}. Abby te guide, tu peux reprendre plus tard.
+            Abby te guide pas à pas, tu peux reprendre plus tard.
           </p>
           <ActionsPrincipales
             element={element}
@@ -785,20 +805,19 @@ function DetailDeclaration({
   return (
     <>
       <p className="text-body-sm text-muted-foreground">
-        Préparée à partir de tes {DECLARATION.factures} factures payées. Une
-        fois validée, Abby la transmet à l’URSSAF.
+        Une fois validée, Abby la transmet à l’URSSAF.
       </p>
       {variante ? (
         <div className="grid grid-cols-3 gap-2">
           <Tuile
-            libelle="Chiffre d’affaires"
+            libelle="Chiffre d’affaires encaissé"
             valeur={montantTexte(DECLARATION.ca, false)}
           />
           <Tuile
             libelle="Cotisations estimées"
             valeur={montantTexte(DECLARATION.cotisations, false)}
           />
-          <Tuile libelle="À valider avant le" valeur={DECLARATION.echeance} />
+          <Tuile libelle="Période" valeur="3e trimestre" />
         </div>
       ) : (
         <Card variant="outline">
@@ -863,32 +882,24 @@ function Ligne({
 function DetailRefus({ element, fait }: { element: Element; fait: boolean }) {
   return (
     <>
+      {/* Le titre dit qui et quelle facture, la ligne dit les montants : ici, le message du client et la suite. */}
       <Card variant="outline">
-        <CardHeader>
-          <CardTitle className="flex justify-between gap-4">
-            <span>F-2026-091 · Studio Vallée</span>
-            <span className="tabular-nums">
-              {montantTexte(element.montant ?? 0, false)}
-            </span>
-          </CardTitle>
-        </CardHeader>
         <CardContent className="gap-2">
           <p className="text-body-sm text-muted-foreground">
-            Motif du refus indiqué par le client
+            Message de Studio Vallée
           </p>
           <blockquote className="text-body-md">{MOTIF_REFUS}</blockquote>
         </CardContent>
       </Card>
+      <p className="text-body-sm text-muted-foreground">
+        Pour corriger, Abby annule F-2026-091 par un avoir et prépare une
+        nouvelle facture au montant du devis.
+      </p>
       <ActionsPrincipales
         element={element}
         fait={fait}
         principale="Corriger et renvoyer"
-        secondaires={
-          <>
-            <Button variant="outline">Créer un avoir</Button>
-            <Button variant="ghost">Voir la facture</Button>
-          </>
-        }
+        secondaires={<Button variant="outline">Voir la facture</Button>}
       />
     </>
   );
@@ -918,7 +929,7 @@ function DetailTransactions({
   return (
     <>
       <p className="text-body-sm text-muted-foreground">
-        Catégorie et TVA proposées par Abby. Décoche celles à revoir.
+        Décoche celles à revoir : les autres sont reportées dans tes livres.
       </p>
       <ul
         className="flex flex-col divide-y divide-border overflow-hidden rounded-2xl bg-background ring-1 ring-border"
@@ -999,27 +1010,21 @@ function DetailFactureRecue({
     <>
       <Card variant="outline">
         <CardContent className="gap-4">
-          <Ligne libelle="Fournisseur" valeur="Free Pro" />
-          <Ligne libelle="Facture" valeur="FP-88213, du 22 oct." />
-          <Ligne
-            libelle="Montant TTC"
-            valeur={montantTexte(element.montant ?? 0, false)}
-            fort
-          />
-          <Ligne
-            libelle="Paiement"
-            valeur="Prélevé le 23 oct. sur le compte pro"
-          />
+          {/* Fournisseur (titre), montant et prélèvement (ligne) ne reviennent pas : ce qu'Abby a lu sur la facture. */}
+          <Ligne libelle="Facture" valeur="FP-88213, du 26 oct." />
+          <Ligne libelle="Catégorie proposée" valeur="Télécom" />
+          <Ligne libelle="TVA" valeur="20 %, soit 6,66 €" />
         </CardContent>
       </Card>
       <p className="text-body-sm text-muted-foreground">
-        Rapprochée du prélèvement du 23 oct. : elle sert de justificatif.
+        Valide-la pour la ranger dans tes achats : elle sert de justificatif au
+        prélèvement.
       </p>
       <ActionsPrincipales
         element={element}
         fait={fait}
         principale="Valider"
-        secondaires={<Button variant="outline">Contester</Button>}
+        secondaires={<Button variant="outline">Voir la facture</Button>}
       />
     </>
   );
@@ -1037,9 +1042,8 @@ function DetailJustificatifs({
   const fichier = useRef<HTMLInputElement>(null);
   const manquants = TRANSACTIONS.filter(
     (t) =>
-      t.justificatif === "manquant" &&
-      t.compte !== "manuel" &&
-      !deposes.has(t.id),
+      // Tous les comptes, saisie manuelle comprise : même compte que le filtre « Sans justificatif » de Comptes.
+      t.justificatif === "manquant" && !deposes.has(t.id),
   );
   if (fait || manquants.length === 0) {
     return (
@@ -1050,9 +1054,6 @@ function DetailJustificatifs({
   }
   return (
     <>
-      <p className="text-body-sm text-muted-foreground">
-        Photos, PDF ou e-mails, en vrac : Abby rattache chaque pièce.
-      </p>
       <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-2xl bg-background ring-1 ring-border">
         {manquants.map((t) => (
           <li key={t.id}>
@@ -1142,11 +1143,14 @@ const VarianteContexte = createContext<VarianteBoite | null>(null);
 // Fond du contenu de la notification : carte blanche à contour, retenue le 28/10 (le gris du brouillon, le sans fond et
 // le gris très clair écartés).
 
+// Onglets (retour du 28/10) : « Traité » disparaît, ce qui est fait passe dans « Activité » ; « Pour info » se sépare en
+// « Informations » (ce qu'Abby te signale) et « Activité » (ce qui s'est passé, paiements reçus, factures acceptées,
+// décisions prises).
 const ONGLETS_BOITE = [
   { id: "tout", libelle: "Tout" },
   { id: "a-traiter", libelle: "À traiter" },
-  { id: "pour-info", libelle: "Pour info" },
-  { id: "traite", libelle: "Traité" },
+  { id: "informations", libelle: "Informations" },
+  { id: "activite", libelle: "Activité" },
 ] as const;
 
 function BoiteBrouillon({
@@ -1158,21 +1162,32 @@ function BoiteBrouillon({
   ouvert: string | null;
   onOuvrir: (id: string) => void;
 }) {
-  const { elements, traites, traiter } = useBoite();
+  const { elements, traites } = useBoite();
   const [onglet, setOnglet] = useParametre("onglet");
-  const enCours = elements
-    .filter((e) => !traites.has(e.id))
-    .sort((a, b) => Number(b.aTraiter) - Number(a.aTraiter));
+  // Lu / non lu, en mémoire de la page : un élément ouvert est lu. Au départ, la facture acceptée a déjà été vue.
+  const [lus, setLus] = useState<Set<string>>(() => new Set(["accepte-087"]));
+  const famille = (e: Element) =>
+    traites.has(e.id) || (!e.aTraiter && !e.information)
+      ? "activite"
+      : e.aTraiter
+        ? "a-traiter"
+        : "informations";
+  const ordre = { "a-traiter": 0, informations: 1, activite: 2 };
+  const tout = [...elements].sort(
+    (a, b) => ordre[famille(a)] - ordre[famille(b)],
+  );
   const listes: Record<string, Element[]> = {
-    tout: enCours,
-    "a-traiter": enCours.filter((e) => e.aTraiter),
-    "pour-info": enCours.filter((e) => !e.aTraiter),
-    traite: elements.filter((e) => traites.has(e.id)),
+    tout,
+    "a-traiter": tout.filter((e) => famille(e) === "a-traiter"),
+    informations: tout.filter((e) => famille(e) === "informations"),
+    activite: tout.filter((e) => famille(e) === "activite"),
   };
   const actif = onglet && onglet in listes ? onglet : "tout";
   const liste = listes[actif];
   const affiche = liste.find((e) => e.id === ouvert) ?? liste[0];
-  const pourInfo = listes["pour-info"];
+  if (affiche && !lus.has(affiche.id))
+    setLus((avant) => new Set([...avant, affiche.id]));
+  const nonLus = (l: Element[]) => l.filter((e) => !lus.has(e.id)).length;
   return (
     <VarianteContexte value={variante}>
       <div className="h-full overflow-y-auto">
@@ -1180,21 +1195,27 @@ function BoiteBrouillon({
           {/* Sans sous-titre (retour du 28/10) : le nombre à traiter est sur l'onglet. */}
           <header className="flex items-center justify-between gap-4">
             <h1 className="text-heading-md">Boîte de réception</h1>
-            {pourInfo.length > 0 && (
+            {nonLus(tout) > 0 && (
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => pourInfo.forEach((e) => traiter(e.id))}
+                onClick={() => setLus(new Set(elements.map((e) => e.id)))}
               >
                 Tout marquer comme lu
               </Button>
             )}
           </header>
+          {/* Le nombre sur « À traiter » compte les décisions ; sur les autres onglets, les non lus. */}
           <Onglets
             libelle="Filtrer la boîte"
             onglets={ONGLETS_BOITE.map((o) => ({
               ...o,
-              nombre: o.id === "a-traiter" ? listes[o.id].length : undefined,
+              nombre:
+                o.id === "tout"
+                  ? undefined
+                  : o.id === "a-traiter"
+                    ? listes[o.id].length
+                    : nonLus(listes[o.id]),
             }))}
             actif={actif}
             onChoisir={(id) => setOnglet(id === "tout" ? null : id)}
@@ -1209,6 +1230,7 @@ function BoiteBrouillon({
                     <LigneBrouillon
                       element={e}
                       fait={traites.has(e.id)}
+                      lu={lus.has(e.id)}
                       choisi={e.id === affiche?.id}
                       onOuvrir={() => onOuvrir(e.id)}
                     />
@@ -1228,68 +1250,57 @@ function BoiteBrouillon({
   );
 }
 
-// Urgence (choix du 28/10) : contour neutre, seule l'horloge en orange. Le soft warning du DS (beige et brun) salissait
-// la ligne choisie ; il est noté à revoir dans l'audit DS (point 16).
-function BadgeUrgent() {
+// Urgence (retour du 28/10 : « À faire vite » n'était dans aucun onglet). L'état reste « À traiter », comme l'onglet ;
+// l'urgence devient une échéance à côté, contour neutre et réveil orange : « Avant le 31 oct. », ou « Prioritaire »
+// sans date.
+function Echeance({ element: e }: { element: Element }) {
   return (
     <Badge
       variant="outline"
       size="sm"
       iconLeft={<AlarmClock className="text-warning" />}
     >
-      À faire vite
+      {e.echeance ? `Avant le ${e.echeance}` : "Prioritaire"}
     </Badge>
   );
 }
 
 /** État d'un élément en badge : l'urgence en ambre et en mots, le reste en contour neutre. */
 function BadgeEtat({ element: e, fait }: { element: Element; fait: boolean }) {
-  // Chaque état a la couleur de son icône, comme le brouillon (retour du 28/10 : « les couleurs des icônes ont
-  // disparu ») : à traiter en orange, l'urgent avec un réveil orange, pour info en bleu, traité en vert. Le texte reste
-  // neutre, le contour aussi.
-  if (fait)
-    return (
-      <Badge
-        variant="outline"
-        size="sm"
-        iconLeft={<CircleCheck className="text-success" />}
-      >
-        Traité
-      </Badge>
-    );
-  if (e.aTraiter && e.urgent) return <BadgeUrgent />;
-  if (e.aTraiter)
-    return (
-      <Badge
-        variant="outline"
-        size="sm"
-        iconLeft={<Clock className="text-warning" />}
-      >
-        À traiter
-      </Badge>
-    );
-  return (
-    <Badge
-      variant="outline"
-      size="sm"
-      iconLeft={<Info className="text-info" />}
-    >
-      Pour info
+  // Le badge porte le nom de l'onglet où se trouve l'élément, et la couleur de son icône (comme le brouillon) : à
+  // traiter en orange, informations en bleu, activité en gris, fait en vert. Texte et contour neutres.
+  const badge = (icone: ReactNode, texte: string) => (
+    <Badge variant="outline" size="sm" iconLeft={icone}>
+      {texte}
     </Badge>
   );
+  if (fait) return badge(<CircleCheck className="text-success" />, "Fait");
+  if (e.aTraiter)
+    return (
+      <span className="flex flex-wrap items-center gap-1.5">
+        {badge(<Clock className="text-warning" />, "À traiter")}
+        {e.urgent && <Echeance element={e} />}
+      </span>
+    );
+  if (e.information)
+    return badge(<Info className="text-info" />, "Information");
+  return badge(<History className="text-muted-foreground" />, "Activité");
 }
 
 function LigneBrouillon({
   element: e,
   fait,
+  lu,
   choisi,
   onOuvrir,
 }: {
   element: Element;
   fait: boolean;
+  lu: boolean;
   choisi: boolean;
   onOuvrir: () => void;
 }) {
+  // Non lu : titre en gras ; lu : titre en regular (retour du 28/10, sans point de couleur).
   return (
     <button
       type="button"
@@ -1307,8 +1318,13 @@ function LigneBrouillon({
         </span>
       </span>
       <span
-        className={cn("pt-0.5 text-label-md", fait && "text-muted-foreground")}
+        className={cn(
+          "pt-0.5",
+          lu ? "text-body-sm" : "text-label-md",
+          fait && "text-muted-foreground",
+        )}
       >
+        {!lu && <span className="sr-only">Non lu : </span>}
         {e.titre}
       </span>
       <span className="line-clamp-2 text-body-xs text-muted-foreground">
@@ -1343,7 +1359,7 @@ function DetailBrouillon({ element }: { element: Element }) {
         <Alert
           tone="success"
           title="C’est fait"
-          description="Rangé dans Traité, l’onglet du bout."
+          description="Rangé dans Activité."
         />
       )}
       <ContenuDetail element={element} fait={fait} />
@@ -1403,5 +1419,40 @@ function VideOnglet({ onglet }: { onglet: string }) {
         <EmptyDescription>{vide.texte}</EmptyDescription>
       </EmptyContent>
     </Empty>
+  );
+}
+
+/** Information : où en est le seuil de franchise en base de TVA. La ligne donne l'encaissé, le contenu dit la règle. */
+function DetailSeuilTva() {
+  const lien = useLien();
+  const part = Math.round((SEUIL_TVA.encaisse / SEUIL_TVA.seuil) * 100);
+  return (
+    <>
+      <div className="flex flex-col gap-2">
+        <Progression
+          valeur={SEUIL_TVA.encaisse}
+          total={SEUIL_TVA.seuil}
+          libelle={`${part} % du seuil de franchise de TVA`}
+          className="bg-muted"
+        />
+        <span className="flex justify-between text-body-xs text-muted-foreground tabular-nums">
+          <span>0 €</span>
+          <span>{montantTexte(SEUIL_TVA.seuil, false)}</span>
+        </span>
+      </div>
+      <p className="text-body-sm text-muted-foreground">
+        Sous ce seuil, tu ne factures pas de TVA. Si tu le dépasses sans
+        franchir {montantTexte(SEUIL_TVA.majore, false)}, tu la factures dès le
+        1er janvier suivant ; au-delà, dès le jour du dépassement. Abby te
+        prévient avant.
+      </p>
+      <Actions>
+        <Button asChild variant="outline">
+          <Link href={lien(`${RACINE}/documents`)} scroll={false}>
+            Voir mes recettes
+          </Link>
+        </Button>
+      </Actions>
+    </>
   );
 }
