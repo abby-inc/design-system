@@ -1129,15 +1129,12 @@ function DetailComptePro({
 
 /* ---------- Variantes d'après le brouillon « POC Abby v6 chaud » (retour du 28/10) ---------- */
 
-// Paramètre boite= (temporaire, à comparer). v1 : fidèle au brouillon, lignes à badge d'état et heure, détail dans une
-// surface grise. v2 : pareil, avec nos icônes rondes en tête de ligne. v3 : lignes de v1, détail en carte blanche
-// bordée. avant : la liste et le contenu séparés par un filet.
-type VarianteBoite = "v1" | "v2" | "v3";
+// V1 retenue le 28/10 (fidèle au brouillon : lignes à badge d'état et heure, contenu dans une surface grise, sans point
+// « non lu »). boite=avant rejoue l'ancienne version (liste et contenu séparés par un filet) le temps de valider.
+type VarianteBoite = "v1";
 
 function useVarianteBoite(): VarianteBoite | null {
-  const valeur = useSearchParams().get("boite");
-  if (valeur === "avant") return null;
-  return valeur === "v2" || valeur === "v3" ? valeur : "v1";
+  return useSearchParams().get("boite") === "avant" ? null : "v1";
 }
 
 const VarianteContexte = createContext<VarianteBoite | null>(null);
@@ -1214,7 +1211,6 @@ function BoiteBrouillon({
                       element={e}
                       fait={traites.has(e.id)}
                       choisi={e.id === affiche?.id}
-                      avecIcone={variante === "v2"}
                       onOuvrir={() => onOuvrir(e.id)}
                     />
                   </li>
@@ -1222,14 +1218,7 @@ function BoiteBrouillon({
               </ul>
             )}
             {affiche && (
-              <div
-                className={cn(
-                  "sticky top-6 self-start rounded-3xl p-6",
-                  variante === "v3"
-                    ? "bg-background inset-ring inset-ring-border"
-                    : "bg-muted",
-                )}
-              >
+              <div className="sticky top-6 self-start rounded-3xl bg-muted p-6">
                 <DetailBrouillon element={affiche} />
               </div>
             )}
@@ -1271,69 +1260,36 @@ function LigneBrouillon({
   element: e,
   fait,
   choisi,
-  avecIcone,
   onOuvrir,
 }: {
   element: Element;
   fait: boolean;
   choisi: boolean;
-  avecIcone: boolean;
   onOuvrir: () => void;
 }) {
-  const Icone = ICONES_SOURCE[e.source];
   return (
     <button
       type="button"
       aria-current={choisi ? "true" : undefined}
       onClick={onOuvrir}
       className={cn(
-        "flex w-full items-start gap-3 rounded-2xl p-3 text-left outline-none transition-colors duration-fast focus-visible:inset-ring-2 focus-visible:inset-ring-focus-border",
+        "flex w-full flex-col gap-1 rounded-2xl p-3 text-left outline-none transition-colors duration-fast focus-visible:inset-ring-2 focus-visible:inset-ring-focus-border",
         choisi ? "bg-muted" : "hover:bg-card-hover",
       )}
     >
-      {avecIcone && (
-        <IconeRonde>
-          <Icone />
-        </IconeRonde>
-      )}
-      <span className="flex min-w-0 flex-1 flex-col gap-1">
-        {avecIcone ? (
-          <span className="flex items-baseline justify-between gap-2">
-            <span
-              className={cn("text-label-md", fait && "text-muted-foreground")}
-            >
-              {e.titre}
-            </span>
-            <span className="shrink-0 text-body-xs text-muted-foreground">
-              {e.quand}
-            </span>
-          </span>
-        ) : (
-          <>
-            <span className="flex items-center justify-between gap-2">
-              <BadgeEtat element={e} fait={fait} />
-              <span className="shrink-0 text-body-xs text-muted-foreground">
-                {e.quand}
-              </span>
-            </span>
-            <span
-              className={cn(
-                "pt-0.5 text-label-md",
-                fait && "text-muted-foreground",
-              )}
-            >
-              {e.titre}
-            </span>
-          </>
-        )}
-        <span className="line-clamp-2 text-body-xs text-muted-foreground">
-          {e.resume}
+      <span className="flex w-full items-center justify-between gap-2">
+        <BadgeEtat element={e} fait={fait} />
+        <span className="shrink-0 text-body-xs text-muted-foreground">
+          {e.quand}
         </span>
-        {avecIcone && e.urgent && !fait && (
-          <span className="pt-0.5">
-            <BadgeEtat element={e} fait={fait} />
-          </span>
-        )}
+      </span>
+      <span
+        className={cn("pt-0.5 text-label-md", fait && "text-muted-foreground")}
+      >
+        {e.titre}
+      </span>
+      <span className="line-clamp-2 text-body-xs text-muted-foreground">
+        {e.resume}
       </span>
     </button>
   );
@@ -1375,15 +1331,8 @@ function DetailBrouillon({ element }: { element: Element }) {
 
 /** Chiffre clé en tuile blanche, comme les montants de la déclaration du brouillon. */
 function Tuile({ libelle, valeur }: { libelle: string; valeur: string }) {
-  const variante = use(VarianteContexte);
-  // Sur la carte blanche de v3, la tuile passe en gris pour rester visible.
   return (
-    <div
-      className={cn(
-        "flex flex-col gap-1 rounded-2xl p-4",
-        variante === "v3" ? "bg-muted" : "bg-background",
-      )}
-    >
+    <div className="flex flex-col gap-1 rounded-2xl bg-background p-4">
       <span className="text-body-xs text-muted-foreground">{libelle}</span>
       <span className="text-heading-sm tabular-nums">{valeur}</span>
     </div>
