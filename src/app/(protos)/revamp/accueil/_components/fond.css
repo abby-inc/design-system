@@ -16,61 +16,50 @@ html:not(.dark) .proto-neutres-chauds {
   --proto-ia-fin: #d6a1fe;
 }
 
-/* Bouton de l'assistant (BoutonIA, ia.tsx), survol relevé sur le brouillon « POC Abby v6 chaud ». Contour de 1 px fait
-   de deux fonds (padding-box / border-box), donc régulier tout autour : au repos la couleur de bordure du DS ; au survol
-   un dégradé ambre, rose, magenta, lavande, ciel qui défile lentement, et un voile rose au fond (gardé, retour du
-   28/10). L'étoile fait un quart de tour en grossissant un peu. Sans mouvement si l'utilisateur le demande. */
-.proto-neutres-chauds {
-  --proto-ia-ambre: #f8d393;
-  --proto-ia-ciel: #a7d5f9;
+/* Bouton de l'assistant (BoutonIA, ia.tsx), survol relevé image par image sur le brouillon « POC Abby v6 chaud » : le fond
+   reste blanc, l'étoile ne bouge pas ; seul le contour (1 px, deux fonds padding-box / border-box, donc régulier) devient
+   un dégradé conique qui tourne : ambre, saumon, rose, magenta, lavande, pervenche, ciel, puis retour en miroir. Les
+   couleurs sont celles mesurées au pixel. Sans rotation si l'utilisateur demande moins de mouvement. */
+@property --proto-ia-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
 }
 .proto-bouton-ia {
-  --proto-ia-voile: var(--color-background);
   border: 1px solid transparent;
   background:
-    linear-gradient(var(--proto-ia-voile), var(--proto-ia-voile)) padding-box,
+    linear-gradient(var(--color-background), var(--color-background))
+      padding-box,
     linear-gradient(var(--color-border), var(--color-border)) border-box;
-}
-.proto-bouton-ia svg {
-  transition: transform 300ms cubic-bezier(0.2, 0, 0, 1);
 }
 .proto-bouton-ia:hover {
   background:
-    linear-gradient(
-        120deg,
-        color-mix(in srgb, var(--proto-ia-debut) 12%, var(--color-background)),
-        color-mix(in srgb, var(--proto-ia-fin) 12%, var(--color-background))
-      )
+    linear-gradient(var(--color-background), var(--color-background))
       padding-box,
-    linear-gradient(
-        90deg,
-        var(--proto-ia-ambre),
-        var(--proto-ia-debut),
-        var(--proto-ia-milieu),
-        var(--proto-ia-fin),
-        var(--proto-ia-ciel),
-        var(--proto-ia-ambre)
+    conic-gradient(
+        from var(--proto-ia-angle),
+        #f8d393 0%,
+        #f9b5aa 10%,
+        #f9a6c1 17%,
+        #fb7ffa 28%,
+        #df9afc 38%,
+        #bdbdfb 46%,
+        #a7d5f9 54%,
+        #bdbdfb 62%,
+        #df9afc 70%,
+        #fb7ffa 80%,
+        #f9a6c1 88%,
+        #f8d393 100%
       )
-      0 0 / 200% 100% border-box;
-  animation: proto-ia-contour 4s linear infinite;
-}
-.proto-bouton-ia:hover svg {
-  transform: rotate(90deg) scale(1.1);
+      border-box;
+  animation: proto-ia-contour 3s linear infinite;
 }
 @keyframes proto-ia-contour {
   to {
-    background-position:
-      0 0,
-      -200% 0;
+    --proto-ia-angle: 360deg;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .proto-bouton-ia svg {
-    transition: none;
-  }
-  .proto-bouton-ia:hover svg {
-    transform: none;
-  }
   .proto-bouton-ia:hover {
     animation: none;
   }
