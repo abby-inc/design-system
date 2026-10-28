@@ -1174,13 +1174,9 @@ function BoiteBrouillon({
     <VarianteContexte value={variante}>
       <div className="h-full overflow-y-auto">
         <div className="mx-auto flex max-w-5xl flex-col gap-5 px-8 pt-6 pb-14">
-          <header className="flex items-end justify-between gap-4">
-            <div className="flex flex-col gap-1">
-              <h1 className="text-heading-md">Boîte de réception</h1>
-              <p className="text-body-sm text-muted-foreground">
-                {sousTitre(elements, traites)}
-              </p>
-            </div>
+          {/* Sans sous-titre (retour du 28/10) : le nombre à traiter est sur l'onglet. */}
+          <header className="flex items-center justify-between gap-4">
+            <h1 className="text-heading-md">Boîte de réception</h1>
             {pourInfo.length > 0 && (
               <Button
                 variant="outline"
