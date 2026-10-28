@@ -48,7 +48,7 @@ import {
 } from "../_lib/compta";
 import { useEtat } from "../_lib/etat";
 import { RACINE, useLien, useParametre } from "../_lib/lien";
-import { useMiseEnPage } from "../_lib/mise-en-page";
+import { useHaut, useMiseEnPage } from "../_lib/mise-en-page";
 import { BarreOutils, IconeRonde, TitreFilet } from "./mise-en-page-ui";
 import { ICONES_SOURCE, IconeSource } from "./source";
 
@@ -59,6 +59,7 @@ import { ICONES_SOURCE, IconeSource } from "./source";
 export function Boite() {
   const { app } = useCadre();
   const miseEnPage = useMiseEnPage();
+  const { enTeteCompact } = useHaut();
   const { elements, traites } = useBoite();
   const [ouvert, setOuvert] = useParametre("e");
   const premier =
@@ -156,13 +157,27 @@ export function Boite() {
     const affiche = courant ?? premier;
     return (
       <div className="h-full overflow-y-auto">
-        <div className="mx-auto flex max-w-5xl flex-col gap-8 px-8 pt-8 pb-14">
-          <header className="flex flex-col gap-2">
-            <h1 className="text-heading-lg">Boîte de réception</h1>
-            <p className="text-body-md text-muted-foreground">
-              {sousTitre(elements, traites)}
-            </p>
-          </header>
+        <div
+          className={cn(
+            "mx-auto flex max-w-5xl flex-col px-8 pb-14",
+            enTeteCompact ? "gap-6 pt-6" : "gap-8 pt-8",
+          )}
+        >
+          {enTeteCompact ? (
+            <header className="flex items-baseline gap-3">
+              <h1 className="text-heading-md">Boîte de réception</h1>
+              <p className="text-body-sm text-muted-foreground">
+                {sousTitre(elements, traites)}
+              </p>
+            </header>
+          ) : (
+            <header className="flex flex-col gap-2">
+              <h1 className="text-heading-lg">Boîte de réception</h1>
+              <p className="text-body-md text-muted-foreground">
+                {sousTitre(elements, traites)}
+              </p>
+            </header>
+          )}
           <div className="grid grid-cols-[minmax(0,22rem)_minmax(0,1fr)] gap-10">
             <ListeCentree courant={affiche?.id ?? null} onOuvrir={setOuvert} />
             <div className="sticky top-8 self-start border-l border-border pl-10">

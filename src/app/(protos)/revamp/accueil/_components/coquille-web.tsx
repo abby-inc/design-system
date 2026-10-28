@@ -29,6 +29,7 @@ import { Logo } from "@/components/ui/logo";
 import { cn } from "@/lib/utils";
 import { ESSAI, NOM_COMPLET, PERSONAS } from "../_lib/donnees";
 import { useEtat } from "../_lib/etat";
+import { useHaut } from "../_lib/mise-en-page";
 import { RACINE, useLien } from "../_lib/lien";
 import { useFond } from "../_lib/style-ui";
 import "./fond.css";
@@ -92,6 +93,7 @@ export function CoquilleWeb({
   children: ReactNode;
 }) {
   const fond = useFond();
+  const { barreLaterale } = useHaut();
   return (
     // Hauteur de la fenêtre, sans défilement de page : seul le contenu de main défile (comme une app).
     <div
@@ -99,9 +101,10 @@ export function CoquilleWeb({
     >
       <MenuLateral aTraiter={aTraiter} />
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <BarreHaut />
+        {barreLaterale ? null : <BarreHaut />}
         <main
           className={cn(
+            barreLaterale && "mt-3 max-lg:ml-3",
             "mr-3 mb-3 min-h-0 flex-1 overflow-y-auto rounded-3xl bg-background",
             fond.cadre,
           )}
@@ -118,18 +121,36 @@ function MenuLateral({ aTraiter }: { aTraiter: number }) {
   const persona = PERSONAS.find((p) => p.id === etat.persona)!;
   const pathname = usePathname();
   const lien = useLien();
+  const { barreLaterale } = useHaut();
   return (
     <nav
       aria-label="Navigation principale"
       className="flex h-full w-60 shrink-0 overflow-y-auto flex-col gap-6 px-3 py-4 text-sidebar-foreground max-lg:hidden"
     >
-      <a
-        href="#"
-        className="px-3 pt-1 text-foreground"
-        aria-label="Abby, accueil"
-      >
-        <Logo mascotte={false} size="small" alt="" />
-      </a>
+      {barreLaterale ? (
+        <div className="flex flex-col gap-4">
+          <div className="flex items-center justify-between pl-3">
+            <a href="#" className="text-foreground" aria-label="Abby, accueil">
+              <Logo mascotte={false} size="small" alt="" />
+            </a>
+            <IconButton
+              variant="ghost"
+              size="sm"
+              aria-label="Demander à l’assistant"
+              icon={<Sparkles />}
+            />
+          </div>
+          <Recherche compacte />
+        </div>
+      ) : (
+        <a
+          href="#"
+          className="px-3 pt-1 text-foreground"
+          aria-label="Abby, accueil"
+        >
+          <Logo mascotte={false} size="small" alt="" />
+        </a>
+      )}
       <ul className="flex flex-col gap-1">
         {NAVIGATION.map(({ id, libelle, icone: Icone, chemin }) => {
           const actif =
@@ -231,22 +252,9 @@ export function CarteEssai({ className }: { className?: string }) {
 }
 
 function BarreHaut() {
-  const fond = useFond();
   return (
     <header className="flex items-center gap-3 py-3 pr-3 pl-3 lg:pl-0">
-      <button
-        type="button"
-        className={cn(
-          "flex h-10 w-full max-w-lg items-center gap-2 rounded-lg bg-background px-3 text-left text-body-sm text-muted-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
-          fond.cadre,
-        )}
-      >
-        <Search aria-hidden className="icon-sm" />
-        <span className="flex-1 truncate">
-          Rechercher une facture, une transaction, un document
-        </span>
-        <kbd className="rounded-md bg-muted px-1.5 py-0.5 text-body-xs">⌘K</kbd>
-      </button>
+      <Recherche />
       <div className="ml-auto flex items-center gap-2">
         <IconButton
           variant="outline"
@@ -256,5 +264,28 @@ function BarreHaut() {
         />
       </div>
     </header>
+  );
+}
+
+/** Champ de recherche globale (⌘K). Compact dans la sidebar : libellé court, sur fond blanc. */
+function Recherche({ compacte = false }: { compacte?: boolean }) {
+  const fond = useFond();
+  return (
+    <button
+      type="button"
+      className={cn(
+        "flex h-10 w-full items-center gap-2 rounded-lg bg-background px-3 text-left text-body-sm text-muted-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
+        compacte ? "shadow-xs" : "max-w-lg",
+        fond.cadre,
+      )}
+    >
+      <Search aria-hidden className="icon-sm" />
+      <span className="flex-1 truncate">
+        {compacte
+          ? "Rechercher"
+          : "Rechercher une facture, une transaction, un document"}
+      </span>
+      <kbd className="rounded-md bg-muted px-1.5 py-0.5 text-body-xs">⌘K</kbd>
+    </button>
   );
 }
