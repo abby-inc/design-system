@@ -4,6 +4,7 @@ import Link from "next/link";
 import { createContext, use, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import {
+  AlarmClock,
   Check,
   ChevronDown,
   ChevronRight,
@@ -1234,7 +1235,7 @@ function BadgeUrgent() {
     <Badge
       variant="outline"
       size="sm"
-      iconLeft={<Clock className="text-warning" />}
+      iconLeft={<AlarmClock className="text-warning" />}
     >
       À faire vite
     </Badge>
@@ -1243,21 +1244,36 @@ function BadgeUrgent() {
 
 /** État d'un élément en badge : l'urgence en ambre et en mots, le reste en contour neutre. */
 function BadgeEtat({ element: e, fait }: { element: Element; fait: boolean }) {
+  // Chaque état a la couleur de son icône, comme le brouillon (retour du 28/10 : « les couleurs des icônes ont
+  // disparu ») : à traiter en orange, l'urgent avec un réveil orange, pour info en bleu, traité en vert. Le texte reste
+  // neutre, le contour aussi.
   if (fait)
     return (
-      <Badge variant="outline" size="sm" iconLeft={<CircleCheck />}>
+      <Badge
+        variant="outline"
+        size="sm"
+        iconLeft={<CircleCheck className="text-success" />}
+      >
         Traité
       </Badge>
     );
   if (e.aTraiter && e.urgent) return <BadgeUrgent />;
   if (e.aTraiter)
     return (
-      <Badge variant="outline" size="sm" iconLeft={<Clock />}>
+      <Badge
+        variant="outline"
+        size="sm"
+        iconLeft={<Clock className="text-warning" />}
+      >
         À traiter
       </Badge>
     );
   return (
-    <Badge variant="outline" size="sm" iconLeft={<Info />}>
+    <Badge
+      variant="outline"
+      size="sm"
+      iconLeft={<Info className="text-info" />}
+    >
       Pour info
     </Badge>
   );
