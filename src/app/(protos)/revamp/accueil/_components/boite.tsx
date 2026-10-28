@@ -59,7 +59,7 @@ import { ICONES_SOURCE, IconeSource } from "./source";
 export function Boite() {
   const { app } = useCadre();
   const miseEnPage = useMiseEnPage();
-  const { enTeteCompact } = useHaut();
+  const { enTete } = useHaut();
   const { elements, traites } = useBoite();
   const [ouvert, setOuvert] = useParametre("e");
   const premier =
@@ -160,10 +160,10 @@ export function Boite() {
         <div
           className={cn(
             "mx-auto flex max-w-5xl flex-col px-8 pb-14",
-            enTeteCompact ? "gap-6 pt-6" : "gap-8 pt-8",
+            enTete === "grand" ? "gap-8 pt-8" : "gap-6 pt-6",
           )}
         >
-          {enTeteCompact ? (
+          {enTete === "ligne" ? (
             <header className="flex items-baseline gap-3">
               <h1 className="text-heading-sm">Boîte de réception</h1>
               <p className="text-body-sm text-muted-foreground">
@@ -171,9 +171,25 @@ export function Boite() {
               </p>
             </header>
           ) : (
-            <header className="flex flex-col gap-2">
-              <h1 className="text-heading-lg">Boîte de réception</h1>
-              <p className="text-body-md text-muted-foreground">
+            <header
+              className={cn(
+                "flex flex-col",
+                enTete === "grand" ? "gap-2" : "gap-1",
+              )}
+            >
+              <h1
+                className={
+                  enTete === "grand" ? "text-heading-lg" : "text-heading-md"
+                }
+              >
+                Boîte de réception
+              </h1>
+              <p
+                className={cn(
+                  "text-muted-foreground",
+                  enTete === "grand" ? "text-body-md" : "text-body-sm",
+                )}
+              >
                 {sousTitre(elements, traites)}
               </p>
             </header>

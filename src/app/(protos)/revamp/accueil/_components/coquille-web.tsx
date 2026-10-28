@@ -93,7 +93,7 @@ export function CoquilleWeb({
   children: ReactNode;
 }) {
   const fond = useFond();
-  const { barreLaterale } = useHaut();
+  const { barreLaterale, barreFine } = useHaut();
   return (
     // Hauteur de la fenêtre, sans défilement de page : seul le contenu de main défile (comme une app).
     <div
@@ -101,7 +101,7 @@ export function CoquilleWeb({
     >
       <MenuLateral aTraiter={aTraiter} />
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        {barreLaterale ? null : <BarreHaut />}
+        {barreLaterale ? null : <BarreHaut fine={barreFine} />}
         <main
           className={cn(
             barreLaterale && "mt-3 max-lg:ml-3",
@@ -142,7 +142,7 @@ function MenuLateral({ aTraiter }: { aTraiter: number }) {
               className="text-highlight-text [&_svg]:icon-sm"
             />
           </div>
-          <Recherche compacte />
+          <Recherche taille="compacte" />
         </div>
       ) : (
         <a
@@ -253,46 +253,58 @@ export function CarteEssai({ className }: { className?: string }) {
   );
 }
 
-function BarreHaut() {
+function BarreHaut({ fine = false }: { fine?: boolean }) {
   return (
-    <header className="flex items-center gap-3 py-3 pr-3 pl-3 lg:pl-0">
-      <Recherche />
+    <header
+      className={cn(
+        "flex items-center gap-3 pr-3 pl-3 lg:pl-0",
+        // Fine : centrée sur le logo de la sidebar (milieu à 30 px), 8 px de moins que la barre d'origine.
+        fine ? "pt-3.5 pb-2" : "py-3",
+      )}
+    >
+      <Recherche taille={fine ? "fine" : "large"} />
       <div className="ml-auto flex items-center gap-2">
         <IconButton
           variant="outline"
-          size="md"
+          size={fine ? "sm" : "md"}
           aria-label="Demander à l’assistant"
           icon={<Sparkles />}
+          className={cn(fine && "text-highlight-text [&_svg]:icon-sm")}
         />
       </div>
     </header>
   );
 }
 
-/** Champ de recherche globale (⌘K). Compact dans la sidebar : libellé court, sur fond blanc. */
-function Recherche({ compacte = false }: { compacte?: boolean }) {
+/** Champ de recherche globale (⌘K). large : barre du haut d'origine ; fine : barre du haut affinée ; compacte :
+ * dans la sidebar, libellé court. */
+function Recherche({
+  taille = "large",
+}: {
+  taille?: "large" | "fine" | "compacte";
+}) {
   const fond = useFond();
   return (
     <button
       type="button"
       className={cn(
         "flex w-full items-center gap-2 rounded-lg bg-background text-left text-muted-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
-        compacte
-          ? "h-8 px-2.5 text-body-xs shadow-xs"
-          : "h-10 max-w-lg px-3 text-body-sm",
+        taille === "large" && "h-10 max-w-lg px-3 text-body-sm",
+        taille === "fine" && "h-8 max-w-md px-3 text-body-xs",
+        taille === "compacte" && "h-8 px-2.5 text-body-xs shadow-xs",
         fond.cadre,
       )}
     >
       <Search aria-hidden className="icon-sm" />
       <span className="flex-1 truncate">
-        {compacte
+        {taille === "compacte"
           ? "Rechercher"
           : "Rechercher une facture, une transaction, un document"}
       </span>
       <kbd
         className={cn(
           "rounded-md bg-muted px-1.5 text-body-xs",
-          compacte ? "py-0" : "py-0.5",
+          taille === "large" ? "py-0.5" : "py-0",
         )}
       >
         ⌘K

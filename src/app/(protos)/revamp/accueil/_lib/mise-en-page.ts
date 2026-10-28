@@ -20,19 +20,28 @@ export function useMiseEnPage(): MiseEnPage {
 // actuel : barre de recherche au-dessus du conteneur, en-tête titre puis sous-titre. lateral : la recherche et
 // l'assistant montent dans la sidebar, le conteneur prend toute la hauteur. compact : en-tête sur une ligne, titre
 // plus petit et compte à côté. tout : les deux, retenu par défaut le 28/10 (titre, recherche et assistant réduits).
-export type Haut = "actuel" | "lateral" | "compact" | "tout";
+// milieu (retenu le 28/10 au soir, « un juste milieu ») : la barre du haut reste mais s'affine (recherche 32 px,
+// assistant 32 px en rose), titre 22 px et sous-titre dessous, conteneur moins haut.
+export type Haut = "actuel" | "milieu" | "lateral" | "compact" | "tout";
 
 export function useHaut() {
   const valeur = useSearchParams().get("haut");
   const haut: Haut =
-    valeur === "lateral" || valeur === "compact" || valeur === "tout"
+    valeur === "actuel" ||
+    valeur === "lateral" ||
+    valeur === "compact" ||
+    valeur === "tout"
       ? valeur
-      : valeur === "actuel"
-        ? "actuel"
-        : "tout";
+      : "milieu";
   return {
     haut,
     barreLaterale: haut === "lateral" || haut === "tout",
-    enTeteCompact: haut === "compact" || haut === "tout",
+    barreFine: haut === "milieu",
+    enTete:
+      haut === "compact" || haut === "tout"
+        ? ("ligne" as const)
+        : haut === "milieu"
+          ? ("milieu" as const)
+          : ("grand" as const),
   };
 }
