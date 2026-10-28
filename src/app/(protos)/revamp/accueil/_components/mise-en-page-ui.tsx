@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { cn } from "@/lib/utils";
 
-// Contextes en contour, jamais de fond gris (D23) : cartes, pastilles, icônes et boutons secondaires en filet.
+// Direction centrée en fonds gris du DS (choix du 28/10) ; filtre choisi en marine plein, comme l'onboarding.
 // Pièces communes aux deux directions de mise en page (cadre=dense, cadre=centre). Locales au proto : à porter dans le
 // DS (audit) selon la direction retenue.
 
@@ -86,7 +86,7 @@ export function RetourRond({
 }) {
   return (
     <IconButton
-      variant="outline"
+      variant="secondary"
       size="lg"
       aria-label={libelle}
       icon={<ArrowLeft />}
@@ -111,7 +111,7 @@ export function IconeRonde({
         "flex size-12 shrink-0 items-center justify-center rounded-full [&_svg]:icon-md",
         ton === "accent"
           ? "bg-highlight-soft text-highlight-soft-foreground"
-          : "bg-background text-foreground inset-ring inset-ring-border",
+          : "bg-muted text-foreground",
       )}
     >
       {children}

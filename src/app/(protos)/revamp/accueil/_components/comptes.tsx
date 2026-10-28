@@ -345,14 +345,14 @@ function ComptesWeb() {
                     Faire un virement
                   </Button>
                   <Button
-                    variant="outline"
+                    variant="secondary"
                     className="rounded-full"
                     iconLeft={<Plus />}
                   >
                     Ajouter une transaction
                   </Button>
                   <Button
-                    variant="outline"
+                    variant="secondary"
                     className="rounded-full"
                     iconLeft={<Upload />}
                   >
@@ -554,13 +554,13 @@ function CartesComptes({
                 className={cn(
                   "flex h-full w-full flex-col items-start gap-6 rounded-3xl p-4 text-left outline-none transition-colors duration-fast focus-visible:ring-[3px] focus-visible:ring-ring",
                   choisi
-                    ? "bg-background inset-ring-2 inset-ring-foreground"
-                    : "bg-background inset-ring inset-ring-border hover:bg-card-hover",
+                    ? "bg-muted inset-ring-2 inset-ring-foreground"
+                    : "bg-surface-subtle hover:bg-muted",
                 )}
               >
                 <span
                   aria-hidden
-                  className="flex size-9 items-center justify-center rounded-full inset-ring inset-ring-border [&_svg]:icon-sm"
+                  className="flex size-9 items-center justify-center rounded-full bg-background [&_svg]:icon-sm"
                 >
                   {c.icone}
                 </span>
