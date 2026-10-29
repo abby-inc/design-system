@@ -1528,7 +1528,8 @@ function Tableau({
                   key={j}
                   className={cn(
                     "px-5 py-4",
-                    colonnes[j].droite && "text-right tabular-nums",
+                    colonnes[j].droite &&
+                      "text-right whitespace-nowrap tabular-nums",
                   )}
                 >
                   {cellule}
@@ -1542,96 +1543,170 @@ function Tableau({
   );
 }
 
+// Virements sans sous-onglets (retour du 29/10 : « pas de double nav »). Trois organisations, paramètre vir= (temporaire) :
+// pile (défaut, reco) : À venir, Historique, Bénéficiaires l'un sous l'autre, chacun titré ; rien à cliquer pour voir.
+// colonnes : À venir en tête, puis l'historique à gauche et les bénéficiaires dans une colonne à droite.
+// panneau : l'historique seul ; À venir et Bénéficiaires s'ouvrent dans le panneau à droite depuis deux liens.
 function Virements() {
-  const [section, setSection] = useParametre("section");
-  const actif =
-    section === "a-venir" || section === "beneficiaires"
-      ? section
-      : "historique";
-  return (
-    <div className="flex flex-col gap-4">
-      <Onglets
-        libelle="Virements"
-        onglets={[
-          { id: "historique", libelle: "Historique" },
-          { id: "a-venir", libelle: "À venir" },
-          { id: "beneficiaires", libelle: "Bénéficiaires" },
-        ]}
-        actif={actif}
-        onChoisir={(id) => setSection(id === "historique" ? null : id)}
-      />
-      {actif === "historique" && (
-        <Tableau
-          colonnes={[
-            { titre: "Bénéficiaire" },
-            { titre: "Libellé" },
-            { titre: "Statut" },
-            { titre: "Date d’exécution" },
-            { titre: "Montant", droite: true },
-          ]}
-          lignes={VIREMENTS.historique.map((v) => [
-            v.beneficiaire,
-            v.libelle ?? (
-              <span className="text-muted-foreground">Aucun libellé</span>
-            ),
-            v.statut === "envoye" ? (
-              <Badge
-                variant="outline"
-                size="sm"
-                iconLeft={<CircleCheck className="text-success" />}
-              >
-                Envoyé
-              </Badge>
-            ) : (
-              <Badge
-                variant="outline"
-                size="sm"
-                iconLeft={<CircleX className="text-destructive" />}
-              >
-                Rejeté
-              </Badge>
-            ),
-            v.date,
-            montantTexte(v.montant, false),
-          ])}
-        />
+  const vir = useSearchParams().get("vir");
+  const [panneau, setPanneau] = useState<"a-venir" | "beneficiaires" | null>(
+    null,
+  );
+  const historique = (
+    <Tableau
+      colonnes={[
+        { titre: "Bénéficiaire" },
+        { titre: "Libellé" },
+        { titre: "Statut" },
+        { titre: "Date d’exécution" },
+        { titre: "Montant", droite: true },
+      ]}
+      lignes={VIREMENTS.historique.map((v) => [
+        v.beneficiaire,
+        v.libelle ?? (
+          <span className="text-muted-foreground">Aucun libellé</span>
+        ),
+        v.statut === "envoye" ? (
+          <Badge
+            variant="outline"
+            size="sm"
+            iconLeft={<CircleCheck className="text-success" />}
+          >
+            Envoyé
+          </Badge>
+        ) : (
+          <Badge
+            variant="outline"
+            size="sm"
+            iconLeft={<CircleX className="text-destructive" />}
+          >
+            Rejeté
+          </Badge>
+        ),
+        v.date,
+        montantTexte(v.montant, false),
+      ])}
+    />
+  );
+  const aVenir = (
+    <Tableau
+      colonnes={[
+        { titre: "Bénéficiaire" },
+        { titre: "Libellé" },
+        { titre: "Envoi" },
+        { titre: "Prochaine exécution" },
+        { titre: "Montant", droite: true },
+      ]}
+      lignes={VIREMENTS.aVenir.map((v) => [
+        v.beneficiaire,
+        v.libelle,
+        <Badge key="envoi" variant="outline" size="sm" iconLeft={<RefreshCw />}>
+          {v.envoi}
+        </Badge>,
+        v.date,
+        montantTexte(v.montant, false),
+      ])}
+    />
+  );
+  const beneficiaires = (
+    <ul className="flex flex-col divide-y divide-border rounded-2xl bg-background px-5 inset-ring inset-ring-border">
+      {VIREMENTS.beneficiaires.map((b) => (
+        <li key={b.nom} className="flex flex-col gap-0.5 py-3.5">
+          <span className="text-label-md">{b.nom}</span>
+          <span className="font-mono text-body-xs text-muted-foreground tabular-nums">
+            {b.iban}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+  const titre = (texte: string, nombre?: number) => (
+    <h3 className="flex items-baseline gap-2 text-label-lg">
+      {texte}
+      {nombre !== undefined && (
+        <span className="text-body-sm text-muted-foreground tabular-nums">
+          {nombre}
+        </span>
       )}
-      {actif === "a-venir" && (
-        <Tableau
-          colonnes={[
-            { titre: "Bénéficiaire" },
-            { titre: "Libellé" },
-            { titre: "Envoi" },
-            { titre: "Prochaine exécution" },
-            { titre: "Montant", droite: true },
-          ]}
-          lignes={VIREMENTS.aVenir.map((v) => [
-            v.beneficiaire,
-            v.libelle,
-            <Badge
-              key="envoi"
+    </h3>
+  );
+
+  if (vir === "colonnes")
+    return (
+      <div className="flex flex-col gap-6">
+        <section className="flex flex-col gap-3">
+          {titre("À venir", VIREMENTS.aVenir.length)}
+          {aVenir}
+        </section>
+        <div className="grid grid-cols-[minmax(0,1fr)_16rem] items-start gap-6">
+          <section className="flex flex-col gap-3">
+            {titre("Historique")}
+            {historique}
+          </section>
+          <section className="flex flex-col gap-3">
+            {titre("Bénéficiaires", VIREMENTS.beneficiaires.length)}
+            {beneficiaires}
+          </section>
+        </div>
+      </div>
+    );
+
+  if (vir === "panneau")
+    return (
+      <div className="flex flex-col gap-3">
+        <div className="flex items-center justify-between gap-4">
+          {titre("Historique")}
+          <div className="flex gap-2">
+            <Button
               variant="outline"
               size="sm"
-              iconLeft={<RefreshCw />}
+              iconRight={<ChevronRight />}
+              onClick={() => setPanneau("a-venir")}
             >
-              {v.envoi}
-            </Badge>,
-            v.date,
-            montantTexte(v.montant, false),
-          ])}
-        />
-      )}
-      {actif === "beneficiaires" && (
-        <Tableau
-          colonnes={[{ titre: "Bénéficiaire" }, { titre: "IBAN" }]}
-          lignes={VIREMENTS.beneficiaires.map((b) => [
-            b.nom,
-            <span key="iban" className="font-mono tabular-nums">
-              {b.iban}
-            </span>,
-          ])}
-        />
-      )}
+              {`À venir (${VIREMENTS.aVenir.length})`}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              iconRight={<ChevronRight />}
+              onClick={() => setPanneau("beneficiaires")}
+            >
+              {`Bénéficiaires (${VIREMENTS.beneficiaires.length})`}
+            </Button>
+          </div>
+        </div>
+        {historique}
+        <Sheet
+          open={panneau !== null}
+          onOpenChange={(o) => !o && setPanneau(null)}
+        >
+          <SheetContent side="right" className="max-w-150">
+            <SheetTitle>
+              {panneau === "a-venir" ? "Virements à venir" : "Bénéficiaires"}
+            </SheetTitle>
+            <SheetDescription>Compte pro</SheetDescription>
+            <SheetBody>
+              {panneau === "a-venir" ? aVenir : beneficiaires}
+            </SheetBody>
+          </SheetContent>
+        </Sheet>
+      </div>
+    );
+
+  return (
+    <div className="flex flex-col gap-8">
+      <section className="flex flex-col gap-3">
+        {titre("À venir", VIREMENTS.aVenir.length)}
+        {aVenir}
+      </section>
+      <section className="flex flex-col gap-3">
+        {titre("Historique")}
+        {historique}
+      </section>
+      <section className="flex flex-col gap-3">
+        {titre("Bénéficiaires", VIREMENTS.beneficiaires.length)}
+        {beneficiaires}
+      </section>
     </div>
   );
 }
