@@ -1,0 +1,114 @@
+/* Coquille chaude de l'espace App (D19, D23 du sujet boite-documents-comptes), thème clair, limitée au proto.
+   Seule la coquille (sidebar, bande autour du conteneur) prend le sable « moyen » ; les rôles des composants (muted,
+   card-hover, border, secondary) gardent les valeurs du DS. À porter dans tokens.css (audit DS, point 13), puis ce
+   fichier disparaît. Les valeurs hexadécimales ci-dessous sont les primitives proposées, pas des couleurs de composant. */
+html:not(.dark) .proto-neutres-chauds {
+  --color-sidebar: #f6f2ee;
+  --color-sidebar-accent: #ece5df;
+  --color-sidebar-border: #ddd3cb;
+}
+
+/* Couleur de l'assistant (dégradé de l'étoile, ia.tsx), relevée sur le brouillon « POC Abby v6 chaud ». À porter dans
+   tokens.css comme rôle IA (audit DS), dans les deux thèmes. */
+.proto-neutres-chauds {
+  --proto-ia-debut: #fb9fcb;
+  --proto-ia-milieu: #fb7ffa;
+  --proto-ia-fin: #d6a1fe;
+}
+
+/* Bouton de l'assistant (BoutonIA, ia.tsx), survol relevé image par image sur le brouillon « POC Abby v6 chaud » : le fond
+   reste blanc, l'étoile ne bouge pas ; seul le contour (1 px, deux fonds padding-box / border-box, donc régulier) devient
+   un dégradé conique qui tourne : ambre, saumon, rose, magenta, lavande, pervenche, ciel, puis retour en miroir. Les
+   couleurs sont celles mesurées au pixel. Sans rotation si l'utilisateur demande moins de mouvement. */
+@property --proto-ia-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+.proto-bouton-ia {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--color-background), var(--color-background))
+      padding-box,
+    linear-gradient(var(--color-border), var(--color-border)) border-box;
+}
+.proto-bouton-ia:hover {
+  background:
+    linear-gradient(var(--color-background), var(--color-background))
+      padding-box,
+    conic-gradient(
+        from var(--proto-ia-angle),
+        #f8d393 0%,
+        #f9b5aa 10%,
+        #f9a6c1 17%,
+        #fb7ffa 28%,
+        #df9afc 38%,
+        #bdbdfb 46%,
+        #a7d5f9 54%,
+        #bdbdfb 62%,
+        #df9afc 70%,
+        #fb7ffa 80%,
+        #f9a6c1 88%,
+        #f8d393 100%
+      )
+      border-box;
+  animation: proto-ia-contour 3s linear infinite;
+}
+@keyframes proto-ia-contour {
+  to {
+    --proto-ia-angle: 360deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .proto-bouton-ia:hover {
+    animation: none;
+  }
+}
+
+/* Animation de l'étoile au survol (choix du 28/10, « scintille ») : elle se contracte puis s'étire en tournant à peine,
+   une fois par cycle de 1,8 s, tant que la souris reste. Coupée si l'utilisateur demande moins de mouvement. */
+.proto-bouton-ia svg {
+  transform-origin: center;
+}
+.proto-bouton-ia:hover svg {
+  animation: proto-etoile-scintille 1.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+@keyframes proto-etoile-scintille {
+  0%,
+  55%,
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+  20% {
+    transform: scale(0.8) rotate(-8deg);
+  }
+  38% {
+    transform: scale(1.22) rotate(6deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .proto-bouton-ia:hover svg {
+    animation: none;
+  }
+}
+
+/* Gris des surfaces (retour du 29/10 : « le gris des icônes, des cartes, est trop froid »). Le grey-100 du DS tire vers
+   le bleu ; deux gris chauds à comparer, attribut data-gris posé par la coquille d'après le paramètre gris= (temporaire).
+   greige (défaut, reco) : un gris à peine réchauffé, qui reste neutre à côté du marine. sable : plus chaud, de la famille
+   de la sidebar. froid : les valeurs du DS. Thème clair seulement ; à porter dans tokens.css (audit DS, point 13). */
+html:not(.dark) .proto-neutres-chauds[data-gris="greige"] {
+  --color-muted: #efedea;
+  --color-muted-hover: #e4e1dc;
+  --color-secondary: #efedea;
+  --color-accent: #efedea;
+  --color-card-hover: #f7f6f4;
+  --color-surface-subtle: #f7f6f4;
+}
+html:not(.dark) .proto-neutres-chauds[data-gris="sable"] {
+  --color-muted: #f2ede6;
+  --color-muted-hover: #e8e0d6;
+  --color-secondary: #f2ede6;
+  --color-accent: #f2ede6;
+  --color-card-hover: #f9f6f2;
+  --color-surface-subtle: #f9f6f2;
+}

@@ -1,10 +1,9 @@
-import { Suspense } from "react";
-import { Proto } from "./_proto/proto";
+"use client";
+
+import { AccueilApp, AccueilWeb } from "./_components/variantes";
+import { useEtat } from "./_lib/etat";
 
 export default function Page() {
-  return (
-    <Suspense>
-      <Proto />
-    </Suspense>
-  );
+  const { etat } = useEtat();
+  return etat.vue === "app" ? <AccueilApp /> : <AccueilWeb />;
 }
