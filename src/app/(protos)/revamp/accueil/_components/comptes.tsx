@@ -55,6 +55,7 @@ import {
   ItemTitle,
 } from "@/components/ui/item";
 import { NavigationHeader } from "@/components/ui/navigation-header";
+import { Logo } from "@/components/ui/logo";
 import { PaymentIcon } from "@/components/ui/payment-icon";
 import { Select, SelectItem } from "@/components/ui/select";
 import {
@@ -1713,38 +1714,90 @@ function Virements() {
   );
 }
 
+// Cartes (29/10, « inspire-toi des meilleures UI des SaaS ») : comme Mercury ou Qonto, les cartes se montrent en vraies
+// cartes, grandes ; l'ordre reste celui de l'écran actuel (contrat, cartes, limite, paramètres).
 const CARTES = [
-  { numero: "•••• 9930", type: "Carte virtuelle" },
-  { numero: "•••• 2207", type: "Carte physique" },
+  { numero: "2207", type: "Carte physique", sombre: true },
+  { numero: "9930", type: "Carte virtuelle", sombre: false },
 ];
 
-/** Visuel de carte, dessiné : fond gris dégradé, logo Abby, quatre derniers chiffres, réseau. */
-function VisuelCarte({ numero }: { numero: string }) {
+const PARAMETRES_CARTES = [
+  { libelle: "Paiement en ligne", etat: "Activé" },
+  { libelle: "Retraits aux distributeurs", etat: "Activés" },
+  { libelle: "Paiement sans contact", etat: "Activé" },
+  { libelle: "Paiements à l’étranger", etat: "Désactivés" },
+];
+
+/** Une carte bancaire dessinée au format carte (85,6 × 54 mm) : logo, puce, état, type, quatre derniers chiffres. */
+function CarteBancaire({
+  numero,
+  type,
+  sombre,
+}: {
+  numero: string;
+  type: string;
+  sombre: boolean;
+}) {
   return (
-    <span
-      aria-hidden
-      className="relative flex h-16 w-26 shrink-0 flex-col justify-between overflow-hidden rounded-lg bg-gradient-to-br from-muted to-muted-hover p-2 shadow-xs inset-ring inset-ring-border"
+    <a
+      href="#"
+      aria-label={`${type} •••• ${numero}, active`}
+      className={cn(
+        "group relative flex aspect-[1.586] flex-col justify-between overflow-hidden rounded-2xl p-5 outline-none transition-transform duration-fast hover:-translate-y-0.5 focus-visible:ring-[3px] focus-visible:ring-ring",
+        sombre
+          ? "bg-primary text-primary-foreground shadow-md"
+          : "bg-gradient-to-br from-background to-muted text-foreground shadow-sm inset-ring inset-ring-border",
+      )}
     >
-      <span className="self-end text-label-sm">abby</span>
-      <span className="flex items-end justify-between">
-        <span className="text-[0.5rem] leading-none text-muted-foreground tabular-nums">
-          {numero}
+      <span className="flex items-start justify-between">
+        <Logo
+          mascotte={false}
+          size="small"
+          alt=""
+          className={cn(sombre && "text-primary-foreground")}
+        />
+        <span
+          className={cn(
+            "flex items-center gap-1.5 rounded-full px-2 py-0.5 text-label-sm",
+            sombre ? "bg-primary-foreground/15" : "bg-background",
+          )}
+        >
+          <span aria-hidden className="size-1.5 rounded-full bg-success" />
+          Active
         </span>
-        <PaymentIcon name="Mastercard" height={12} alt="" />
       </span>
-    </span>
+      <span
+        aria-hidden
+        className={cn(
+          "h-7 w-9 rounded-md",
+          sombre ? "bg-primary-foreground/25" : "bg-muted-hover",
+        )}
+      />
+      <span className="flex items-end justify-between gap-3">
+        <span className="flex flex-col gap-0.5">
+          <span
+            className={cn(
+              "text-body-xs",
+              sombre ? "text-primary-foreground/70" : "text-muted-foreground",
+            )}
+          >
+            {type}
+          </span>
+          <span className="text-label-lg tracking-wide tabular-nums">
+            •••• {numero}
+          </span>
+        </span>
+        <PaymentIcon name="Mastercard" height={22} alt="" />
+      </span>
+    </a>
   );
 }
 
-// Cartes et RIB au style de Virements (29/10) : des tuiles grises pour ce qui résume, des lignes sans bordure pour ce qui
-// se liste, pas de cartes à contour.
 function Cartes() {
-  // Agencement de l'écran actuel (contrat, cartes, limite, paramètres, dans cet ordre), au style de Virements : lignes
-  // sans bordure, tuiles grises (retour du 29/10 : « le même style, pas le même agencement »).
   return (
-    <div className="flex flex-col gap-6">
-      <section aria-labelledby="titre-contrat" className="flex flex-col gap-1">
-        <div className="flex items-baseline gap-3 pb-1">
+    <div className="flex flex-col gap-8">
+      <section aria-labelledby="titre-contrat" className="flex flex-col gap-4">
+        <div className="flex items-baseline gap-3">
           <h3 id="titre-contrat" className="text-label-lg">
             Contrat Standard
           </h3>
@@ -1752,68 +1805,63 @@ function Cartes() {
             Voir en détail
           </a>
         </div>
-        <ul className="flex flex-col">
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
           {CARTES.map((c) => (
-            <li key={c.numero}>
-              <a
-                href="#"
-                className="-mx-3 flex items-center gap-4 rounded-2xl px-3 py-3 outline-none transition-colors duration-fast hover:bg-card-hover focus-visible:ring-[3px] focus-visible:ring-ring"
-              >
-                <VisuelCarte numero={c.numero} />
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="text-label-md tabular-nums">{c.numero}</span>
-                  <span className="text-body-xs text-muted-foreground">
-                    {c.type}
-                  </span>
-                </span>
-                <span className="flex items-center gap-1.5 text-body-xs text-muted-foreground">
-                  <span
-                    aria-hidden
-                    className="size-2 rounded-full bg-success"
-                  />
-                  Active
-                </span>
-                <ChevronRight aria-hidden className="icon-md" />
-              </a>
-            </li>
+            <CarteBancaire key={c.numero} {...c} />
           ))}
-        </ul>
+        </div>
       </section>
-      <section className="flex flex-col gap-2 rounded-2xl bg-muted p-5">
+
+      <section className="flex flex-col gap-2">
         <h3 className="text-label-lg">Limite de dépenses des cartes</h3>
         <span className="flex items-baseline gap-1.5 tabular-nums">
-          <span className="text-label-lg">1 284,50 €</span>
+          <span className="text-heading-sm">1 284,50 €</span>
           <span className="text-body-sm text-muted-foreground">
-            sur 5 000,00 €
+            sur 5 000,00 € ce mois-ci
           </span>
         </span>
         <Progression
           valeur={1284.5}
           total={5000}
           libelle="1 284,50 € dépensés sur 5 000,00 € ce mois-ci"
-          className="bg-background"
+          className="bg-muted"
         />
         <span className="text-body-xs text-muted-foreground tabular-nums">
-          3 715,50 € restants ce mois-ci
+          3 715,50 € restants
         </span>
       </section>
-      <a
-        href="#"
-        className="flex items-center gap-4 rounded-2xl bg-muted p-5 outline-none transition-colors duration-fast hover:bg-muted-hover focus-visible:ring-[3px] focus-visible:ring-ring"
-      >
-        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="text-label-lg">Paramètres des cartes</span>
-          <span className="text-body-sm text-muted-foreground">
-            Paiement en ligne, retraits aux distributeurs automatiques…
-          </span>
-        </span>
-        <ChevronRight aria-hidden className="icon-md" />
-      </a>
+
+      <section aria-labelledby="titre-parametres" className="flex flex-col">
+        <h3 id="titre-parametres" className="pb-2 text-label-lg">
+          Paramètres des cartes
+        </h3>
+        <ul className="flex flex-col divide-y divide-border border-y border-border">
+          {PARAMETRES_CARTES.map((p) => (
+            <li key={p.libelle}>
+              <a
+                href="#"
+                className="flex items-center gap-4 py-3.5 outline-none transition-colors duration-fast hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring"
+              >
+                <span className="flex-1 text-body-md">{p.libelle}</span>
+                <span className="text-body-sm text-muted-foreground">
+                  {p.etat}
+                </span>
+                <ChevronRight
+                  aria-hidden
+                  className="icon-sm text-muted-foreground"
+                />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }
 
 function Rib({ compte }: { compte: Compte }) {
+  // Comme les coordonnées de Chime ou de Wise : libellé au-dessus, valeur en gras, « Copier » en texte à droite, des
+  // filets pleine largeur ; l'ordre et les boutons du bas restent ceux de l'écran actuel.
   const lignes = [
     { libelle: "Titulaire du compte", valeur: "ROMAIN SAGUIN EI" },
     {
@@ -1831,28 +1879,26 @@ function Rib({ compte }: { compte: Compte }) {
     },
   ];
   return (
-    <section aria-label="RIB" className="flex flex-col gap-4">
-      <dl className="flex flex-col">
+    <section aria-label="RIB" className="flex flex-col gap-6">
+      <dl className="flex flex-col divide-y divide-border border-y border-border">
         {lignes.map((l) => (
-          <div
-            key={l.libelle}
-            className="group -mx-3 flex items-center gap-4 rounded-2xl px-3 py-3.5 transition-colors duration-fast hover:bg-card-hover"
-          >
-            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <dt className="text-body-xs text-muted-foreground">
+          <div key={l.libelle} className="flex items-center gap-6 py-4">
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
+              <dt className="text-body-sm text-muted-foreground">
                 {l.libelle}
               </dt>
-              <dd className="text-label-lg tabular-nums">{l.valeur}</dd>
+              <dd className="text-heading-sm tabular-nums">{l.valeur}</dd>
               {l.note && (
                 <dd className="text-body-xs text-muted-foreground">{l.note}</dd>
               )}
             </div>
-            <IconButton
+            <Button
               variant="ghost"
               size="sm"
               aria-label={`Copier ${l.libelle.toLowerCase()}`}
-              icon={<Copy />}
-            />
+            >
+              Copier
+            </Button>
           </div>
         ))}
       </dl>
