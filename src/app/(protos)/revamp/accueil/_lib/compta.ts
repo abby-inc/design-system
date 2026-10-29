@@ -269,7 +269,7 @@ export const ELEMENTS_ACTIF: Element[] = [
     type: "declaration",
     source: "Déclarations",
     quand: "Ce matin",
-    titre: "Déclaration du 3e trimestre prête",
+    titre: "Déclaration Urssaf du 3e trimestre prête",
     resume: "Préparée à partir de tes 7 factures payées",
     aTraiter: true,
     urgent: true,

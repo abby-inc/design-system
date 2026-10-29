@@ -2,19 +2,12 @@
 
 import { useState } from "react";
 import { Expand } from "lucide-react";
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
-import { useCadre } from "../_lib/cadre";
+import { VisionneuseDocument } from "./visionneuse";
 
-// Aperçu de la facture reçue (retour du 28/10 : « un vrai aperçu, cliquable pour la voir en grand »). La facture est
-// dessinée à sa taille réelle de page (A4, 595 px de large) puis réduite en vignette ; un clic l'ouvre en grand dans une
-// fenêtre. Le DS n'a pas de visionneuse de document : local, noté dans audit-ds.md.
+// Aperçu de la facture reçue (retour du 28/10 : « un vrai aperçu, cliquable pour la voir en grand »). La page est
+// dessinée une seule fois, à la largeur de la visionneuse (344 px, format A4), lisible sans zoom ; la vignette la réduit.
+// Un clic l'ouvre dans la visionneuse (visionneuse.tsx).
 
 const FACTURE = {
   fournisseur: "Free Pro",
@@ -26,52 +19,52 @@ const FACTURE = {
   ht: "33,33 €",
   tva: "6,66 €",
   ttc: "39,99 €",
-  reglement: "Prélèvement le 27 octobre 2026",
+  reglement: "Prélevée le 27 octobre 2026",
 };
 
-/** La page de la facture, en 595 × 842 (A4 à 72 ppp). */
+/** La page de la facture : 344 × 486 px, le rapport d'une page A4. */
 function PageFacture() {
   return (
     <div
       aria-hidden
-      className="flex h-[842px] w-[595px] flex-col gap-10 bg-background p-12 text-foreground"
+      className="flex h-[486px] w-[344px] flex-col gap-6 bg-background p-6 text-foreground"
     >
-      <div className="flex items-start justify-between">
-        <div className="flex flex-col gap-1">
-          <span className="text-heading-md">{FACTURE.fournisseur}</span>
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex flex-col gap-0.5">
+          <span className="text-heading-sm">{FACTURE.fournisseur}</span>
           <span className="text-body-xs text-muted-foreground">
             {FACTURE.adresse}
           </span>
         </div>
-        <div className="flex flex-col items-end gap-1">
-          <span className="text-heading-sm">Facture</span>
-          <span className="text-body-sm">{FACTURE.numero}</span>
+        <div className="flex shrink-0 flex-col items-end gap-0.5">
+          <span className="text-label-md">Facture</span>
+          <span className="text-body-xs">{FACTURE.numero}</span>
           <span className="text-body-xs text-muted-foreground">
             {FACTURE.date}
           </span>
         </div>
       </div>
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-0.5">
         <span className="text-body-xs text-muted-foreground">Facturé à</span>
-        <span className="text-label-md">{FACTURE.client}</span>
+        <span className="text-label-sm">{FACTURE.client}</span>
       </div>
-      <table className="w-full text-body-sm">
+      <table className="w-full text-body-xs">
         <thead>
           <tr className="border-b border-border text-left text-muted-foreground">
-            <th className="pb-2 font-normal">Désignation</th>
-            <th className="pb-2 text-right font-normal">Montant HT</th>
+            <th className="pb-1.5 font-normal">Désignation</th>
+            <th className="pb-1.5 text-right font-normal">Montant HT</th>
           </tr>
         </thead>
         <tbody>
           {FACTURE.lignes.map((l) => (
             <tr key={l.libelle} className="border-b border-border">
-              <td className="py-3">{l.libelle}</td>
-              <td className="py-3 text-right tabular-nums">{l.ht}</td>
+              <td className="py-2">{l.libelle}</td>
+              <td className="py-2 text-right tabular-nums">{l.ht}</td>
             </tr>
           ))}
         </tbody>
       </table>
-      <dl className="ml-auto flex w-56 flex-col gap-2 text-body-sm tabular-nums">
+      <dl className="ml-auto flex w-36 flex-col gap-1.5 text-body-xs tabular-nums">
         <div className="flex justify-between">
           <dt className="text-muted-foreground">Total HT</dt>
           <dd>{FACTURE.ht}</dd>
@@ -80,7 +73,7 @@ function PageFacture() {
           <dt className="text-muted-foreground">TVA 20 %</dt>
           <dd>{FACTURE.tva}</dd>
         </div>
-        <div className="flex justify-between border-t border-border pt-2 text-label-md">
+        <div className="flex justify-between border-t border-border pt-1.5 text-label-sm">
           <dt>Total TTC</dt>
           <dd>{FACTURE.ttc}</dd>
         </div>
@@ -92,9 +85,8 @@ function PageFacture() {
   );
 }
 
-/** Vignette de la facture (page réduite), cliquable : ouvre la facture en grand. */
+/** Vignette de la facture (la page réduite), cliquable : l'ouvre dans la visionneuse. */
 export function ApercuFacture({ className }: { className?: string }) {
-  const { conteneur } = useCadre();
   const [ouvert, setOuvert] = useState(false);
   return (
     <>
@@ -107,28 +99,21 @@ export function ApercuFacture({ className }: { className?: string }) {
           className,
         )}
       >
-        <span className="pointer-events-none absolute top-0 left-0 origin-top-left scale-[0.2]">
+        <span className="pointer-events-none absolute top-0 left-0 origin-top-left scale-[0.346]">
           <PageFacture />
         </span>
         <span className="absolute right-1.5 bottom-1.5 flex size-6 items-center justify-center rounded-full bg-background text-foreground opacity-0 shadow-sm transition-opacity duration-fast group-hover:opacity-100 group-focus-visible:opacity-100 [&_svg]:icon-xs">
           <Expand aria-hidden />
         </span>
       </button>
-      <Dialog open={ouvert} onOpenChange={setOuvert}>
-        <DialogContent container={conteneur} size="lg">
-          <DialogTitle>
-            Facture {FACTURE.numero}, {FACTURE.fournisseur}
-          </DialogTitle>
-          <DialogDescription>
-            Datée du {FACTURE.date}, {FACTURE.ttc} TTC.
-          </DialogDescription>
-          <DialogBody className="flex flex-col items-center rounded-2xl bg-muted py-6">
-            <div className="overflow-hidden rounded-lg shadow-md">
-              <PageFacture />
-            </div>
-          </DialogBody>
-        </DialogContent>
-      </Dialog>
+      <VisionneuseDocument
+        open={ouvert}
+        onOpenChange={setOuvert}
+        titre={`Facture ${FACTURE.numero}`}
+        description={`${FACTURE.fournisseur}, datée du ${FACTURE.date}, ${FACTURE.ttc} TTC.`}
+      >
+        <PageFacture />
+      </VisionneuseDocument>
     </>
   );
 }
