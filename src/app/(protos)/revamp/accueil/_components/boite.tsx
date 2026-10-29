@@ -1266,7 +1266,7 @@ function texteEcheance(e: Element) {
 }
 
 /** Réveil orange et date limite. « Faire ressortir, au repos comme au survol » (29/10) : deux tons à comparer,
- * paramètre ton= (temporaire). texte (défaut) : texte orange foncé et gras, lisible sur blanc et sur gris. pastille :
+ * paramètre ton= (temporaire). texte : texte orange foncé et gras, lisible sur blanc et sur gris. pastille (défaut, reco) :
  * pastille blanche à contour orange, qui se détache aussi bien du blanc que du gris de la ligne choisie. */
 function Echeance({ element: e }: { element: Element }) {
   const ton = useSearchParams().get("ton");
@@ -1274,9 +1274,9 @@ function Echeance({ element: e }: { element: Element }) {
     <span
       className={cn(
         "inline-flex shrink-0 items-center gap-1 self-start text-label-sm [&_svg]:icon-xs",
-        ton === "pastille"
-          ? "rounded-full bg-background px-2 py-0.5 text-foreground inset-ring inset-ring-warning"
-          : "text-warning-soft-foreground",
+        ton === "texte"
+          ? "text-warning-soft-foreground"
+          : "rounded-full bg-background px-2 py-0.5 text-foreground inset-ring inset-ring-warning",
       )}
     >
       <AlarmClock aria-hidden className="text-warning" />
