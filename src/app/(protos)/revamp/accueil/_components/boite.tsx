@@ -4,7 +4,6 @@ import Link from "next/link";
 import { createContext, use, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import {
-  AlarmClock,
   History,
   Check,
   ChevronDown,
@@ -1248,58 +1247,11 @@ function BoiteBrouillon({
   );
 }
 
-// Échéance (retour du 29/10 : « non au double badge »). Un seul badge, celui de l'onglet ; la date limite se dit
-// autrement, trois pistes (paramètre echeance=, temporaire) :
-// heure (défaut) : la date limite prend la place de l'heure, à droite, avec le réveil orange ;
-// resume : elle ouvre le résumé, en couleur de texte, avec le réveil ;
-// badge : le badge d'état lui-même devient « À traiter avant le 31 oct. », réveil orange.
-type ModeEcheance = "heure" | "resume" | "badge";
-
-function useModeEcheance(): ModeEcheance {
-  const valeur = useSearchParams().get("echeance");
-  // Piste B (en tête du résumé) retenue le 29/10, à faire ressortir : elle passe par défaut.
-  return valeur === "heure" || valeur === "badge" ? valeur : "resume";
-}
-
-function texteEcheance(e: Element) {
-  return e.echeance ? `Avant le ${e.echeance}` : "Prioritaire";
-}
-
-/** Réveil orange et date limite. « Faire ressortir, au repos comme au survol » (29/10) : deux tons à comparer,
- * paramètre ton= (temporaire). texte : texte orange foncé et gras, lisible sur blanc et sur gris. pastille (défaut, reco) :
- * pastille blanche à contour orange, qui se détache aussi bien du blanc que du gris de la ligne choisie. */
-function Echeance({ element: e }: { element: Element }) {
-  const ton = useSearchParams().get("ton");
-  return (
-    <span
-      className={cn(
-        "inline-flex shrink-0 items-center gap-1 self-start text-label-sm [&_svg]:icon-xs",
-        ton === "texte"
-          ? "text-warning-soft-foreground"
-          : "rounded-full bg-background px-2 py-0.5 text-foreground inset-ring inset-ring-warning",
-      )}
-    >
-      <AlarmClock aria-hidden className="text-warning" />
-      {texteEcheance(e)}
-    </span>
-  );
-}
-
-/** Ce qui s'affiche à droite de l'état : l'heure, ou la date limite (piste « heure »). */
-function Quand({ element: e, fait }: { element: Element; fait: boolean }) {
-  const mode = useModeEcheance();
-  if (mode === "heure" && e.urgent && e.aTraiter && !fait)
-    return <Echeance element={e} />;
-  return (
-    <span className="shrink-0 text-body-xs text-muted-foreground">
-      {e.quand}
-    </span>
-  );
-}
+// Date limite retirée le 29/10 (« on verra ça plus tard ») : l'urgence n'est plus affichée dans la Boîte. Le champ
+// `echeance` reste dans les données pour y revenir (contrat, Q25).
 
 /** État d'un élément en badge : l'urgence en ambre et en mots, le reste en contour neutre. */
 function BadgeEtat({ element: e, fait }: { element: Element; fait: boolean }) {
-  const mode = useModeEcheance();
   // Le badge porte le nom de l'onglet où se trouve l'élément, et la couleur de son icône (comme le brouillon) : à
   // traiter en orange, informations en bleu, activité en gris, fait en vert. Texte et contour neutres.
   const badge = (icone: ReactNode, texte: string) => (
@@ -1308,13 +1260,7 @@ function BadgeEtat({ element: e, fait }: { element: Element; fait: boolean }) {
     </Badge>
   );
   if (fait) return badge(<CircleCheck className="text-success" />, "Fait");
-  if (e.aTraiter)
-    return mode === "badge" && e.urgent
-      ? badge(
-          <AlarmClock className="text-warning" />,
-          `À traiter ${texteEcheance(e).toLowerCase()}`,
-        )
-      : badge(<Clock className="text-warning" />, "À traiter");
+  if (e.aTraiter) return badge(<Clock className="text-warning" />, "À traiter");
   if (e.information)
     return badge(<Info className="text-info" />, "Information");
   return badge(<History className="text-muted-foreground" />, "Activité");
@@ -1334,7 +1280,6 @@ function LigneBrouillon({
   onOuvrir: () => void;
 }) {
   // Non lu : titre en gras ; lu : titre en regular (retour du 28/10, sans point de couleur).
-  const mode = useModeEcheance();
   return (
     <button
       type="button"
@@ -1347,7 +1292,9 @@ function LigneBrouillon({
     >
       <span className="flex w-full items-center justify-between gap-2">
         <BadgeEtat element={e} fait={fait} />
-        <Quand element={e} fait={fait} />
+        <span className="shrink-0 text-body-xs text-muted-foreground">
+          {e.quand}
+        </span>
       </span>
       <span
         className={cn(
@@ -1359,18 +1306,9 @@ function LigneBrouillon({
         {!lu && <span className="sr-only">Non lu : </span>}
         {e.titre}
       </span>
-      {mode === "resume" && e.urgent && e.aTraiter && !fait ? (
-        <span className="flex flex-col gap-1">
-          <Echeance element={e} />
-          <span className="line-clamp-2 text-body-xs text-muted-foreground">
-            {e.resume}
-          </span>
-        </span>
-      ) : (
-        <span className="line-clamp-2 text-body-xs text-muted-foreground">
-          {e.resume}
-        </span>
-      )}
+      <span className="line-clamp-2 text-body-xs text-muted-foreground">
+        {e.resume}
+      </span>
     </button>
   );
 }
@@ -1378,7 +1316,6 @@ function LigneBrouillon({
 function DetailBrouillon({ element }: { element: Element }) {
   const { traites } = useBoite();
   const fait = traites.has(element.id);
-  const mode = useModeEcheance();
   return (
     <article
       className="flex flex-col gap-5"
@@ -1388,17 +1325,14 @@ function DetailBrouillon({ element }: { element: Element }) {
       <header className="flex flex-col gap-3">
         <span className="flex items-center gap-2">
           <BadgeEtat element={element} fait={fait} />
-          <span className="flex flex-1">
-            <Quand element={element} fait={fait} />
+          <span className="flex-1 text-body-xs text-muted-foreground">
+            {element.quand}
           </span>
           <BoutonIA>Expliquer</BoutonIA>
         </span>
         <h2 id={`titre-${element.id}`} className="text-heading-md">
           {element.titre}
         </h2>
-        {mode === "resume" && element.urgent && element.aTraiter && !fait && (
-          <Echeance element={element} />
-        )}
       </header>
       {fait && (
         <Alert

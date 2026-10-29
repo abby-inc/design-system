@@ -19,15 +19,12 @@ import {
   SheetFooter,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { useSearchParams } from "next/navigation";
 import { useCadre } from "../_lib/cadre";
 
-// Visionneuse de document (retours du 29/10 : 960 px « trop grande », 440 px « trop petite »). Deux formes à comparer,
-// paramètre visionneuse= (temporaire), toutes deux bâties sur les composants du DS : titre, une ligne de contexte, la
-// page sur un fond gris (elle défile si elle dépasse), « Télécharger » en pied.
-// panneau (défaut) : Sheet à droite, pleine hauteur, élargi à 600 px ; la page se lit comme dans un lecteur de PDF.
-// dialog : Dialog centré élargi à 600 px, entre md (440) et lg (960).
-// Le DS n'a pas de visionneuse : composant local, noté dans audit-ds.md (point 17), à créer dans le DS.
+// Visionneuse de document (retours du 29/10 : 960 px « trop grande », 440 px « trop petite », panneau à droite retenu).
+// Sheet du DS à droite, pleine hauteur, élargi à 600 px : titre, une ligne de contexte, la page sur un fond gris (elle
+// défile si elle dépasse), « Télécharger » en pied ; la page se lit comme dans un lecteur de PDF. Dans l'app, le Dialog
+// s'ouvre en feuille du bas. Le DS n'a pas de visionneuse : composant local, noté dans audit-ds.md (point 17).
 
 export function VisionneuseDocument({
   open,
@@ -44,14 +41,12 @@ export function VisionneuseDocument({
   children: ReactNode;
 }) {
   const { conteneur, app } = useCadre();
-  const forme =
-    useSearchParams().get("visionneuse") === "dialog" ? "dialog" : "panneau";
   const telecharger = (
     <Button variant="outline" iconLeft={<Download />}>
       Télécharger
     </Button>
   );
-  if (forme === "panneau" && !app)
+  if (!app)
     return (
       <Sheet open={open} onOpenChange={onOpenChange}>
         <SheetContent side="right" container={conteneur} className="max-w-150">
@@ -72,7 +67,7 @@ export function VisionneuseDocument({
       onOpenChange={onOpenChange}
       presentation={app ? "sheet" : undefined}
     >
-      <DialogContent container={conteneur} className="max-w-150">
+      <DialogContent container={conteneur}>
         <DialogTitle>{titre}</DialogTitle>
         <DialogDescription>{description}</DialogDescription>
         <DialogBody className="flex justify-center rounded-2xl bg-muted p-4">
