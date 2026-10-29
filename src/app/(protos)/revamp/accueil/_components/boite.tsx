@@ -63,6 +63,7 @@ import {
   Onglets,
   TitreFilet,
 } from "./mise-en-page-ui";
+import { ApercuFacture } from "./apercu-facture";
 import { Progression } from "./progression";
 import { ICONES_SOURCE, IconeSource } from "./source";
 
@@ -1008,24 +1009,21 @@ function DetailFactureRecue({
 }) {
   return (
     <>
-      <Card variant="outline">
-        <CardContent className="gap-4">
-          {/* Fournisseur (titre), montant et prélèvement (ligne) ne reviennent pas : ce qu'Abby a lu sur la facture. */}
+      {/* Fournisseur (titre), montant et prélèvement (ligne) ne reviennent pas : la facture elle-même, en aperçu
+          cliquable (retour du 28/10), et ce qu'Abby en a lu. « Voir la facture » disparaît : l'aperçu l'ouvre. */}
+      <div className="flex items-start gap-5">
+        <ApercuFacture />
+        <div className="flex min-w-0 flex-1 flex-col gap-3 pt-1">
           <Ligne libelle="Facture" valeur="FP-88213, du 26 oct." />
           <Ligne libelle="Catégorie proposée" valeur="Télécom" />
           <Ligne libelle="TVA" valeur="20 %, soit 6,66 €" />
-        </CardContent>
-      </Card>
+        </div>
+      </div>
       <p className="text-body-sm text-muted-foreground">
         Valide-la pour la ranger dans tes achats : elle sert de justificatif au
         prélèvement.
       </p>
-      <ActionsPrincipales
-        element={element}
-        fait={fait}
-        principale="Valider"
-        secondaires={<Button variant="outline">Voir la facture</Button>}
-      />
+      <ActionsPrincipales element={element} fait={fait} principale="Valider" />
     </>
   );
 }
