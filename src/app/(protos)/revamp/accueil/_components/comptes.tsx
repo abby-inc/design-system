@@ -10,6 +10,8 @@ import {
   Check,
   ChevronDown,
   ChevronRight,
+  CircleCheck,
+  CircleX,
   Copy,
   CreditCard,
   Download,
@@ -17,6 +19,7 @@ import {
   Layers,
   PenLine,
   Plus,
+  RefreshCw,
   Sparkles,
   Upload,
   X,
@@ -53,6 +56,7 @@ import {
   ItemTitle,
 } from "@/components/ui/item";
 import { NavigationHeader } from "@/components/ui/navigation-header";
+import { PaymentIcon } from "@/components/ui/payment-icon";
 import { Select, SelectItem } from "@/components/ui/select";
 import {
   Sheet,
@@ -66,6 +70,7 @@ import { useAConfirmer, useBoite } from "../_lib/boite";
 import { useCadre } from "../_lib/cadre";
 import { useMiseEnPage } from "../_lib/mise-en-page";
 import { BoutonIA, EtoileIA } from "./ia";
+import { Progression } from "./progression";
 import {
   BandeauGroupe,
   BarreOutils,
@@ -782,8 +787,8 @@ function BandeauComptePro() {
           <CardContent>
             <p className="text-muted-foreground">
               Tes transactions arrivent déjà rangées, tes paiements se
-              rapprochent seuls de tes factures. Ouverture en ligne, avec Swan,
-              établissement agréé.
+              rapprochent seuls de tes factures. Ouverture en ligne, en quelques
+              minutes.
             </p>
           </CardContent>
           <CardFooter>
@@ -796,7 +801,7 @@ function BandeauComptePro() {
         <Alert
           tone="warning"
           title="Une pièce manque pour ouvrir ton compte"
-          description="Swan demande un justificatif de domicile de moins de 3 mois."
+          description="Il manque un justificatif de domicile de moins de 3 mois."
           action={versBoite}
         />
       );
@@ -823,7 +828,7 @@ function BandeauComptePro() {
           variant="outline"
           tone="neutral"
           title="Ta demande n’a pas pu aboutir"
-          description="Swan n’a pas pu ouvrir ton compte. Tu peux connecter ta banque à la place, ou nous écrire."
+          description="Ton compte n’a pas pu être ouvert. Tu peux connecter ta banque à la place, ou nous écrire."
         />
       );
     default:
@@ -1443,125 +1448,327 @@ function DetailTransaction({
 
 /* ---------- Autres onglets du compte pro ---------- */
 
-function Virements() {
-  const virements = [
+// Virements, Cartes, RIB (retour du 29/10 : « ça va pas du tout, on comprend pas ») : refaits d'après les écrans de
+// l'app actuelle envoyés par Romain, dans la nouvelle coquille. Sans actions de fonctionnalité (pas de « Effectuer un
+// virement », pas d'ajout de bénéficiaire) et sans nommer le partenaire bancaire. Le DS n'a ni tableau ni Tabs : tableau
+// et onglets locaux, notés dans audit-ds.md.
+
+const VIREMENTS = {
+  historique: [
     {
-      nom: "Loyer bureau, SCI Les Tilleuls",
-      quand: "Tous les 5 du mois",
-      montant: -650,
+      beneficiaire: "SCI Les Tilleuls",
+      libelle: "Loyer octobre",
+      statut: "envoye" as const,
+      date: "05/10/2026",
+      montant: 650,
     },
-    { nom: "Remboursement Paul Martin", quand: "Le 14 oct.", montant: -120 },
-  ];
+    {
+      beneficiaire: "Paul Martin",
+      libelle: "Remboursement déjeuner client",
+      statut: "envoye" as const,
+      date: "14/10/2026",
+      montant: 120,
+    },
+    {
+      beneficiaire: "Imprimerie Duval",
+      libelle: null,
+      statut: "rejete" as const,
+      date: "02/10/2026",
+      montant: 340,
+    },
+  ],
+  aVenir: [
+    {
+      beneficiaire: "SCI Les Tilleuls",
+      libelle: "Loyer",
+      envoi: "Récurrent",
+      date: "05/11/2026",
+      montant: 650,
+    },
+  ],
+  beneficiaires: [
+    { nom: "SCI Les Tilleuls", iban: "FR76 •••• •••• 1023" },
+    { nom: "Paul Martin", iban: "FR76 •••• •••• 7741" },
+    { nom: "Imprimerie Duval", iban: "FR76 •••• •••• 3390" },
+  ],
+};
+
+/** Tableau simple sur carte blanche : en-têtes gris, lignes séparées par un filet, montant aligné à droite. */
+function Tableau({
+  colonnes,
+  lignes,
+}: {
+  colonnes: { titre: string; droite?: boolean }[];
+  lignes: ReactNode[][];
+}) {
   return (
-    <div className="flex flex-col gap-4">
-      <Alert
-        variant="outline"
-        tone="neutral"
-        title="Chaque virement se valide avec Swan"
-        description="Swan te demande de confirmer sur ton téléphone."
-      />
-      <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-2xl ring-1 ring-border">
-        {virements.map((v) => (
-          <li key={v.nom}>
-            <Item className="items-center gap-3 rounded-none p-3">
-              <ItemContent>
-                <ItemTitle>{v.nom}</ItemTitle>
-                <ItemDescription>{v.quand}</ItemDescription>
-              </ItemContent>
-              <ItemActions>
-                <span className="text-label-md tabular-nums">
-                  {montantTexte(v.montant)}
-                </span>
-              </ItemActions>
-            </Item>
-          </li>
-        ))}
-      </ul>
+    <div className="overflow-hidden rounded-2xl bg-background inset-ring inset-ring-border">
+      <table className="w-full text-body-sm">
+        <thead>
+          <tr className="border-b border-border text-left">
+            {colonnes.map((c) => (
+              <th
+                key={c.titre}
+                scope="col"
+                className={cn(
+                  "px-5 py-3.5 text-body-xs font-normal text-muted-foreground",
+                  c.droite && "text-right",
+                )}
+              >
+                {c.titre}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-border">
+          {lignes.map((l, i) => (
+            <tr key={i}>
+              {l.map((cellule, j) => (
+                <td
+                  key={j}
+                  className={cn(
+                    "px-5 py-4",
+                    colonnes[j].droite && "text-right tabular-nums",
+                  )}
+                >
+                  {cellule}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
 
-function Cartes() {
-  const cartes = [
-    {
-      nom: "Carte physique",
-      numero: "•••• 4821",
-      detail: "Plafond 2 500 € par mois",
-    },
-    {
-      nom: "Carte virtuelle",
-      numero: "•••• 9930",
-      detail: "Pour tes abonnements",
-    },
-  ];
+function Virements() {
+  const [section, setSection] = useParametre("section");
+  const actif =
+    section === "a-venir" || section === "beneficiaires"
+      ? section
+      : "historique";
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
-      {cartes.map((c) => (
-        <Card key={c.nom} variant="outline">
-          <CardHeader>
-            <CardTitle as="h3" className="flex items-center gap-2">
-              <CreditCard aria-hidden className="icon-md" />
-              {c.nom}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="font-mono text-label-lg tabular-nums">{c.numero}</p>
-            <p className="text-muted-foreground">{c.detail}</p>
-          </CardContent>
-          <CardFooter>
-            <Button variant="outline" size="sm">
-              Gérer
-            </Button>
-          </CardFooter>
-        </Card>
-      ))}
+    <div className="flex flex-col gap-4">
+      <Onglets
+        libelle="Virements"
+        onglets={[
+          { id: "historique", libelle: "Historique" },
+          { id: "a-venir", libelle: "À venir" },
+          { id: "beneficiaires", libelle: "Bénéficiaires" },
+        ]}
+        actif={actif}
+        onChoisir={(id) => setSection(id === "historique" ? null : id)}
+      />
+      {actif === "historique" && (
+        <Tableau
+          colonnes={[
+            { titre: "Bénéficiaire" },
+            { titre: "Libellé" },
+            { titre: "Statut" },
+            { titre: "Date d’exécution" },
+            { titre: "Montant", droite: true },
+          ]}
+          lignes={VIREMENTS.historique.map((v) => [
+            v.beneficiaire,
+            v.libelle ?? (
+              <span className="text-muted-foreground">Aucun libellé</span>
+            ),
+            v.statut === "envoye" ? (
+              <Badge
+                variant="outline"
+                size="sm"
+                iconLeft={<CircleCheck className="text-success" />}
+              >
+                Envoyé
+              </Badge>
+            ) : (
+              <Badge
+                variant="outline"
+                size="sm"
+                iconLeft={<CircleX className="text-destructive" />}
+              >
+                Rejeté
+              </Badge>
+            ),
+            v.date,
+            montantTexte(v.montant, false),
+          ])}
+        />
+      )}
+      {actif === "a-venir" && (
+        <Tableau
+          colonnes={[
+            { titre: "Bénéficiaire" },
+            { titre: "Libellé" },
+            { titre: "Envoi" },
+            { titre: "Prochaine exécution" },
+            { titre: "Montant", droite: true },
+          ]}
+          lignes={VIREMENTS.aVenir.map((v) => [
+            v.beneficiaire,
+            v.libelle,
+            <Badge
+              key="envoi"
+              variant="outline"
+              size="sm"
+              iconLeft={<RefreshCw />}
+            >
+              {v.envoi}
+            </Badge>,
+            v.date,
+            montantTexte(v.montant, false),
+          ])}
+        />
+      )}
+      {actif === "beneficiaires" && (
+        <Tableau
+          colonnes={[{ titre: "Bénéficiaire" }, { titre: "IBAN" }]}
+          lignes={VIREMENTS.beneficiaires.map((b) => [
+            b.nom,
+            <span key="iban" className="font-mono tabular-nums">
+              {b.iban}
+            </span>,
+          ])}
+        />
+      )}
+    </div>
+  );
+}
+
+const CARTES = [
+  { numero: "•••• 9930", type: "Carte virtuelle" },
+  { numero: "•••• 2207", type: "Carte physique" },
+];
+
+/** Visuel de carte, dessiné : fond gris dégradé, logo Abby, quatre derniers chiffres, réseau. */
+function VisuelCarte({ numero }: { numero: string }) {
+  return (
+    <span
+      aria-hidden
+      className="relative flex h-16 w-26 shrink-0 flex-col justify-between overflow-hidden rounded-lg bg-gradient-to-br from-muted to-muted-hover p-2 shadow-xs inset-ring inset-ring-border"
+    >
+      <span className="self-end text-label-sm">abby</span>
+      <span className="flex items-end justify-between">
+        <span className="text-[0.5rem] leading-none text-muted-foreground tabular-nums">
+          {numero}
+        </span>
+        <PaymentIcon name="Mastercard" height={12} alt="" />
+      </span>
+    </span>
+  );
+}
+
+function Cartes() {
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex items-baseline gap-3">
+        <h3 className="text-heading-sm">Contrat Standard</h3>
+        <a href="#" className="text-body-sm underline underline-offset-2">
+          Voir en détail
+        </a>
+      </div>
+      <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-2xl bg-background px-4 inset-ring inset-ring-border">
+        {CARTES.map((c) => (
+          <li key={c.numero}>
+            <a
+              href="#"
+              className="flex items-center gap-4 py-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+            >
+              <VisuelCarte numero={c.numero} />
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="text-label-lg tabular-nums">{c.numero}</span>
+                <span className="text-body-sm text-muted-foreground">
+                  {c.type}
+                </span>
+              </span>
+              <Badge
+                variant="outline"
+                size="sm"
+                iconLeft={<CircleCheck className="text-success" />}
+              >
+                Active
+              </Badge>
+              <ChevronRight aria-hidden className="icon-md" />
+            </a>
+          </li>
+        ))}
+      </ul>
+      <section className="flex flex-col gap-3 rounded-2xl bg-background p-5 inset-ring inset-ring-border">
+        <h3 className="text-label-lg">Limite de dépenses des cartes</h3>
+        <p className="text-label-md tabular-nums">1 284,50 € / 5 000,00 €</p>
+        <Progression
+          valeur={1284.5}
+          total={5000}
+          libelle="1 284,50 € dépensés sur 5 000,00 € ce mois-ci"
+          className="bg-muted"
+        />
+        <p className="text-body-xs text-muted-foreground tabular-nums">
+          3 715,50 € restants ce mois-ci
+        </p>
+      </section>
+      <a
+        href="#"
+        className="flex items-center gap-4 rounded-2xl bg-background p-5 inset-ring inset-ring-border outline-none hover:bg-card-hover focus-visible:ring-[3px] focus-visible:ring-ring"
+      >
+        <span className="flex flex-1 flex-col gap-0.5">
+          <span className="text-label-lg">Paramètres des cartes</span>
+          <span className="text-body-sm text-muted-foreground">
+            Paiement en ligne, retraits aux distributeurs automatiques…
+          </span>
+        </span>
+        <ChevronRight aria-hidden className="icon-md" />
+      </a>
     </div>
   );
 }
 
 function Rib({ compte }: { compte: Compte }) {
-  const iban =
-    compte.type === "pro"
-      ? "FR76 1679 8000 0100 0012 3448 21"
-      : "FR76 1820 6002 0465 0012 7781 932";
+  const lignes = [
+    { libelle: "Titulaire du compte", valeur: "ROMAIN SAGUIN EI" },
+    {
+      libelle: "IBAN",
+      valeur:
+        compte.type === "pro"
+          ? "FR76 1679 8000 0100 0012 3448 21"
+          : "FR76 1820 6002 0465 0012 7781 932",
+    },
+    { libelle: "BIC", valeur: "SNNNFR22XXX" },
+    {
+      libelle: "Adresse",
+      valeur: "12 rue des Lilas, 69003 Lyon, France",
+      note: "C’est l’adresse renseignée à la création de ton compte. Pour la modifier, contacte le support.",
+    },
+  ];
   return (
-    <Card variant="outline" className="max-w-xl">
-      <CardContent className="gap-3">
-        <Ligne libelle="Titulaire" valeur="Romain Saguin EI" />
-        <Ligne libelle="IBAN" valeur={iban} mono />
-        <Ligne
-          libelle="BIC"
-          valeur={compte.type === "pro" ? "SWNBFR22" : "AGRIFRPP882"}
-          mono
-        />
-      </CardContent>
-      <CardFooter>
-        <Button variant="secondary" size="sm" iconLeft={<Copy />}>
-          Copier l’IBAN
+    <div className="flex flex-col gap-4">
+      <dl className="flex flex-col divide-y divide-border rounded-2xl bg-background px-5 inset-ring inset-ring-border">
+        {lignes.map((l) => (
+          <div key={l.libelle} className="flex items-center gap-4 py-4">
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <dt className="text-body-xs text-muted-foreground">
+                {l.libelle}
+              </dt>
+              <dd className="text-label-lg tabular-nums">{l.valeur}</dd>
+              {l.note && (
+                <dd className="text-body-xs text-muted-foreground">{l.note}</dd>
+              )}
+            </div>
+            <IconButton
+              variant="outline"
+              size="sm"
+              aria-label={`Copier ${l.libelle.toLowerCase()}`}
+              icon={<Copy />}
+            />
+          </div>
+        ))}
+      </dl>
+      <div className="flex justify-end gap-2">
+        <Button variant="outline" iconLeft={<Copy />}>
+          Copier l’ensemble
         </Button>
-        <Button variant="outline" size="sm" iconLeft={<Download />}>
-          Télécharger le RIB
-        </Button>
-      </CardFooter>
-    </Card>
-  );
-}
-
-function Ligne({
-  libelle,
-  valeur,
-  mono = false,
-}: {
-  libelle: string;
-  valeur: string;
-  mono?: boolean;
-}) {
-  return (
-    <div className="flex flex-col gap-0.5">
-      <span className="text-body-sm text-muted-foreground">{libelle}</span>
-      <span className={cn("text-label-md", mono && "font-mono tabular-nums")}>
-        {valeur}
-      </span>
+        <Button iconLeft={<Download />}>Télécharger le RIB</Button>
+      </div>
     </div>
   );
 }
@@ -1674,7 +1881,7 @@ function ComptesBrouillon({
         {surPro && (
           <p className="flex items-center gap-2 text-label-md [&_svg]:icon-sm">
             <Landmark aria-hidden />
-            Compte pro Abby × Swan
+            Compte pro
             <span className="text-body-sm text-muted-foreground">
               FR76 •••• 4821
             </span>
@@ -1903,7 +2110,7 @@ function ComptesVue({
             ? PANNEAUX_PRO[panneau as PanneauPro]
             : ""}
         </SheetTitle>
-        <SheetDescription>Compte pro, Abby × Swan</SheetDescription>
+        <SheetDescription>Compte pro</SheetDescription>
         <SheetBody className="flex flex-col gap-4">
           {panneau === "virements" && (
             <>
@@ -2060,9 +2267,6 @@ function CarteComptePro({
         <span className="flex items-center gap-2 text-label-md">
           <Landmark aria-hidden className="icon-sm" />
           Compte pro
-          <span className="text-body-xs text-muted-foreground">
-            Abby × Swan
-          </span>
         </span>
         {compte.solde !== null ? (
           <p

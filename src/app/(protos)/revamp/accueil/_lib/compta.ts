@@ -18,7 +18,7 @@ export const COMPTES: Compte[] = [
     id: "pro",
     type: "pro",
     nom: "Compte pro",
-    detail: "Abby × Swan · FR76 •••• 4821",
+    detail: "FR76 •••• 4821",
     solde: 12480.32,
   },
   {
@@ -191,7 +191,7 @@ export const TRANSACTIONS: Transaction[] = [
     compte: "pro",
     jour: "Vendredi 17 oct.",
     libelle: "FRAIS TENUE DE COMPTE",
-    nom: "Frais Swan",
+    nom: "Frais de tenue de compte",
     montant: -6,
     categorie: "Frais bancaires",
     tva: "Sans TVA",

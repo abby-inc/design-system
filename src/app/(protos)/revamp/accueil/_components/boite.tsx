@@ -1182,7 +1182,7 @@ function DetailComptePro({
   if (etat.compte === "en-cours") {
     return (
       <p className="text-body-sm text-muted-foreground">
-        Swan vérifie ton identité, en moins de 72 h ouvrées. D’ici là, ton
+        Abby vérifie ton identité, en moins de 72 h ouvrées. D’ici là, ton
         compte est limité : pas de paiement par carte, et 150 € de solde au
         plus. Rien à faire de ton côté, Abby te prévient ici dès que c’est prêt.
       </p>
@@ -1193,14 +1193,14 @@ function DetailComptePro({
     <>
       <p className="text-body-sm text-muted-foreground">
         {suspendu
-          ? "Swan a suspendu ton compte en attendant une pièce. Les virements que tu reçois arrivent toujours ; les paiements par carte et les virements sortants sont bloqués."
-          : "Pour finir d’ouvrir ton compte, Swan demande un justificatif de domicile de moins de 3 mois : facture d’énergie, de box internet ou avis d’imposition."}
+          ? "Ton compte est suspendu en attendant une pièce. Les virements que tu reçois arrivent toujours ; les paiements par carte et les virements sortants sont bloqués."
+          : "Pour finir d’ouvrir ton compte, il manque un justificatif de domicile de moins de 3 mois : facture d’énergie, de box internet ou avis d’imposition."}
       </p>
       <ActionsPrincipales
         element={element}
         fait={fait}
         principale="Envoyer la pièce"
-        message="Pièce envoyée à Swan"
+        message="Pièce envoyée"
       />
     </>
   );
