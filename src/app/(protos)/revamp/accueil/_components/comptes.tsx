@@ -1592,10 +1592,8 @@ const TYPE_COMPTE: Record<Compte["type"], string> = {
 };
 
 // Retour du 29/10 : on repart du brouillon (cartes de comptes, onglets Transactions, RIB, Virements, Cartes, filtres,
-// liste) et on fait comprendre que RIB, virements et cartes sont au compte pro. Trois moyens, paramètre pro= (temporaire) :
-// groupe : dans la barre d'onglets, RIB, Virements, Cartes sont rangés sous l'étiquette « Compte pro », après un filet ;
-// carte : sur ces onglets, la carte du compte pro s'allume et les autres s'effacent ; le contenu s'ouvre sur le compte ;
-// tout (défaut, reco) : les deux.
+// nos lignes de transactions). Pour comprendre que RIB, virements et cartes sont au compte pro (choix B) : sur ces
+// onglets, la carte du compte pro s'allume, les autres s'effacent, et le contenu s'ouvre sur le compte.
 const ONGLETS_PRO = [
   { id: "rib", libelle: "RIB" },
   { id: "virements", libelle: "Virements" },
@@ -1616,9 +1614,6 @@ function ComptesBrouillon({
   onTransaction: (id: string) => void;
 }) {
   const { etat } = useEtat();
-  const modePro = useSearchParams().get("pro") ?? "tout";
-  const groupe = modePro !== "carte";
-  const allume = modePro !== "groupe";
   const pro = comptes.find((c) => c.type === "pro")!;
   const proOuvert = etat.compte === "ouvert" || etat.compte === "suspendu";
   const [onglet, setOnglet] = useParametre("onglet");
@@ -1633,13 +1628,13 @@ function ComptesBrouillon({
 
         <CartesBrouillon
           comptes={comptes}
-          courant={surPro && allume ? pro.id : courant}
+          courant={surPro ? pro.id : courant}
           totalReel={totalReel}
           onChoisir={(id) => {
             if (surPro) setOnglet(null);
             onChoisir(id);
           }}
-          attenuer={surPro && allume}
+          attenuer={surPro}
         />
 
         {!proOuvert && <BandeauComptePro />}
@@ -1655,15 +1650,6 @@ function ComptesBrouillon({
           >
             Transactions
           </Onglet>
-          {ongletsPro.length > 0 && groupe && (
-            <span
-              aria-hidden
-              className="mx-3 mb-2.5 flex items-center gap-1.5 self-end border-l border-border pl-4 text-label-sm text-muted-foreground [&_svg]:icon-xs"
-            >
-              <Landmark />
-              Compte pro
-            </span>
-          )}
           {ongletsPro.map((o) => (
             <Onglet
               key={o.id}
@@ -1685,7 +1671,7 @@ function ComptesBrouillon({
             barre
           />
         )}
-        {surPro && allume && (
+        {surPro && (
           <p className="flex items-center gap-2 text-label-md [&_svg]:icon-sm">
             <Landmark aria-hidden />
             Compte pro Abby × Swan
@@ -1703,7 +1689,7 @@ function ComptesBrouillon({
   );
 }
 
-/** Un onglet souligné, comme Onglets (mise-en-page-ui), posé à la main pour glisser l'étiquette « Compte pro ». */
+/** Un onglet souligné, comme Onglets (mise-en-page-ui). */
 function Onglet({
   actif,
   children,
