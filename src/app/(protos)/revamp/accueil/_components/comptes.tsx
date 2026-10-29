@@ -1575,7 +1575,7 @@ function Ligne({
 function useVueComptes(): VarianteComptes2 | null {
   const valeur = useSearchParams().get("comptes");
   if (valeur === "actuel" || valeur === "avant") return null;
-  return valeur === "b" || valeur === "c" ? valeur : "a";
+  return valeur === "a" || valeur === "b" || valeur === "c" ? valeur : "s";
 }
 
 function useVarianteComptes() {
@@ -1763,7 +1763,9 @@ function CartesBrouillon({
 //   comptes en cartes qui servent aussi de filtre (plusieurs à la fois).
 // c : deux colonnes, les transactions à gauche, le compte pro et les autres comptes dans une colonne à droite.
 // RIB, virements et cartes s'ouvrent dans le panneau à droite (Sheet), comme la facture de la Boîte.
-type VarianteComptes2 = "a" | "b" | "c";
+// s (défaut depuis « c'est trop complexe », 29/10) : trois lignes seulement. Le titre avec, à droite, les trois outils
+//   du compte pro groupés sous son nom ; une rangée de comptes (nom et solde) qui sert de filtre ; la liste.
+type VarianteComptes2 = "s" | "a" | "b" | "c";
 
 const PANNEAUX_PRO = {
   virements: "Virements",
@@ -1818,7 +1820,7 @@ function ComptesVue({
       barre
       onAjouter={manuelVisible ? () => setAjout(true) : undefined}
       filtreComptes={
-        variante === "b" ? undefined : (
+        variante === "b" || variante === "s" ? undefined : (
           <PastillesFiltreComptes comptes={comptes} filtre={filtre} />
         )
       }
@@ -1853,9 +1855,33 @@ function ComptesVue({
     </Sheet>
   );
 
-  const actionsPro = (taille: "carte" | "rond" | "colonne") => (
+  const actionsPro = (taille: "carte" | "rond" | "colonne" | "barre") => (
     <ActionsComptePro taille={taille} ouvert={proOuvert} onOuvrir={ouvrir} />
   );
+
+  if (variante === "s")
+    return (
+      <div className="h-full overflow-y-auto">
+        <div className="mx-auto flex max-w-5xl flex-col gap-6 px-8 pt-6 pb-14">
+          <header className="flex flex-wrap items-center justify-between gap-4">
+            <h1 className="text-heading-md">Comptes</h1>
+            {proOuvert && (
+              <div className="flex items-center gap-3">
+                <span className="text-label-sm text-muted-foreground">
+                  Compte pro
+                </span>
+                {actionsPro("barre")}
+              </div>
+            )}
+          </header>
+          {!proOuvert && <BandeauComptePro />}
+          <RangeeComptes comptes={comptes} filtre={filtre} />
+          {liste}
+        </div>
+        {panneauPro}
+        <AjoutTransaction open={ajout} onOpenChange={setAjout} />
+      </div>
+    );
 
   if (variante === "c")
     return (
@@ -2002,7 +2028,7 @@ function ActionsComptePro({
   ouvert,
   onOuvrir,
 }: {
-  taille: "carte" | "rond" | "colonne";
+  taille: "carte" | "rond" | "colonne" | "barre";
   ouvert: boolean;
   onOuvrir: (id: PanneauPro) => void;
 }) {
@@ -2051,11 +2077,11 @@ function ActionsComptePro({
         <Button
           key={a.id}
           variant={i === 0 ? "primary" : "secondary"}
-          size="lg"
+          size={taille === "barre" ? "md" : "lg"}
           iconLeft={a.icone}
           className={cn(
             taille !== "colonne" && "rounded-full",
-            i > 0 && "bg-background",
+            i > 0 && taille !== "barre" && "bg-background",
           )}
           disabled={!ouvert}
           onClick={() => onOuvrir(a.id)}
@@ -2122,6 +2148,83 @@ function BoutonAjouterCompte() {
       <Plus aria-hidden className="icon-md" />
       Ajouter un compte
     </button>
+  );
+}
+
+/** Variante s : une rangée de comptes, nom et solde, qui sert de filtre (plusieurs à la fois) ; « Tous » en tête,
+ * « + » au bout pour ajouter un compte. Le choisi est en marine plein, comme les filtres. */
+function RangeeComptes({
+  comptes,
+  filtre,
+}: {
+  comptes: Compte[];
+  filtre: ReturnType<typeof useFiltreComptes>;
+}) {
+  const totalReel = comptes.reduce(
+    (somme, c) =>
+      somme + (c.type !== "manuel" && c.solde !== null ? c.solde : 0),
+    0,
+  );
+  const pastille = (
+    id: string | null,
+    nom: string,
+    solde: string,
+    choisi: boolean,
+    onClick: () => void,
+  ) => (
+    <button
+      key={id ?? "tous"}
+      type="button"
+      aria-pressed={choisi}
+      onClick={onClick}
+      className={cn(
+        "flex flex-col items-start rounded-2xl px-4 py-2.5 text-left outline-none transition-colors duration-fast focus-visible:ring-[3px] focus-visible:ring-ring",
+        choisi
+          ? "bg-primary text-primary-foreground"
+          : "bg-muted hover:bg-muted-hover",
+      )}
+    >
+      <span className="text-label-sm">{nom}</span>
+      <span
+        className={cn(
+          "text-body-sm tabular-nums",
+          choisi ? "text-primary-foreground" : "text-muted-foreground",
+        )}
+      >
+        {solde}
+      </span>
+    </button>
+  );
+  return (
+    <div
+      role="group"
+      aria-label="Comptes affichés"
+      className="flex flex-wrap gap-2"
+    >
+      {pastille(
+        null,
+        "Tous les comptes",
+        montantTexte(totalReel, false),
+        filtre.choisis.length === 0,
+        filtre.tous,
+      )}
+      {comptes.map((c) =>
+        pastille(
+          c.id,
+          c.nom,
+          c.solde !== null ? montantTexte(c.solde, false) : "Pas de solde",
+          filtre.choisis.includes(c.id),
+          () => filtre.basculer(c.id),
+        ),
+      )}
+      <IconButton
+        variant="ghost"
+        size="lg"
+        aria-label="Ajouter un compte"
+        icon={<Plus />}
+        className="self-center rounded-full"
+      />
+    </div>
   );
 }
 
