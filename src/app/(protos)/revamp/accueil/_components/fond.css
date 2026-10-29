@@ -91,3 +91,24 @@ html:not(.dark) .proto-neutres-chauds {
     animation: none;
   }
 }
+
+/* Gris des surfaces (retour du 29/10 : « le gris des icônes, des cartes, est trop froid »). Le grey-100 du DS tire vers
+   le bleu ; deux gris chauds à comparer, attribut data-gris posé par la coquille d'après le paramètre gris= (temporaire).
+   greige (défaut, reco) : un gris à peine réchauffé, qui reste neutre à côté du marine. sable : plus chaud, de la famille
+   de la sidebar. froid : les valeurs du DS. Thème clair seulement ; à porter dans tokens.css (audit DS, point 13). */
+html:not(.dark) .proto-neutres-chauds[data-gris="greige"] {
+  --color-muted: #efedea;
+  --color-muted-hover: #e4e1dc;
+  --color-secondary: #efedea;
+  --color-accent: #efedea;
+  --color-card-hover: #f7f6f4;
+  --color-surface-subtle: #f7f6f4;
+}
+html:not(.dark) .proto-neutres-chauds[data-gris="sable"] {
+  --color-muted: #f2ede6;
+  --color-muted-hover: #e8e0d6;
+  --color-secondary: #f2ede6;
+  --color-accent: #f2ede6;
+  --color-card-hover: #f9f6f2;
+  --color-surface-subtle: #f9f6f2;
+}

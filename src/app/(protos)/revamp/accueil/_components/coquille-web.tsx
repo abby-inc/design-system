@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
 import {
   ChartColumn,
@@ -95,10 +95,13 @@ export function CoquilleWeb({
 }) {
   const fond = useFond();
   const { barreLaterale, barreFine } = useHaut();
+  // Gris des surfaces à comparer (fond.css) : greige par défaut, sable, ou froid (valeurs du DS).
+  const gris = useSearchParams().get("gris") ?? "greige";
   return (
     // Hauteur de la fenêtre, sans défilement de page : seul le contenu de main défile (comme une app).
     <div
       className={cn("flex h-dvh overflow-hidden", fond.coquille, fond.racine)}
+      data-gris={gris}
     >
       <MenuLateral aTraiter={aTraiter} />
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
