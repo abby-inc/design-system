@@ -10,7 +10,6 @@ import {
   Check,
   ChevronDown,
   ChevronRight,
-  CircleCheck,
   CircleX,
   Copy,
   CreditCard,
@@ -20,6 +19,7 @@ import {
   PenLine,
   Plus,
   RefreshCw,
+  Settings,
   Sparkles,
   Upload,
   X,
@@ -1737,66 +1737,97 @@ function VisuelCarte({ numero }: { numero: string }) {
   );
 }
 
+// Cartes et RIB au style de Virements (29/10) : des tuiles grises pour ce qui résume, des lignes sans bordure pour ce qui
+// se liste, pas de cartes à contour.
 function Cartes() {
+  const tuile =
+    "flex items-center gap-4 rounded-2xl bg-muted p-4 text-left outline-none transition-colors duration-fast hover:bg-muted-hover focus-visible:ring-[3px] focus-visible:ring-ring";
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-baseline gap-3">
-        <h3 className="text-heading-sm">Contrat Standard</h3>
-        <a href="#" className="text-body-sm underline underline-offset-2">
-          Voir en détail
+    <div className="flex flex-col gap-6">
+      <div className="grid grid-cols-2 gap-3">
+        <a href="#" className={tuile}>
+          <span className="flex min-w-0 flex-1 flex-col gap-1">
+            <span className="text-label-sm text-muted-foreground">Contrat</span>
+            <span className="text-label-lg">Standard</span>
+            <span className="text-body-xs text-muted-foreground">
+              2 cartes, paiements et retraits en France et à l’étranger
+            </span>
+          </span>
+          <ChevronRight aria-hidden className="icon-md shrink-0" />
         </a>
+        <div className="flex flex-col gap-2 rounded-2xl bg-muted p-4">
+          <span className="text-label-sm text-muted-foreground">
+            Dépenses du mois
+          </span>
+          <span className="flex items-baseline gap-1.5 tabular-nums">
+            <span className="text-label-lg">1 284,50 €</span>
+            <span className="text-body-sm text-muted-foreground">
+              sur 5 000,00 €
+            </span>
+          </span>
+          <Progression
+            valeur={1284.5}
+            total={5000}
+            libelle="1 284,50 € dépensés sur 5 000,00 € ce mois-ci"
+            className="bg-background"
+          />
+          <span className="text-body-xs text-muted-foreground tabular-nums">
+            3 715,50 € restants
+          </span>
+        </div>
       </div>
-      <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-2xl bg-background px-4 inset-ring inset-ring-border">
-        {CARTES.map((c) => (
-          <li key={c.numero}>
+
+      <section aria-labelledby="titre-cartes" className="flex flex-col gap-1">
+        <h3 id="titre-cartes" className="pb-1 text-label-lg">
+          Cartes
+        </h3>
+        <ul className="flex flex-col">
+          {CARTES.map((c) => (
+            <li key={c.numero}>
+              <a
+                href="#"
+                className="-mx-3 flex items-center gap-4 rounded-2xl px-3 py-3 outline-none transition-colors duration-fast hover:bg-card-hover focus-visible:ring-[3px] focus-visible:ring-ring"
+              >
+                <VisuelCarte numero={c.numero} />
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="text-label-md tabular-nums">{c.numero}</span>
+                  <span className="text-body-xs text-muted-foreground">
+                    {c.type}
+                  </span>
+                </span>
+                <span className="flex items-center gap-1.5 text-body-xs text-muted-foreground">
+                  <span
+                    aria-hidden
+                    className="size-2 rounded-full bg-success"
+                  />
+                  Active
+                </span>
+                <ChevronRight aria-hidden className="icon-md" />
+              </a>
+            </li>
+          ))}
+          <li>
             <a
               href="#"
-              className="flex items-center gap-4 py-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+              className="-mx-3 flex items-center gap-4 rounded-2xl px-3 py-3 outline-none transition-colors duration-fast hover:bg-card-hover focus-visible:ring-[3px] focus-visible:ring-ring"
             >
-              <VisuelCarte numero={c.numero} />
+              <span
+                aria-hidden
+                className="flex h-16 w-26 shrink-0 items-center justify-center rounded-lg bg-muted [&_svg]:icon-md"
+              >
+                <Settings />
+              </span>
               <span className="flex min-w-0 flex-1 flex-col">
-                <span className="text-label-lg tabular-nums">{c.numero}</span>
-                <span className="text-body-sm text-muted-foreground">
-                  {c.type}
+                <span className="text-label-md">Paramètres des cartes</span>
+                <span className="text-body-xs text-muted-foreground">
+                  Paiement en ligne, retraits aux distributeurs, sans contact
                 </span>
               </span>
-              <Badge
-                variant="outline"
-                size="sm"
-                iconLeft={<CircleCheck className="text-success" />}
-              >
-                Active
-              </Badge>
               <ChevronRight aria-hidden className="icon-md" />
             </a>
           </li>
-        ))}
-      </ul>
-      <section className="flex flex-col gap-3 rounded-2xl bg-background p-5 inset-ring inset-ring-border">
-        <h3 className="text-label-lg">Limite de dépenses des cartes</h3>
-        <p className="text-label-md tabular-nums">1 284,50 € / 5 000,00 €</p>
-        <Progression
-          valeur={1284.5}
-          total={5000}
-          libelle="1 284,50 € dépensés sur 5 000,00 € ce mois-ci"
-          className="bg-muted"
-        />
-        <p className="text-body-xs text-muted-foreground tabular-nums">
-          3 715,50 € restants ce mois-ci
-        </p>
+        </ul>
       </section>
-      <a
-        href="#"
-        className="flex items-center gap-4 rounded-2xl bg-background p-5 inset-ring inset-ring-border outline-none hover:bg-card-hover focus-visible:ring-[3px] focus-visible:ring-ring"
-      >
-        <span className="flex flex-1 flex-col gap-0.5">
-          <span className="text-label-lg">Paramètres des cartes</span>
-          <span className="text-body-sm text-muted-foreground">
-            Paiement en ligne, retraits aux distributeurs automatiques…
-          </span>
-        </span>
-        <ChevronRight aria-hidden className="icon-md" />
-      </a>
     </div>
   );
 }
@@ -1819,10 +1850,31 @@ function Rib({ compte }: { compte: Compte }) {
     },
   ];
   return (
-    <div className="flex flex-col gap-4">
-      <dl className="flex flex-col divide-y divide-border rounded-2xl bg-background px-5 inset-ring inset-ring-border">
+    <section aria-labelledby="titre-rib" className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h3 id="titre-rib" className="text-label-lg">
+          Coordonnées bancaires
+        </h3>
+        <div className="flex gap-2">
+          <Button
+            variant="secondary"
+            size="sm"
+            iconLeft={<Copy />}
+            className="rounded-full"
+          >
+            Tout copier
+          </Button>
+          <Button size="sm" iconLeft={<Download />} className="rounded-full">
+            Télécharger le RIB
+          </Button>
+        </div>
+      </div>
+      <dl className="flex flex-col">
         {lignes.map((l) => (
-          <div key={l.libelle} className="flex items-center gap-4 py-4">
+          <div
+            key={l.libelle}
+            className="group -mx-3 flex items-center gap-4 rounded-2xl px-3 py-3.5 transition-colors duration-fast hover:bg-card-hover"
+          >
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               <dt className="text-body-xs text-muted-foreground">
                 {l.libelle}
@@ -1833,7 +1885,7 @@ function Rib({ compte }: { compte: Compte }) {
               )}
             </div>
             <IconButton
-              variant="outline"
+              variant="ghost"
               size="sm"
               aria-label={`Copier ${l.libelle.toLowerCase()}`}
               icon={<Copy />}
@@ -1841,13 +1893,7 @@ function Rib({ compte }: { compte: Compte }) {
           </div>
         ))}
       </dl>
-      <div className="flex justify-end gap-2">
-        <Button variant="outline" iconLeft={<Copy />}>
-          Copier l’ensemble
-        </Button>
-        <Button iconLeft={<Download />}>Télécharger le RIB</Button>
-      </div>
-    </div>
+    </section>
   );
 }
 
