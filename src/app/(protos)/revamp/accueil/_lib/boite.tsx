@@ -18,6 +18,8 @@ type Contexte = {
   elements: Element[];
   traites: Set<string>;
   traiter: (id: string) => void;
+  /** Annule un « traiter » (message d'annulation de la Boîte). */
+  retablir: (id: string) => void;
   confirmees: Set<string>;
   confirmer: (ids: string[]) => void;
   deposes: Set<string>;
@@ -40,6 +42,15 @@ export function BoiteProvider({ children }: { children: ReactNode }) {
     (id: string) => setTraites((avant) => ajouter(avant, [id])),
     [],
   );
+  const retablir = useCallback(
+    (id: string) =>
+      setTraites((avant) => {
+        const suivant = new Set(avant);
+        suivant.delete(id);
+        return suivant;
+      }),
+    [],
+  );
   const confirmer = useCallback(
     (ids: string[]) => setConfirmees((avant) => ajouter(avant, ids)),
     [],
@@ -58,6 +69,7 @@ export function BoiteProvider({ children }: { children: ReactNode }) {
         elements,
         traites,
         traiter,
+        retablir,
         confirmees,
         confirmer,
         deposes,

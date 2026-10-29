@@ -23,6 +23,13 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { IconButton } from "@/components/ui/icon-button";
 import {
   Empty,
@@ -63,6 +70,7 @@ import {
   TitreFilet,
 } from "./mise-en-page-ui";
 import { ApercuFacture } from "./apercu-facture";
+import { useMessage, MessageProvider } from "./message";
 import { Progression } from "./progression";
 import { ICONES_SOURCE, IconeSource } from "./source";
 
@@ -740,6 +748,7 @@ function ContenuDetail({ element, fait }: { element: Element; fait: boolean }) {
             element={element}
             fait={fait}
             principale={element.titre}
+            message="C’est noté"
           />
         </>
       );
@@ -769,26 +778,73 @@ function Actions({ children }: { children: ReactNode }) {
   );
 }
 
+/** Ce qu'il faut confirmer avant d'agir : les actions qui partent hors d'Abby (URSSAF, client). */
+type Confirmation = { titre: string; texte: string; bouton: string };
+
 function ActionsPrincipales({
   element,
   fait,
   principale,
   secondaires,
+  confirmation,
+  message,
 }: {
   element: Element;
   fait: boolean;
   principale: string;
   secondaires?: ReactNode;
+  /** Retour du 29/10 (« pour éviter les clics par erreur ») : une fenêtre de confirmation avant les envois. */
+  confirmation?: Confirmation;
+  /** Message de retour après l'action ; « Annuler » s'il n'y a pas eu d'envoi. */
+  message: string;
 }) {
-  const { traiter } = useBoite();
-  const { app } = useCadre();
+  const { traiter, retablir } = useBoite();
+  const { app, conteneur } = useCadre();
+  const afficher = useMessage();
+  const [ouverte, setOuverte] = useState(false);
   if (fait) return null;
+  const agir = () => {
+    traiter(element.id);
+    afficher(
+      confirmation
+        ? { texte: message }
+        : { texte: message, onAnnuler: () => retablir(element.id) },
+    );
+  };
   return (
     <Actions>
-      <Button size={app ? "lg" : "md"} onClick={() => traiter(element.id)}>
+      <Button
+        size={app ? "lg" : "md"}
+        onClick={() => (confirmation ? setOuverte(true) : agir())}
+      >
         {principale}
       </Button>
       {secondaires}
+      {confirmation && (
+        <Dialog
+          open={ouverte}
+          onOpenChange={setOuverte}
+          presentation={app ? "sheet" : undefined}
+        >
+          <DialogContent container={conteneur}>
+            <DialogTitle>{confirmation.titre}</DialogTitle>
+            <DialogDescription>{confirmation.texte}</DialogDescription>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setOuverte(false)}>
+                Annuler
+              </Button>
+              <Button
+                onClick={() => {
+                  setOuverte(false);
+                  agir();
+                }}
+              >
+                {confirmation.bouton}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      )}
     </Actions>
   );
 }
@@ -840,6 +896,12 @@ function DetailDeclaration({
         element={element}
         fait={fait}
         principale="Valider et transmettre"
+        confirmation={{
+          titre: "Transmettre la déclaration à l’URSSAF ?",
+          texte: `${montantTexte(DECLARATION.ca, false)} de chiffre d’affaires pour le 3e trimestre. Abby la transmet en ton nom.`,
+          bouton: "Transmettre",
+        }}
+        message="Déclaration transmise à l’URSSAF"
         secondaires={
           <Button asChild variant="outline">
             <Link
@@ -899,6 +961,13 @@ function DetailRefus({ element, fait }: { element: Element; fait: boolean }) {
         element={element}
         fait={fait}
         principale="Corriger et renvoyer"
+        confirmation={{
+          titre: "Renvoyer une facture corrigée à Studio Vallée ?",
+          texte:
+            "Abby annule F-2026-091 par un avoir et envoie une nouvelle facture de 1 250,00 € à Studio Vallée.",
+          bouton: "Renvoyer",
+        }}
+        message="Facture corrigée envoyée à Studio Vallée"
         secondaires={<Button variant="outline">Voir la facture</Button>}
       />
     </>
@@ -913,6 +982,7 @@ function DetailTransactions({
   fait: boolean;
 }) {
   const { confirmer, traiter } = useBoite();
+  const afficher = useMessage();
   const { app } = useCadre();
   const lien = useLien();
   const aConfirmer = useAConfirmer();
@@ -982,6 +1052,9 @@ function DetailTransactions({
           onClick={() => {
             confirmer(choisies.map((t) => t.id));
             if (choisies.length === aConfirmer.length) traiter(element.id);
+            afficher({
+              texte: `${choisies.length} transaction${choisies.length > 1 ? "s" : ""} reportée${choisies.length > 1 ? "s" : ""} dans tes livres`,
+            });
           }}
         >
           {`Confirmer ${choisies.length} transaction${choisies.length > 1 ? "s" : ""}`}
@@ -1022,7 +1095,12 @@ function DetailFactureRecue({
         Valide-la pour la ranger dans tes achats : elle sert de justificatif au
         prélèvement.
       </p>
-      <ActionsPrincipales element={element} fait={fait} principale="Valider" />
+      <ActionsPrincipales
+        element={element}
+        fait={fait}
+        principale="Valider"
+        message="Facture rangée dans tes achats"
+      />
     </>
   );
 }
@@ -1035,6 +1113,7 @@ function DetailJustificatifs({
   fait: boolean;
 }) {
   const { deposer, deposes, traiter } = useBoite();
+  const afficher = useMessage();
   const { app } = useCadre();
   const fichier = useRef<HTMLInputElement>(null);
   const manquants = TRANSACTIONS.filter(
@@ -1076,6 +1155,7 @@ function DetailJustificatifs({
         onChange={() => {
           deposer(manquants.map((t) => t.id));
           traiter(element.id);
+          afficher({ texte: "Justificatifs déposés, Abby les rattache" });
         }}
       />
       <Actions>
@@ -1120,6 +1200,7 @@ function DetailComptePro({
         element={element}
         fait={fait}
         principale="Envoyer la pièce"
+        message="Pièce envoyée à Swan"
       />
     </>
   );
@@ -1163,12 +1244,10 @@ function BoiteBrouillon({
   const [onglet, setOnglet] = useParametre("onglet");
   // Lu / non lu, en mémoire de la page : un élément ouvert est lu. Au départ, la facture acceptée a déjà été vue.
   const [lus, setLus] = useState<Set<string>>(() => new Set(["accepte-087"]));
+  // Une notification faite reste à sa place (retour du 29/10) : la famille ne dépend pas de « fait », seul son aspect
+  // change (LigneBrouillon).
   const famille = (e: Element) =>
-    traites.has(e.id) || (!e.aTraiter && !e.information)
-      ? "activite"
-      : e.aTraiter
-        ? "a-traiter"
-        : "informations";
+    e.aTraiter ? "a-traiter" : e.information ? "informations" : "activite";
   const ordre = { "a-traiter": 0, informations: 1, activite: 2 };
   const tout = [...elements].sort(
     (a, b) => ordre[famille(a)] - ordre[famille(b)],
@@ -1187,62 +1266,64 @@ function BoiteBrouillon({
   const nonLus = (l: Element[]) => l.filter((e) => !lus.has(e.id)).length;
   return (
     <VarianteContexte value={variante}>
-      <div className="h-full overflow-y-auto">
-        <div className="mx-auto flex max-w-5xl flex-col gap-5 px-8 pt-6 pb-14">
-          {/* Sans sous-titre (retour du 28/10) : le nombre à traiter est sur l'onglet. */}
-          <header className="flex items-center justify-between gap-4">
-            <h1 className="text-heading-md">Boîte de réception</h1>
-            {nonLus(tout) > 0 && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setLus(new Set(elements.map((e) => e.id)))}
-              >
-                Tout marquer comme lu
-              </Button>
-            )}
-          </header>
-          {/* Le nombre sur « À traiter » compte les décisions ; sur les autres onglets, les non lus. */}
-          <Onglets
-            libelle="Filtrer la boîte"
-            onglets={ONGLETS_BOITE.map((o) => ({
-              ...o,
-              nombre:
-                o.id === "tout"
-                  ? undefined
-                  : o.id === "a-traiter"
-                    ? listes[o.id].length
-                    : nonLus(listes[o.id]),
-            }))}
-            actif={actif}
-            onChoisir={(id) => setOnglet(id === "tout" ? null : id)}
-          />
-          {liste.length === 0 ? (
-            <VideOnglet onglet={actif} />
-          ) : (
-            <div className="grid grid-cols-[minmax(0,22rem)_minmax(0,1fr)] gap-6">
-              <ul className="flex flex-col gap-1">
-                {liste.map((e) => (
-                  <li key={e.id}>
-                    <LigneBrouillon
-                      element={e}
-                      fait={traites.has(e.id)}
-                      lu={lus.has(e.id)}
-                      choisi={e.id === affiche?.id}
-                      onOuvrir={() => onOuvrir(e.id)}
-                    />
-                  </li>
-                ))}
-              </ul>
-              {affiche && (
-                <div className="sticky top-6 self-start rounded-3xl bg-background p-6 inset-ring inset-ring-border">
-                  <DetailBrouillon element={affiche} />
-                </div>
+      <MessageProvider>
+        <div className="h-full overflow-y-auto">
+          <div className="mx-auto flex max-w-5xl flex-col gap-5 px-8 pt-6 pb-14">
+            {/* Sans sous-titre (retour du 28/10) : le nombre à traiter est sur l'onglet. */}
+            <header className="flex items-center justify-between gap-4">
+              <h1 className="text-heading-md">Boîte de réception</h1>
+              {nonLus(tout) > 0 && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setLus(new Set(elements.map((e) => e.id)))}
+                >
+                  Tout marquer comme lu
+                </Button>
               )}
-            </div>
-          )}
+            </header>
+            {/* Le nombre sur « À traiter » compte les décisions ; sur les autres onglets, les non lus. */}
+            <Onglets
+              libelle="Filtrer la boîte"
+              onglets={ONGLETS_BOITE.map((o) => ({
+                ...o,
+                nombre:
+                  o.id === "tout"
+                    ? undefined
+                    : o.id === "a-traiter"
+                      ? listes[o.id].filter((e) => !traites.has(e.id)).length
+                      : nonLus(listes[o.id]),
+              }))}
+              actif={actif}
+              onChoisir={(id) => setOnglet(id === "tout" ? null : id)}
+            />
+            {liste.length === 0 ? (
+              <VideOnglet onglet={actif} />
+            ) : (
+              <div className="grid grid-cols-[minmax(0,22rem)_minmax(0,1fr)] gap-6">
+                <ul className="flex flex-col gap-1">
+                  {liste.map((e) => (
+                    <li key={e.id}>
+                      <LigneBrouillon
+                        element={e}
+                        fait={traites.has(e.id)}
+                        lu={lus.has(e.id)}
+                        choisi={e.id === affiche?.id}
+                        onOuvrir={() => onOuvrir(e.id)}
+                      />
+                    </li>
+                  ))}
+                </ul>
+                {affiche && (
+                  <div className="sticky top-6 self-start rounded-3xl bg-background p-6 inset-ring inset-ring-border">
+                    <DetailBrouillon element={affiche} />
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
         </div>
-      </div>
+      </MessageProvider>
     </VarianteContexte>
   );
 }
@@ -1279,15 +1360,20 @@ function LigneBrouillon({
   choisi: boolean;
   onOuvrir: () => void;
 }) {
-  // Non lu : titre en gras ; lu : titre en regular (retour du 28/10, sans point de couleur).
+  // Trois niveaux, bien plus contrastés (retour du 29/10) :
+  // non lu : titre en gras, couleur pleine ;
+  // lu mais encore à faire : titre en regular, couleur pleine ;
+  // réglé (fait, ou lu sans rien à faire : information, activité) : tout passe en gris, la ligne s'efface.
+  const regle = fait || (lu && !e.aTraiter);
   return (
     <button
       type="button"
       aria-current={choisi ? "true" : undefined}
       onClick={onOuvrir}
       className={cn(
-        "flex w-full flex-col gap-1 rounded-2xl p-3 text-left outline-none transition-colors duration-fast focus-visible:inset-ring-2 focus-visible:inset-ring-focus-border",
+        "flex w-full flex-col gap-1 rounded-2xl p-3 text-left outline-none transition-[background-color,opacity] duration-fast focus-visible:inset-ring-2 focus-visible:inset-ring-focus-border",
         choisi ? "bg-muted" : "hover:bg-card-hover",
+        regle && !choisi && "opacity-60 hover:opacity-100",
       )}
     >
       <span className="flex w-full items-center justify-between gap-2">
@@ -1300,7 +1386,7 @@ function LigneBrouillon({
         className={cn(
           "pt-0.5",
           lu ? "text-body-sm" : "text-label-md",
-          fait && "text-muted-foreground",
+          regle ? "text-muted-foreground" : "text-foreground",
         )}
       >
         {!lu && <span className="sr-only">Non lu : </span>}
@@ -1338,7 +1424,7 @@ function DetailBrouillon({ element }: { element: Element }) {
         <Alert
           tone="success"
           title="C’est fait"
-          description="Rangé dans Activité."
+          description="Elle reste à sa place dans ta boîte, en gris."
         />
       )}
       <ContenuDetail element={element} fait={fait} />
