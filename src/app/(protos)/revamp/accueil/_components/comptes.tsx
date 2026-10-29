@@ -1493,220 +1493,223 @@ const VIREMENTS = {
   ],
 };
 
-/** Tableau simple sur carte blanche : en-têtes gris, lignes séparées par un filet, montant aligné à droite. */
-function Tableau({
-  colonnes,
-  lignes,
+// Virements (retours du 29/10 : pas de sous-onglets, « historique et panneau », « l'UI pas du tout moderne »). L'historique
+// en lignes comme les transactions (initiales du bénéficiaire, libellé dessous, montant et statut à droite), groupé par
+// mois ; au-dessus, deux tuiles qui résument À venir et Bénéficiaires et les ouvrent dans le panneau à droite. Pas de
+// tableau à bordures, pas de badges dans les lignes : le statut se dit en petit, en couleur seulement s'il a échoué.
+
+function Initiales({
+  nom,
+  surGris = false,
 }: {
-  colonnes: { titre: string; droite?: boolean }[];
-  lignes: ReactNode[][];
+  nom: string;
+  surGris?: boolean;
 }) {
+  const lettres = nom
+    .split(/\s+/)
+    .filter((m) => /^[A-ZÀ-Ý]/.test(m))
+    .slice(0, 2)
+    .map((m) => m[0])
+    .join("");
   return (
-    <div className="overflow-hidden rounded-2xl bg-background inset-ring inset-ring-border">
-      <table className="w-full text-body-sm">
-        <thead>
-          <tr className="border-b border-border text-left">
-            {colonnes.map((c) => (
-              <th
-                key={c.titre}
-                scope="col"
-                className={cn(
-                  "px-5 py-3.5 text-body-xs font-normal text-muted-foreground",
-                  c.droite && "text-right",
-                )}
-              >
-                {c.titre}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-border">
-          {lignes.map((l, i) => (
-            <tr key={i}>
-              {l.map((cellule, j) => (
-                <td
-                  key={j}
-                  className={cn(
-                    "px-5 py-4",
-                    colonnes[j].droite &&
-                      "text-right whitespace-nowrap tabular-nums",
-                  )}
-                >
-                  {cellule}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <span
+      aria-hidden
+      className={cn(
+        "flex size-10 shrink-0 items-center justify-center rounded-full text-label-sm",
+        surGris ? "bg-background" : "bg-muted",
+      )}
+    >
+      {lettres}
+    </span>
   );
 }
 
-// Virements sans sous-onglets (retour du 29/10 : « pas de double nav »). Trois organisations, paramètre vir= (temporaire) :
-// pile (défaut, reco) : À venir, Historique, Bénéficiaires l'un sous l'autre, chacun titré ; rien à cliquer pour voir.
-// colonnes : À venir en tête, puis l'historique à gauche et les bénéficiaires dans une colonne à droite.
-// panneau : l'historique seul ; À venir et Bénéficiaires s'ouvrent dans le panneau à droite depuis deux liens.
+function LigneVirement({
+  nom,
+  libelle,
+  montant,
+  detail,
+  echec = false,
+}: {
+  nom: string;
+  libelle: string | null;
+  montant: number;
+  detail: ReactNode;
+  echec?: boolean;
+}) {
+  return (
+    <li className="-mx-3 flex items-center gap-3 rounded-2xl px-3 py-3 transition-colors duration-fast hover:bg-card-hover">
+      <Initiales nom={nom} />
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate text-label-md">{nom}</span>
+        <span className="truncate text-body-xs text-muted-foreground">
+          {libelle ?? "Sans libellé"}
+        </span>
+      </span>
+      <span className="flex shrink-0 flex-col items-end">
+        <span
+          className={cn(
+            "text-label-md tabular-nums",
+            echec && "text-muted-foreground line-through",
+          )}
+        >
+          {montantTexte(-montant)}
+        </span>
+        <span
+          className={cn(
+            "flex items-center gap-1 text-body-xs [&_svg]:icon-xs",
+            echec ? "text-destructive" : "text-muted-foreground",
+          )}
+        >
+          {detail}
+        </span>
+      </span>
+    </li>
+  );
+}
+
 function Virements() {
-  const vir = useSearchParams().get("vir");
   const [panneau, setPanneau] = useState<"a-venir" | "beneficiaires" | null>(
     null,
   );
-  const historique = (
-    <Tableau
-      colonnes={[
-        { titre: "Bénéficiaire" },
-        { titre: "Libellé" },
-        { titre: "Statut" },
-        { titre: "Date d’exécution" },
-        { titre: "Montant", droite: true },
-      ]}
-      lignes={VIREMENTS.historique.map((v) => [
-        v.beneficiaire,
-        v.libelle ?? (
-          <span className="text-muted-foreground">Aucun libellé</span>
-        ),
-        v.statut === "envoye" ? (
-          <Badge
-            variant="outline"
-            size="sm"
-            iconLeft={<CircleCheck className="text-success" />}
-          >
-            Envoyé
-          </Badge>
-        ) : (
-          <Badge
-            variant="outline"
-            size="sm"
-            iconLeft={<CircleX className="text-destructive" />}
-          >
-            Rejeté
-          </Badge>
-        ),
-        v.date,
-        montantTexte(v.montant, false),
-      ])}
-    />
-  );
-  const aVenir = (
-    <Tableau
-      colonnes={[
-        { titre: "Bénéficiaire" },
-        { titre: "Libellé" },
-        { titre: "Envoi" },
-        { titre: "Prochaine exécution" },
-        { titre: "Montant", droite: true },
-      ]}
-      lignes={VIREMENTS.aVenir.map((v) => [
-        v.beneficiaire,
-        v.libelle,
-        <Badge key="envoi" variant="outline" size="sm" iconLeft={<RefreshCw />}>
-          {v.envoi}
-        </Badge>,
-        v.date,
-        montantTexte(v.montant, false),
-      ])}
-    />
-  );
-  const beneficiaires = (
-    <ul className="flex flex-col divide-y divide-border rounded-2xl bg-background px-5 inset-ring inset-ring-border">
-      {VIREMENTS.beneficiaires.map((b) => (
-        <li key={b.nom} className="flex flex-col gap-0.5 py-3.5">
-          <span className="text-label-md">{b.nom}</span>
-          <span className="font-mono text-body-xs text-muted-foreground tabular-nums">
-            {b.iban}
-          </span>
-        </li>
-      ))}
-    </ul>
-  );
-  const titre = (texte: string, nombre?: number) => (
-    <h3 className="flex items-baseline gap-2 text-label-lg">
-      {texte}
-      {nombre !== undefined && (
-        <span className="text-body-sm text-muted-foreground tabular-nums">
-          {nombre}
-        </span>
-      )}
-    </h3>
-  );
-
-  if (vir === "colonnes")
-    return (
-      <div className="flex flex-col gap-6">
-        <section className="flex flex-col gap-3">
-          {titre("À venir", VIREMENTS.aVenir.length)}
-          {aVenir}
-        </section>
-        <div className="grid grid-cols-[minmax(0,1fr)_16rem] items-start gap-6">
-          <section className="flex flex-col gap-3">
-            {titre("Historique")}
-            {historique}
-          </section>
-          <section className="flex flex-col gap-3">
-            {titre("Bénéficiaires", VIREMENTS.beneficiaires.length)}
-            {beneficiaires}
-          </section>
-        </div>
-      </div>
-    );
-
-  if (vir === "panneau")
-    return (
-      <div className="flex flex-col gap-3">
-        <div className="flex items-center justify-between gap-4">
-          {titre("Historique")}
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              iconRight={<ChevronRight />}
-              onClick={() => setPanneau("a-venir")}
-            >
-              {`À venir (${VIREMENTS.aVenir.length})`}
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              iconRight={<ChevronRight />}
-              onClick={() => setPanneau("beneficiaires")}
-            >
-              {`Bénéficiaires (${VIREMENTS.beneficiaires.length})`}
-            </Button>
-          </div>
-        </div>
-        {historique}
-        <Sheet
-          open={panneau !== null}
-          onOpenChange={(o) => !o && setPanneau(null)}
-        >
-          <SheetContent side="right" className="max-w-150">
-            <SheetTitle>
-              {panneau === "a-venir" ? "Virements à venir" : "Bénéficiaires"}
-            </SheetTitle>
-            <SheetDescription>Compte pro</SheetDescription>
-            <SheetBody>
-              {panneau === "a-venir" ? aVenir : beneficiaires}
-            </SheetBody>
-          </SheetContent>
-        </Sheet>
-      </div>
-    );
-
+  const prochain = VIREMENTS.aVenir[0];
+  const historique = [
+    {
+      mois: "Octobre 2026",
+      lignes: [...VIREMENTS.historique].sort((a, b) =>
+        b.date.localeCompare(a.date),
+      ),
+    },
+  ];
+  const tuile =
+    "flex items-center gap-4 rounded-2xl bg-muted p-4 text-left outline-none transition-colors duration-fast hover:bg-muted-hover focus-visible:ring-[3px] focus-visible:ring-ring";
   return (
-    <div className="flex flex-col gap-8">
-      <section className="flex flex-col gap-3">
-        {titre("À venir", VIREMENTS.aVenir.length)}
-        {aVenir}
+    <div className="flex flex-col gap-6">
+      <div className="grid grid-cols-2 gap-3">
+        <button
+          type="button"
+          className={tuile}
+          onClick={() => setPanneau("a-venir")}
+        >
+          <span className="flex min-w-0 flex-1 flex-col gap-1">
+            <span className="text-label-sm text-muted-foreground">
+              À venir · {VIREMENTS.aVenir.length}
+            </span>
+            <span className="flex items-baseline justify-between gap-3">
+              <span className="truncate text-label-lg">
+                {prochain.beneficiaire}
+              </span>
+              <span className="text-label-lg tabular-nums">
+                {montantTexte(-prochain.montant)}
+              </span>
+            </span>
+            <span className="flex items-center gap-1 text-body-xs text-muted-foreground [&_svg]:icon-xs">
+              <RefreshCw aria-hidden />
+              Chaque mois, prochain le 5 nov.
+            </span>
+          </span>
+          <ChevronRight aria-hidden className="icon-md shrink-0" />
+        </button>
+        <button
+          type="button"
+          className={tuile}
+          onClick={() => setPanneau("beneficiaires")}
+        >
+          <span className="flex min-w-0 flex-1 flex-col gap-2">
+            <span className="text-label-sm text-muted-foreground">
+              Bénéficiaires · {VIREMENTS.beneficiaires.length}
+            </span>
+            <span className="flex -space-x-2">
+              {VIREMENTS.beneficiaires.map((b) => (
+                <span key={b.nom} className="rounded-full ring-2 ring-muted">
+                  <Initiales nom={b.nom} surGris />
+                </span>
+              ))}
+            </span>
+          </span>
+          <ChevronRight aria-hidden className="icon-md shrink-0" />
+        </button>
+      </div>
+
+      <section
+        aria-labelledby="titre-historique"
+        className="flex flex-col gap-2"
+      >
+        <h3 id="titre-historique" className="text-label-lg">
+          Historique
+        </h3>
+        {historique.map((g) => (
+          <div key={g.mois} className="flex flex-col gap-1">
+            <TitreFilet>{g.mois}</TitreFilet>
+            <ul className="flex flex-col">
+              {g.lignes.map((v) => (
+                <LigneVirement
+                  key={v.beneficiaire + v.date}
+                  nom={v.beneficiaire}
+                  libelle={v.libelle}
+                  montant={v.montant}
+                  echec={v.statut === "rejete"}
+                  detail={
+                    v.statut === "rejete" ? (
+                      <>
+                        <CircleX aria-hidden />
+                        Rejeté le {v.date.slice(0, 5)}
+                      </>
+                    ) : (
+                      <>Envoyé le {v.date.slice(0, 5)}</>
+                    )
+                  }
+                />
+              ))}
+            </ul>
+          </div>
+        ))}
       </section>
-      <section className="flex flex-col gap-3">
-        {titre("Historique")}
-        {historique}
-      </section>
-      <section className="flex flex-col gap-3">
-        {titre("Bénéficiaires", VIREMENTS.beneficiaires.length)}
-        {beneficiaires}
-      </section>
+
+      <Sheet
+        open={panneau !== null}
+        onOpenChange={(o) => !o && setPanneau(null)}
+      >
+        <SheetContent side="right" className="max-w-130">
+          <SheetTitle>
+            {panneau === "a-venir" ? "Virements à venir" : "Bénéficiaires"}
+          </SheetTitle>
+          <SheetDescription>Compte pro</SheetDescription>
+          <SheetBody>
+            <ul className="flex flex-col">
+              {panneau === "a-venir"
+                ? VIREMENTS.aVenir.map((v) => (
+                    <LigneVirement
+                      key={v.beneficiaire}
+                      nom={v.beneficiaire}
+                      libelle={v.libelle}
+                      montant={v.montant}
+                      detail={
+                        <>
+                          <RefreshCw aria-hidden />
+                          Le {v.date.slice(0, 5)}
+                        </>
+                      }
+                    />
+                  ))
+                : VIREMENTS.beneficiaires.map((b) => (
+                    <li
+                      key={b.nom}
+                      className="-mx-3 flex items-center gap-3 rounded-2xl px-3 py-3"
+                    >
+                      <Initiales nom={b.nom} />
+                      <span className="flex min-w-0 flex-1 flex-col">
+                        <span className="truncate text-label-md">{b.nom}</span>
+                        <span className="text-body-xs text-muted-foreground tabular-nums">
+                          {b.iban}
+                        </span>
+                      </span>
+                    </li>
+                  ))}
+            </ul>
+          </SheetBody>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }
@@ -1875,7 +1878,8 @@ const TYPE_COMPTE: Record<Compte["type"], string> = {
 
 // Retour du 29/10 : on repart du brouillon (cartes de comptes, onglets Transactions, RIB, Virements, Cartes, filtres,
 // nos lignes de transactions). Pour comprendre que RIB, virements et cartes sont au compte pro (choix B) : sur ces
-// onglets, la carte du compte pro s'allume, les autres s'effacent, et le contenu s'ouvre sur le compte.
+// onglets, la carte du compte pro s'allume et les autres s'effacent (la ligne « Compte pro » au-dessus du contenu est
+// retirée le 29/10).
 const ONGLETS_PRO = [
   { id: "rib", libelle: "RIB" },
   { id: "virements", libelle: "Virements" },
@@ -1952,15 +1956,6 @@ function ComptesBrouillon({
             onAjouter={courant === "manuel" ? () => setAjout(true) : undefined}
             barre
           />
-        )}
-        {surPro && (
-          <p className="flex items-center gap-2 text-label-md [&_svg]:icon-sm">
-            <Landmark aria-hidden />
-            Compte pro
-            <span className="text-body-sm text-muted-foreground">
-              FR76 •••• 4821
-            </span>
-          </p>
         )}
         {actif === "virements" && <Virements />}
         {actif === "cartes" && <Cartes />}
