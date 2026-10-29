@@ -1575,7 +1575,10 @@ function Ligne({
 function useVueComptes(): VarianteComptes2 | null {
   const valeur = useSearchParams().get("comptes");
   if (valeur === "actuel" || valeur === "avant") return null;
-  return valeur === "a" || valeur === "b" || valeur === "c" ? valeur : "s";
+  // 29/10 : retour à la mise en page du brouillon (comptes=actuel, par défaut) ; s, a, b, c restent rejouables.
+  return valeur === "s" || valeur === "a" || valeur === "b" || valeur === "c"
+    ? valeur
+    : null;
 }
 
 function useVarianteComptes() {
@@ -1587,6 +1590,17 @@ const TYPE_COMPTE: Record<Compte["type"], string> = {
   banque: "Banque connectée",
   manuel: "Saisie manuelle",
 };
+
+// Retour du 29/10 : on repart du brouillon (cartes de comptes, onglets Transactions, RIB, Virements, Cartes, filtres,
+// liste) et on fait comprendre que RIB, virements et cartes sont au compte pro. Trois moyens, paramètre pro= (temporaire) :
+// groupe : dans la barre d'onglets, RIB, Virements, Cartes sont rangés sous l'étiquette « Compte pro », après un filet ;
+// carte : sur ces onglets, la carte du compte pro s'allume et les autres s'effacent ; le contenu s'ouvre sur le compte ;
+// tout (défaut, reco) : les deux.
+const ONGLETS_PRO = [
+  { id: "rib", libelle: "RIB" },
+  { id: "virements", libelle: "Virements" },
+  { id: "cartes", libelle: "Cartes" },
+];
 
 function ComptesBrouillon({
   comptes,
@@ -1602,59 +1616,114 @@ function ComptesBrouillon({
   onTransaction: (id: string) => void;
 }) {
   const { etat } = useEtat();
-  const compte = comptes.find((c) => c.id === courant) ?? null;
-  const onglets = compte
-    ? ONGLETS_COMPTE[compte.type]
-    : [{ id: "transactions", libelle: "Transactions" }];
+  const modePro = useSearchParams().get("pro") ?? "tout";
+  const groupe = modePro !== "carte";
+  const allume = modePro !== "groupe";
+  const pro = comptes.find((c) => c.type === "pro")!;
+  const proOuvert = etat.compte === "ouvert" || etat.compte === "suspendu";
   const [onglet, setOnglet] = useParametre("onglet");
-  const actif = onglets.find((o) => o.id === onglet)?.id ?? "transactions";
+  const ongletsPro = proOuvert ? ONGLETS_PRO : [];
+  const actif = ongletsPro.find((o) => o.id === onglet)?.id ?? "transactions";
+  const surPro = actif !== "transactions";
   const [ajout, setAjout] = useState(false);
-  const proSansCompte = compte?.type === "pro" && compte.solde === null;
-  const virement = etat.compte === "ouvert" && compte?.type !== "manuel";
   return (
     <div className="h-full overflow-y-auto">
       <div className="mx-auto flex max-w-5xl flex-col gap-6 px-8 pt-6 pb-14">
-        {/* Sans sous-titre (retour du 28/10) : le total est sur la carte « Tous les comptes ». */}
-        <header className="flex items-center justify-between gap-4">
-          <h1 className="text-heading-md">Comptes</h1>
-          {virement && (
-            <Button variant="outline" size="sm" iconLeft={<ArrowUpRight />}>
-              Faire un virement
-            </Button>
-          )}
-        </header>
+        <h1 className="text-heading-md">Comptes</h1>
 
         <CartesBrouillon
           comptes={comptes}
-          courant={courant}
+          courant={surPro && allume ? pro.id : courant}
           totalReel={totalReel}
-          onChoisir={onChoisir}
+          onChoisir={(id) => {
+            if (surPro) setOnglet(null);
+            onChoisir(id);
+          }}
+          attenuer={surPro && allume}
         />
 
-        {compte?.type === "pro" && <BandeauComptePro />}
+        {!proOuvert && <BandeauComptePro />}
 
-        {!proSansCompte && (
-          <Onglets
-            libelle="Sections du compte"
-            onglets={onglets}
-            actif={actif}
-            onChoisir={(o) => setOnglet(o === "transactions" ? null : o)}
-          />
-        )}
-        {!proSansCompte && actif === "transactions" && (
+        <div
+          role="tablist"
+          aria-label="Sections"
+          className="flex items-end gap-1 border-b border-border"
+        >
+          <Onglet
+            actif={actif === "transactions"}
+            onClick={() => setOnglet(null)}
+          >
+            Transactions
+          </Onglet>
+          {ongletsPro.length > 0 && groupe && (
+            <span
+              aria-hidden
+              className="mx-3 mb-2.5 flex items-center gap-1.5 self-end border-l border-border pl-4 text-label-sm text-muted-foreground [&_svg]:icon-xs"
+            >
+              <Landmark />
+              Compte pro
+            </span>
+          )}
+          {ongletsPro.map((o) => (
+            <Onglet
+              key={o.id}
+              actif={actif === o.id}
+              onClick={() => setOnglet(o.id)}
+              aria-label={`${o.libelle}, compte pro`}
+            >
+              {o.libelle}
+            </Onglet>
+          ))}
+        </div>
+
+        {actif === "transactions" && (
           <ListeTransactions
             compteId={courant}
             onTransaction={onTransaction}
             transactionOuverte={null}
-            onAjouter={() => setAjout(true)}
+            onAjouter={courant === "manuel" ? () => setAjout(true) : undefined}
+            barre
           />
         )}
-        {!proSansCompte && actif === "virements" && <Virements />}
-        {!proSansCompte && actif === "cartes" && <Cartes />}
-        {!proSansCompte && actif === "rib" && compte && <Rib compte={compte} />}
+        {surPro && allume && (
+          <p className="flex items-center gap-2 text-label-md [&_svg]:icon-sm">
+            <Landmark aria-hidden />
+            Compte pro Abby × Swan
+            <span className="text-body-sm text-muted-foreground">
+              FR76 •••• 4821
+            </span>
+          </p>
+        )}
+        {actif === "virements" && <Virements />}
+        {actif === "cartes" && <Cartes />}
+        {actif === "rib" && <Rib compte={pro} />}
         <AjoutTransaction open={ajout} onOpenChange={setAjout} />
       </div>
     </div>
+  );
+}
+
+/** Un onglet souligné, comme Onglets (mise-en-page-ui), posé à la main pour glisser l'étiquette « Compte pro ». */
+function Onglet({
+  actif,
+  children,
+  ...props
+}: { actif: boolean; children: ReactNode } & React.ComponentProps<"button">) {
+  return (
+    <button
+      type="button"
+      role="tab"
+      aria-selected={actif}
+      className={cn(
+        "-mb-px border-b-2 px-3 pt-1 pb-2.5 text-label-md outline-none transition-colors duration-fast focus-visible:ring-[3px] focus-visible:ring-ring",
+        actif
+          ? "border-foreground text-foreground"
+          : "border-transparent text-muted-foreground hover:text-foreground",
+      )}
+      {...props}
+    >
+      {children}
+    </button>
   );
 }
 
@@ -1678,8 +1747,14 @@ function useResumeComptes(comptes: Compte[], totalReel: number) {
           ? montantTexte(c.solde, false)
           : c.type === "pro"
             ? (etatComptePro(etat.compte) ?? "Pas de solde")
-            : "Pas de solde",
-      detail: c.type === "banque" ? c.nom : c.detail,
+            : "—",
+      // Détails courts, comme le brouillon : l'IBAN du compte pro, la banque et Bridge, la nature de la saisie.
+      detail:
+        c.type === "pro"
+          ? "FR76 •••• 4821"
+          : c.type === "banque"
+            ? `${c.nom} via Bridge`
+            : "Espèces, chèques…",
       icone:
         c.type === "pro" ? (
           <Landmark />
@@ -1699,11 +1774,14 @@ function CartesBrouillon({
   courant,
   totalReel,
   onChoisir,
+  attenuer = false,
 }: {
   comptes: Compte[];
   courant: string;
   totalReel: number;
   onChoisir: (id: string) => void;
+  /** Sur RIB, Virements, Cartes : la carte du compte pro reste, les autres s'effacent. */
+  attenuer?: boolean;
 }) {
   const cartes = useResumeComptes(comptes, totalReel);
   return (
@@ -1718,10 +1796,11 @@ function CartesBrouillon({
                 aria-current={choisi ? "true" : undefined}
                 onClick={() => onChoisir(c.id)}
                 className={cn(
-                  "flex h-full w-full flex-col items-start gap-3 rounded-2xl p-4 text-left outline-none transition-colors duration-fast focus-visible:ring-[3px] focus-visible:ring-ring",
+                  "flex h-full w-full flex-col items-start gap-3 rounded-2xl p-4 text-left outline-none transition-[background-color,opacity] duration-fast focus-visible:ring-[3px] focus-visible:ring-ring",
                   choisi
                     ? "bg-background inset-ring-2 inset-ring-foreground"
                     : "bg-muted hover:bg-muted-hover",
+                  attenuer && !choisi && "opacity-40",
                 )}
               >
                 <Badge variant="outline" size="sm">
