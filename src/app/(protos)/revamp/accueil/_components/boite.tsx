@@ -1257,17 +1257,28 @@ type ModeEcheance = "heure" | "resume" | "badge";
 
 function useModeEcheance(): ModeEcheance {
   const valeur = useSearchParams().get("echeance");
-  return valeur === "resume" || valeur === "badge" ? valeur : "heure";
+  // Piste B (en tête du résumé) retenue le 29/10, à faire ressortir : elle passe par défaut.
+  return valeur === "heure" || valeur === "badge" ? valeur : "resume";
 }
 
 function texteEcheance(e: Element) {
   return e.echeance ? `Avant le ${e.echeance}` : "Prioritaire";
 }
 
-/** Réveil orange et date limite, en texte (sans badge). */
+/** Réveil orange et date limite. « Faire ressortir, au repos comme au survol » (29/10) : deux tons à comparer,
+ * paramètre ton= (temporaire). texte (défaut) : texte orange foncé et gras, lisible sur blanc et sur gris. pastille :
+ * pastille blanche à contour orange, qui se détache aussi bien du blanc que du gris de la ligne choisie. */
 function Echeance({ element: e }: { element: Element }) {
+  const ton = useSearchParams().get("ton");
   return (
-    <span className="inline-flex shrink-0 items-center gap-1 text-label-sm text-foreground [&_svg]:icon-xs">
+    <span
+      className={cn(
+        "inline-flex shrink-0 items-center gap-1 self-start text-label-sm [&_svg]:icon-xs",
+        ton === "pastille"
+          ? "rounded-full bg-background px-2 py-0.5 text-foreground inset-ring inset-ring-warning"
+          : "text-warning-soft-foreground",
+      )}
+    >
       <AlarmClock aria-hidden className="text-warning" />
       {texteEcheance(e)}
     </span>
@@ -1349,7 +1360,7 @@ function LigneBrouillon({
         {e.titre}
       </span>
       {mode === "resume" && e.urgent && e.aTraiter && !fait ? (
-        <span className="flex flex-col gap-0.5">
+        <span className="flex flex-col gap-1">
           <Echeance element={e} />
           <span className="line-clamp-2 text-body-xs text-muted-foreground">
             {e.resume}
@@ -1367,6 +1378,7 @@ function LigneBrouillon({
 function DetailBrouillon({ element }: { element: Element }) {
   const { traites } = useBoite();
   const fait = traites.has(element.id);
+  const mode = useModeEcheance();
   return (
     <article
       className="flex flex-col gap-5"
@@ -1384,6 +1396,9 @@ function DetailBrouillon({ element }: { element: Element }) {
         <h2 id={`titre-${element.id}`} className="text-heading-md">
           {element.titre}
         </h2>
+        {mode === "resume" && element.urgent && element.aTraiter && !fait && (
+          <Echeance element={element} />
+        )}
       </header>
       {fait && (
         <Alert
