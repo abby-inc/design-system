@@ -2,11 +2,10 @@
 
 import { useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeftRight, Lock, PencilLine, Plus, Search } from "lucide-react";
+import { ArrowLeftRight, Lock, Plus, Search } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyActions, EmptyContent, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
-import { IconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
 import { Picto } from "@/components/ui/picto";
 import { formatAmount } from "../../_data/format";
@@ -136,12 +135,13 @@ export function TransactionsView({ accountId }: { accountId: string }) {
             {renaming && account ? (
               <RenameForm account={account} onDone={() => setRenaming(false)} />
             ) : (
-              <div className="flex items-center gap-1">
-                <AccountSwitcher accounts={accounts} current={aggregated ? ALL : account!.id} title={title} onAdd={() => setAddAccount(true)} />
-                {account && (
-                  <IconButton size="sm" icon={<PencilLine />} aria-label="Renommer le compte" onClick={() => setRenaming(true)} />
-                )}
-              </div>
+              <AccountSwitcher
+                accounts={accounts}
+                current={aggregated ? ALL : account!.id}
+                title={title}
+                onAdd={() => setAddAccount(true)}
+                onRename={account ? () => setRenaming(true) : undefined}
+              />
             )}
           </div>
           <div className="flex flex-col items-end gap-1">
