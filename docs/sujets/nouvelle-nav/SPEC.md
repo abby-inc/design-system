@@ -204,7 +204,7 @@ Une grille de cartes résumé, une par section, chacune cliquable vers la sectio
   - facture rapprochée ;
   - client ou fournisseur ;
   - ventilation : une ou plusieurs lignes (catégorie, montant TTC, TVA), avec l'écart si la somme ne tombe pas juste ;
-  - **catégories comme dans le produit actuel** (`_data/categories.ts`) : deux familles, Professionnelles et Personnelles, en groupes puis sous-catégories. Le sélecteur reprend celui d'aujourd'hui : recherche, bascule pro / perso, groupes à gauche, sous-catégories à droite, suggestion d'Abby en tête. Une opération est perso quand sa catégorie est personnelle : pas de concept à part. Ça vaut aussi pour une seule ligne de ventilation (forfait à moitié perso) ;
+  - **catégories comme dans le produit actuel** (`_data/categories.ts`) : deux familles, Professionnelles et Personnelles, en groupes puis sous-catégories. Le sélecteur reprend celui d'aujourd'hui : recherche, bascule pro / perso, groupes à gauche, sous-catégories à droite. Les infos se posent **en tags à côté de l'option**, jamais dans un champ ou un bandeau à part : « Suggérée » (proposée par Abby, aussi sur son groupe) et « Perso » (catégorie personnelle), dans le sélecteur comme dans le champ du détail. Une opération est perso quand sa catégorie est personnelle : pas de concept à part. Ça vaut aussi pour une seule ligne de ventilation (forfait à moitié perso) ;
   - justificatif : déposer, télécharger, retirer ;
   - « Confirmer et suivante » : on enchaîne sans fermer, flèches précédente / suivante ;
   - compte manuel : « Supprimer ».

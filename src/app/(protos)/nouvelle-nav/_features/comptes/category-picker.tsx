@@ -27,6 +27,7 @@ import {
   Utensils,
   Wallet,
 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { DecorativeIcon } from "@/components/ui/decorative-icon";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { IconButton } from "@/components/ui/icon-button";
@@ -160,18 +161,6 @@ function Picker({ value, suggestion, onSelect }: { value?: string; suggestion?: 
         </div>
       </div>
 
-      {suggestion && !q && (
-        <button
-          type="button"
-          onClick={() => onSelect(suggestion)}
-          className="flex items-center gap-3 rounded-2xl bg-highlight-subtle p-3 text-left outline-none transition-colors duration-fast hover:bg-highlight-subtle-hover focus-visible:ring-[3px] focus-visible:ring-ring"
-        >
-          <Sparkles aria-hidden className="icon-md text-highlight-text" />
-          <span className="flex-1 text-label-md text-foreground">Proposée par Abby : {suggestion}</span>
-          <span className="text-body-sm text-muted-foreground">{findCategory(suggestion)?.group.label}</span>
-        </button>
-      )}
-
       <div className="grid h-105 grid-cols-[18rem_minmax(0,1fr)] overflow-hidden rounded-2xl inset-ring inset-ring-border">
         {q ? (
           <ul className="col-span-2 overflow-y-auto p-2">
@@ -181,7 +170,10 @@ function Picker({ value, suggestion, onSelect }: { value?: string; suggestion?: 
                 <Row selected={r.item === value} onClick={() => onSelect(r.item)}>
                   <DecorativeIcon icon={ICONS[r.group.icon]} size="sm" tone={r.family === "perso" ? "neutral" : "highlight"} />
                   <span className="flex flex-1 flex-col">
-                    <span className="text-label-md">{r.item}</span>
+                    <span className="flex items-center gap-2 text-label-md">
+                      {r.item}
+                      <Tags name={r.item} suggestion={suggestion} family={r.family} />
+                    </span>
                     <span className="text-body-xs text-muted-foreground">
                       {FAMILY_LABEL[r.family]} · {r.group.label}
                     </span>
@@ -200,7 +192,10 @@ function Picker({ value, suggestion, onSelect }: { value?: string; suggestion?: 
               {groups.map((g) => (
                 <Row key={g.id} selected={g.id === group.id} onClick={() => setGroupId(g.id)} chevron>
                   <DecorativeIcon icon={ICONS[g.icon]} size="sm" tone={family === "perso" ? "neutral" : "highlight"} />
-                  <span className="flex-1 text-label-md">{g.label}</span>
+                  <span className="flex flex-1 items-center gap-2 text-label-md">
+                    {g.label}
+                    {suggestion && g.items.includes(suggestion) && <SuggestedTag />}
+                  </span>
                 </Row>
               ))}
             </div>
@@ -212,7 +207,10 @@ function Picker({ value, suggestion, onSelect }: { value?: string; suggestion?: 
                 {group.items.map((i) => (
                   <li key={i}>
                     <Row selected={i === value} onClick={() => onSelect(i)}>
-                      <span className="flex-1 text-body-md">{i}</span>
+                      <span className="flex flex-1 items-center gap-2 text-body-md">
+                        {i}
+                        <Tags name={i} suggestion={suggestion} />
+                      </span>
                       {i === value && <Check aria-hidden className="icon-sm" />}
                     </Row>
                   </li>
@@ -274,11 +272,35 @@ export function CategoryField({
         <span className="flex min-w-0 items-center gap-2">
           {found && <span className="flex shrink-0 text-muted-foreground [&_svg]:icon-md">{ICONS[found.group.icon]}</span>}
           <span className={cn("truncate", !value && "text-muted-foreground")}>{value ?? "Choisir une catégorie"}</span>
-          {found?.family === "perso" && <span className="shrink-0 text-body-xs text-muted-foreground">· Perso</span>}
+          {value && <Tags name={value} suggestion={suggestion} family={found?.family} />}
         </span>
         <ChevronDown aria-hidden />
       </button>
       <CategoryPicker open={open} onOpenChange={setOpen} value={value} suggestion={suggestion} onSelect={onChange} />
+    </>
+  );
+}
+
+/** « Suggérée » : proposée par Abby, pas encore confirmée. */
+function SuggestedTag() {
+  return (
+    <Badge variant="soft" tone="highlight" size="sm" iconLeft={<Sparkles aria-hidden />}>
+      Suggérée
+    </Badge>
+  );
+}
+
+/** Tags posés à côté d'une option : suggestion d'Abby, catégorie personnelle (hors compta). */
+export function Tags({ name, suggestion, family }: { name: string; suggestion?: string; family?: CategoryFamily }) {
+  const perso = (family ?? findCategory(name)?.family) === "perso";
+  return (
+    <>
+      {suggestion === name && <SuggestedTag />}
+      {perso && (
+        <Badge variant="outline" size="sm" iconLeft={<UserRound aria-hidden />} title="Catégorie personnelle : hors de ta compta">
+          Perso
+        </Badge>
+      )}
     </>
   );
 }

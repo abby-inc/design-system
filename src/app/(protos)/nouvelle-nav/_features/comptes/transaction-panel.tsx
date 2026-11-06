@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Download, FileText, Lock, Paperclip, Plus, Sparkles, Trash2, Upload } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, FileText, Lock, Paperclip, Plus, Trash2, Upload } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { DecorativeIcon } from "@/components/ui/decorative-icon";
@@ -92,7 +92,6 @@ function Detail({
   const split = lines.length > 1;
   const total = round(lines.reduce((s, l) => s + (parse(l.amount) || 0), 0));
   const rest = round(Math.abs(tx.amount) - total);
-  const suggested = !tx.categoryConfirmed && !!tx.categorySuggested && lines[0].category === tx.categorySuggested;
   const valid = lines.every((l) => l.category) && (!split || rest === 0);
 
   const update = (i: number, patch: Partial<LineDraft>) => setLines((ls) => ls.map((l, j) => (j === i ? { ...l, ...patch } : l)));
@@ -191,12 +190,6 @@ function Detail({
                   ))}
                 </datalist>
 
-                {suggested && (
-                  <p className="flex items-center gap-1.5 text-body-sm text-highlight-text">
-                    <Sparkles aria-hidden className="icon-sm" /> Abby propose « {tx.categorySuggested} ». Vérifie et confirme.
-                  </p>
-                )}
-
                 <div className="flex flex-col gap-3">
                   {lines.map((l, i) => (
                     <div key={i} className="flex flex-col gap-3 rounded-2xl p-4 inset-ring inset-ring-border">
@@ -206,10 +199,10 @@ function Detail({
                           <IconButton size="xs" icon={<Trash2 />} aria-label={`Supprimer la ventilation ${i + 1}`} onClick={() => setLines((ls) => ls.filter((_, j) => j !== i))} />
                         </div>
                       )}
-                      <Field label="Catégorie" hint={isPersoCategory(l.category) ? "Catégorie personnelle : cette part sort de ta compta." : undefined}>
+                      <Field label="Catégorie">
                         <CategoryField
                           value={l.category || undefined}
-                          suggestion={i === 0 && !tx.categoryConfirmed ? tx.categorySuggested : undefined}
+                          suggestion={!tx.categoryConfirmed ? tx.categorySuggested : undefined}
                           onChange={(v) => update(i, { category: v })}
                         />
                       </Field>
