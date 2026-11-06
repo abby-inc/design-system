@@ -63,6 +63,7 @@ export interface Invoice {
   date?: string;
   dueDate?: string; // ajout
   amountTTC: number;
+  vatRate?: number; // taux de TVA des lignes ; absent = franchise de TVA (HT = TTC)
   status: InvoiceStatus;
   refusalReason?: string;
   receivingAccountId?: string; // déduit du RIB de la facture
@@ -134,13 +135,17 @@ export interface Article {
   unit: string;
 }
 
-export type ScenarioId = "nouvel" | "freelance" | "commercant" | "multi";
+export type ScenarioId = "nouvel" | "freelance" | "commercant" | "multi" | "test";
+
+/** Mode de facturation : absent tant que l'utilisateur n'a pas fait son premier choix (onboarding facturation). */
+export type BillingMode = "test" | "real";
 
 /** Base de données du backend simulé. */
 export interface Db {
   scenario: ScenarioId;
   plan: Plan;
   profileComplete: boolean;
+  billingMode?: BillingMode;
   accounts: Account[];
   transactions: Transaction[];
   invoices: Invoice[];

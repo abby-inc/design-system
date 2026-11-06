@@ -1,98 +1,139 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Plus } from "lucide-react";
+import { Download, Ellipsis, Hash, Palette, Plus, Upload } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Empty, EmptyActions, EmptyContent, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
-import { Picto } from "@/components/ui/picto";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { IconButton } from "@/components/ui/icon-button";
 import { formatDate } from "../../_data/format";
-import { contactName } from "../../_data/selectors";
-import { useDb } from "../../_data/store";
+import { contactName, type InvoiceBucket } from "../../_data/selectors";
+import { toast, useDb } from "../../_data/store";
 import { routes } from "../../_layout/routes";
 import { ProtoAmount } from "../../_ui/amount";
 import { ProtoTable, ProtoTd, ProtoTh, ProtoTr } from "../../_ui/table";
 import { ProtoTabs } from "../../_ui/tabs";
+import { SalesEmptyState, type SalesTab } from "./empty-states";
 import { FacturationLayout } from "./facturation-layout";
-import { InvoiceStatusBadge } from "./status";
+import { InvoiceList, type Period } from "./invoice-list";
+import { InvoicePanel } from "./invoice-panel";
+import { TestModeBanner } from "./test-mode-banner";
 
 const QUOTE_STATUS = { draft: "Brouillon", sent: "Envoyé", signed: "Signé" } as const;
+const TABS: { id: SalesTab; label: string; create: string }[] = [
+  { id: "factures", label: "Factures", create: "Nouvelle facture" },
+  { id: "devis", label: "Devis", create: "Nouveau devis" },
+  { id: "commandes", label: "Bons de commande", create: "Nouveau bon de commande" },
+  { id: "avoirs", label: "Avoirs", create: "Nouvel avoir" },
+];
+const SOON: Record<SalesTab, string> = {
+  factures: "",
+  devis: "La création de devis",
+  commandes: "La création de bons de commande",
+  avoirs: "La création d’avoirs",
+};
+const BUCKETS: InvoiceBucket[] = ["open", "overdue", "paid", "draft"];
+const PERIODS: Period[] = ["all", "30d", "quarter", "year"];
 
+const soon = (what: string) => toast(`${what} arrive dans une prochaine version.`, "info");
+
+/**
+ * Documents de vente : un onglet par type de document (Factures, Devis, Bons de commande, Avoirs), comme le
+ * produit actuel. L'état de la vue vit dans l'URL (onglet, filtre, période, facture ouverte) : un lien la rouvre telle quelle.
+ */
 export function SalesDocuments() {
   const db = useDb();
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
-  const tab = params.get("onglet") ?? "factures";
-  const setTab = (id: string) => router.replace(id === "factures" ? pathname : `${pathname}?onglet=${id}`, { scroll: false });
 
-  const invoices = [...db.invoices].sort((a, b) => (b.date ?? "9999").localeCompare(a.date ?? "9999"));
+  const tabParam = params.get("onglet") as SalesTab | null;
+  const tab = TABS.find((t) => t.id === tabParam)?.id ?? "factures";
+  const bucketParam = params.get("filtre") as InvoiceBucket | null;
+  const bucket = bucketParam && BUCKETS.includes(bucketParam) ? bucketParam : null;
+  const periodParam = params.get("periode") as Period | null;
+  const period = periodParam && PERIODS.includes(periodParam) ? periodParam : "all";
+  const openId = params.get("facture");
+
+  const setParam = (patch: Record<string, string | null>) => {
+    const next = new URLSearchParams(params);
+    Object.entries(patch).forEach(([k, v]) => (v === null ? next.delete(k) : next.set(k, v)));
+    const qs = next.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  };
+
+  const create = (t: SalesTab) => (t === "factures" ? router.push(routes.nouvelleFacture) : soon(SOON[t]));
+
+  // Panneau de détail : précédente / suivante dans l'ordre de la liste (la plus récente en premier).
+  const ordered = db.invoices
+    .filter((i) => i.status !== "draft")
+    .sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
+  const opened = tab === "factures" ? (ordered.find((i) => i.id === openId) ?? null) : null;
+  const index = opened ? ordered.indexOf(opened) : -1;
+  const position =
+    index >= 0 ? { index, total: ordered.length, prev: ordered[index - 1]?.id, next: ordered[index + 1]?.id } : undefined;
+
+  const counts: Record<SalesTab, number> = {
+    factures: db.invoices.length,
+    devis: db.quotes.length,
+    commandes: 0, // pas encore dans le modèle de données
+    avoirs: db.creditNotes.length,
+  };
 
   return (
     <FacturationLayout
       actions={
-        <Button iconLeft={<Plus />} onClick={() => router.push(routes.nouvelleFacture)}>
-          Créer une facture
-        </Button>
+        <>
+          {/* Actions secondaires rangées dans un menu, au lieu de 4 boutons-icônes comme dans le produit actuel. */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <IconButton variant="outline" icon={<Ellipsis />} aria-label="Plus d’actions" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem icon={<Upload />} onSelect={() => soon("L’import de factures")}>
+                Importer des factures
+              </DropdownMenuItem>
+              <DropdownMenuItem icon={<Download />} onSelect={() => soon("L’export")}>
+                Exporter
+              </DropdownMenuItem>
+              <div role="separator" className="-mx-2 my-2 h-px bg-border" />
+              <DropdownMenuItem icon={<Hash />} onSelect={() => soon("La numérotation")}>
+                Numérotation des documents
+              </DropdownMenuItem>
+              <DropdownMenuItem icon={<Palette />} onSelect={() => soon("La personnalisation")}>
+                Personnaliser mes documents
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <Button iconLeft={<Plus />} onClick={() => create(tab)}>
+            {TABS.find((t) => t.id === tab)!.create}
+          </Button>
+        </>
       }
     >
+      {db.billingMode === "test" && db.invoices.length > 0 && <TestModeBanner />}
+
       <h2 className="text-heading-md text-foreground">Documents de vente</h2>
       <ProtoTabs
-        tabs={[
-          { id: "factures", label: "Factures", count: db.invoices.length },
-          { id: "devis", label: "Devis", count: db.quotes.length },
-          { id: "avoirs", label: "Avoirs", count: db.creditNotes.length },
-        ]}
+        tabs={TABS.map((t) => ({ id: t.id, label: t.label, count: counts[t.id] || undefined }))}
         value={tab}
-        onChange={setTab}
+        onChange={(id) => setParam({ onglet: id === "factures" ? null : id, filtre: null, periode: null, facture: null })}
       />
-      {tab === "factures" &&
-        (invoices.length ? (
-          <ProtoTable>
-            <thead>
-              <tr>
-                <ProtoTh>Numéro</ProtoTh>
-                <ProtoTh>Client</ProtoTh>
-                <ProtoTh>Date</ProtoTh>
-                <ProtoTh align="right">Montant TTC</ProtoTh>
-                <ProtoTh>Statut</ProtoTh>
-              </tr>
-            </thead>
-            <tbody>
-              {invoices.map((i) => (
-                <ProtoTr key={i.id} interactive onClick={() => router.push(routes.facture(i.id))}>
-                  <ProtoTd className="text-label-md">{i.number ?? <span className="text-muted-foreground">Brouillon</span>}</ProtoTd>
-                  <ProtoTd>{contactName(db, i.clientId)}</ProtoTd>
-                  <ProtoTd className="text-muted-foreground">{formatDate(i.date)}</ProtoTd>
-                  <ProtoTd align="right" className="text-label-md">
-                    <ProtoAmount value={i.amountTTC} sign={false} colored={false} />
-                  </ProtoTd>
-                  <ProtoTd>
-                    <InvoiceStatusBadge status={i.status} />
-                  </ProtoTd>
-                </ProtoTr>
-              ))}
-            </tbody>
-          </ProtoTable>
-        ) : (
-          <Empty variant="outline" className="py-14">
-            <EmptyMedia>
-              <Picto name="mail" color="rose" size="sm" />
-            </EmptyMedia>
-            <EmptyContent>
-              <EmptyTitle>Aucune facture pour l’instant</EmptyTitle>
-              <EmptyDescription>Crée ta première facture : Abby suit son cycle de vie jusqu’au paiement.</EmptyDescription>
-            </EmptyContent>
-            <EmptyActions>
-              <Button iconLeft={<Plus />} onClick={() => router.push(routes.nouvelleFacture)}>
-                Créer une facture
-              </Button>
-            </EmptyActions>
-          </Empty>
-        ))}
-      {tab === "devis" && (
+
+      {counts[tab] === 0 ? (
+        <SalesEmptyState tab={tab} onCreate={() => create(tab)} />
+      ) : tab === "factures" ? (
+        <InvoiceList
+          db={db}
+          bucket={bucket}
+          onBucket={(b) => setParam({ filtre: b })}
+          period={period}
+          onPeriod={(p) => setParam({ periode: p === "all" ? null : p })}
+          selectedId={opened?.id}
+          onSelect={(i) => (i.status === "draft" ? router.push(routes.facture(i.id)) : setParam({ facture: i.id }))}
+        />
+      ) : tab === "devis" ? (
         <SimpleList
-          empty="Aucun devis. La création de devis arrive dans une prochaine version."
           rows={db.quotes.map((q) => ({
             id: q.id,
             cells: [q.number, contactName(db, q.clientId), formatDate(q.date)],
@@ -100,10 +141,8 @@ export function SalesDocuments() {
             status: QUOTE_STATUS[q.status],
           }))}
         />
-      )}
-      {tab === "avoirs" && (
+      ) : (
         <SimpleList
-          empty="Aucun avoir. La création d’avoirs arrive dans une prochaine version."
           rows={db.creditNotes.map((a) => ({
             id: a.id,
             cells: [a.number, contactName(db, a.clientId), formatDate(a.date)],
@@ -112,26 +151,18 @@ export function SalesDocuments() {
           }))}
         />
       )}
+
+      <InvoicePanel
+        invoice={opened}
+        position={position}
+        onClose={() => setParam({ facture: null })}
+        onNavigate={(id) => setParam({ facture: id })}
+      />
     </FacturationLayout>
   );
 }
 
-function SimpleList({
-  rows,
-  empty,
-}: {
-  rows: { id: string; cells: string[]; amount: number; status: string }[];
-  empty: string;
-}) {
-  if (!rows.length) {
-    return (
-      <Empty variant="outline">
-        <EmptyContent>
-          <EmptyDescription>{empty}</EmptyDescription>
-        </EmptyContent>
-      </Empty>
-    );
-  }
+function SimpleList({ rows }: { rows: { id: string; cells: string[]; amount: number; status: string }[] }) {
   return (
     <ProtoTable>
       <thead>

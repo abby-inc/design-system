@@ -27,7 +27,7 @@ const STEP_LABEL: Record<InvoiceStatus, string> = {
   refused: "Refusée",
 };
 
-function timeline(inv: Invoice): ProtoTimelineStep[] {
+export function timeline(inv: Invoice): ProtoTimelineStep[] {
   const last = (s: InvoiceStatus) => [...inv.history].reverse().find((h) => h.status === s)?.at;
   if (inv.status === "refused") {
     return [

@@ -7,13 +7,14 @@ import { canDoAccounting } from "../plans";
 
 export const SCENARIOS: { id: ScenarioId; label: string; description: string }[] = [
   { id: "nouvel", label: "Nouvel utilisateur", description: "Compte manuel vide, aucune facture, Free" },
-  { id: "freelance", label: "Freelance avec compte pro", description: "Compte pro, 30 transactions, 6 factures, Pro" },
+  { id: "freelance", label: "Freelance avec compte pro", description: "Compte pro, 30 transactions, 14 factures dont 2 en retard, Pro" },
   { id: "commercant", label: "Commerçant en saisie manuelle", description: "20 transactions manuelles, 2 factures, Free" },
   { id: "multi", label: "Multi-comptes", description: "Compte pro, 2 banques, saisie manuelle, Business" },
+  { id: "test", label: "Facturation en mode test", description: "Première facture faite en mode test, Free" },
 ];
 
 export function buildScenario(id: ScenarioId): Db {
-  const db = id === "freelance" ? freelance() : id === "commercant" ? commercant() : id === "multi" ? multi() : nouvel();
+  const db = id === "freelance" ? freelance() : id === "commercant" ? commercant() : id === "multi" ? multi() : id === "test" ? modeTest() : nouvel();
   return withAi(db);
 }
 
@@ -39,8 +40,26 @@ function nouvel(): Db {
   return db;
 }
 
+/** Onboarding facturation : l'utilisateur a choisi le mode test et fait sa première facture (fictive). */
+function modeTest(): Db {
+  const db = nouvel();
+  db.scenario = "test";
+  db.billingMode = "test";
+  db.contacts = [{ id: "c_dupont", name: "Jean Dupont", kind: "client", email: "jean.dupont@exemple.fr" }];
+  db.articles = [{ id: "art1", name: "Séance de coaching", unitPrice: 35, unit: "séance" }];
+  db.invoices = [
+    {
+      id: "inv_test_1", number: "F-2026-001", clientId: "c_dupont", date: daysFrom(-1), dueDate: daysFrom(29),
+      amountTTC: 35, status: "sent", lines: [{ label: "Séance de coaching", quantity: 1, unitPrice: 35 }],
+      history: history(["draft", daysFrom(-1, 9)], ["sent", daysFrom(-1)]),
+    },
+  ];
+  return db;
+}
+
 function freelance(): Db {
   const db = emptyDb("freelance");
+  db.billingMode = "real";
   const PRO = "acc_pro";
   db.plan = { tier: "pro" };
   db.accounts.push({
@@ -97,13 +116,15 @@ function freelance(): Db {
     ok("PRLV COWORKING FICTIF", -350, daysFrom(-37), "Loyer et charges"),
     ok("PRLV COWORKING FICTIF", -350, daysFrom(-67), "Loyer et charges"),
     ok("PRLV URSSAF", -486, daysFrom(-36), "Cotisations URSSAF"),
-    ok("VIR CAFE FICTIF F-2026-027", 1450, daysFrom(-44), "Prestations de services (BNC)"),
-    ok("VIR LIBRAIRIE IMAGINAIRE F-2026-025", 980, daysFrom(-58), "Prestations de services (BNC)"),
+    ok("VIR CAFE FICTIF F-2026-030", 720, daysFrom(-16), "Prestations de services (BNC)", { invoiceId: "inv_030" }),
+    ok("VIR ATELIER DEMO F-2026-028", 2000, daysFrom(-21), "Prestations de services (BNC)", { invoiceId: "inv_028" }),
+    ok("VIR CAFE FICTIF F-2026-027", 1450, daysFrom(-44), "Prestations de services (BNC)", { invoiceId: "inv_027" }),
+    ok("VIR LIBRAIRIE IMAGINAIRE F-2026-025", 980, daysFrom(-58), "Prestations de services (BNC)", { invoiceId: "inv_025" }),
     ok("CB IMPRIMERIE EXEMPLE", -84, daysFrom(-61), "Fournitures et petit équipement"),
     ok("FRAIS TENUE DE COMPTE", -9, daysFrom(-36), "Frais bancaires"),
-    ok("VIR ATELIER DEMO F-2026-019", 3200, on(2026, 6, 12), "Prestations de services (BNC)"),
+    ok("VIR ATELIER DEMO F-2026-019", 3200, on(2026, 6, 12), "Prestations de services (BNC)", { invoiceId: "inv_019" }),
     ok("PRLV URSSAF", -512, on(2026, 7, 5), "Cotisations URSSAF"),
-    ok("VIR STUDIO EXEMPLE F-2026-012", 1800, on(2026, 3, 20), "Prestations de services (BNC)"),
+    ok("VIR STUDIO EXEMPLE F-2026-012", 1800, on(2026, 3, 20), "Prestations de services (BNC)", { invoiceId: "inv_012" }),
     // Fin 2025, pour les documents de l'année dernière.
     ok("VIR ATELIER DEMO F-2025-041", 2100, on(2025, 11, 14), "Prestations de services (BNC)"),
     ok("VIR CAFE FICTIF F-2025-044", 1500, on(2025, 12, 9), "Prestations de services (BNC)"),
@@ -142,6 +163,7 @@ function freelance(): Db {
 
   const inv = (i: Omit<Invoice, "receivingAccountId"> & { receivingAccountId?: string }): Invoice => ({
     receivingAccountId: PRO,
+    vatRate: 20,
     ...i,
   });
   db.invoices = [
@@ -180,6 +202,55 @@ function freelance(): Db {
       id: "inv_draft_1", clientId: "c_cafe", amountTTC: 300, status: "draft",
       lines: [{ label: "Maintenance mensuelle", quantity: 2, unitPrice: 150 }],
       history: history(["draft", daysFrom(0, 7)]),
+    }),
+    // Historique : factures payées (leurs virements sont dans les transactions) et deux en retard.
+    inv({
+      id: "inv_030", number: "F-2026-030", clientId: "c_cafe", date: daysFrom(-45), dueDate: daysFrom(-15),
+      amountTTC: 720, status: "paid",
+      lines: [{ label: "Maintenance mensuelle", quantity: 4, unitPrice: 180 }],
+      history: history(["draft", daysFrom(-46)], ["sent", daysFrom(-45)], ["accepted", daysFrom(-44)], ["paid", daysFrom(-16)]),
+    }),
+    inv({
+      id: "inv_029", number: "F-2026-029", clientId: "c_librairie", date: daysFrom(-36), dueDate: daysFrom(-6),
+      amountTTC: 450, status: "sent",
+      lines: [{ label: "Atelier de conception", quantity: 1, unitPrice: 450 }],
+      history: history(["draft", daysFrom(-37)], ["sent", daysFrom(-36)]),
+    }),
+    inv({
+      id: "inv_028", number: "F-2026-028", clientId: "c_atelier", date: daysFrom(-50), dueDate: daysFrom(-20),
+      amountTTC: 2000, status: "paid",
+      lines: [{ label: "Journée de développement", quantity: 2, unitPrice: 600 }, { label: "Forfait mise en production", quantity: 1, unitPrice: 800 }],
+      history: history(["draft", daysFrom(-51)], ["sent", daysFrom(-50)], ["accepted", daysFrom(-49)], ["paid", daysFrom(-21)]),
+    }),
+    inv({
+      id: "inv_027", number: "F-2026-027", clientId: "c_cafe", date: daysFrom(-74), dueDate: daysFrom(-44),
+      amountTTC: 1450, status: "paid",
+      lines: [{ label: "Atelier de conception", quantity: 1, unitPrice: 450 }, { label: "Journée de développement", quantity: 1, unitPrice: 1000 }],
+      history: history(["draft", daysFrom(-75)], ["sent", daysFrom(-74)], ["accepted", daysFrom(-72)], ["paid", daysFrom(-44)]),
+    }),
+    inv({
+      id: "inv_026", number: "F-2026-026", clientId: "c_studio", date: daysFrom(-55), dueDate: daysFrom(-25),
+      amountTTC: 1200, status: "accepted",
+      lines: [{ label: "Journée de développement", quantity: 2, unitPrice: 600 }],
+      history: history(["draft", daysFrom(-56)], ["sent", daysFrom(-55)], ["accepted", daysFrom(-53)]),
+    }),
+    inv({
+      id: "inv_025", number: "F-2026-025", clientId: "c_librairie", date: daysFrom(-88), dueDate: daysFrom(-58),
+      amountTTC: 980, status: "paid",
+      lines: [{ label: "Maintenance mensuelle", quantity: 4, unitPrice: 245 }],
+      history: history(["draft", daysFrom(-89)], ["sent", daysFrom(-88)], ["accepted", daysFrom(-86)], ["paid", daysFrom(-58)]),
+    }),
+    inv({
+      id: "inv_019", number: "F-2026-019", clientId: "c_atelier", date: on(2026, 5, 13), dueDate: on(2026, 6, 12),
+      amountTTC: 3200, status: "paid",
+      lines: [{ label: "Journée de développement", quantity: 5, unitPrice: 640 }],
+      history: history(["draft", on(2026, 5, 12)], ["sent", on(2026, 5, 13)], ["accepted", on(2026, 5, 14)], ["paid", on(2026, 6, 12)]),
+    }),
+    inv({
+      id: "inv_012", number: "F-2026-012", clientId: "c_studio", date: on(2026, 2, 18), dueDate: on(2026, 3, 20),
+      amountTTC: 1800, status: "paid",
+      lines: [{ label: "Journée de développement", quantity: 3, unitPrice: 600 }],
+      history: history(["draft", on(2026, 2, 17)], ["sent", on(2026, 2, 18)], ["accepted", on(2026, 2, 19)], ["paid", on(2026, 3, 20)]),
     }),
   ];
 
@@ -233,6 +304,7 @@ function enrich(list: Transaction[]): Transaction[] {
 
 function commercant(): Db {
   const db = emptyDb("commercant");
+  db.billingMode = "real";
   const M = MANUAL_ACCOUNT_ID;
   db.accounts[0].enabled = true;
   db.contacts = [

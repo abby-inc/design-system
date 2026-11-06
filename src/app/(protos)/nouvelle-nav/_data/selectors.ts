@@ -1,5 +1,5 @@
 import { isPersoCategory, OUT_OF_BOOKS } from "./categories";
-import type { Account, Db, DocumentKind, GeneratedDocument, InboxEvent, Transaction } from "./types";
+import type { Account, Db, DocumentKind, GeneratedDocument, InboxEvent, Transaction, Invoice, InvoiceStatus } from "./types";
 
 // Lectures calculées à partir de la base (aucune écriture ici).
 
@@ -119,4 +119,46 @@ export function documentLines(db: Db, doc: GeneratedDocument) {
   const byCategory = new Map<string, number>();
   inPeriod.forEach((t) => byCategory.set(t.category ?? "Autres", (byCategory.get(t.category ?? "Autres") ?? 0) + t.amount));
   return { lines, totalRecettes, totalAchats, byCategory: [...byCategory.entries()] };
+}
+
+// ——— Facturation ———
+
+const OPEN_STATUSES: InvoiceStatus[] = ["sent", "accepted", "payment_pending"];
+
+/** Facture envoyée, pas encore payée : l'argent est attendu. */
+export function isOpen(inv: Invoice) {
+  return OPEN_STATUSES.includes(inv.status);
+}
+
+/** Jours de retard (échéance dépassée, pas payée), 0 sinon. */
+export function daysOverdue(inv: Invoice, now = new Date()) {
+  if (!isOpen(inv) || !inv.dueDate) return 0;
+  const due = new Date(inv.dueDate);
+  due.setHours(23, 59, 59, 999);
+  const ms = now.getTime() - due.getTime();
+  return ms > 0 ? Math.ceil(ms / 86_400_000) : 0;
+}
+
+export function amountHT(inv: Invoice) {
+  return inv.vatRate ? Math.round((inv.amountTTC / (1 + inv.vatRate / 100)) * 100) / 100 : inv.amountTTC;
+}
+
+/** Les quatre groupes des cartes résumé de la liste des factures. */
+export type InvoiceBucket = "open" | "overdue" | "paid" | "draft";
+
+export function inBucket(inv: Invoice, bucket: InvoiceBucket, now = new Date()) {
+  switch (bucket) {
+    case "open":
+      return isOpen(inv) && daysOverdue(inv, now) === 0;
+    case "overdue":
+      return daysOverdue(inv, now) > 0;
+    case "paid": {
+      // Payées sur les 30 derniers jours (date du passage à « Payée »).
+      const paidAt = [...inv.history].reverse().find((h) => h.status === "paid")?.at;
+      if (inv.status !== "paid" || !paidAt) return false;
+      return now.getTime() - new Date(paidAt).getTime() <= 30 * 86_400_000;
+    }
+    case "draft":
+      return inv.status === "draft";
+  }
 }
