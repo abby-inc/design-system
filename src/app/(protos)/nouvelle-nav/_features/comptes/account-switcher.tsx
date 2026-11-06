@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { formatAmount } from "../../_data/format";
-import { balance, realBalance } from "../../_data/selectors";
+import { balance, totalBalance } from "../../_data/selectors";
 import type { Account } from "../../_data/types";
 import { useDb } from "../../_data/store";
 import { routes } from "../../_layout/routes";
@@ -55,7 +55,7 @@ export function AccountSwitcher({
           <DropdownMenuItem
             icon={<Layers />}
             description={`${accounts.length} comptes`}
-            trailing={<span className="tabular-nums">{formatAmount(realBalance(db, accounts))}</span>}
+            trailing={<span className="tabular-nums">{formatAmount(totalBalance(db, accounts))}</span>}
             onSelect={() => router.push(routes.compte(ALL))}
             className={cn(current === ALL && "bg-popover-hover")}
           >

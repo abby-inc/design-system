@@ -2,15 +2,16 @@
 
 import { useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeftRight, Lock, Plus, Search, Sparkles } from "lucide-react";
+import { ArrowLeftRight, Lock, PencilLine, Plus, Search, Sparkles } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyActions, EmptyContent, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
+import { IconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
 import { Picto } from "@/components/ui/picto";
 import { formatAmount, formatTime, maskIban } from "../../_data/format";
 import { canDoAccounting } from "../../_data/plans";
-import { activeAccounts, balance, isMissingReceipt, isToConfirm, realBalance } from "../../_data/selectors";
+import { activeAccounts, balance, isMissingReceipt, isToConfirm, totalBalance } from "../../_data/selectors";
 import { actions, useDb } from "../../_data/store";
 import type { Transaction } from "../../_data/types";
 import { ProtoPage, ProtoTopBar } from "../../_layout/top-bar";
@@ -24,7 +25,7 @@ import { TransactionList } from "./transaction-list";
 import { TransactionPanel } from "./transaction-panel";
 import { UpgradeDialog } from "./upgrade-dialog";
 
-type Filter = "all" | "todo" | "receipt" | "personal";
+type Filter = "all" | "todo" | "receipt";
 
 const TABS = {
   pro: [
@@ -54,6 +55,7 @@ export function TransactionsView({ accountId }: { accountId: string }) {
   const [upgradeOpen, setUpgradeOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [confirming, setConfirming] = useState(false);
+  const [renaming, setRenaming] = useState(false);
 
   const accounts = activeAccounts(db);
   const aggregated = accountId === ALL;
@@ -83,7 +85,7 @@ export function TransactionsView({ accountId }: { accountId: string }) {
   const q = query.trim().toLowerCase();
   const visible = booked
     .filter((t) =>
-      filter === "todo" ? isToConfirm(t) : filter === "receipt" ? isMissingReceipt(t) : filter === "personal" ? t.personal : true,
+      filter === "todo" ? isToConfirm(t) : filter === "receipt" ? isMissingReceipt(t) : true,
     )
     .filter(
       (t) =>
@@ -115,11 +117,11 @@ export function TransactionsView({ accountId }: { accountId: string }) {
 
   const title = aggregated ? "Tous les comptes" : account!.name;
   const subtitle = aggregated
-    ? `${accounts.length} comptes · solde des comptes bancaires, hors saisie manuelle`
+    ? `${accounts.length} comptes`
     : account!.type === "manual"
       ? "Ajout à la main"
       : `IBAN ${maskIban(account!.iban)}${account!.lastSyncAt ? ` · Mis à jour à ${formatTime(account!.lastSyncAt)}` : ""}`;
-  const shownBalance = aggregated ? realBalance(db, accounts) : balance(db, account!.id);
+  const shownBalance = aggregated ? totalBalance(db, accounts) : balance(db, account!.id);
   const manualInView = aggregated ? accounts.find((a) => a.type === "manual") : account?.type === "manual" ? account : undefined;
 
   const primary = account?.type === "pro" ? (
@@ -127,25 +129,33 @@ export function TransactionsView({ accountId }: { accountId: string }) {
       Faire un virement
     </Button>
   ) : manualInView ? (
-    <Button iconLeft={<Plus />} variant={aggregated ? "secondary" : "primary"} onClick={() => setAddTx(true)}>
+    <Button iconLeft={<Plus />} onClick={() => setAddTx(true)}>
       Ajouter une transaction
     </Button>
   ) : null;
 
   return (
     <>
-      <ProtoTopBar title="Comptes" />
+      <ProtoTopBar title="Comptes" actions={primary} />
       <ProtoPage>
         <div className="flex items-end gap-6">
           <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <AccountSwitcher accounts={accounts} current={aggregated ? ALL : account!.id} title={title} onAdd={() => setAddAccount(true)} />
+            {renaming && account ? (
+              <RenameForm account={account} onDone={() => setRenaming(false)} />
+            ) : (
+              <div className="flex items-center gap-1">
+                <AccountSwitcher accounts={accounts} current={aggregated ? ALL : account!.id} title={title} onAdd={() => setAddAccount(true)} />
+                {account?.type === "manual" && (
+                  <IconButton size="sm" icon={<PencilLine />} aria-label="Renommer le compte" onClick={() => setRenaming(true)} />
+                )}
+              </div>
+            )}
             <p className="text-body-sm text-muted-foreground">{subtitle}</p>
           </div>
           <div className="flex flex-col items-end gap-1">
             <span className="text-body-sm text-muted-foreground">Solde</span>
             <span className="text-heading-lg tabular-nums text-foreground">{formatAmount(shownBalance)}</span>
           </div>
-          {primary}
         </div>
 
         {tabs.length > 0 && (
@@ -240,7 +250,6 @@ export function TransactionsView({ accountId }: { accountId: string }) {
                       { value: "all", label: "Toutes" },
                       { value: "todo", label: `À catégoriser (${toConfirm.length})` },
                       { value: "receipt", label: `Sans justificatif (${missing.length})` },
-                      { value: "personal", label: "Perso" },
                     ]}
                     value={filter}
                     onChange={(f) => setParam({ filtre: f === "all" ? null : f })}
@@ -306,5 +315,44 @@ export function TransactionsView({ accountId }: { accountId: string }) {
         description="Catégories, TVA, ventilation et justificatifs : ta compta se fait directement depuis tes transactions."
       />
     </>
+  );
+}
+
+/** Renommer le compte en saisie manuelle (« Caisse », « Espèces marché »…). Entrée enregistre, Échap annule. */
+function RenameForm({ account, onDone }: { account: { id: string; name: string }; onDone: () => void }) {
+  const [name, setName] = useState(account.name);
+  const [saving, setSaving] = useState(false);
+  const save = async () => {
+    if (!name.trim() || name.trim() === account.name) return onDone();
+    setSaving(true);
+    const ok = await actions.renameAccount(account.id, name);
+    setSaving(false);
+    if (ok) onDone();
+  };
+  return (
+    <form
+      className="flex items-center gap-2"
+      onSubmit={(e) => {
+        e.preventDefault();
+        save();
+      }}
+    >
+      <div className="w-72">
+        <Input
+          autoFocus
+          aria-label="Nom du compte"
+          value={name}
+          maxLength={40}
+          onChange={(e) => setName(e.target.value)}
+          onKeyDown={(e) => e.key === "Escape" && onDone()}
+        />
+      </div>
+      <Button type="submit" size="sm" loading={saving}>
+        Enregistrer
+      </Button>
+      <Button type="button" size="sm" variant="ghost" onClick={onDone}>
+        Annuler
+      </Button>
+    </form>
   );
 }

@@ -1,6 +1,5 @@
 import { buildScenario } from "../_data/scenarios";
 import { MANUAL_ACCOUNT_ID } from "../_data/scenarios/helpers";
-import { similarTransactions } from "../_data/selectors";
 import { canConnectBank, canDoAccounting, canOpenProAccount, PLAN_LABEL, upgradeFor } from "../_data/plans";
 import type {
   Account,
@@ -253,6 +252,22 @@ const routes: [string, string, Handler][] = [
     },
   ],
   [
+    "PATCH",
+    "/accounts/:id",
+    (p, b) => {
+      // Seul le compte en saisie manuelle se renomme : les autres portent le nom de la banque.
+      const a = account(p.id);
+      if ("name" in b) {
+        if (a.type !== "manual") throw new HttpError(403, "Seul le compte en saisie manuelle se renomme");
+        const name = String(b.name ?? "").trim();
+        if (!name) throw new HttpError(422, "Indique un nom");
+        if (name.length > 40) throw new HttpError(422, "40 caractères au plus");
+        a.name = name;
+      }
+      return a;
+    },
+  ],
+  [
     "DELETE",
     "/accounts/:id",
     (p) => {
@@ -338,18 +353,7 @@ const routes: [string, string, Handler][] = [
       }
       if ("vatRate" in b) t.vatRate = b.vatRate === null ? undefined : Number(b.vatRate);
       if (t.personal) t.categoryConfirmed = true;
-      // « Appliquer aux transactions similaires » : même catégorie et TVA sur les autres opérations du marchand.
-      let applied = 0;
-      if (b.applyToSimilar && t.category) {
-        for (const x of similarTransactions(load().transactions, t)) {
-          if (!canDoAccounting(load().plan.tier, account(x.accountId).type)) continue;
-          x.category = t.category;
-          x.vatRate = t.vatRate;
-          x.categoryConfirmed = true;
-          applied += 1;
-        }
-      }
-      return { ...t, applied };
+      return t;
     },
   ],
   [

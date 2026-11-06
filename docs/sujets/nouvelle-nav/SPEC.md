@@ -191,11 +191,13 @@ Une grille de cartes résumé, une par section, chacune cliquable vers la sectio
 - **Trois sources** : 1 compte pro (dès Start), N banques Bridge (1 en Pro, plusieurs en Business), 1 compte en saisie manuelle (toujours gratuit, toujours là).
 - **Compte actif** : un compte qui sert. Le compte manuel ne compte que s'il est activé (« Saisir à la main ») ou s'il porte des transactions.
 - **Pas de navigateur de comptes inutile** : le nom du compte, dans le titre, ouvre un menu. Avec un seul compte actif, ce menu ne propose que « Ajouter un compte » : rien ne prend de place. Pas de colonne « Mes comptes ».
-- **Vue agrégée « Tous les comptes »** dès deux comptes actifs : toutes les transactions mélangées, chaque ligne dit son compte. Le solde affiché additionne les seuls comptes réels (jamais le compte manuel). C'est la vue par défaut à partir de deux comptes.
+- **Vue agrégée « Tous les comptes »** dès deux comptes actifs : toutes les transactions mélangées, chaque ligne dit son compte. Le solde affiché additionne les soldes de tous les comptes, saisie manuelle comprise (décision de Grégoire, 6 nov.). C'est la vue par défaut à partir de deux comptes.
+- **Renommer le compte manuel** : un crayon à côté de son nom (« Caisse », « Espèces marché »…). Les autres comptes gardent le nom de leur banque.
 - **Point de départ** (aucun compte actif) : « Ta compta part de tes transactions », trois choix (compte pro recommandé, banque, saisie manuelle). Chaque choix gère son plan : invitation à passer au bon plan si besoin.
-- **En-tête** : sélecteur de compte, sous-titre (IBAN masqué et heure de mise à jour, ou « Ajout à la main »), solde, action principale (« Faire un virement » sur le compte pro, « Ajouter une transaction » sur le compte manuel).
+- **En-tête** : sélecteur de compte, sous-titre (IBAN masqué et heure de mise à jour, ou « Ajout à la main »), solde. **Aucun bouton à côté du solde** : l'action principale (« Faire un virement » sur le compte pro, « Ajouter une transaction » sur le compte manuel ou la vue agrégée) est dans la barre du haut.
 - **Onglets** : compte pro : Transactions, Virements, Cartes, RIB ; banque : Transactions, RIB (avec « Déconnecter cette banque ») ; manuel et vue agrégée : pas d'onglet.
-- **Liste** : groupée par jour, « À venir » en tête (icône horloge, non cliquable). Colonnes : libellé (et tiers, moyen de paiement, compte), catégorie, TVA, justificatif, montant. Recherche par libellé, tiers ou montant. Filtres : Toutes, À catégoriser (n), Sans justificatif (n), Perso. Fin de liste : « Tout y est ».
+- **Liste** : groupée par jour, « À venir » en tête (icône horloge, non cliquable). Colonnes : libellé (et tiers, moyen de paiement, compte), catégorie, TVA, justificatif, montant. Recherche par libellé, tiers ou montant. Filtres : Toutes, À catégoriser (n), Sans justificatif (n). Fin de liste : « Tout y est ».
+- **Catégorie modifiable dans le tableau** : la pastille ouvre la liste des catégories (« Confirmer « X » » en tête quand Abby propose), un choix enregistre. Une transaction ventilée, perso ou verrouillée se modifie dans le détail.
 - **Bandeau des suggestions** : « Abby a proposé une catégorie pour n transactions » avec « Vérifier » (ouvre la première, filtre À catégoriser) et « Tout confirmer ».
 - **Détail (panneau à droite)**, toute la compta au même endroit :
   - informations (compte, date, moyen de paiement, type) ; verrouillées pour une transaction bancaire ;
@@ -203,7 +205,6 @@ Une grille de cartes résumé, une par section, chacune cliquable vers la sectio
   - opération personnelle (sort de la compta et des livres) ;
   - client ou fournisseur ;
   - ventilation : une ou plusieurs lignes (catégorie, montant TTC, TVA), avec l'écart si la somme ne tombe pas juste ;
-  - « Appliquer aussi aux n transactions similaires » (même marchand, pas encore catégorisées) ;
   - justificatif : déposer, télécharger, retirer ;
   - « Confirmer et suivante » : on enchaîne sans fermer, flèches précédente / suivante ;
   - compte manuel : « Supprimer ».
@@ -253,11 +254,11 @@ Pages vides avec titre et « Bientôt disponible » pour cette V1.
 6. **Synchronisation bancaire** → nouvelles transactions `booked` avec catégorie suggérée non confirmée. Elles alimentent le digest « à confirmer » au lieu d'un événement par transaction.
 7. **Livres comptables** = transactions `booked` + catégorie confirmée. Entrées → livre des recettes, sorties → livre des achats. Calculés, jamais saisis.
 8. **Plans** (`_data/plans.ts`) : compte pro ouvrable dès Start, et toujours utilisable ensuite ; synchronisation bancaire : 1 banque en Pro, plusieurs en Business ; compta (catégorie, ventilation, TVA, justificatif, perso) d'un compte pro ou bancaire dès Pro, en lecture seule en dessous ; le compte manuel reste toujours utilisable.
-9. **Un seul compte pro.** Le compte manuel s'active (« Saisir à la main ») mais ne se crée ni ne se supprime.
+9. **Un seul compte pro.** Le compte manuel s'active (« Saisir à la main ») mais ne se crée ni ne se supprime ; seul lui se renomme (40 caractères au plus).
 10. **Transaction bancaire verrouillée** : libellé, date, montant et moyen de paiement viennent de la banque et ne se modifient pas. Seule une transaction manuelle se supprime.
 11. **Ventilation** : la somme des lignes doit égaler le montant de la transaction. Chaque ligne est une ligne de livre.
 12. **Opération personnelle** : exclue des livres et des compteurs « à catégoriser » et « sans justificatif ».
-13. **Transactions similaires** : même marchand (libellé normalisé), même sens, pas encore catégorisées ; « Appliquer aussi » leur donne la même catégorie et la même TVA.
+13. ~~Transactions similaires~~ : retiré le 6 nov. (rapprochement automatique traité plus tard).
 
 ---
 

@@ -30,9 +30,9 @@ export function activeAccounts(db: Db): Account[] {
     .sort((a, b) => order[a.type] - order[b.type]);
 }
 
-/** Solde total des seuls comptes réels (jamais le compte manuel, qui n'est pas un vrai solde). */
-export function realBalance(db: Db, accounts = activeAccounts(db)) {
-  return accounts.filter((a) => a.type !== "manual").reduce((s, a) => s + balance(db, a.id), 0);
+/** Solde de la vue « Tous les comptes » : la somme des soldes de tous les comptes actifs, saisie manuelle comprise. */
+export function totalBalance(db: Db, accounts = activeAccounts(db)) {
+  return accounts.reduce((s, a) => s + balance(db, a.id), 0);
 }
 
 /** Ventilation d'une transaction, toujours sous forme de lignes (une seule si non ventilée). */
@@ -115,22 +115,3 @@ export function documentLines(db: Db, doc: GeneratedDocument) {
   inPeriod.forEach((t) => byCategory.set(t.category ?? "Autres", (byCategory.get(t.category ?? "Autres") ?? 0) + t.amount));
   return { lines, totalRecettes, totalAchats, byCategory: [...byCategory.entries()] };
 }
-
-/** Libellé normalisé, pour trouver les transactions « similaires » (même marchand). */
-const merchant = (label: string) =>
-  label
-    .toUpperCase()
-    .replace(/^(CB|PRLV|VIR)\s+/, "")
-    .replace(/[0-9-]+/g, "")
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .join(" ");
-
-export function similarTransactions(all: Transaction[], t: Transaction) {
-  const key = merchant(t.label);
-  return all.filter(
-    (x) => x.id !== t.id && x.status === "booked" && !x.categoryConfirmed && Math.sign(x.amount) === Math.sign(t.amount) && merchant(x.label) === key,
-  );
-}
-

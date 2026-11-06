@@ -125,9 +125,10 @@ export const actions = {
       personal?: boolean;
       paymentMethod?: PaymentMethod;
       label?: string;
-      applyToSimilar?: boolean;
     },
-  ) => mutate<{ applied: number }>("PATCH", `/transactions/${txId}`, patch),
+    success = "Transaction confirmée",
+  ) => mutate("PATCH", `/transactions/${txId}`, patch, success),
+  renameAccount: (accountId: string, name: string) => mutate("PATCH", `/accounts/${accountId}`, { name }, "Compte renommé"),
   removeReceipt: (txId: string) => mutate("PATCH", `/transactions/${txId}`, { hasReceipt: false }, "Justificatif retiré"),
   deleteTransaction: (txId: string) => mutate("DELETE", `/transactions/${txId}`, undefined, "Transaction supprimée"),
   disconnectBank: (accountId: string) => mutate("DELETE", `/accounts/${accountId}`, undefined, "Banque déconnectée"),

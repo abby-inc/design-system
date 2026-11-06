@@ -17,7 +17,7 @@ import { Separator } from "@/components/ui/separator";
 import { Sheet, SheetBody, SheetContent, SheetDescription, SheetFooter, SheetTitle } from "@/components/ui/sheet";
 import { formatAmount, formatDate } from "../../_data/format";
 import { canDoAccounting } from "../../_data/plans";
-import { accountName, similarTransactions, splitsOf } from "../../_data/selectors";
+import { accountName, splitsOf } from "../../_data/selectors";
 import { actions, toast, useDb } from "../../_data/store";
 import { CATEGORIES, PAYMENT_METHODS, VAT_RATES, type Split, type Transaction } from "../../_data/types";
 import { routes } from "../../_layout/routes";
@@ -79,9 +79,6 @@ function Detail({
   const bank = account.type !== "manual";
   const invoice = db.invoices.find((i) => i.id === tx.invoiceId);
   const sign = Math.sign(tx.amount) || 1;
-  const similar = similarTransactions(db.transactions, tx).filter((x) =>
-    canDoAccounting(db.plan.tier, db.accounts.find((a) => a.id === x.accountId)?.type ?? "manual"),
-  );
 
   const initial: LineDraft[] = splitsOf(tx).length
     ? splitsOf(tx).map((s) => ({ category: s.category, amount: String(Math.abs(s.amount)).replace(".", ","), vat: vatOf(s.vatRate) }))
@@ -89,7 +86,6 @@ function Detail({
   const [lines, setLines] = useState<LineDraft[]>(initial);
   const [personal, setPersonal] = useState(!!tx.personal);
   const [counterparty, setCounterparty] = useState(tx.counterparty ?? "");
-  const [applySimilar, setApplySimilar] = useState(similar.length > 0);
   const [saving, setSaving] = useState(false);
   const [upgradeOpen, setUpgradeOpen] = useState(false);
 
@@ -121,11 +117,9 @@ function Detail({
       splits,
       personal,
       counterparty: counterparty.trim() || undefined,
-      applyToSimilar: !personal && applySimilar && similar.length > 0,
     });
     setSaving(false);
     if (!res) return;
-    toast(res.applied ? `Transaction confirmée, et ${res.applied} similaire${res.applied > 1 ? "s" : ""}` : "Transaction confirmée");
     if (position?.next) onNavigate(position.next);
     else onClose();
   };
@@ -267,20 +261,6 @@ function Detail({
                   </Button>
                 </div>
 
-                {similar.length > 0 && (
-                  <label className="flex items-start gap-3 rounded-2xl bg-highlight-subtle p-4">
-                    <Checkbox checked={applySimilar} onChange={(e) => setApplySimilar(e.target.checked)} className="mt-0.5" />
-                    <span className="flex flex-col">
-                      <span className="text-label-md text-foreground">
-                        Appliquer aussi aux {similar.length} transaction{similar.length > 1 ? "s" : ""} similaire{similar.length > 1 ? "s" : ""}
-                      </span>
-                      <span className="text-body-sm text-muted-foreground">
-                        Même marchand, pas encore catégorisée{similar.length > 1 ? "s" : ""} : {similar.slice(0, 2).map((s) => s.label).join(", ")}
-                        {similar.length > 2 ? "…" : ""}
-                      </span>
-                    </span>
-                  </label>
-                )}
               </>
             )}
           </>

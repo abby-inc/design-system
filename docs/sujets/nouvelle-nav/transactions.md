@@ -11,26 +11,30 @@ Premier bloc fonctionnel repris en détail. Spec à jour : `SPEC.md` §8.3 et r�
 | D-13843 | Sous Pro : rien n'est bloqué côté banque, seule la compta passe en lecture seule. Encart « Comptabilité automatisée avec le plan Pro » sur une transaction jamais catégorisée, bandeau « Modifiable avec le plan Pro » sur une transaction déjà catégorisée. Justificatifs consultables, ni ajout ni retrait. |
 | D-13429 (parité v1/v2, fonctionnement actuel) | Liste groupée par jour, compteur « à annoter », recherche par libellé et montant, filtres (justificatif, Pro / Perso), ventilation (somme égale au montant, message « Différence entre le montant de la transaction et la ventilation »), TVA, moyen de paiement, fournisseur, facture associée, transaction verrouillée, « Tout y est ». |
 | Existant (plans) | Synchronisation bancaire en Pro, plusieurs banques en Business, règles de catégorisation en Business. |
-| Contrat de Romain (`revamp/boite-documents-comptes`) | Jamais de solde total qui additionne le compte manuel. Bandeau « catégories proposées par Abby, à confirmer ». |
+| Contrat de Romain (`revamp/boite-documents-comptes`) | Bandeau « catégories proposées par Abby, à confirmer ». (Sa règle « jamais de total avec le compte manuel » est écartée : la vue agrégée additionne tout.) |
 
 ## Ce qui change
 
 1. **Pas de navigateur de comptes tant qu'il ne sert à rien.** La colonne « Mes comptes » disparaît. Le nom du compte, dans le titre, ouvre un menu. Avec un seul compte, ce menu ne propose que « Ajouter un compte ».
 2. **Compte actif.** Le compte manuel existe toujours, mais il reste invisible tant qu'il n'est pas activé ou qu'il n'a pas de transaction. Un freelance avec son compte pro voit un seul compte.
-3. **Vue agrégée.** Dès deux comptes actifs, « Tous les comptes » devient la vue par défaut : toutes les transactions, une colonne d'information sur le compte, le solde des seuls comptes réels.
-4. **Toute la compta dans la vue Transactions** : catégorie, ventilation, TVA, client ou fournisseur, opération perso, justificatif, transactions similaires. On enchaîne avec « Confirmer et suivante » sans quitter la liste.
-5. **Suggestions d'Abby** : bandeau avec « Vérifier » et « Tout confirmer ».
+3. **Vue agrégée.** Dès deux comptes actifs, « Tous les comptes » devient la vue par défaut : toutes les transactions, le compte indiqué sur chaque ligne, la somme des soldes de tous les comptes.
+4. **Toute la compta dans la vue Transactions** : catégorie (aussi directement dans le tableau), ventilation, TVA, client ou fournisseur, opération perso, justificatif. On enchaîne avec « Confirmer et suivante » sans quitter la liste.
+5. **Pas de bouton à côté du solde** : l'action principale est dans la barre du haut.
+6. **Le compte manuel se renomme.**
+7. **Suggestions d'Abby** : bandeau avec « Vérifier » et « Tout confirmer ».
+
+Retiré le 6 nov. : les transactions similaires (rapprochement automatique, plus tard) et le filtre « Perso » (la case « Opération personnelle » reste dans le détail).
 
 ## À tester dans le proto
 
 - Scénario **Freelance** (Pro) : un seul compte, pas de sélecteur. Ouvrir une transaction à catégoriser, confirmer, enchaîner.
-- Scénario **Multi-comptes** (Business) : vue agrégée, sélecteur, filtres, transaction perso, ventilation (CB FNAC PARIS).
+- Scénario **Multi-comptes** (Business) : vue agrégée, sélecteur, filtres, catégorie changée dans le tableau, ventilation (CB FNAC PARIS), renommer « Saisie manuelle ».
 - Passer en **Start** (panneau de démo) : compta en lecture seule sur le compte pro.
 - Passer en **Free**, puis « Ajouter un compte » : invitations au bon plan (Start pour le compte pro, Pro puis Business pour les banques).
 
 ## Questions ouvertes
 
 - Faut-il afficher le sélecteur dès qu'il y a deux comptes, même si l'un est vide ?
-- Les règles de catégorisation (Business) : on les crée depuis « Appliquer aux similaires » ?
+- Les règles de catégorisation (Business) et le rapprochement automatique : à reprendre dans une prochaine itération.
 - « Tout confirmer » sans revue : garde-fou à prévoir (montant élevé, catégorie peu sûre) ?
 - TVA : la masquer pour une entreprise non assujettie (franchise en base), comme dans l'existant.
