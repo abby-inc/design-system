@@ -21,7 +21,8 @@ Premier bloc fonctionnel repris en détail. Spec à jour : `SPEC.md` §8.3 et r�
 4. **Toute la compta dans la vue Transactions** : catégorie (aussi directement dans le tableau), ventilation, TVA, client ou fournisseur, justificatif. Les catégories sont celles du produit actuel : familles Professionnelles et Personnelles, même sélecteur. Une opération est perso parce que sa catégorie est personnelle, pas par une case à part. On enchaîne avec « Confirmer et suivante » sans quitter la liste.
 5. **Pas de bouton à côté du solde** : l'action principale est dans la barre du haut.
 6. **Le compte manuel se renomme.**
-7. **Suggestions d'Abby** : bandeau avec « Vérifier » et « Tout confirmer ».
+7. **Suggestions tacites** : Abby remplit catégorie, TVA, ventilation, fournisseur et justificatif (facture encaissée) ; rien à confirmer. Tag « Suggérée » sur ce qu'elle a posé. L'invitation à vérifier passe par la Boîte de réception, pas par un bandeau dans la liste.
+8. **Détail restructuré** : contexte en une ligne (sans cadre ni « transaction verrouillée »), puis seulement les champs actionnables, sans titre « Comptabilité ».
 
 Retiré le 6 nov. : les transactions similaires (rapprochement automatique, plus tard) et le filtre « Perso » et la case « Opération personnelle » : les catégories personnelles du produit actuel font ce travail.
 

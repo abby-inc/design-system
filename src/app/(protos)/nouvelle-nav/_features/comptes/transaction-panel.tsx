@@ -1,33 +1,35 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Download, FileText, Lock, Paperclip, Plus, Trash2, Upload } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, FileText, Lock, Paperclip, Plus, Sparkles, Trash2, Upload } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Combobox } from "@/components/ui/combobox";
 import { DecorativeIcon } from "@/components/ui/decorative-icon";
 import { Empty, EmptyActions, EmptyContent, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
-import { Field } from "@/components/ui/field";
 import { IconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
 import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/components/ui/item";
+import { Label } from "@/components/ui/label";
 import { Select, SelectItem } from "@/components/ui/select";
-import { Separator } from "@/components/ui/separator";
 import { Sheet, SheetBody, SheetContent, SheetDescription, SheetFooter, SheetTitle } from "@/components/ui/sheet";
+import { isPersoCategory } from "../../_data/categories";
 import { formatAmount, formatDate } from "../../_data/format";
 import { canDoAccounting } from "../../_data/plans";
 import { accountName, splitsOf } from "../../_data/selectors";
 import { actions, toast, useDb } from "../../_data/store";
 import { PAYMENT_METHODS, VAT_RATES, type Split, type Transaction } from "../../_data/types";
-import { isPersoCategory } from "../../_data/categories";
-import { CategoryField } from "./category-picker";
 import { routes } from "../../_layout/routes";
 import { ProtoAmount } from "../../_ui/amount";
+import { CategoryField } from "./category-picker";
 import { UpgradeDialog } from "./upgrade-dialog";
 
 /**
- * Détail d'une transaction : toute la compta au même endroit (catégorie, ventilation, TVA, tiers, perso, justificatif).
- * Panneau à droite : la liste reste visible, et on passe à la précédente ou à la suivante sans fermer.
+ * Détail d'une transaction. En haut, ce qui s'est passé (montant, libellé, date, moyen, compte) : une ligne de
+ * contexte, rien à remplir. Dessous, seulement ce sur quoi on agit : ventilation (catégorie, montant, TVA),
+ * justificatif, fournisseur. Abby a pu tout remplir : chaque champ qu'elle a posé porte le tag « Suggérée ».
  */
 export function TransactionPanel({
   tx,
@@ -43,15 +45,7 @@ export function TransactionPanel({
   return (
     <Sheet open={!!tx} onOpenChange={(o) => !o && onClose()}>
       <SheetContent side="right" className="max-w-140">
-        {tx && (
-          <Detail
-            key={tx.id}
-            tx={tx}
-            position={position}
-            onClose={onClose}
-            onNavigate={onNavigate}
-          />
-        )}
+        {tx && <Detail key={tx.id} tx={tx} position={position} onClose={onClose} onNavigate={onNavigate} />}
       </SheetContent>
     </Sheet>
   );
@@ -59,9 +53,19 @@ export function TransactionPanel({
 
 type LineDraft = { category: string; amount: string; vat: string };
 const NO_VAT = "none";
+const NEW = "__new__:";
 const vatOf = (v?: number) => (v === undefined ? NO_VAT : String(v));
 const parse = (s: string) => Number(s.replace(/\s/g, "").replace(",", "."));
 const round = (n: number) => Math.round(n * 100) / 100;
+const fr = (n: number) => String(n).replace(".", ",");
+
+function SuggestedTag({ label = "Suggérée" }: { label?: string }) {
+  return (
+    <Badge variant="soft" tone="highlight" size="sm" iconLeft={<Sparkles aria-hidden />}>
+      {label}
+    </Badge>
+  );
+}
 
 function Detail({
   tx,
@@ -77,13 +81,13 @@ function Detail({
   const db = useDb();
   const account = db.accounts.find((a) => a.id === tx.accountId)!;
   const editable = canDoAccounting(db.plan.tier, account.type);
-  const bank = account.type !== "manual";
   const invoice = db.invoices.find((i) => i.id === tx.invoiceId);
   const sign = Math.sign(tx.amount) || 1;
+  const aiCategory = tx.ai?.includes("category");
 
   const initial: LineDraft[] = splitsOf(tx).length
-    ? splitsOf(tx).map((s) => ({ category: s.category, amount: String(Math.abs(s.amount)).replace(".", ","), vat: vatOf(s.vatRate) }))
-    : [{ category: tx.categorySuggested ?? "", amount: String(Math.abs(tx.amount)).replace(".", ","), vat: vatOf(tx.vatRate) }];
+    ? splitsOf(tx).map((s) => ({ category: s.category, amount: fr(Math.abs(s.amount)), vat: vatOf(s.vatRate) }))
+    : [{ category: "", amount: fr(Math.abs(tx.amount)), vat: NO_VAT }];
   const [lines, setLines] = useState<LineDraft[]>(initial);
   const [counterparty, setCounterparty] = useState(tx.counterparty ?? "");
   const [saving, setSaving] = useState(false);
@@ -93,14 +97,16 @@ function Detail({
   const total = round(lines.reduce((s, l) => s + (parse(l.amount) || 0), 0));
   const rest = round(Math.abs(tx.amount) - total);
   const valid = lines.every((l) => l.category) && (!split || rest === 0);
+  const linesChanged = JSON.stringify(lines) !== JSON.stringify(initial);
+  const counterpartyChanged = counterparty !== (tx.counterparty ?? "");
+  const dirty = linesChanged || counterpartyChanged;
 
   const update = (i: number, patch: Partial<LineDraft>) => setLines((ls) => ls.map((l, j) => (j === i ? { ...l, ...patch } : l)));
   const addLine = () =>
     setLines((ls) => {
       const used = ls.reduce((s, l) => s + (parse(l.amount) || 0), 0);
       const left = Math.max(0, round(Math.abs(tx.amount) - used));
-      // Passer à 2 lignes : la première garde le montant restant, la nouvelle démarre vide.
-      return [...ls, { category: "", amount: left ? String(left).replace(".", ",") : "", vat: ls[0]?.vat ?? NO_VAT }];
+      return [...ls, { category: "", amount: left ? fr(left) : "", vat: NO_VAT }];
     });
 
   const save = async () => {
@@ -110,47 +116,112 @@ function Detail({
       amount: round(sign * (split ? parse(l.amount) : Math.abs(tx.amount))),
       vatRate: l.vat === NO_VAT || isPersoCategory(l.category) ? undefined : Number(l.vat),
     }));
-    const res = await actions.saveTransaction(tx.id, {
-      splits,
-      counterparty: counterparty.trim() || undefined,
-    });
+    const res = await actions.saveTransaction(
+      tx.id,
+      {
+        ...(linesChanged ? { splits } : {}),
+        ...(counterpartyChanged ? { counterparty: counterparty.trim() || undefined } : {}),
+      },
+      "Transaction enregistrée",
+    );
     setSaving(false);
     if (!res) return;
     if (position?.next) onNavigate(position.next);
     else onClose();
   };
 
+  // Contexte : une seule ligne, sans cadre.
+  const context = [formatDate(tx.date), tx.paymentMethod && PAYMENT_METHODS[tx.paymentMethod], accountName(db, tx.accountId)]
+    .filter(Boolean)
+    .join(" · ");
+
   return (
     <>
-      <div className="flex items-center gap-2 pr-10">
-        {position && position.total > 1 && (
-          <>
-            <IconButton size="sm" variant="ghost" icon={<ChevronLeft />} aria-label="Transaction précédente" disabled={!position.prev} onClick={() => position.prev && onNavigate(position.prev)} />
-            <IconButton size="sm" variant="ghost" icon={<ChevronRight />} aria-label="Transaction suivante" disabled={!position.next} onClick={() => position.next && onNavigate(position.next)} />
-            <span className="text-body-sm text-muted-foreground">
-              {position.index + 1} sur {position.total}
-            </span>
-          </>
-        )}
+      {position && position.total > 1 && (
+        <div className="-mt-2 flex items-center gap-1 pr-10">
+          <IconButton size="sm" icon={<ChevronLeft />} aria-label="Transaction précédente" disabled={!position.prev} onClick={() => position.prev && onNavigate(position.prev)} />
+          <IconButton size="sm" icon={<ChevronRight />} aria-label="Transaction suivante" disabled={!position.next} onClick={() => position.next && onNavigate(position.next)} />
+          <span className="pl-1 text-body-sm text-muted-foreground">
+            {position.index + 1} sur {position.total}
+          </span>
+        </div>
+      )}
+      <div className="flex flex-col gap-1">
+        <SheetTitle>
+          <ProtoAmount value={tx.amount} className="text-heading-lg" />
+        </SheetTitle>
+        <SheetDescription className="text-label-md text-foreground">{tx.label}</SheetDescription>
+        <p className="text-body-sm text-muted-foreground">{context}</p>
       </div>
-      <SheetTitle>
-        <ProtoAmount value={tx.amount} className="text-heading-lg" />
-      </SheetTitle>
-      <SheetDescription>{tx.label}</SheetDescription>
 
-      <SheetBody>
-        {/* Informations : celles de la banque sont verrouillées. */}
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-2xl p-4 inset-ring inset-ring-border">
-          <Info label="Compte">{accountName(db, tx.accountId)}</Info>
-          <Info label="Date">{formatDate(tx.date)}</Info>
-          <Info label="Moyen de paiement">{tx.paymentMethod ? PAYMENT_METHODS[tx.paymentMethod] : "—"}</Info>
-          <Info label="Type">{tx.amount > 0 ? "Recette" : "Dépense"}</Info>
-          {bank && (
-            <p className="col-span-2 flex items-center gap-1.5 text-body-xs text-muted-foreground">
-              <Lock aria-hidden className="icon-xs" /> Transaction verrouillée : ces informations viennent de la banque.
-            </p>
-          )}
-        </dl>
+      <SheetBody className="gap-6 pt-2">
+        {!editable ? (
+          <ReadOnly tx={tx} onUpgrade={() => setUpgradeOpen(true)} />
+        ) : (
+          <Section
+            title={split ? "Ventilation" : "Catégorie"}
+            tag={aiCategory && !linesChanged ? <SuggestedTag /> : undefined}
+            action={
+              <Button variant="ghost" size="xs" iconLeft={<Plus />} onClick={addLine}>
+                Ventiler
+              </Button>
+            }
+          >
+            <div className="flex flex-col divide-y divide-border">
+              {lines.map((l, i) => (
+                <div key={i} className="flex flex-col gap-3 py-3 first:pt-0 last:pb-0">
+                  <div className="flex items-center gap-2">
+                    <div className="min-w-0 flex-1">
+                      <CategoryField
+                        value={l.category || undefined}
+                        suggestion={aiCategory && l.category === initial[i]?.category ? initial[i]?.category : undefined}
+                        onChange={(v) => update(i, { category: v })}
+                      />
+                    </div>
+                    {split && (
+                      <IconButton size="sm" icon={<Trash2 />} aria-label={`Retirer la ligne ${i + 1}`} onClick={() => setLines((ls) => ls.filter((_, j) => j !== i))} />
+                    )}
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <MiniField label="Montant TTC">
+                      {split ? (
+                        <Input aria-label={`Montant de la ligne ${i + 1}`} inputMode="decimal" append="€" value={l.amount} onChange={(e) => update(i, { amount: e.target.value })} />
+                      ) : (
+                        <p className="flex h-10 items-center text-body-md tabular-nums text-foreground">{formatAmount(Math.abs(tx.amount))}</p>
+                      )}
+                    </MiniField>
+                    {!isPersoCategory(l.category) && (
+                      <MiniField label="TVA">
+                        <Select value={l.vat} onValueChange={(v) => update(i, { vat: v })} aria-label={`TVA de la ligne ${i + 1}`}>
+                          {VAT_RATES.map((r) => (
+                            <SelectItem key={r} value={String(r)}>
+                              {fr(r)} %
+                            </SelectItem>
+                          ))}
+                          <SelectItem value={NO_VAT}>Non renseignée</SelectItem>
+                        </Select>
+                      </MiniField>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+            {split && rest !== 0 && (
+              <Alert tone="warning" title={rest > 0 ? `Reste ${formatAmount(rest)} à ventiler` : `${formatAmount(-rest)} de trop`} description="La somme des lignes doit égaler le montant de la transaction." />
+            )}
+          </Section>
+        )}
+
+        <Receipt tx={tx} editable={editable} onUpgrade={() => setUpgradeOpen(true)} />
+
+        {editable && (
+          <Counterparty
+            tx={tx}
+            value={counterparty}
+            onChange={setCounterparty}
+            suggested={!!tx.ai?.includes("counterparty") && !counterpartyChanged}
+          />
+        )}
 
         {invoice && (
           <Item asChild variant="outline" align="center">
@@ -160,7 +231,7 @@ function Detail({
               </ItemMedia>
               <ItemContent>
                 <ItemTitle>Facture {invoice.number}</ItemTitle>
-                <ItemDescription>Rapprochée de cette transaction</ItemDescription>
+                <ItemDescription>Encaissement de cette facture</ItemDescription>
               </ItemContent>
               <ItemActions>
                 <ChevronRight aria-hidden className="icon-md text-muted-foreground" />
@@ -168,82 +239,6 @@ function Detail({
             </Link>
           </Item>
         )}
-
-        <Separator spacing="none" />
-        <h3 className="text-label-lg text-foreground">Comptabilité</h3>
-
-        {!editable ? (
-          <ReadOnly tx={tx} onUpgrade={() => setUpgradeOpen(true)} />
-        ) : (
-          <>
-                <Field label={tx.amount > 0 ? "Client" : "Fournisseur"} hint="Facultatif">
-                  <Input
-                    value={counterparty}
-                    onChange={(e) => setCounterparty(e.target.value)}
-                    placeholder={tx.amount > 0 ? "Atelier Démo" : "Nom du fournisseur"}
-                    list="tiers"
-                  />
-                </Field>
-                <datalist id="tiers">
-                  {db.contacts.map((c) => (
-                    <option key={c.id} value={c.name} />
-                  ))}
-                </datalist>
-
-                <div className="flex flex-col gap-3">
-                  {lines.map((l, i) => (
-                    <div key={i} className="flex flex-col gap-3 rounded-2xl p-4 inset-ring inset-ring-border">
-                      {split && (
-                        <div className="flex items-center justify-between">
-                          <span className="text-label-sm text-muted-foreground">Ventilation {i + 1}</span>
-                          <IconButton size="xs" icon={<Trash2 />} aria-label={`Supprimer la ventilation ${i + 1}`} onClick={() => setLines((ls) => ls.filter((_, j) => j !== i))} />
-                        </div>
-                      )}
-                      <Field label="Catégorie">
-                        <CategoryField
-                          value={l.category || undefined}
-                          suggestion={!tx.categoryConfirmed ? tx.categorySuggested : undefined}
-                          onChange={(v) => update(i, { category: v })}
-                        />
-                      </Field>
-                      <div className="grid grid-cols-2 gap-3">
-                        <Field label="Montant TTC">
-                          {split ? (
-                            <Input inputMode="decimal" append="€" value={l.amount} onChange={(e) => update(i, { amount: e.target.value })} />
-                          ) : (
-                            <Input value={formatAmount(Math.abs(tx.amount)).replace(" €", "")} append="€" readOnly />
-                          )}
-                        </Field>
-                        {!isPersoCategory(l.category) && <Field label="TVA">
-                          <Select value={l.vat} onValueChange={(v) => update(i, { vat: v })}>
-                            {VAT_RATES.map((r) => (
-                              <SelectItem key={r} value={String(r)}>
-                                {String(r).replace(".", ",")} %
-                              </SelectItem>
-                            ))}
-                            <SelectItem value={NO_VAT}>Non renseignée</SelectItem>
-                          </Select>
-                        </Field>}
-                      </div>
-                    </div>
-                  ))}
-                  {split && rest !== 0 && (
-                    <Alert
-                      tone="warning"
-                      title="Différence entre le montant de la transaction et la ventilation"
-                      description={`${rest > 0 ? "Reste à ventiler" : "Trop ventilé"} : ${formatAmount(Math.abs(rest))}`}
-                    />
-                  )}
-                  <Button variant="ghost" size="sm" iconLeft={<Plus />} className="self-start" onClick={addLine}>
-                    Ajouter une ventilation
-                  </Button>
-                </div>
-
-          </>
-        )}
-
-        <Separator spacing="none" />
-        <Receipt tx={tx} editable={editable} onUpgrade={() => setUpgradeOpen(true)} />
       </SheetBody>
 
       <SheetFooter>
@@ -264,8 +259,8 @@ function Detail({
           Fermer
         </Button>
         {editable && (
-          <Button loading={saving} disabled={!valid} onClick={save}>
-            {position?.next ? "Confirmer et suivante" : "Confirmer"}
+          <Button loading={saving} disabled={!valid || !dirty} onClick={save}>
+            Enregistrer
           </Button>
         )}
       </SheetFooter>
@@ -281,16 +276,78 @@ function Detail({
   );
 }
 
-function Info({ label, children }: { label: string; children: React.ReactNode }) {
+/** Un bloc d'action : un intitulé court, ses tags, une action secondaire à droite. Pas de cadre. */
+function Section({ title, tag, action, children }: { title: string; tag?: ReactNode; action?: ReactNode; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-0.5">
-      <dt className="text-body-xs text-muted-foreground">{label}</dt>
-      <dd className="text-label-md text-foreground">{children}</dd>
+    <section className="flex flex-col gap-3">
+      <div className="flex min-h-7 items-center gap-2">
+        <h3 className="text-label-md text-foreground">{title}</h3>
+        {tag}
+        {action && <div className="ml-auto">{action}</div>}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function MiniField({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <Label weight="regular" className="text-body-sm text-muted-foreground">
+        {label}
+      </Label>
+      {children}
     </div>
   );
 }
 
-/** Sous Pro (D-13843) : jamais ventilée → encart verrouillé ; déjà ventilée → lecture seule + bandeau. */
+/** Fournisseur (ou client) : facultatif, choisi dans ses contacts, et deviné par Abby à partir du libellé. */
+function Counterparty({
+  tx,
+  value,
+  onChange,
+  suggested,
+}: {
+  tx: Transaction;
+  value: string;
+  onChange: (v: string) => void;
+  suggested: boolean;
+}) {
+  const db = useDb();
+  const kind = tx.amount > 0 ? "client" : "supplier";
+  const names = db.contacts.filter((c) => c.kind === kind).map((c) => c.name);
+  const known = !value || names.includes(value);
+  const options = [
+    ...(known ? [] : [{ value: `${NEW}${value}`, label: `${value} (nouveau)` }]),
+    ...names.map((n) => ({ value: n, label: n })),
+  ];
+  return (
+    <Section
+      title={kind === "client" ? "Client" : "Fournisseur"}
+      tag={suggested ? <SuggestedTag label="Suggéré" /> : <span className="text-body-sm text-muted-foreground">Facultatif</span>}
+      action={
+        value ? (
+          <Button variant="ghost" size="xs" onClick={() => onChange("")}>
+            Retirer
+          </Button>
+        ) : undefined
+      }
+    >
+      <Combobox
+        aria-label={kind === "client" ? "Client" : "Fournisseur"}
+        options={options}
+        value={known ? value : `${NEW}${value}`}
+        onValueChange={(v) => onChange(v.startsWith(NEW) ? v.slice(NEW.length) : v)}
+        placeholder={kind === "client" ? "Choisir un client" : "Choisir un fournisseur"}
+        searchPlaceholder="Rechercher dans tes contacts"
+        emptyText="Aucun contact"
+      />
+      {!known && <p className="text-body-xs text-muted-foreground">Abby l’ajoutera à tes contacts à l’enregistrement.</p>}
+    </Section>
+  );
+}
+
+/** Sous Pro (D-13843) : jamais catégorisée → encart verrouillé ; déjà catégorisée → lecture seule. */
 function ReadOnly({ tx, onUpgrade }: { tx: Transaction; onUpgrade: () => void }) {
   const splits = splitsOf(tx);
   if (!tx.categoryConfirmed || !splits.length) {
@@ -310,38 +367,33 @@ function ReadOnly({ tx, onUpgrade }: { tx: Transaction; onUpgrade: () => void })
     );
   }
   return (
-    <>
-      <div className="flex flex-col gap-2">
+    <Section
+      title={splits.length > 1 ? "Ventilation" : "Catégorie"}
+      action={
+        <Button variant="ghost" size="xs" iconLeft={<Lock />} onClick={onUpgrade}>
+          Modifiable avec Pro
+        </Button>
+      }
+    >
+      <div className="flex flex-col divide-y divide-border">
         {splits.map((s, i) => (
-          <div key={i} className="flex items-center justify-between rounded-2xl p-4 inset-ring inset-ring-border">
+          <div key={i} className="flex items-center justify-between py-2.5">
             <span className="flex flex-col">
-              {splits.length > 1 && <span className="text-label-sm text-muted-foreground">Ventilation {i + 1}</span>}
               <span className="text-label-md text-foreground">{s.category}</span>
-              <span className="text-body-xs text-muted-foreground">TVA {s.vatRate === undefined ? "non renseignée" : `${String(s.vatRate).replace(".", ",")} %`}</span>
+              <span className="text-body-xs text-muted-foreground">TVA {s.vatRate === undefined ? "non renseignée" : `${fr(s.vatRate)} %`}</span>
             </span>
             <ProtoAmount value={s.amount} className="text-label-md" />
           </div>
         ))}
       </div>
-      <Alert
-        tone="highlight"
-        icon={<Lock />}
-        title="Modifiable avec le plan Pro"
-        description="Ton historique reste consultable."
-        action={
-          <Button variant="outline" size="sm" onClick={onUpgrade}>
-            Passer au plan Pro
-          </Button>
-        }
-      />
-    </>
+    </Section>
   );
 }
 
 function Receipt({ tx, editable, onUpgrade }: { tx: Transaction; editable: boolean; onUpgrade: () => void }) {
+  const byAi = tx.ai?.includes("receipt");
   return (
-    <>
-      <h3 className="text-label-lg text-foreground">Justificatif</h3>
+    <Section title="Justificatif" tag={tx.hasReceipt && byAi ? <SuggestedTag label="Ajouté par Abby" /> : undefined}>
       {tx.hasReceipt ? (
         <Item variant="outline" align="center">
           <ItemMedia>
@@ -349,33 +401,21 @@ function Receipt({ tx, editable, onUpgrade }: { tx: Transaction; editable: boole
           </ItemMedia>
           <ItemContent>
             <ItemTitle>{tx.receiptName ?? "justificatif.pdf"}</ItemTitle>
-            <ItemDescription>Joint à la transaction</ItemDescription>
           </ItemContent>
           <ItemActions>
             <IconButton size="sm" icon={<Download />} aria-label="Télécharger" onClick={() => toast("Téléchargement simulé", "info")} />
             {editable && <IconButton size="sm" icon={<Trash2 />} aria-label="Retirer le justificatif" onClick={() => actions.removeReceipt(tx.id)} />}
           </ItemActions>
         </Item>
+      ) : editable ? (
+        <Button variant="outline" iconLeft={<Upload />} className="self-start" onClick={() => actions.attachReceipt(tx.id)}>
+          Ajouter un justificatif
+        </Button>
       ) : (
-        <Empty variant="dashed" className="p-6">
-          <EmptyContent>
-            <EmptyDescription>
-              {tx.amount > 0 ? "Facultatif pour une recette." : "Une photo ou un PDF du ticket ou de la facture."}
-            </EmptyDescription>
-          </EmptyContent>
-          <EmptyActions>
-            {editable ? (
-              <Button variant="outline" size="sm" iconLeft={<Upload />} onClick={() => actions.attachReceipt(tx.id)}>
-                Déposer un justificatif
-              </Button>
-            ) : (
-              <Button variant="outline" size="sm" iconLeft={<Lock />} onClick={onUpgrade}>
-                Disponible avec le plan Pro
-              </Button>
-            )}
-          </EmptyActions>
-        </Empty>
+        <Button variant="outline" iconLeft={<Lock />} className="self-start" onClick={onUpgrade}>
+          Disponible avec le plan Pro
+        </Button>
       )}
-    </>
+    </Section>
   );
 }

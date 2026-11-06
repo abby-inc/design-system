@@ -1,5 +1,7 @@
 import type { Db, Invoice, InvoiceStatus, ScenarioId, Transaction } from "../types";
 import { daysFrom, emptyDb, MANUAL_ACCOUNT_ID, on, tx } from "./helpers";
+import { autofill } from "../../_backend/ai";
+import { canDoAccounting } from "../plans";
 
 // Jeux de données de départ (spec §6). Données réalistes mais explicitement fictives.
 
@@ -11,10 +13,18 @@ export const SCENARIOS: { id: ScenarioId; label: string; description: string }[]
 ];
 
 export function buildScenario(id: ScenarioId): Db {
-  if (id === "freelance") return freelance();
-  if (id === "commercant") return commercant();
-  if (id === "multi") return multi();
-  return nouvel();
+  const db = id === "freelance" ? freelance() : id === "commercant" ? commercant() : id === "multi" ? multi() : nouvel();
+  return withAi(db);
+}
+
+/** Abby a déjà fait son travail sur les comptes synchronisés (si le plan ouvre leur compta). */
+function withAi(db: Db): Db {
+  db.transactions.forEach((t) => {
+    const type = db.accounts.find((a) => a.id === t.accountId)?.type ?? "manual";
+    if (type !== "manual" && canDoAccounting(db.plan.tier, type)) autofill(t, db);
+    else delete t.categorySuggested;
+  });
+  return db;
 }
 
 function history(...steps: [InvoiceStatus, string][]) {
@@ -80,7 +90,7 @@ function freelance(): Db {
     noReceipt("CB BOULANGERIE IMAGINAIRE", -12.4, 30, "Repas hors domicile"),
     noReceipt("CB OVH CLOUD", -23.99, 38, "Abonnements logiciels"),
   ];
-  const paidTx = ok("VIR ATELIER DEMO F-2026-031", 2400, daysFrom(-12), "Prestations de services (BNC)", { invoiceId: "inv_031" });
+  const paidTx = ok("VIR ATELIER DEMO F-2026-031", 2400, daysFrom(-12), "Prestations de services (BNC)", { invoiceId: "inv_031", hasReceipt: false });
   const rest = [
     paidTx,
     ok("PRLV COWORKING FICTIF", -350, daysFrom(-6), "Loyer et charges"),
@@ -114,7 +124,12 @@ function freelance(): Db {
       hasReceipt: true,
     }),
   ];
-  db.transactions = enrich([...upcoming, ...toConfirm, ...missing, ...rest]);
+  const unknown = [
+    tx(PRO, daysFrom(-2, 16), "VIR M DUPONT", 250, { categoryConfirmed: false, hasReceipt: false }),
+    tx(PRO, daysFrom(-3, 12), "CB SUMUP *ETAL", -42, { categoryConfirmed: false, hasReceipt: false }),
+    tx(PRO, daysFrom(-8, 9), "PRLV GOCARDLESS 8842", -29, { categoryConfirmed: false, hasReceipt: false }),
+  ];
+  db.transactions = enrich([...upcoming, ...unknown, ...toConfirm, ...missing, ...rest]);
   // Une transaction ventilée : achat Amazon partagé entre fournitures et logiciel.
   const amazon = db.transactions.find((t) => t.label === "CB FNAC PARIS");
   if (amazon) {
@@ -122,7 +137,7 @@ function freelance(): Db {
       { category: "Fournitures et petit équipement", amount: -79, vatRate: 20 },
       { category: "Abonnements logiciels", amount: -50, vatRate: 20 },
     ];
-    amazon.counterparty = "Fnac";
+    amazon.ai = ["category"];
   }
 
   const inv = (i: Omit<Invoice, "receivingAccountId"> & { receivingAccountId?: string }): Invoice => ({

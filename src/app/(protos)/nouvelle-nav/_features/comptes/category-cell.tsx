@@ -40,7 +40,7 @@ export function CategoryCell({ tx, locked }: { tx: Transaction; locked: boolean 
         open={open}
         onOpenChange={setOpen}
         value={tx.categoryConfirmed ? tx.category : undefined}
-        suggestion={!tx.categoryConfirmed ? tx.categorySuggested : undefined}
+        suggestion={tx.ai?.includes("category") ? tx.category : undefined}
         onSelect={choose}
       />
     </div>

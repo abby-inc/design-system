@@ -30,8 +30,8 @@ export interface Transaction {
   amount: number; // positif = entrée, négatif = sortie
   status: "upcoming" | "booked";
   category?: string; // catégorie principale (première ligne de ventilation)
-  categorySuggested?: string;
-  categoryConfirmed: boolean;
+  categorySuggested?: string; // entrée seulement (scénarios) : l'IA la pose comme catégorie, voir _backend/ai.ts
+  categoryConfirmed: boolean; // la transaction a une catégorie (posée par Abby ou par l'utilisateur)
   hasReceipt: boolean;
   invoiceId?: string;
   // Ajouts (vue Transactions) :
@@ -40,7 +40,11 @@ export interface Transaction {
   paymentMethod?: PaymentMethod;
   counterparty?: string; // tiers : client ou fournisseur
   receiptName?: string;
+  ai?: AiField[]; // champs remplis par Abby que l'utilisateur n'a pas encore touchés (tag « Suggérée »)
 }
+
+/** Champs qu'Abby peut remplir seule. */
+export type AiField = "category" | "counterparty" | "receipt";
 
 export type InvoiceStatus = "draft" | "sent" | "accepted" | "refused" | "payment_pending" | "paid";
 

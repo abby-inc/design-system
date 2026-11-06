@@ -1,6 +1,7 @@
 import { buildScenario } from "../_data/scenarios";
 import { MANUAL_ACCOUNT_ID } from "../_data/scenarios/helpers";
 import { SALES_CATEGORY } from "../_data/categories";
+import { autofill, defaultVat } from "./ai";
 import { canConnectBank, canDoAccounting, canOpenProAccount, PLAN_LABEL, upgradeFor } from "../_data/plans";
 import type {
   Account,
@@ -25,7 +26,7 @@ import type {
  * Pour brancher un vrai backend plus tard : remplacer client.ts par des fetch vers les mêmes routes.
  */
 
-const STORAGE_KEY = "abby-nouvelle-nav:server-db:v4";
+const STORAGE_KEY = "abby-nouvelle-nav:server-db:v5";
 
 export class HttpError extends Error {
   constructor(
@@ -146,9 +147,14 @@ const BANK_LABELS: [string, number, string, PaymentMethod][] = [
   ["CB TAXI G7", -31, "Transports et déplacements", "card"],
   ["VIR ATELIER DEMO", 1200, "Prestations de services (BNC)", "transfer"],
   ["CB AMAZON MKTPLACE", -19.9, "Fournitures et petit équipement", "card"],
+  ["VIR M MARTIN", 300, "", "transfer"],
+  ["CB SUMUP *BOUTIQUE", -38, "", "card"],
 ];
 
-/** Règle 6 : la synchronisation crée des transactions comptabilisées, catégorie suggérée non confirmée. */
+/**
+ * Règle 6 : la synchronisation crée des transactions comptabilisées. Si la compta du compte est ouverte (plan),
+ * Abby les remplit seule (catégorie, TVA, fournisseur) ; ce qu'elle ne reconnaît pas reste « À catégoriser ».
+ */
 function syncTransactions(accountId: string, count: number) {
   const a = account(accountId);
   if (a.type === "manual") throw new HttpError(400, "Le compte en saisie manuelle ne se synchronise pas");
@@ -164,11 +170,13 @@ function syncTransactions(accountId: string, count: number) {
       label,
       amount,
       status: "booked",
-      categorySuggested: cat,
+      categorySuggested: cat || undefined,
       categoryConfirmed: false,
       hasReceipt: false,
       paymentMethod,
     };
+    if (canDoAccounting(load().plan.tier, a.type)) autofill(t, load());
+    else delete t.categorySuggested;
     load().transactions.unshift(t);
     created.push(t);
   }
@@ -327,7 +335,19 @@ const routes: [string, string, Handler][] = [
       if ("date" in b) t.date = String(b.date);
       if ("amount" in b) t.amount = Number(b.amount);
       if ("paymentMethod" in b) t.paymentMethod = b.paymentMethod as PaymentMethod;
-      if ("counterparty" in b) t.counterparty = b.counterparty ? String(b.counterparty) : undefined;
+      // Toucher un champ rempli par Abby le fait sien : la marque « Suggérée » disparaît.
+      const touched = (f: string) => (t.ai = t.ai?.filter((x) => x !== f));
+      if ("counterparty" in b) {
+        t.counterparty = b.counterparty ? String(b.counterparty).trim() : undefined;
+        touched("counterparty");
+        // Un fournisseur ou client inconnu rejoint les contacts.
+        const d = load();
+        if (t.counterparty && !d.contacts.some((c) => c.name === t.counterparty)) {
+          d.contacts.push({ id: id("c"), name: t.counterparty, kind: t.amount > 0 ? "client" : "supplier" });
+        }
+      }
+      if ("splits" in b || "category" in b) touched("category");
+      if ("hasReceipt" in b) touched("receipt");
       if ("hasReceipt" in b) {
         t.hasReceipt = Boolean(b.hasReceipt);
         t.receiptName = t.hasReceipt ? String(b.receiptName ?? "justificatif.pdf") : undefined;
@@ -370,14 +390,17 @@ const routes: [string, string, Handler][] = [
     "POST",
     "/transactions/confirm",
     (_, b) => {
-      // Confirme la catégorie (choisie ou suggérée) d'un lot.
+      // Valide un lot de catégories posées par Abby (facultatif : elles comptent déjà dans la compta).
       const items = (b.items as { id: string; category?: string }[]) ?? [];
       const ts = items.map((i) => transaction(i.id));
       ts.forEach(assertCanCategorize);
       ts.forEach((t, i) => {
-        t.category = items[i].category ?? t.category ?? t.categorySuggested;
-        t.splits = undefined;
-        t.categoryConfirmed = true;
+        if (items[i].category) {
+          t.category = items[i].category;
+          t.splits = undefined;
+        }
+        t.categoryConfirmed = Boolean(t.category);
+        t.ai = t.ai?.filter((f) => f !== "category");
       });
       return { confirmed: ts.length };
     },
@@ -543,8 +566,12 @@ const routes: [string, string, Handler][] = [
       }
       t.status = "booked";
       t.date = now();
-      t.category = "Prestations de services (BNC)";
+      t.category = SALES_CATEGORY;
+      t.vatRate = defaultVat(SALES_CATEGORY);
       t.categoryConfirmed = true;
+      t.hasReceipt = false;
+      // Abby joint la facture comme justificatif et reconnaît le client.
+      autofill(t, d);
       pushEvent({ source: "facturation", kind: "invoice_paid", refId: inv.id });
       return inv;
     },
@@ -561,12 +588,12 @@ const routes: [string, string, Handler][] = [
     "POST",
     "/jobs/weekly-digest",
     () => {
-      // Le digest regroupe toutes les transactions à confirmer, au lieu d'un événement par transaction.
+      // Le digest regroupe les transactions qu'Abby a catégorisées, au lieu d'un événement par transaction.
       const d = load();
       const txIds = d.transactions
-        .filter((t) => t.status === "booked" && !t.categoryConfirmed && t.categorySuggested)
+        .filter((t) => t.status === "booked" && t.ai?.includes("category"))
         .map((t) => t.id);
-      if (!txIds.length) throw new HttpError(409, "Aucune transaction à confirmer cette semaine");
+      if (!txIds.length) throw new HttpError(409, "Abby n’a catégorisé aucune transaction cette semaine");
       // Un nouveau digest remplace le précédent s'il n'a pas été traité.
       d.inbox = d.inbox.filter((e) => !(e.kind === "transactions_to_confirm" && !e.done));
       return pushEvent({ source: "comptes", kind: "transactions_to_confirm", txIds });

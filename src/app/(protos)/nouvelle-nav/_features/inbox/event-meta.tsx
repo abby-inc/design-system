@@ -16,7 +16,7 @@ export function eventMeta(db: Db, e: InboxEvent): { title: string; icon: ReactNo
     case "invoice_paid":
       return { title: `Facture ${inv?.number ?? ""} payée · ${inv ? formatAmount(inv.amountTTC) : ""}`, icon: <CircleCheck />, tone: "primary" };
     case "transactions_to_confirm":
-      return { title: `${e.txIds?.length ?? 0} transactions à confirmer cette semaine`, icon: <ListChecks />, tone: "highlight" };
+      return { title: `Abby a catégorisé ${e.txIds?.length ?? 0} transactions cette semaine`, icon: <ListChecks />, tone: "highlight" };
     case "receipts_missing":
       return { title: `${e.txIds?.length ?? 0} justificatifs manquants`, icon: <Paperclip />, tone: "neutral" };
     case "profile_incomplete":

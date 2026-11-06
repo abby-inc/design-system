@@ -147,7 +147,7 @@ export const actions = {
       "POST",
       "/transactions/confirm",
       { items },
-      items.length > 1 ? `${items.length} transactions confirmées` : "Transaction confirmée",
+      items.length > 1 ? `${items.length} catégories validées` : "Catégorie validée",
     ),
 
   // Facturation

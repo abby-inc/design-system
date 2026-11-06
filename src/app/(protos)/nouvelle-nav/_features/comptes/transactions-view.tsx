@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeftRight, Lock, PencilLine, Plus, Search, Sparkles } from "lucide-react";
+import { ArrowLeftRight, Lock, PencilLine, Plus, Search } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyActions, EmptyContent, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
@@ -54,7 +54,6 @@ export function TransactionsView({ accountId }: { accountId: string }) {
   const [addAccount, setAddAccount] = useState(false);
   const [upgradeOpen, setUpgradeOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const [confirming, setConfirming] = useState(false);
   const [renaming, setRenaming] = useState(false);
 
   const accounts = activeAccounts(db);
@@ -79,7 +78,6 @@ export function TransactionsView({ accountId }: { accountId: string }) {
   const upcoming = inScope.filter((t) => t.status === "upcoming").sort((a, b) => a.date.localeCompare(b.date));
   const toConfirm = booked.filter(isToConfirm);
   const missing = booked.filter(isMissingReceipt);
-  const suggestions = toConfirm.filter((t) => t.categorySuggested && !isLocked(t));
   const lockedCount = toConfirm.filter(isLocked).length;
 
   const q = query.trim().toLowerCase();
@@ -168,33 +166,6 @@ export function TransactionsView({ accountId }: { accountId: string }) {
 
         {tab === "transactions" && (
           <>
-            {suggestions.length > 0 && (
-              <Alert
-                tone="highlight"
-                icon={<Sparkles />}
-                title={`Abby a proposé une catégorie pour ${suggestions.length} transaction${suggestions.length > 1 ? "s" : ""}`}
-                description="Vérifie-les une par une, ou confirme tout d’un coup."
-                action={
-                  <div className="flex gap-2">
-                    <Button variant="outline" size="sm" onClick={() => setParam({ filtre: "todo", tx: suggestions[0].id })}>
-                      Vérifier
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      loading={confirming}
-                      onClick={async () => {
-                        setConfirming(true);
-                        await actions.confirmTransactions(suggestions.map((t) => ({ id: t.id })));
-                        setConfirming(false);
-                      }}
-                    >
-                      Tout confirmer
-                    </Button>
-                  </div>
-                }
-              />
-            )}
             {lockedCount > 0 && (
               <Alert
                 tone="neutral"

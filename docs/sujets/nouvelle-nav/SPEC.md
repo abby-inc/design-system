@@ -198,16 +198,12 @@ Une grille de cartes résumé, une par section, chacune cliquable vers la sectio
 - **Onglets** : compte pro : Transactions, Virements, Cartes, RIB ; banque : Transactions, RIB (avec « Déconnecter cette banque ») ; manuel et vue agrégée : pas d'onglet.
 - **Liste** : groupée par jour, « À venir » en tête (icône horloge, non cliquable). Colonnes : libellé (et tiers, moyen de paiement, compte), catégorie, TVA, justificatif, montant. Recherche par libellé, tiers ou montant. Filtres : Toutes, À catégoriser (n), Sans justificatif (n). Fin de liste : « Tout y est ».
 - **Catégorie modifiable dans le tableau** : la pastille ouvre le sélecteur de catégories (suggestion d'Abby en tête), un choix enregistre. Une transaction ventilée ou verrouillée se modifie dans le détail.
-- **Bandeau des suggestions** : « Abby a proposé une catégorie pour n transactions » avec « Vérifier » (ouvre la première, filtre À catégoriser) et « Tout confirmer ».
-- **Détail (panneau à droite)**, toute la compta au même endroit :
-  - informations (compte, date, moyen de paiement, type) ; verrouillées pour une transaction bancaire ;
-  - facture rapprochée ;
-  - client ou fournisseur ;
-  - ventilation : une ou plusieurs lignes (catégorie, montant TTC, TVA), avec l'écart si la somme ne tombe pas juste ;
-  - **catégories comme dans le produit actuel** (`_data/categories.ts`) : deux familles, Professionnelles et Personnelles, en groupes puis sous-catégories. Le sélecteur reprend celui d'aujourd'hui : recherche, bascule pro / perso, groupes à gauche, sous-catégories à droite. Les infos se posent **en tags à côté de l'option**, jamais dans un champ ou un bandeau à part : « Suggérée » (proposée par Abby, aussi sur son groupe) et « Perso » (catégorie personnelle), dans le sélecteur comme dans le champ du détail. Une opération est perso quand sa catégorie est personnelle : pas de concept à part. Ça vaut aussi pour une seule ligne de ventilation (forfait à moitié perso) ;
-  - justificatif : déposer, télécharger, retirer ;
-  - « Confirmer et suivante » : on enchaîne sans fermer, flèches précédente / suivante ;
-  - compte manuel : « Supprimer ».
+- **Abby remplit seule, sans rien demander** (`_backend/ai.ts`) : catégorie et TVA (ventilation comprise), fournisseur ou client deviné du libellé, justificatif quand la transaction encaisse une facture (plus tard : facture électronique reçue). Ce qu'elle pose compte tout de suite dans la compta : **aucune confirmation obligatoire**, l'utilisateur peut le laisser tel quel. Chaque champ rempli par Abby porte un tag « Suggérée » tant qu'il n'y a pas touché. Ce qu'elle ne reconnaît pas reste « À catégoriser ».
+- **Pas de bandeau de suggestions dans la liste** : l'invitation à vérifier passe par la Boîte de réception (digest « Abby a catégorisé n transactions », avec « C'est bon » et la catégorie modifiable dans le tableau).
+- **Détail (panneau à droite)**, structuré en deux temps :
+  - **contexte**, sans cadre ni mention de verrouillage : montant, libellé, puis une ligne « date · moyen de paiement · compte » ;
+  - **ce sur quoi on agit**, sans titre « Comptabilité » : Catégorie (ou Ventilation dès deux lignes : catégorie, montant TTC, TVA par ligne, « Ventiler » pour ajouter une ligne, écart signalé), Justificatif (ajouter, télécharger, retirer ; tag « Ajouté par Abby »), Fournisseur ou Client (facultatif, choisi dans les contacts, deviné par Abby avec le tag « Suggéré », un nom nouveau rejoint les contacts), facture encaissée ;
+  - « Enregistrer » ne s'active que si quelque chose a changé ; flèches précédente / suivante ; compte manuel : « Supprimer ».
 - **Sous le plan Pro** (compte pro ou banque) : la liste reste complète. Une transaction jamais catégorisée montre l'encart « Comptabilité automatisée avec le plan Pro » ; une transaction déjà catégorisée s'affiche en lecture seule avec « Modifiable avec le plan Pro ». Justificatifs consultables, ni ajout ni retrait.
 - **Ajout manuel** (modale, compte manuel uniquement) : entrée / sortie, montant, date, libellé, catégorie, justificatif facultatif.
 
@@ -249,9 +245,9 @@ Pages vides avec titre et « Bientôt disponible » pour cette V1.
 1. **Seul le compte en saisie manuelle permet d'ajouter une transaction.** Les comptes pro et Bridge sont alimentés par synchronisation.
 2. Le compte en saisie manuelle **existe toujours**, créé par défaut, gratuit. Il ne se supprime pas.
 3. **Facture acceptée** → crée une transaction `upcoming` sur le compte de réception de la facture (RIB connu → compte pro ou Bridge ; sinon → compte manuel) + un événement dans la Boîte de réception.
-4. **Facture payée** → la transaction `upcoming` passe en `booked`, catégorie « Ventes » confirmée, liée à la facture + événement.
+4. **Facture payée** → la transaction `upcoming` passe en `booked`, catégorie de vente posée, liée à la facture, **facture jointe comme justificatif par Abby** + événement.
 5. **Facture refusée** → événement avec motif ; la facture reste refusée tant qu'elle n'est pas corrigée (corriger la remet en brouillon).
-6. **Synchronisation bancaire** → nouvelles transactions `booked` avec catégorie suggérée non confirmée. Elles alimentent le digest « à confirmer » au lieu d'un événement par transaction.
+6. **Synchronisation bancaire** → nouvelles transactions `booked`. Si le plan ouvre la compta du compte, Abby les remplit (catégorie, TVA, fournisseur) : c'est acquis, sans confirmation ; les champs gardent une marque `ai` jusqu'à ce que l'utilisateur les touche. Le digest hebdomadaire invite à vérifier, sans obligation.
 7. **Livres comptables** = transactions `booked` + catégorie confirmée. Entrées → livre des recettes, sorties → livre des achats. Calculés, jamais saisis.
 8. **Plans** (`_data/plans.ts`) : compte pro ouvrable dès Start, et toujours utilisable ensuite ; synchronisation bancaire : 1 banque en Pro, plusieurs en Business ; compta (catégorie, ventilation, TVA, justificatif, perso) d'un compte pro ou bancaire dès Pro, en lecture seule en dessous ; le compte manuel reste toujours utilisable.
 9. **Un seul compte pro.** Le compte manuel s'active (« Saisir à la main ») mais ne se crée ni ne se supprime ; seul lui se renomme (40 caractères au plus).

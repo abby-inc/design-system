@@ -2,11 +2,10 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Check, Lock, PencilLine, Upload } from "lucide-react";
+import { ArrowRight, Check, PencilLine, Upload } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { DecorativeIcon } from "@/components/ui/decorative-icon";
 import { formatAmount, formatDate, formatTime } from "../../_data/format";
 import { accountName, contactName, SOURCE_LABEL } from "../../_data/selectors";
@@ -15,7 +14,7 @@ import type { InboxEvent, Transaction } from "../../_data/types";
 import { routes } from "../../_layout/routes";
 import { ProtoAmount } from "../../_ui/amount";
 import { ProtoTable, ProtoTd, ProtoTh, ProtoTr } from "../../_ui/table";
-import { CategoryBadge } from "../comptes/category-badge";
+import { CategoryCell } from "../comptes/category-cell";
 import { eventMeta } from "./event-meta";
 import { canDoAccounting } from "../../_data/plans";
 
@@ -169,114 +168,66 @@ function InvoicePaid({ event }: { event: InboxEvent }) {
   );
 }
 
+/**
+ * Digest « Abby a catégorisé n transactions » : une invitation, pas une tâche. Les catégories comptent déjà ;
+ * on peut en changer une directement dans le tableau, ou dire « C'est bon ».
+ */
 function ToConfirm({ event }: { event: InboxEvent }) {
   const db = useDb();
   const act = useAct(event);
+  const [loading, setLoading] = useState(false);
   const txs = useMemo(
     () => (event.txIds ?? []).map((id) => db.transactions.find((t) => t.id === id)).filter(Boolean) as Transaction[],
     [db, event.txIds],
   );
-  const pending = txs.filter((t) => !t.categoryConfirmed);
-  const [selected, setSelected] = useState<Set<string>>(() => new Set(pending.map((t) => t.id)));
-  const [loading, setLoading] = useState(false);
+  const stillAi = txs.filter((t) => t.ai?.includes("category"));
   const isLocked = (t: Transaction) =>
     !canDoAccounting(db.plan.tier, db.accounts.find((a) => a.id === t.accountId)?.type ?? "manual");
-  const anyLocked = pending.some(isLocked);
-  const chosen = pending.filter((t) => selected.has(t.id) && !isLocked(t));
-  const all = pending.length > 0 && pending.every((t) => selected.has(t.id));
-
-  const toggle = (id: string) =>
-    setSelected((s) => {
-      const n = new Set(s);
-      if (n.has(id)) n.delete(id);
-      else n.add(id);
-      return n;
-    });
 
   return (
     <>
       <p className="text-body-md text-muted-foreground">
-        Abby a proposé une catégorie pour chaque transaction synchronisée. Vérifie et confirme : elles rejoignent tes livres.
+        Elles sont déjà dans ta compta. Jette un œil et change ce qui ne te va pas : rien n’est obligatoire.
       </p>
-      {anyLocked && (
-        <Alert
-          tone="highlight"
-          icon={<Lock />}
-          title="Disponible avec le plan Pro"
-          description="Confirmer les catégories de ton compte pro ou de ta banque demande le plan Pro."
-          action={
-            <Button variant="outline" size="sm" onClick={() => actions.setPlan("pro")}>
-              Passer à Pro
-            </Button>
-          }
-        />
-      )}
-      {pending.length === 0 ? (
-        <Alert tone="success" title="Tout est confirmé" description="Ces transactions sont dans tes livres." />
-      ) : (
-        <ProtoTable>
-          <thead>
-            <tr>
-              <ProtoTh className="w-12">
-                <Checkbox
-                  aria-label="Tout sélectionner"
-                  checked={all}
-                  indeterminate={!all && selected.size > 0}
-                  onChange={() => setSelected(all ? new Set() : new Set(pending.map((t) => t.id)))}
-                />
-              </ProtoTh>
-              <ProtoTh>Date</ProtoTh>
-              <ProtoTh>Libellé</ProtoTh>
-              <ProtoTh>Catégorie proposée</ProtoTh>
-              <ProtoTh align="right">Montant</ProtoTh>
-            </tr>
-          </thead>
-          <tbody>
-            {pending.map((t) => (
-              <ProtoTr key={t.id} interactive onClick={() => toggle(t.id)}>
-                <ProtoTd>
-                  <Checkbox
-                    aria-label={`Sélectionner ${t.label}`}
-                    checked={selected.has(t.id)}
-                    onClick={(e) => e.stopPropagation()}
-                    onChange={() => toggle(t.id)}
-                  />
-                </ProtoTd>
-                <ProtoTd className="text-muted-foreground">{formatDate(t.date)}</ProtoTd>
-                <ProtoTd className="text-label-md">{t.label}</ProtoTd>
-                <ProtoTd>
-                  <CategoryBadge tx={t} locked={isLocked(t)} />
-                </ProtoTd>
-                <ProtoTd align="right" className="text-label-md">
-                  <ProtoAmount value={t.amount} />
-                </ProtoTd>
-              </ProtoTr>
-            ))}
-          </tbody>
-        </ProtoTable>
-      )}
+      <ProtoTable>
+        <thead>
+          <tr>
+            <ProtoTh>Date</ProtoTh>
+            <ProtoTh>Libellé</ProtoTh>
+            <ProtoTh>Catégorie</ProtoTh>
+            <ProtoTh align="right">Montant</ProtoTh>
+          </tr>
+        </thead>
+        <tbody>
+          {txs.map((t) => (
+            <ProtoTr key={t.id}>
+              <ProtoTd className="text-muted-foreground">{formatDate(t.date)}</ProtoTd>
+              <ProtoTd className="text-label-md">{t.label}</ProtoTd>
+              <ProtoTd>
+                <CategoryCell tx={t} locked={isLocked(t)} />
+              </ProtoTd>
+              <ProtoTd align="right" className="text-label-md">
+                <ProtoAmount value={t.amount} />
+              </ProtoTd>
+            </ProtoTr>
+          ))}
+        </tbody>
+      </ProtoTable>
       <div className="flex gap-3">
-        {pending.length > 0 && (
+        {!event.done && (
           <Button
             loading={loading}
-            disabled={!chosen.length}
             onClick={async () => {
               setLoading(true);
-              const res = await actions.confirmTransactions(chosen.map((t) => ({ id: t.id })));
+              if (stillAi.length) await actions.confirmTransactions(stillAi.map((t) => ({ id: t.id })));
+              await act();
               setLoading(false);
-              if (res && chosen.length === pending.length && !event.done) await actions.markDone(event.id);
             }}
           >
-            Confirmer la sélection ({chosen.length})
+            C’est bon
           </Button>
         )}
-        <Button
-          variant="secondary"
-          onClick={() => {
-            const first = pending[0] ?? txs[0];
-            act(first ? routes.compte(first.accountId) : routes.comptes);
-          }}
-        >
+        <Button variant="secondary" onClick={() => act(txs[0] ? routes.compte(txs[0].accountId) : routes.comptes)}>
           Ouvrir dans Comptes
         </Button>
       </div>

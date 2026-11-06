@@ -19,6 +19,14 @@ export function CategoryBadge({ tx, locked }: { tx: Transaction; locked?: boolea
       </Badge>
     );
   }
+  if (tx.categoryConfirmed && tx.category && tx.ai?.includes("category")) {
+    // Posée par Abby : elle compte déjà, l'utilisateur peut la changer s'il veut.
+    return (
+      <Badge variant="soft" tone="highlight" size="sm" iconLeft={<Sparkles aria-hidden />} title="Catégorie posée par Abby">
+        {tx.category}
+      </Badge>
+    );
+  }
   if (tx.categoryConfirmed && tx.category) {
     return (
       <Badge variant="soft" tone="neutral" size="sm">
@@ -30,14 +38,6 @@ export function CategoryBadge({ tx, locked }: { tx: Transaction; locked?: boolea
     return (
       <Badge variant="outline" size="sm" iconLeft={<Lock aria-hidden />}>
         Plan Pro
-      </Badge>
-    );
-  }
-  const suggestion = tx.categorySuggested ?? tx.category;
-  if (suggestion) {
-    return (
-      <Badge variant="soft" tone="highlight" size="sm" iconLeft={<Sparkles aria-hidden />} title="Catégorie proposée par Abby, à confirmer">
-        {suggestion}
       </Badge>
     );
   }
