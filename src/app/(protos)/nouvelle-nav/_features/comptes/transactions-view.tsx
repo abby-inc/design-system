@@ -9,7 +9,7 @@ import { Empty, EmptyActions, EmptyContent, EmptyDescription, EmptyMedia, EmptyT
 import { IconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
 import { Picto } from "@/components/ui/picto";
-import { formatAmount, formatTime, maskIban } from "../../_data/format";
+import { formatAmount } from "../../_data/format";
 import { canDoAccounting } from "../../_data/plans";
 import { activeAccounts, balance, isMissingReceipt, isToConfirm, totalBalance } from "../../_data/selectors";
 import { actions, useDb } from "../../_data/store";
@@ -114,11 +114,6 @@ export function TransactionsView({ accountId }: { accountId: string }) {
   }
 
   const title = aggregated ? "Tous les comptes" : account!.name;
-  const subtitle = aggregated
-    ? `${accounts.length} comptes`
-    : account!.type === "manual"
-      ? "Ajout à la main"
-      : `IBAN ${maskIban(account!.iban)}${account!.lastSyncAt ? ` · Mis à jour à ${formatTime(account!.lastSyncAt)}` : ""}`;
   const shownBalance = aggregated ? totalBalance(db, accounts) : balance(db, account!.id);
   const manualInView = aggregated ? accounts.find((a) => a.type === "manual") : account?.type === "manual" ? account : undefined;
 
@@ -136,19 +131,18 @@ export function TransactionsView({ accountId }: { accountId: string }) {
     <>
       <ProtoTopBar title="Comptes" actions={primary} />
       <ProtoPage>
-        <div className="flex items-end gap-6">
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <div className="flex items-center gap-6">
+          <div className="flex min-w-0 flex-1 flex-col">
             {renaming && account ? (
               <RenameForm account={account} onDone={() => setRenaming(false)} />
             ) : (
               <div className="flex items-center gap-1">
                 <AccountSwitcher accounts={accounts} current={aggregated ? ALL : account!.id} title={title} onAdd={() => setAddAccount(true)} />
-                {account?.type === "manual" && (
+                {account && (
                   <IconButton size="sm" icon={<PencilLine />} aria-label="Renommer le compte" onClick={() => setRenaming(true)} />
                 )}
               </div>
             )}
-            <p className="text-body-sm text-muted-foreground">{subtitle}</p>
           </div>
           <div className="flex flex-col items-end gap-1">
             <span className="text-body-sm text-muted-foreground">Solde</span>

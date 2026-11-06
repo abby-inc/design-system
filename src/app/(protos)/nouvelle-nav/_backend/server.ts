@@ -264,10 +264,9 @@ const routes: [string, string, Handler][] = [
     "PATCH",
     "/accounts/:id",
     (p, b) => {
-      // Seul le compte en saisie manuelle se renomme : les autres portent le nom de la banque.
+      // Tous les comptes se renomment librement (compte pro, banques, saisie manuelle).
       const a = account(p.id);
       if ("name" in b) {
-        if (a.type !== "manual") throw new HttpError(403, "Seul le compte en saisie manuelle se renomme");
         const name = String(b.name ?? "").trim();
         if (!name) throw new HttpError(422, "Indique un nom");
         if (name.length > 40) throw new HttpError(422, "40 caractères au plus");
