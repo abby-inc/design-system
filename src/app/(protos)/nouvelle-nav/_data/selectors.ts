@@ -1,4 +1,4 @@
-import type { Account, Db, DocumentKind, GeneratedDocument, InboxEvent, Transaction } from "./types";
+import { PERSONAL_CATEGORY, type Account, type Db, type DocumentKind, type GeneratedDocument, type InboxEvent, type Transaction } from "./types";
 
 // Lectures calculées à partir de la base (aucune écriture ici).
 
@@ -16,8 +16,11 @@ export function accountTransactions(db: Db, accountId: string) {
   return { upcoming, booked };
 }
 
-export const isToConfirm = (t: Transaction) => t.status === "booked" && !t.categoryConfirmed && !t.personal;
-export const isMissingReceipt = (t: Transaction) => t.status === "booked" && t.amount < 0 && !t.hasReceipt && !t.personal;
+export const isToConfirm = (t: Transaction) => t.status === "booked" && !t.categoryConfirmed;
+/** Entièrement perso : catégorie « Perso (hors compta) » confirmée, sur toutes ses lignes. */
+export const isPersonal = (t: Transaction) =>
+  t.categoryConfirmed && splitsOf(t).length > 0 && splitsOf(t).every((s) => s.category === PERSONAL_CATEGORY);
+export const isMissingReceipt = (t: Transaction) => t.status === "booked" && t.amount < 0 && !t.hasReceipt && !isPersonal(t);
 
 /**
  * Comptes « actifs » : ceux qui servent. Le compte manuel existe toujours, mais ne compte que s'il a été activé ou
@@ -93,9 +96,9 @@ export function documentYear(doc: GeneratedDocument) {
  */
 export function documentLines(db: Db, doc: GeneratedDocument) {
   const [from, to] = periodRange(doc.period);
-  // Une ligne de ventilation = une ligne de livre ; les opérations perso n'entrent pas dans la compta.
+  // Une ligne de ventilation = une ligne de livre ; les lignes « Perso (hors compta) » n'entrent pas dans la compta.
   const inPeriod = db.transactions
-    .filter((t) => t.status === "booked" && t.categoryConfirmed && !t.personal)
+    .filter((t) => t.status === "booked" && t.categoryConfirmed)
     .filter((t) => {
       const d = new Date(t.date);
       return d >= from && d < to;
@@ -105,7 +108,8 @@ export function documentLines(db: Db, doc: GeneratedDocument) {
       t.splits?.length
         ? t.splits.map((s, i) => ({ ...t, id: `${t.id}`, key: `${t.id}-${i}`, amount: s.amount, category: s.category }))
         : [{ ...t, key: t.id }],
-    );
+    )
+    .filter((l) => l.category !== PERSONAL_CATEGORY);
   const recettes = inPeriod.filter((t) => t.amount > 0);
   const achats = inPeriod.filter((t) => t.amount < 0);
   const lines = doc.kind === "livre_recettes" ? recettes : doc.kind === "livre_achats" ? achats : inPeriod;

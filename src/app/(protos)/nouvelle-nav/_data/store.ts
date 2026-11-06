@@ -122,7 +122,6 @@ export const actions = {
     patch: {
       splits?: Split[];
       counterparty?: string;
-      personal?: boolean;
       paymentMethod?: PaymentMethod;
       label?: string;
     },

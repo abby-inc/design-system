@@ -300,7 +300,7 @@ function multi(): Db {
       bnp("VIR LIBRAIRIE IMAGINAIRE", 980, 6, { category: "Ventes", categoryConfirmed: true, hasReceipt: true }),
       bnp("CB LEROY MERLIN", -64.9, 8, { category: "Fournitures", categoryConfirmed: true }),
       bnp("CB AMAZON MKTPLACE", -27.9, 11, { categorySuggested: "Fournitures" }),
-      bnp("CB PHARMACIE CENTRALE", -18.6, 13, { personal: true, categoryConfirmed: true }),
+      bnp("CB PHARMACIE CENTRALE", -18.6, 13, { category: "Perso (hors compta)", categoryConfirmed: true }),
       qonto("CB OPENAI", -23, 1, { categorySuggested: "Logiciels et abonnements" }),
       qonto("CB FIGMA", -15, 9, { category: "Logiciels et abonnements", categoryConfirmed: true, hasReceipt: true }),
       qonto("VIR STUDIO EXEMPLE", 1200, 15, { category: "Ventes", categoryConfirmed: true, hasReceipt: true }),

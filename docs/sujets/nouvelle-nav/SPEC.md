@@ -202,9 +202,9 @@ Une grille de cartes résumé, une par section, chacune cliquable vers la sectio
 - **Détail (panneau à droite)**, toute la compta au même endroit :
   - informations (compte, date, moyen de paiement, type) ; verrouillées pour une transaction bancaire ;
   - facture rapprochée ;
-  - opération personnelle (sort de la compta et des livres) ;
   - client ou fournisseur ;
   - ventilation : une ou plusieurs lignes (catégorie, montant TTC, TVA), avec l'écart si la somme ne tombe pas juste ;
+  - une opération privée se classe dans la catégorie **« Perso (hors compta) »** : pas de concept à part, elle se choisit aussi dans le tableau et sur une seule ligne de ventilation (forfait à moitié perso) ;
   - justificatif : déposer, télécharger, retirer ;
   - « Confirmer et suivante » : on enchaîne sans fermer, flèches précédente / suivante ;
   - compte manuel : « Supprimer ».
@@ -257,7 +257,7 @@ Pages vides avec titre et « Bientôt disponible » pour cette V1.
 9. **Un seul compte pro.** Le compte manuel s'active (« Saisir à la main ») mais ne se crée ni ne se supprime ; seul lui se renomme (40 caractères au plus).
 10. **Transaction bancaire verrouillée** : libellé, date, montant et moyen de paiement viennent de la banque et ne se modifient pas. Seule une transaction manuelle se supprime.
 11. **Ventilation** : la somme des lignes doit égaler le montant de la transaction. Chaque ligne est une ligne de livre.
-12. **Opération personnelle** : exclue des livres et des compteurs « à catégoriser » et « sans justificatif ».
+12. **Catégorie « Perso (hors compta) »** : ses lignes n'entrent pas dans les livres ; une transaction entièrement perso ne demande ni TVA ni justificatif.
 13. ~~Transactions similaires~~ : retiré le 6 nov. (rapprochement automatique traité plus tard).
 
 ---

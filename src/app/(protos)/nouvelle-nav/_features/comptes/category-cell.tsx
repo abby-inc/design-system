@@ -8,7 +8,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { actions } from "../../_data/store";
-import { CATEGORIES, type Transaction } from "../../_data/types";
+import { CATEGORIES, PERSONAL_CATEGORY, type Transaction } from "../../_data/types";
+import { Separator } from "@/components/ui/separator";
 import { CategoryBadge } from "./category-badge";
 
 /**
@@ -18,14 +19,14 @@ import { CategoryBadge } from "./category-badge";
  */
 export function CategoryCell({ tx, locked }: { tx: Transaction; locked: boolean }) {
   const multi = (tx.splits?.length ?? 0) > 1;
-  if (locked || multi || tx.personal) return <CategoryBadge tx={tx} locked={locked && !tx.categoryConfirmed} />;
+  if (locked || multi) return <CategoryBadge tx={tx} locked={locked && !tx.categoryConfirmed} />;
 
   const current = tx.categoryConfirmed ? tx.category : undefined;
   const suggestion = !tx.categoryConfirmed ? tx.categorySuggested : undefined;
   const choose = (category: string) =>
     actions.saveTransaction(
       tx.id,
-      { splits: [{ category, amount: tx.amount, vatRate: tx.vatRate }] },
+      { splits: [{ category, amount: tx.amount, vatRate: category === PERSONAL_CATEGORY ? undefined : tx.vatRate }] },
       `Catégorie « ${category} » enregistrée`,
     );
 
@@ -50,9 +51,22 @@ export function CategoryCell({ tx, locked }: { tx: Transaction; locked: boolean 
             </DropdownMenuItem>
           )}
           {CATEGORIES.map((c) => (
+            c === PERSONAL_CATEGORY ? (
+              <div key={c}>
+                <Separator spacing="none" className="my-1" />
+                <DropdownMenuItem
+                  description="Reste dans la liste, sort de ta compta"
+                  trailing={c === current ? <Check aria-hidden className="icon-sm" /> : undefined}
+                  onSelect={() => choose(c)}
+                >
+                  {c}
+                </DropdownMenuItem>
+              </div>
+            ) : (
             <DropdownMenuItem key={c} trailing={c === current ? <Check aria-hidden className="icon-sm" /> : undefined} onSelect={() => choose(c)}>
               {c}
             </DropdownMenuItem>
+            )
           ))}
         </DropdownMenuContent>
       </DropdownMenu>

@@ -39,7 +39,6 @@ export interface Transaction {
   vatRate?: number;
   paymentMethod?: PaymentMethod;
   counterparty?: string; // tiers : client ou fournisseur
-  personal?: boolean; // dépense ou recette perso : exclue de la compta
   receiptName?: string;
 }
 
@@ -172,4 +171,8 @@ export const CATEGORIES = [
   "Frais bancaires",
   "Cotisations sociales",
   "Autres",
+  "Perso (hors compta)",
 ] as const;
+
+/** Catégorie à part : une opération privée passée sur un compte pro. Elle reste dans la liste, sort des livres. */
+export const PERSONAL_CATEGORY = "Perso (hors compta)";

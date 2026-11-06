@@ -1,13 +1,14 @@
 import { Lock, Paperclip, Split as SplitIcon, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import type { Transaction } from "../../_data/types";
+import { PERSONAL_CATEGORY, type Transaction } from "../../_data/types";
+import { isPersonal } from "../../_data/selectors";
 
 /** Catégorie : confirmée (neutre), suggérée (rose + étincelle, à confirmer), ventilée, perso, verrouillée. */
 export function CategoryBadge({ tx, locked }: { tx: Transaction; locked?: boolean }) {
-  if (tx.personal) {
+  if (isPersonal(tx)) {
     return (
-      <Badge variant="outline" size="sm">
-        Perso
+      <Badge variant="outline" size="sm" title="Opération privée : elle n’entre pas dans ta compta">
+        {PERSONAL_CATEGORY}
       </Badge>
     );
   }
@@ -48,7 +49,7 @@ export function CategoryBadge({ tx, locked }: { tx: Transaction; locked?: boolea
 }
 
 export function VatLabel({ tx }: { tx: Transaction }) {
-  if (tx.personal || !tx.categoryConfirmed) return <span className="text-muted-foreground">—</span>;
+  if (isPersonal(tx) || !tx.categoryConfirmed) return <span className="text-muted-foreground">—</span>;
   const rates = tx.splits?.length ? [...new Set(tx.splits.map((s) => s.vatRate))] : [tx.vatRate];
   if (rates.length > 1) return <span className="text-muted-foreground">Multiple</span>;
   const r = rates[0];
@@ -58,7 +59,7 @@ export function VatLabel({ tx }: { tx: Transaction }) {
 
 export function ReceiptBadge({ tx }: { tx: Transaction }) {
   if (tx.hasReceipt) return <Paperclip aria-label="Justificatif joint" className="icon-sm text-muted-foreground" />;
-  if (tx.amount > 0 || tx.status === "upcoming" || tx.personal) return <span className="text-muted-foreground">—</span>;
+  if (tx.amount > 0 || tx.status === "upcoming" || isPersonal(tx)) return <span className="text-muted-foreground">—</span>;
   return (
     <Badge variant="soft" tone="warning" size="sm">
       Manquant

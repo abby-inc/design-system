@@ -24,7 +24,7 @@ import type {
  * Pour brancher un vrai backend plus tard : remplacer client.ts par des fetch vers les mêmes routes.
  */
 
-const STORAGE_KEY = "abby-nouvelle-nav:server-db:v2";
+const STORAGE_KEY = "abby-nouvelle-nav:server-db:v3";
 
 export class HttpError extends Error {
   constructor(
@@ -316,7 +316,7 @@ const routes: [string, string, Handler][] = [
       const t = transaction(p.id);
       const acc = account(t.accountId);
       if (t.status === "upcoming") throw new HttpError(409, "Une transaction à venir ne se modifie pas");
-      const accounting = ["category", "splits", "vatRate", "hasReceipt", "personal", "counterparty"].some((k) => k in b);
+      const accounting = ["category", "splits", "vatRate", "hasReceipt", "counterparty"].some((k) => k in b);
       if (accounting) assertCanCategorize(t);
       // Libellé, date, montant et moyen de paiement d'une transaction bancaire sont verrouillés.
       if (acc.type !== "manual" && ["label", "date", "amount", "paymentMethod"].some((k) => k in b)) {
@@ -327,7 +327,6 @@ const routes: [string, string, Handler][] = [
       if ("amount" in b) t.amount = Number(b.amount);
       if ("paymentMethod" in b) t.paymentMethod = b.paymentMethod as PaymentMethod;
       if ("counterparty" in b) t.counterparty = b.counterparty ? String(b.counterparty) : undefined;
-      if ("personal" in b) t.personal = Boolean(b.personal);
       if ("hasReceipt" in b) {
         t.hasReceipt = Boolean(b.hasReceipt);
         t.receiptName = t.hasReceipt ? String(b.receiptName ?? "justificatif.pdf") : undefined;
@@ -335,7 +334,7 @@ const routes: [string, string, Handler][] = [
       if ("splits" in b) {
         // Ventilation : la somme des lignes doit égaler le montant (« Différence entre le montant… »).
         const splits = ((b.splits as Split[]) ?? []).filter((x) => x.category);
-        if (!splits.length && !t.personal) throw new HttpError(422, "Choisis une catégorie");
+        if (!splits.length) throw new HttpError(422, "Choisis une catégorie");
         if (splits.length > 1) {
           const sum = round(splits.reduce((s, x) => s + x.amount, 0));
           if (sum !== round(t.amount)) throw new HttpError(422, "Différence entre le montant de la transaction et la ventilation");
@@ -352,7 +351,6 @@ const routes: [string, string, Handler][] = [
         t.categoryConfirmed = true;
       }
       if ("vatRate" in b) t.vatRate = b.vatRate === null ? undefined : Number(b.vatRate);
-      if (t.personal) t.categoryConfirmed = true;
       return t;
     },
   ],

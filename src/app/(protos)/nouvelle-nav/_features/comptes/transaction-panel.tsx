@@ -5,7 +5,6 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight, Download, FileText, Lock, Paperclip, Plus, Sparkles, Trash2, Upload } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { DecorativeIcon } from "@/components/ui/decorative-icon";
 import { Empty, EmptyActions, EmptyContent, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Field } from "@/components/ui/field";
@@ -19,7 +18,7 @@ import { formatAmount, formatDate } from "../../_data/format";
 import { canDoAccounting } from "../../_data/plans";
 import { accountName, splitsOf } from "../../_data/selectors";
 import { actions, toast, useDb } from "../../_data/store";
-import { CATEGORIES, PAYMENT_METHODS, VAT_RATES, type Split, type Transaction } from "../../_data/types";
+import { CATEGORIES, PAYMENT_METHODS, PERSONAL_CATEGORY, VAT_RATES, type Split, type Transaction } from "../../_data/types";
 import { routes } from "../../_layout/routes";
 import { ProtoAmount } from "../../_ui/amount";
 import { UpgradeDialog } from "./upgrade-dialog";
@@ -84,7 +83,6 @@ function Detail({
     ? splitsOf(tx).map((s) => ({ category: s.category, amount: String(Math.abs(s.amount)).replace(".", ","), vat: vatOf(s.vatRate) }))
     : [{ category: tx.categorySuggested ?? "", amount: String(Math.abs(tx.amount)).replace(".", ","), vat: vatOf(tx.vatRate) }];
   const [lines, setLines] = useState<LineDraft[]>(initial);
-  const [personal, setPersonal] = useState(!!tx.personal);
   const [counterparty, setCounterparty] = useState(tx.counterparty ?? "");
   const [saving, setSaving] = useState(false);
   const [upgradeOpen, setUpgradeOpen] = useState(false);
@@ -93,7 +91,7 @@ function Detail({
   const total = round(lines.reduce((s, l) => s + (parse(l.amount) || 0), 0));
   const rest = round(Math.abs(tx.amount) - total);
   const suggested = !tx.categoryConfirmed && !!tx.categorySuggested && lines[0].category === tx.categorySuggested;
-  const valid = personal || (lines.every((l) => l.category) && (!split || rest === 0));
+  const valid = lines.every((l) => l.category) && (!split || rest === 0);
 
   const update = (i: number, patch: Partial<LineDraft>) => setLines((ls) => ls.map((l, j) => (j === i ? { ...l, ...patch } : l)));
   const addLine = () =>
@@ -106,16 +104,13 @@ function Detail({
 
   const save = async () => {
     setSaving(true);
-    const splits: Split[] = personal
-      ? []
-      : lines.map((l) => ({
-          category: l.category,
-          amount: round(sign * (split ? parse(l.amount) : Math.abs(tx.amount))),
-          vatRate: l.vat === NO_VAT ? undefined : Number(l.vat),
-        }));
+    const splits: Split[] = lines.map((l) => ({
+      category: l.category,
+      amount: round(sign * (split ? parse(l.amount) : Math.abs(tx.amount))),
+      vatRate: l.vat === NO_VAT || l.category === PERSONAL_CATEGORY ? undefined : Number(l.vat),
+    }));
     const res = await actions.saveTransaction(tx.id, {
       splits,
-      personal,
       counterparty: counterparty.trim() || undefined,
     });
     setSaving(false);
@@ -180,16 +175,6 @@ function Detail({
           <ReadOnly tx={tx} onUpgrade={() => setUpgradeOpen(true)} />
         ) : (
           <>
-            <label className="flex items-start gap-3">
-              <Checkbox checked={personal} onChange={(e) => setPersonal(e.target.checked)} className="mt-0.5" />
-              <span className="flex flex-col">
-                <span className="text-label-md text-foreground">Opération personnelle</span>
-                <span className="text-body-sm text-muted-foreground">Elle reste dans la liste mais sort de ta compta et de tes livres.</span>
-              </span>
-            </label>
-
-            {!personal && (
-              <>
                 <Field label={tx.amount > 0 ? "Client" : "Fournisseur"} hint="Facultatif">
                   <Input
                     value={counterparty}
@@ -236,7 +221,7 @@ function Detail({
                             <Input value={formatAmount(Math.abs(tx.amount)).replace(" €", "")} append="€" readOnly />
                           )}
                         </Field>
-                        <Field label="TVA">
+                        {l.category !== PERSONAL_CATEGORY && <Field label="TVA">
                           <Select value={l.vat} onValueChange={(v) => update(i, { vat: v })}>
                             {VAT_RATES.map((r) => (
                               <SelectItem key={r} value={String(r)}>
@@ -245,7 +230,7 @@ function Detail({
                             ))}
                             <SelectItem value={NO_VAT}>Non renseignée</SelectItem>
                           </Select>
-                        </Field>
+                        </Field>}
                       </div>
                     </div>
                   ))}
@@ -261,8 +246,6 @@ function Detail({
                   </Button>
                 </div>
 
-              </>
-            )}
           </>
         )}
 

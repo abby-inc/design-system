@@ -4,6 +4,7 @@ import { Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatDate } from "../../_data/format";
 import { PAYMENT_METHODS, type Account, type Transaction } from "../../_data/types";
+import { isPersonal } from "../../_data/selectors";
 import { ProtoAmount } from "../../_ui/amount";
 import { ProtoTable, ProtoTableGroup, ProtoTd, ProtoTh, ProtoTr } from "../../_ui/table";
 import { ReceiptBadge, VatLabel } from "./category-badge";
@@ -82,7 +83,7 @@ export function TransactionList({
               <ProtoTr key={t.id} interactive selected={t.id === selectedId} onClick={() => onSelect(t.id)}>
                 <ProtoTd>
                   <span className="flex flex-col">
-                    <span className={cn("text-label-md", t.personal && "text-muted-foreground")}>{t.label}</span>
+                    <span className={cn("text-label-md", isPersonal(t) && "text-muted-foreground")}>{t.label}</span>
                     <span className="text-body-xs text-muted-foreground">
                       {[t.counterparty, t.paymentMethod && PAYMENT_METHODS[t.paymentMethod], showAccount && accountName(t.accountId)]
                         .filter(Boolean)
@@ -101,8 +102,8 @@ export function TransactionList({
                     <ReceiptBadge tx={t} />
                   </span>
                 </ProtoTd>
-                <ProtoTd align="right" className={cn("text-label-md", t.personal && "text-muted-foreground")}>
-                  <ProtoAmount value={t.amount} colored={!t.personal} />
+                <ProtoTd align="right" className={cn("text-label-md", isPersonal(t) && "text-muted-foreground")}>
+                  <ProtoAmount value={t.amount} colored={!isPersonal(t)} />
                 </ProtoTd>
               </ProtoTr>
             ))}
