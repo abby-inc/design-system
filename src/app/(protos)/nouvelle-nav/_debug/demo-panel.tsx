@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Building2, FileText, FlaskConical, Inbox, Server, X } from "lucide-react";
+import { Building2, CreditCard, FileText, FlaskConical, Inbox, Server, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
@@ -49,6 +49,8 @@ export function DemoPanel() {
         <InvoicingSection />
         <Separator spacing="none" />
         <BankSection />
+        <Separator spacing="none" />
+        <SwanSection />
         <Separator spacing="none" />
         <BackendSection />
       </div>
@@ -214,6 +216,65 @@ function BankSection() {
         </Button>
       </Section>
     </>
+  );
+}
+
+const CARD_STATUS: Record<string, string> = {
+  processing: "en cours de création",
+  to_activate: "à activer",
+  active: "active",
+  blocked: "bloquée",
+  canceled: "annulée",
+};
+
+/** Événements Swan du compte pro : exécution des virements, vie de la carte physique, blocages et annulations. */
+function SwanSection() {
+  const db = useDb();
+  if (!db.banking) return null;
+  const physical = db.banking.contract?.cards.find((c) => c.kind === "physical");
+  const pending = db.banking.wires.filter((w) => w.status === "PENDING").length;
+  const ev = (event: string, message: string) => () => actions.banking.cardEvent(event, message);
+  return (
+    <Section icon={<CreditCard />} title="Compte pro (Swan)">
+      <p className="text-body-sm text-muted-foreground">Virements en cours : {pending}</p>
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" variant="secondary" disabled={!pending} onClick={() => actions.banking.settleWires(false)}>
+          Envoyer les virements en cours
+        </Button>
+        <Button size="sm" variant="secondary" disabled={!pending} onClick={() => actions.banking.settleWires(true)}>
+          Les rejeter
+        </Button>
+      </div>
+      <p className="text-body-sm text-muted-foreground">
+        Carte physique : {physical ? CARD_STATUS[physical.status] : db.banking.contract ? "aucune" : "pas de contrat"}
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" variant="secondary" disabled={physical?.status !== "processing"} onClick={ev("ready", "Carte physique expédiée : à activer")}>
+          Carte expédiée
+        </Button>
+        <Button size="sm" variant="secondary" disabled={physical?.status !== "active"} onClick={ev("pin_block", "Carte bloquée après 3 codes PIN erronés")}>
+          3 PIN erronés
+        </Button>
+        <Button size="sm" variant="secondary" disabled={physical?.blockedBy !== "pin"} onClick={ev("pin_unlock_now", "Délai de 24 h écoulé")}>
+          Passer les 24 h
+        </Button>
+        <Button size="sm" variant="secondary" disabled={!physical || physical.status === "canceled"} onClick={ev("swan_block", "Swan a bloqué la carte physique")}>
+          Blocage Swan
+        </Button>
+        <Button size="sm" variant="secondary" disabled={!physical || physical.status === "canceled"} onClick={ev("fraud", "Swan a annulé la carte physique (fraude)")}>
+          Fraude
+        </Button>
+        <Button size="sm" variant="secondary" disabled={physical?.status !== "processing" && physical?.status !== "to_activate"} onClick={ev("undelivered", "Carte physique non livrée")}>
+          Non livrée
+        </Button>
+        <Button size="sm" variant="secondary" disabled={!db.banking.contract} onClick={ev("spend", "Paiement carte de 850 €")}>
+          Paiement de 850 €
+        </Button>
+        <Button size="sm" variant="secondary" tone="destructive" disabled={!db.banking.contract} onClick={ev("contract_cancel", "Swan a annulé le contrat carte")}>
+          Swan annule le contrat
+        </Button>
+      </div>
+    </Section>
   );
 }
 

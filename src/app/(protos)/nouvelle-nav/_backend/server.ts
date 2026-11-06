@@ -2,6 +2,7 @@ import { buildScenario } from "../_data/scenarios";
 import { MANUAL_ACCOUNT_ID } from "../_data/scenarios/helpers";
 import { SALES_CATEGORY } from "../_data/categories";
 import { autofill, defaultVat, readReceipt } from "./ai";
+import { BankingError, bankingRoutes, newBanking } from "./banking";
 import { canConnectBank, canDoAccounting, canOpenProAccount, PLAN_LABEL, upgradeFor } from "../_data/plans";
 import type {
   Account,
@@ -26,12 +27,14 @@ import type {
  * Pour brancher un vrai backend plus tard : remplacer client.ts par des fetch vers les mêmes routes.
  */
 
-const STORAGE_KEY = "abby-nouvelle-nav:server-db:v6";
+const STORAGE_KEY = "abby-nouvelle-nav:server-db:v7";
 
 export class HttpError extends Error {
   constructor(
     public status: number,
     message: string,
+    public code?: string, // code métier (ex. « beneficiary.name_mismatch »)
+    public data?: Record<string, unknown>, // précisions : erreurs par champ, suggestion de nom…
   ) {
     super(message);
   }
@@ -235,6 +238,7 @@ const routes: [string, string, Handler][] = [
           lastSyncAt: now(),
         };
         d.accounts.push(a);
+        d.banking = newBanking();
         return a;
       }
       if (b.type === "bridge") {
@@ -636,6 +640,20 @@ export function handle(method: string, path: string, body: Body = {}) {
     const result = handler(params, body);
     if (method !== "GET") save();
     return structuredClone(result);
+  }
+  // Compte pro : virements, cartes, RIB (_backend/banking.ts).
+  for (const [m, pattern, handler] of bankingRoutes) {
+    if (m !== method) continue;
+    const params = match(pattern, path);
+    if (!params) continue;
+    try {
+      const result = handler(params, body, { db: load(), id, now, save });
+      save();
+      return structuredClone(result);
+    } catch (e) {
+      if (e instanceof BankingError) throw new HttpError(e.status, e.message, e.code, e.data);
+      throw e;
+    }
   }
   throw new HttpError(404, `Route inconnue : ${method} ${path}`);
 }

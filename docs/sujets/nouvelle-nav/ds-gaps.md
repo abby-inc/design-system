@@ -15,6 +15,10 @@ Ce qui manque au DS pour les écrans de la spec (§8). Chaque manque a un compos
 | Sélecteur de catégorie (familles, groupes, sous-catégories) | Catégoriser une transaction | `CategoryPicker` (Dialog, Input, IconButton, DecorativeIcon du DS) | Le produit actuel donne une couleur par groupe : le DS n'a pas de palette de catégories (seules les teintes `chart-*` roses existent) |
 | Combobox avec création | Fournisseur deviné par Abby ou nouveau | `Combobox` du DS + option « (nouveau) » | Le `Combobox` ne permet pas de saisir une valeur absente de la liste |
 | Zone de dépôt de fichier | « Déposer un justificatif » dans le détail d'une transaction | Bouton en bordure pointillée + `DecorativeIcon` | Pas de dropzone dans le DS (glisser-déposer, état de lecture) |
+| Dialogue plein écran (tunnel) | Nouveau virement, créer un bénéficiaire, commander une carte : « ← Retour » et croix, sans menu latéral | `ProtoTunnel` (`_ui/tunnel.tsx`, Radix Dialog) | Les templates Step du DS sont des pages, pas des dialogues |
+| Interrupteur (switch) | « Enregistrer ce bénéficiaire », paramètres de carte | `ProtoSwitch` (`_ui/switch.tsx`) | Gros manque pour des réglages |
+| Bandeau sombre d'incitation | « Ajoutez votre RIB… » (Figma : fond noir, bouton blanc) | `Alert` tone highlight du DS | Pas de bandeau inversé dans le DS |
+| Visuel de carte bancaire | Cartes Standard et Premium | Rectangle en tokens + `Logo` | À dessiner par Romain |
 | Montant formaté | `1 234,56 €`, couleur entrée / sortie | `ProtoAmount` | Pourrait devenir un token de typo chiffrée (chiffres tabulaires) |
 | Frise / timeline | Cycle de vie d'une facture | `ProtoTimeline` | |
 | Aperçu de document (page A4) | Consultation d'un livre comptable | `ProtoPaper` | |

@@ -3,6 +3,7 @@
 import { useEffect, type ReactNode } from "react";
 import { Spinner } from "@/components/ui/spinner";
 import { DemoPanel } from "../_debug/demo-panel";
+import { SwanConsentHost } from "../_features/banque/consent";
 import { actions, useStore } from "../_data/store";
 import { ProtoToaster } from "../_ui/toaster";
 import { ProtoSidebar } from "./sidebar";
@@ -39,6 +40,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {children}
       </main>
       <DemoPanel />
+      <SwanConsentHost />
       <ProtoToaster />
     </div>
   );

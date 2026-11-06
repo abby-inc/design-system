@@ -19,7 +19,11 @@ import { ProtoTabs } from "../../_ui/tabs";
 import { AccountSwitcher, ALL } from "./account-switcher";
 import { AddAccountDialog } from "./add-account";
 import { AddTransactionDialog } from "./add-transaction-dialog";
-import { CardsTab, RibTab, TransfersTab } from "./static-tabs";
+import { isProBillingRib } from "../../_backend/banking";
+import { CardsTab } from "../banque/cartes";
+import { FirstPaymentsEmpty, ProRibTab } from "../banque/rib";
+import { TransfersTab } from "../banque/virements";
+import { RibTab } from "./static-tabs";
 import { TransactionList } from "./transaction-list";
 import { TransactionPanel } from "./transaction-panel";
 import { UpgradeDialog } from "./upgrade-dialog";
@@ -117,8 +121,8 @@ export function TransactionsView({ accountId }: { accountId: string }) {
   const manualInView = aggregated ? accounts.find((a) => a.type === "manual") : account?.type === "manual" ? account : undefined;
 
   const primary = account?.type === "pro" ? (
-    <Button iconLeft={<ArrowLeftRight />} onClick={() => setParam({ onglet: "virements", tx: null })}>
-      Faire un virement
+    <Button iconLeft={<ArrowLeftRight />} onClick={() => setParam({ onglet: "virements", nouveau: "1", tx: null })}>
+      Effectuer un virement
     </Button>
   ) : manualInView ? (
     <Button iconLeft={<Plus />} onClick={() => setAddTx(true)}>
@@ -158,6 +162,8 @@ export function TransactionsView({ accountId }: { accountId: string }) {
           />
         )}
 
+        {account?.type === "pro" && db.plan.tier === "free" && tab !== "cartes" && <BasicPlanBanner />}
+
         {tab === "transactions" && (
           <>
             {lockedCount > 0 && (
@@ -174,7 +180,9 @@ export function TransactionsView({ accountId }: { accountId: string }) {
               />
             )}
 
-            {booked.length + upcoming.length === 0 ? (
+            {booked.length + upcoming.length === 0 && account?.type === "pro" && !isProBillingRib(db) ? (
+              <FirstPaymentsEmpty />
+            ) : booked.length + upcoming.length === 0 ? (
               <Empty variant="outline" className="py-14">
                 <EmptyMedia>
                   <Picto name="chart" color="rose" size="sm" />
@@ -259,9 +267,9 @@ export function TransactionsView({ accountId }: { accountId: string }) {
             )}
           </>
         )}
-        {tab === "virements" && account && <TransfersTab account={account} />}
+        {tab === "virements" && account && <TransfersTab />}
         {tab === "cartes" && <CardsTab />}
-        {tab === "rib" && account && <RibTab account={account} />}
+        {tab === "rib" && account && (account.type === "pro" ? <ProRibTab /> : <RibTab account={account} />)}
       </ProtoPage>
 
       <TransactionPanel
@@ -319,5 +327,21 @@ function RenameForm({ account, onDone }: { account: { id: string; name: string }
         Annuler
       </Button>
     </form>
+  );
+}
+
+/** Compte pro au plan Basique (après un downgrade, D-13844) : tout reste actif, certaines fonctions sont restreintes. */
+function BasicPlanBanner() {
+  return (
+    <Alert
+      tone="info"
+      title="Vous êtes passé au plan Basique"
+      description="Votre compte pro, vos cartes et vos virements restent actifs mais certaines fonctionnalités sont restreintes."
+      action={
+        <Button size="sm" onClick={() => actions.setPlan("start")}>
+          Passer au plan Start
+        </Button>
+      }
+    />
   );
 }
