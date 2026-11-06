@@ -1,5 +1,6 @@
 import { buildScenario } from "../_data/scenarios";
 import { MANUAL_ACCOUNT_ID } from "../_data/scenarios/helpers";
+import { SALES_CATEGORY } from "../_data/categories";
 import { canConnectBank, canDoAccounting, canOpenProAccount, PLAN_LABEL, upgradeFor } from "../_data/plans";
 import type {
   Account,
@@ -24,7 +25,7 @@ import type {
  * Pour brancher un vrai backend plus tard : remplacer client.ts par des fetch vers les mêmes routes.
  */
 
-const STORAGE_KEY = "abby-nouvelle-nav:server-db:v3";
+const STORAGE_KEY = "abby-nouvelle-nav:server-db:v4";
 
 export class HttpError extends Error {
   constructor(
@@ -135,16 +136,16 @@ function receivingAccount(inv: Invoice): Account {
 }
 
 const BANK_LABELS: [string, number, string, PaymentMethod][] = [
-  ["CB MONOPRIX", -23.4, "Fournitures", "card"],
-  ["PRLV GOOGLE WORKSPACE", -6.8, "Logiciels et abonnements", "direct_debit"],
-  ["CB SNCF CONNECT", -64, "Déplacements", "card"],
-  ["CB LE COMPTOIR FICTIF", -17.5, "Repas", "card"],
-  ["VIR CLIENT EXEMPLE", 850, "Ventes", "transfer"],
-  ["PRLV BOUYGUES TELECOM", -24.99, "Télécom", "direct_debit"],
-  ["CB LEROY MERLIN", -46.2, "Fournitures", "card"],
-  ["CB TAXI G7", -31, "Déplacements", "card"],
-  ["VIR ATELIER DEMO", 1200, "Ventes", "transfer"],
-  ["CB AMAZON MKTPLACE", -19.9, "Fournitures", "card"],
+  ["CB MONOPRIX", -23.4, "Fournitures et petit équipement", "card"],
+  ["PRLV GOOGLE WORKSPACE", -6.8, "Abonnements logiciels", "direct_debit"],
+  ["CB SNCF CONNECT", -64, "Transports et déplacements", "card"],
+  ["CB LE COMPTOIR FICTIF", -17.5, "Repas hors domicile", "card"],
+  ["VIR CLIENT EXEMPLE", 850, "Prestations de services (BNC)", "transfer"],
+  ["PRLV BOUYGUES TELECOM", -24.99, "Téléphone et internet", "direct_debit"],
+  ["CB LEROY MERLIN", -46.2, "Fournitures et petit équipement", "card"],
+  ["CB TAXI G7", -31, "Transports et déplacements", "card"],
+  ["VIR ATELIER DEMO", 1200, "Prestations de services (BNC)", "transfer"],
+  ["CB AMAZON MKTPLACE", -19.9, "Fournitures et petit équipement", "card"],
 ];
 
 /** Règle 6 : la synchronisation crée des transactions comptabilisées, catégorie suggérée non confirmée. */
@@ -485,7 +486,7 @@ const routes: [string, string, Handler][] = [
         label: `Facture ${inv.number} · ${clientName(inv.clientId)}`,
         amount: inv.amountTTC,
         status: "upcoming",
-        category: "Ventes",
+        category: SALES_CATEGORY,
         categoryConfirmed: false,
         hasReceipt: true,
         invoiceId: inv.id,
@@ -542,7 +543,7 @@ const routes: [string, string, Handler][] = [
       }
       t.status = "booked";
       t.date = now();
-      t.category = "Ventes";
+      t.category = "Prestations de services (BNC)";
       t.categoryConfirmed = true;
       pushEvent({ source: "facturation", kind: "invoice_paid", refId: inv.id });
       return inv;

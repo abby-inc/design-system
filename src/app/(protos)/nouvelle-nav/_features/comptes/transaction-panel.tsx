@@ -18,7 +18,9 @@ import { formatAmount, formatDate } from "../../_data/format";
 import { canDoAccounting } from "../../_data/plans";
 import { accountName, splitsOf } from "../../_data/selectors";
 import { actions, toast, useDb } from "../../_data/store";
-import { CATEGORIES, PAYMENT_METHODS, PERSONAL_CATEGORY, VAT_RATES, type Split, type Transaction } from "../../_data/types";
+import { PAYMENT_METHODS, VAT_RATES, type Split, type Transaction } from "../../_data/types";
+import { isPersoCategory } from "../../_data/categories";
+import { CategoryField } from "./category-picker";
 import { routes } from "../../_layout/routes";
 import { ProtoAmount } from "../../_ui/amount";
 import { UpgradeDialog } from "./upgrade-dialog";
@@ -107,7 +109,7 @@ function Detail({
     const splits: Split[] = lines.map((l) => ({
       category: l.category,
       amount: round(sign * (split ? parse(l.amount) : Math.abs(tx.amount))),
-      vatRate: l.vat === NO_VAT || l.category === PERSONAL_CATEGORY ? undefined : Number(l.vat),
+      vatRate: l.vat === NO_VAT || isPersoCategory(l.category) ? undefined : Number(l.vat),
     }));
     const res = await actions.saveTransaction(tx.id, {
       splits,
@@ -204,14 +206,12 @@ function Detail({
                           <IconButton size="xs" icon={<Trash2 />} aria-label={`Supprimer la ventilation ${i + 1}`} onClick={() => setLines((ls) => ls.filter((_, j) => j !== i))} />
                         </div>
                       )}
-                      <Field label="Catégorie">
-                        <Select value={l.category} onValueChange={(v) => update(i, { category: v })} placeholder="Choisir une catégorie">
-                          {CATEGORIES.map((c) => (
-                            <SelectItem key={c} value={c}>
-                              {c}
-                            </SelectItem>
-                          ))}
-                        </Select>
+                      <Field label="Catégorie" hint={isPersoCategory(l.category) ? "Catégorie personnelle : cette part sort de ta compta." : undefined}>
+                        <CategoryField
+                          value={l.category || undefined}
+                          suggestion={i === 0 && !tx.categoryConfirmed ? tx.categorySuggested : undefined}
+                          onChange={(v) => update(i, { category: v })}
+                        />
                       </Field>
                       <div className="grid grid-cols-2 gap-3">
                         <Field label="Montant TTC">
@@ -221,7 +221,7 @@ function Detail({
                             <Input value={formatAmount(Math.abs(tx.amount)).replace(" €", "")} append="€" readOnly />
                           )}
                         </Field>
-                        {l.category !== PERSONAL_CATEGORY && <Field label="TVA">
+                        {!isPersoCategory(l.category) && <Field label="TVA">
                           <Select value={l.vat} onValueChange={(v) => update(i, { vat: v })}>
                             {VAT_RATES.map((r) => (
                               <SelectItem key={r} value={String(r)}>

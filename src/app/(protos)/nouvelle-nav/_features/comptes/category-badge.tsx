@@ -1,14 +1,14 @@
-import { Lock, Paperclip, Split as SplitIcon, Sparkles } from "lucide-react";
+import { Lock, Paperclip, Split as SplitIcon, Sparkles, UserRound } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { PERSONAL_CATEGORY, type Transaction } from "../../_data/types";
+import type { Transaction } from "../../_data/types";
 import { isPersonal } from "../../_data/selectors";
 
 /** Catégorie : confirmée (neutre), suggérée (rose + étincelle, à confirmer), ventilée, perso, verrouillée. */
 export function CategoryBadge({ tx, locked }: { tx: Transaction; locked?: boolean }) {
   if (isPersonal(tx)) {
     return (
-      <Badge variant="outline" size="sm" title="Opération privée : elle n’entre pas dans ta compta">
-        {PERSONAL_CATEGORY}
+      <Badge variant="outline" size="sm" iconLeft={<UserRound aria-hidden />} title="Catégorie personnelle : hors de ta compta">
+        {tx.splits?.length ? "Perso" : (tx.category ?? "Perso")}
       </Badge>
     );
   }

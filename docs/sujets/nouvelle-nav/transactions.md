@@ -18,12 +18,12 @@ Premier bloc fonctionnel repris en détail. Spec à jour : `SPEC.md` §8.3 et r�
 1. **Pas de navigateur de comptes tant qu'il ne sert à rien.** La colonne « Mes comptes » disparaît. Le nom du compte, dans le titre, ouvre un menu. Avec un seul compte, ce menu ne propose que « Ajouter un compte ».
 2. **Compte actif.** Le compte manuel existe toujours, mais il reste invisible tant qu'il n'est pas activé ou qu'il n'a pas de transaction. Un freelance avec son compte pro voit un seul compte.
 3. **Vue agrégée.** Dès deux comptes actifs, « Tous les comptes » devient la vue par défaut : toutes les transactions, le compte indiqué sur chaque ligne, la somme des soldes de tous les comptes.
-4. **Toute la compta dans la vue Transactions** : catégorie (aussi directement dans le tableau), ventilation, TVA, client ou fournisseur, justificatif. Une opération privée est une catégorie comme une autre, « Perso (hors compta) », pas une case à part. On enchaîne avec « Confirmer et suivante » sans quitter la liste.
+4. **Toute la compta dans la vue Transactions** : catégorie (aussi directement dans le tableau), ventilation, TVA, client ou fournisseur, justificatif. Les catégories sont celles du produit actuel : familles Professionnelles et Personnelles, même sélecteur. Une opération est perso parce que sa catégorie est personnelle, pas par une case à part. On enchaîne avec « Confirmer et suivante » sans quitter la liste.
 5. **Pas de bouton à côté du solde** : l'action principale est dans la barre du haut.
 6. **Le compte manuel se renomme.**
 7. **Suggestions d'Abby** : bandeau avec « Vérifier » et « Tout confirmer ».
 
-Retiré le 6 nov. : les transactions similaires (rapprochement automatique, plus tard) et le filtre « Perso » et la case « Opération personnelle », remplacée par la catégorie « Perso (hors compta) ».
+Retiré le 6 nov. : les transactions similaires (rapprochement automatique, plus tard) et le filtre « Perso » et la case « Opération personnelle » : les catégories personnelles du produit actuel font ce travail.
 
 ## À tester dans le proto
 
@@ -38,3 +38,4 @@ Retiré le 6 nov. : les transactions similaires (rapprochement automatique, plus
 - Les règles de catégorisation (Business) et le rapprochement automatique : à reprendre dans une prochaine itération.
 - « Tout confirmer » sans revue : garde-fou à prévoir (montant élevé, catégorie peu sûre) ?
 - TVA : la masquer pour une entreprise non assujettie (franchise en base), comme dans l'existant.
+- Catégories : seuls les groupes Revenus et Abonnements sont repris à l'identique des captures ; les autres sous-catégories sont approchées, à recaler sur le plan comptable d'Abby. Pas encore de « Favoris » ni de « Personnaliser vos catégories ».

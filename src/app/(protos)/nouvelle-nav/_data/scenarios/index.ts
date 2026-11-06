@@ -64,52 +64,52 @@ function freelance(): Db {
     tx(PRO, date, label, amount, { category: cat, ...extra });
 
   const toConfirm = [
-    suggested("CB AMAZON MKTPLACE", -34.9, 1, "Fournitures"),
-    suggested("PRLV ADOBE SYSTEMS", -59.99, 1, "Logiciels et abonnements", true),
-    suggested("CB SNCF CONNECT", -87, 2, "Déplacements"),
-    suggested("CB LE BISTROT FICTIF", -24.5, 2, "Repas"),
-    suggested("PRLV FREE MOBILE", -19.99, 3, "Télécom", true),
-    suggested("VIR STUDIO EXEMPLE ACOMPTE", 600, 3, "Ventes", true),
-    suggested("CB NOTION LABS", -10, 4, "Logiciels et abonnements", true),
-    suggested("CB UBER TRIP", -18.4, 5, "Déplacements"),
+    suggested("CB AMAZON MKTPLACE", -34.9, 1, "Fournitures et petit équipement"),
+    suggested("PRLV ADOBE SYSTEMS", -59.99, 1, "Abonnements logiciels", true),
+    suggested("CB SNCF CONNECT", -87, 2, "Transports et déplacements"),
+    suggested("CB LE BISTROT FICTIF", -24.5, 2, "Repas hors domicile"),
+    suggested("PRLV FREE MOBILE", -19.99, 3, "Téléphone et internet", true),
+    suggested("VIR STUDIO EXEMPLE ACOMPTE", 600, 3, "Prestations de services (BNC)", true),
+    suggested("CB NOTION LABS", -10, 4, "Abonnements logiciels", true),
+    suggested("CB UBER TRIP", -18.4, 5, "Transports et déplacements"),
   ];
   const missing = [
-    noReceipt("CB FNAC PARIS", -129, 9, "Fournitures"),
-    noReceipt("CB HOTEL DEMO LYON", -142, 16, "Déplacements"),
-    noReceipt("CB TOTALENERGIES", -65.2, 23, "Déplacements"),
-    noReceipt("CB BOULANGERIE IMAGINAIRE", -12.4, 30, "Repas"),
-    noReceipt("CB OVH CLOUD", -23.99, 38, "Logiciels et abonnements"),
+    noReceipt("CB FNAC PARIS", -129, 9, "Fournitures et petit équipement"),
+    noReceipt("CB HOTEL DEMO LYON", -142, 16, "Transports et déplacements"),
+    noReceipt("CB TOTALENERGIES", -65.2, 23, "Transports et déplacements"),
+    noReceipt("CB BOULANGERIE IMAGINAIRE", -12.4, 30, "Repas hors domicile"),
+    noReceipt("CB OVH CLOUD", -23.99, 38, "Abonnements logiciels"),
   ];
-  const paidTx = ok("VIR ATELIER DEMO F-2026-031", 2400, daysFrom(-12), "Ventes", { invoiceId: "inv_031" });
+  const paidTx = ok("VIR ATELIER DEMO F-2026-031", 2400, daysFrom(-12), "Prestations de services (BNC)", { invoiceId: "inv_031" });
   const rest = [
     paidTx,
-    ok("PRLV COWORKING FICTIF", -350, daysFrom(-6), "Loyer"),
-    ok("PRLV COWORKING FICTIF", -350, daysFrom(-37), "Loyer"),
-    ok("PRLV COWORKING FICTIF", -350, daysFrom(-67), "Loyer"),
-    ok("PRLV URSSAF", -486, daysFrom(-36), "Cotisations sociales"),
-    ok("VIR CAFE FICTIF F-2026-027", 1450, daysFrom(-44), "Ventes"),
-    ok("VIR LIBRAIRIE IMAGINAIRE F-2026-025", 980, daysFrom(-58), "Ventes"),
-    ok("CB IMPRIMERIE EXEMPLE", -84, daysFrom(-61), "Fournitures"),
+    ok("PRLV COWORKING FICTIF", -350, daysFrom(-6), "Loyer et charges"),
+    ok("PRLV COWORKING FICTIF", -350, daysFrom(-37), "Loyer et charges"),
+    ok("PRLV COWORKING FICTIF", -350, daysFrom(-67), "Loyer et charges"),
+    ok("PRLV URSSAF", -486, daysFrom(-36), "Cotisations URSSAF"),
+    ok("VIR CAFE FICTIF F-2026-027", 1450, daysFrom(-44), "Prestations de services (BNC)"),
+    ok("VIR LIBRAIRIE IMAGINAIRE F-2026-025", 980, daysFrom(-58), "Prestations de services (BNC)"),
+    ok("CB IMPRIMERIE EXEMPLE", -84, daysFrom(-61), "Fournitures et petit équipement"),
     ok("FRAIS TENUE DE COMPTE", -9, daysFrom(-36), "Frais bancaires"),
-    ok("VIR ATELIER DEMO F-2026-019", 3200, on(2026, 6, 12), "Ventes"),
-    ok("PRLV URSSAF", -512, on(2026, 7, 5), "Cotisations sociales"),
-    ok("VIR STUDIO EXEMPLE F-2026-012", 1800, on(2026, 3, 20), "Ventes"),
+    ok("VIR ATELIER DEMO F-2026-019", 3200, on(2026, 6, 12), "Prestations de services (BNC)"),
+    ok("PRLV URSSAF", -512, on(2026, 7, 5), "Cotisations URSSAF"),
+    ok("VIR STUDIO EXEMPLE F-2026-012", 1800, on(2026, 3, 20), "Prestations de services (BNC)"),
     // Fin 2025, pour les documents de l'année dernière.
-    ok("VIR ATELIER DEMO F-2025-041", 2100, on(2025, 11, 14), "Ventes"),
-    ok("VIR CAFE FICTIF F-2025-044", 1500, on(2025, 12, 9), "Ventes"),
-    ok("PRLV COWORKING FICTIF", -350, on(2025, 12, 5), "Loyer"),
-    ok("PRLV ADOBE SYSTEMS", -59.99, on(2025, 12, 2), "Logiciels et abonnements"),
+    ok("VIR ATELIER DEMO F-2025-041", 2100, on(2025, 11, 14), "Prestations de services (BNC)"),
+    ok("VIR CAFE FICTIF F-2025-044", 1500, on(2025, 12, 9), "Prestations de services (BNC)"),
+    ok("PRLV COWORKING FICTIF", -350, on(2025, 12, 5), "Loyer et charges"),
+    ok("PRLV ADOBE SYSTEMS", -59.99, on(2025, 12, 2), "Abonnements logiciels"),
   ];
   const upcoming: Transaction[] = [
     tx(PRO, daysFrom(14), "Facture F-2026-033 · Studio Exemple", 1800, {
       status: "upcoming",
-      category: "Ventes",
+      category: "Prestations de services (BNC)",
       invoiceId: "inv_033",
       hasReceipt: true,
     }),
     tx(PRO, daysFrom(3), "Facture F-2026-032 · Café Fictif", 960, {
       status: "upcoming",
-      category: "Ventes",
+      category: "Prestations de services (BNC)",
       invoiceId: "inv_032",
       hasReceipt: true,
     }),
@@ -119,8 +119,8 @@ function freelance(): Db {
   const amazon = db.transactions.find((t) => t.label === "CB FNAC PARIS");
   if (amazon) {
     amazon.splits = [
-      { category: "Fournitures", amount: -79, vatRate: 20 },
-      { category: "Logiciels et abonnements", amount: -50, vatRate: 20 },
+      { category: "Fournitures et petit équipement", amount: -79, vatRate: 20 },
+      { category: "Abonnements logiciels", amount: -50, vatRate: 20 },
     ];
     amazon.counterparty = "Fnac";
   }
@@ -206,7 +206,7 @@ function freelance(): Db {
 
 /** Moyen de paiement déduit du libellé bancaire, TVA par défaut sur les catégories qui en ont. */
 function enrich(list: Transaction[]): Transaction[] {
-  const NO_VAT = ["Cotisations sociales", "Frais bancaires", "Loyer", "Ventes"];
+  const NO_VAT = ["Cotisations URSSAF", "Frais bancaires", "Loyer et charges", "Prestations de services (BNC)", "Vente de marchandises (BIC)", "Pharmacie"];
   return list.map((t) => ({
     ...t,
     paymentMethod:
@@ -228,25 +228,25 @@ function commercant(): Db {
   const ventes = [512, 438, 605, 471, 560, 489, 530, 455];
   const list: Transaction[] = [];
   ventes.forEach((v, i) => {
-    list.push(tx(M, daysFrom(-(i * 7 + 1), 18), "Ventes marché du samedi", v, { category: "Ventes" }));
+    list.push(tx(M, daysFrom(-(i * 7 + 1), 18), "Ventes marché du samedi", v, { category: "Vente de marchandises (BIC)" }));
   });
   const achats: [string, number, number, string, boolean][] = [
     ["Achat grossiste Primeurs Fictifs", -232.4, 3, "Achats de marchandises", true],
     ["Achat grossiste Primeurs Fictifs", -198, 10, "Achats de marchandises", true],
     ["Achat grossiste Primeurs Fictifs", -251.6, 17, "Achats de marchandises", false],
     ["Achat grossiste Primeurs Fictifs", -214.9, 24, "Achats de marchandises", true],
-    ["Emplacement marché", -45, 5, "Loyer", true],
-    ["Emplacement marché", -45, 35, "Loyer", true],
-    ["Carburant camion", -72.3, 8, "Déplacements", false],
-    ["Carburant camion", -68.1, 29, "Déplacements", true],
-    ["Sacs kraft et barquettes", -38.5, 14, "Fournitures", false],
-    ["Cotisations URSSAF", -142, 40, "Cotisations sociales", true],
+    ["Emplacement marché", -45, 5, "Loyer et charges", true],
+    ["Emplacement marché", -45, 35, "Loyer et charges", true],
+    ["Carburant camion", -72.3, 8, "Transports et déplacements", false],
+    ["Carburant camion", -68.1, 29, "Transports et déplacements", true],
+    ["Sacs kraft et barquettes", -38.5, 14, "Fournitures et petit équipement", false],
+    ["Cotisations URSSAF", -142, 40, "Cotisations URSSAF", true],
   ];
   achats.forEach(([label, amount, day, cat, receipt]) => {
     list.push(tx(M, daysFrom(-day), label, amount, { category: cat, hasReceipt: receipt }));
   });
-  const paid = tx(M, daysFrom(-15), "Facture F-2026-002 · Restaurant Exemple", 520, { category: "Ventes", invoiceId: "inv_c2" });
-  list.push(paid, tx(M, daysFrom(-50), "Ventes marché du samedi", 466, { category: "Ventes" }));
+  const paid = tx(M, daysFrom(-15), "Facture F-2026-002 · Restaurant Exemple", 520, { category: "Vente de marchandises (BIC)", invoiceId: "inv_c2" });
+  list.push(paid, tx(M, daysFrom(-50), "Ventes marché du samedi", 466, { category: "Vente de marchandises (BIC)" }));
   db.transactions = enrich(list).map((t) => ({ ...t, paymentMethod: t.amount > 0 ? "cash" : "card" }));
 
   db.invoices = [
@@ -295,19 +295,19 @@ function multi(): Db {
     tx("acc_qonto", daysFrom(-day, 15), label, amount, { category: undefined, categoryConfirmed: false, hasReceipt: false, ...extra });
   db.transactions.push(
     ...enrich([
-      bnp("CB CARREFOUR CITY", -42.3, 0, { categorySuggested: "Repas" }),
-      bnp("PRLV EDF PRO", -88.5, 2, { categorySuggested: "Loyer" }),
-      bnp("VIR LIBRAIRIE IMAGINAIRE", 980, 6, { category: "Ventes", categoryConfirmed: true, hasReceipt: true }),
-      bnp("CB LEROY MERLIN", -64.9, 8, { category: "Fournitures", categoryConfirmed: true }),
-      bnp("CB AMAZON MKTPLACE", -27.9, 11, { categorySuggested: "Fournitures" }),
-      bnp("CB PHARMACIE CENTRALE", -18.6, 13, { category: "Perso (hors compta)", categoryConfirmed: true }),
-      qonto("CB OPENAI", -23, 1, { categorySuggested: "Logiciels et abonnements" }),
-      qonto("CB FIGMA", -15, 9, { category: "Logiciels et abonnements", categoryConfirmed: true, hasReceipt: true }),
-      qonto("VIR STUDIO EXEMPLE", 1200, 15, { category: "Ventes", categoryConfirmed: true, hasReceipt: true }),
+      bnp("CB CARREFOUR CITY", -42.3, 0, { categorySuggested: "Repas hors domicile" }),
+      bnp("PRLV EDF PRO", -88.5, 2, { categorySuggested: "Loyer et charges" }),
+      bnp("VIR LIBRAIRIE IMAGINAIRE", 980, 6, { category: "Prestations de services (BNC)", categoryConfirmed: true, hasReceipt: true }),
+      bnp("CB LEROY MERLIN", -64.9, 8, { category: "Fournitures et petit équipement", categoryConfirmed: true }),
+      bnp("CB AMAZON MKTPLACE", -27.9, 11, { categorySuggested: "Fournitures et petit équipement" }),
+      bnp("CB PHARMACIE CENTRALE", -18.6, 13, { category: "Pharmacie", categoryConfirmed: true }),
+      qonto("CB OPENAI", -23, 1, { categorySuggested: "Abonnements logiciels" }),
+      qonto("CB FIGMA", -15, 9, { category: "Abonnements logiciels", categoryConfirmed: true, hasReceipt: true }),
+      qonto("VIR STUDIO EXEMPLE", 1200, 15, { category: "Prestations de services (BNC)", categoryConfirmed: true, hasReceipt: true }),
     ]),
     ...enrich([
-      tx(MANUAL_ACCOUNT_ID, daysFrom(-3, 18), "Vente atelier (espèces)", 120, { category: "Ventes", paymentMethod: "cash" }),
-      tx(MANUAL_ACCOUNT_ID, daysFrom(-10, 12), "Parking (espèces)", -6, { category: "Déplacements", paymentMethod: "cash", hasReceipt: false }),
+      tx(MANUAL_ACCOUNT_ID, daysFrom(-3, 18), "Vente atelier (espèces)", 120, { category: "Prestations de services (BNC)", paymentMethod: "cash" }),
+      tx(MANUAL_ACCOUNT_ID, daysFrom(-10, 12), "Parking (espèces)", -6, { category: "Transports et déplacements", paymentMethod: "cash", hasReceipt: false }),
     ]),
   );
   return db;

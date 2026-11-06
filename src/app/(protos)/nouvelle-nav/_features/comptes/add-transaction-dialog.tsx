@@ -15,9 +15,8 @@ import { Empty, EmptyActions, EmptyContent, EmptyDescription } from "@/component
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Item, ItemActions, ItemContent, ItemMedia, ItemTitle } from "@/components/ui/item";
-import { Select, SelectItem } from "@/components/ui/select";
 import { actions } from "../../_data/store";
-import { CATEGORIES } from "../../_data/types";
+import { CategoryField } from "./category-picker";
 import { Chips } from "../../_ui/chips";
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -103,13 +102,7 @@ export function AddTransactionDialog({
             <Input placeholder={direction === "in" ? "Vente marché du samedi" : "Achat fournitures"} value={label} onChange={(e) => setLabel(e.target.value)} />
           </Field>
           <Field label="Catégorie" hint="Facultatif : tu pourras la choisir plus tard.">
-            <Select value={category} onValueChange={setCategory} placeholder="Choisir une catégorie">
-              {CATEGORIES.map((c) => (
-                <SelectItem key={c} value={c}>
-                  {c}
-                </SelectItem>
-              ))}
-            </Select>
+            <CategoryField value={category || undefined} onChange={setCategory} />
           </Field>
           {hasReceipt ? (
             <Item variant="muted" align="center">

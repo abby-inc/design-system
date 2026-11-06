@@ -1,4 +1,5 @@
-import { PERSONAL_CATEGORY, type Account, type Db, type DocumentKind, type GeneratedDocument, type InboxEvent, type Transaction } from "./types";
+import { isPersoCategory, OUT_OF_BOOKS } from "./categories";
+import type { Account, Db, DocumentKind, GeneratedDocument, InboxEvent, Transaction } from "./types";
 
 // Lectures calculées à partir de la base (aucune écriture ici).
 
@@ -17,9 +18,9 @@ export function accountTransactions(db: Db, accountId: string) {
 }
 
 export const isToConfirm = (t: Transaction) => t.status === "booked" && !t.categoryConfirmed;
-/** Entièrement perso : catégorie « Perso (hors compta) » confirmée, sur toutes ses lignes. */
+/** Entièrement perso : toutes ses lignes sont dans la famille Personnelles. */
 export const isPersonal = (t: Transaction) =>
-  t.categoryConfirmed && splitsOf(t).length > 0 && splitsOf(t).every((s) => s.category === PERSONAL_CATEGORY);
+  t.categoryConfirmed && splitsOf(t).length > 0 && splitsOf(t).every((s) => isPersoCategory(s.category));
 export const isMissingReceipt = (t: Transaction) => t.status === "booked" && t.amount < 0 && !t.hasReceipt && !isPersonal(t);
 
 /**
@@ -96,7 +97,7 @@ export function documentYear(doc: GeneratedDocument) {
  */
 export function documentLines(db: Db, doc: GeneratedDocument) {
   const [from, to] = periodRange(doc.period);
-  // Une ligne de ventilation = une ligne de livre ; les lignes « Perso (hors compta) » n'entrent pas dans la compta.
+  // Une ligne de ventilation = une ligne de livre ; les catégories perso et les mouvements hors livres n'y entrent pas.
   const inPeriod = db.transactions
     .filter((t) => t.status === "booked" && t.categoryConfirmed)
     .filter((t) => {
@@ -109,7 +110,7 @@ export function documentLines(db: Db, doc: GeneratedDocument) {
         ? t.splits.map((s, i) => ({ ...t, id: `${t.id}`, key: `${t.id}-${i}`, amount: s.amount, category: s.category }))
         : [{ ...t, key: t.id }],
     )
-    .filter((l) => l.category !== PERSONAL_CATEGORY);
+    .filter((l) => !isPersoCategory(l.category) && !OUT_OF_BOOKS.includes(l.category ?? ""));
   const recettes = inPeriod.filter((t) => t.amount > 0);
   const achats = inPeriod.filter((t) => t.amount < 0);
   const lines = doc.kind === "livre_recettes" ? recettes : doc.kind === "livre_achats" ? achats : inPeriod;

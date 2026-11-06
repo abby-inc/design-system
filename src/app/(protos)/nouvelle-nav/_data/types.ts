@@ -157,22 +157,4 @@ export const PAYMENT_METHODS: Record<PaymentMethod, string> = {
   check: "Chèque",
 };
 
-export const CATEGORIES = [
-  "Ventes",
-  "Prestations de services",
-  "Achats de marchandises",
-  "Fournitures",
-  "Logiciels et abonnements",
-  "Déplacements",
-  "Repas",
-  "Télécom",
-  "Loyer",
-  "Honoraires",
-  "Frais bancaires",
-  "Cotisations sociales",
-  "Autres",
-  "Perso (hors compta)",
-] as const;
-
-/** Catégorie à part : une opération privée passée sur un compte pro. Elle reste dans la liste, sort des livres. */
-export const PERSONAL_CATEGORY = "Perso (hors compta)";
+// Catégories : voir categories.ts (familles Professionnelles et Personnelles).

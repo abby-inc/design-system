@@ -197,14 +197,14 @@ Une grille de cartes résumé, une par section, chacune cliquable vers la sectio
 - **En-tête** : sélecteur de compte, sous-titre (IBAN masqué et heure de mise à jour, ou « Ajout à la main »), solde. **Aucun bouton à côté du solde** : l'action principale (« Faire un virement » sur le compte pro, « Ajouter une transaction » sur le compte manuel ou la vue agrégée) est dans la barre du haut.
 - **Onglets** : compte pro : Transactions, Virements, Cartes, RIB ; banque : Transactions, RIB (avec « Déconnecter cette banque ») ; manuel et vue agrégée : pas d'onglet.
 - **Liste** : groupée par jour, « À venir » en tête (icône horloge, non cliquable). Colonnes : libellé (et tiers, moyen de paiement, compte), catégorie, TVA, justificatif, montant. Recherche par libellé, tiers ou montant. Filtres : Toutes, À catégoriser (n), Sans justificatif (n). Fin de liste : « Tout y est ».
-- **Catégorie modifiable dans le tableau** : la pastille ouvre la liste des catégories (« Confirmer « X » » en tête quand Abby propose), un choix enregistre. Une transaction ventilée, perso ou verrouillée se modifie dans le détail.
+- **Catégorie modifiable dans le tableau** : la pastille ouvre le sélecteur de catégories (suggestion d'Abby en tête), un choix enregistre. Une transaction ventilée ou verrouillée se modifie dans le détail.
 - **Bandeau des suggestions** : « Abby a proposé une catégorie pour n transactions » avec « Vérifier » (ouvre la première, filtre À catégoriser) et « Tout confirmer ».
 - **Détail (panneau à droite)**, toute la compta au même endroit :
   - informations (compte, date, moyen de paiement, type) ; verrouillées pour une transaction bancaire ;
   - facture rapprochée ;
   - client ou fournisseur ;
   - ventilation : une ou plusieurs lignes (catégorie, montant TTC, TVA), avec l'écart si la somme ne tombe pas juste ;
-  - une opération privée se classe dans la catégorie **« Perso (hors compta) »** : pas de concept à part, elle se choisit aussi dans le tableau et sur une seule ligne de ventilation (forfait à moitié perso) ;
+  - **catégories comme dans le produit actuel** (`_data/categories.ts`) : deux familles, Professionnelles et Personnelles, en groupes puis sous-catégories. Le sélecteur reprend celui d'aujourd'hui : recherche, bascule pro / perso, groupes à gauche, sous-catégories à droite, suggestion d'Abby en tête. Une opération est perso quand sa catégorie est personnelle : pas de concept à part. Ça vaut aussi pour une seule ligne de ventilation (forfait à moitié perso) ;
   - justificatif : déposer, télécharger, retirer ;
   - « Confirmer et suivante » : on enchaîne sans fermer, flèches précédente / suivante ;
   - compte manuel : « Supprimer ».
@@ -257,7 +257,7 @@ Pages vides avec titre et « Bientôt disponible » pour cette V1.
 9. **Un seul compte pro.** Le compte manuel s'active (« Saisir à la main ») mais ne se crée ni ne se supprime ; seul lui se renomme (40 caractères au plus).
 10. **Transaction bancaire verrouillée** : libellé, date, montant et moyen de paiement viennent de la banque et ne se modifient pas. Seule une transaction manuelle se supprime.
 11. **Ventilation** : la somme des lignes doit égaler le montant de la transaction. Chaque ligne est une ligne de livre.
-12. **Catégorie « Perso (hors compta) »** : ses lignes n'entrent pas dans les livres ; une transaction entièrement perso ne demande ni TVA ni justificatif.
+12. **Catégories personnelles** : leurs lignes n'entrent pas dans les livres ; une transaction entièrement perso ne demande ni TVA ni justificatif. Apport personnel, Emprunt et Caution reçue (famille pro) restent aussi hors des livres.
 13. ~~Transactions similaires~~ : retiré le 6 nov. (rapprochement automatique traité plus tard).
 
 ---
