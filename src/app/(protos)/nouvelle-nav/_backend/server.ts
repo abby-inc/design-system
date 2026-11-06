@@ -1,0 +1,527 @@
+import { buildScenario } from "../_data/scenarios";
+import { MANUAL_ACCOUNT_ID } from "../_data/scenarios/helpers";
+import type {
+  Account,
+  Db,
+  InboxEvent,
+  Invoice,
+  InvoiceLine,
+  InvoiceStatus,
+  ScenarioId,
+  Transaction,
+} from "../_data/types";
+
+/*
+ * Backend simulé. Il tourne dans le navigateur, mais se comporte comme un serveur :
+ * - une base persistée (localStorage), que l'interface ne touche jamais directement ;
+ * - des routes REST (méthode + chemin + corps), qui renvoient des données ou une erreur HTTP ;
+ * - toutes les règles métier de la spec (§9) vivent ici, pas dans les écrans.
+ * Les « webhooks » (/webhooks/…) simulent ce qui viendrait de l'extérieur : facturation électronique, banque.
+ * Pour brancher un vrai backend plus tard : remplacer client.ts par des fetch vers les mêmes routes.
+ */
+
+const STORAGE_KEY = "abby-nouvelle-nav:server-db:v1";
+
+export class HttpError extends Error {
+  constructor(
+    public status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+// --- Persistance ---------------------------------------------------------------------------------
+
+let db: Db | null = null;
+
+function load(): Db {
+  if (db) return db;
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) db = JSON.parse(raw) as Db;
+  } catch {
+    /* base illisible : on repart du scénario par défaut */
+  }
+  if (!db) db = buildScenario("freelance");
+  return db;
+}
+
+function save() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  } catch {
+    /* stockage indisponible : la base reste en mémoire */
+  }
+}
+
+function id(prefix: string) {
+  const d = load();
+  d.seq += 1;
+  return `${prefix}_${d.seq}`;
+}
+
+const now = () => new Date().toISOString();
+
+// --- Règles métier (spec §9) -------------------------------------------------------------------
+
+function account(accountId: string) {
+  const a = load().accounts.find((x) => x.id === accountId);
+  if (!a) throw new HttpError(404, "Compte introuvable");
+  return a;
+}
+
+function invoice(invoiceId: string) {
+  const i = load().invoices.find((x) => x.id === invoiceId);
+  if (!i) throw new HttpError(404, "Facture introuvable");
+  return i;
+}
+
+function transaction(txId: string) {
+  const t = load().transactions.find((x) => x.id === txId);
+  if (!t) throw new HttpError(404, "Transaction introuvable");
+  return t;
+}
+
+function clientName(clientId: string) {
+  return load().contacts.find((c) => c.id === clientId)?.name ?? "Client";
+}
+
+function pushEvent(e: Omit<InboxEvent, "id" | "createdAt" | "read" | "done">) {
+  const ev: InboxEvent = { id: id("ev"), createdAt: now(), read: false, done: false, ...e };
+  load().inbox.unshift(ev);
+  return ev;
+}
+
+/** Règle 8 : en Free, catégoriser une transaction d'un compte pro ou Bridge est bloqué. */
+function assertCanCategorize(t: Transaction) {
+  const d = load();
+  if (d.plan.tier === "free" && account(t.accountId).type !== "manual") {
+    throw new HttpError(402, "Disponible avec Pro : la catégorisation des comptes pro et bancaires");
+  }
+}
+
+function setStatus(inv: Invoice, status: InvoiceStatus) {
+  inv.status = status;
+  inv.history.push({ status, at: now() });
+}
+
+const TRANSITIONS: Record<string, InvoiceStatus[]> = {
+  accepted: ["sent"],
+  refused: ["sent"],
+  payment_pending: ["accepted"],
+  paid: ["accepted", "payment_pending"],
+};
+
+function assertTransition(inv: Invoice, to: InvoiceStatus) {
+  if (!TRANSITIONS[to]?.includes(inv.status)) {
+    throw new HttpError(409, `Transition impossible : ${inv.status} → ${to}`);
+  }
+}
+
+/** Règle 3 : le compte de réception vient du RIB de la facture ; sinon, le compte manuel. */
+function receivingAccount(inv: Invoice): Account {
+  const d = load();
+  return d.accounts.find((a) => a.id === inv.receivingAccountId) ?? account(MANUAL_ACCOUNT_ID);
+}
+
+const BANK_LABELS: [string, number, string][] = [
+  ["CB MONOPRIX", -23.4, "Fournitures"],
+  ["PRLV GOOGLE WORKSPACE", -6.8, "Logiciels et abonnements"],
+  ["CB SNCF CONNECT", -64, "Déplacements"],
+  ["CB LE COMPTOIR FICTIF", -17.5, "Repas"],
+  ["VIR CLIENT EXEMPLE", 850, "Ventes"],
+  ["PRLV BOUYGUES TELECOM", -24.99, "Télécom"],
+  ["CB LEROY MERLIN", -46.2, "Fournitures"],
+  ["CB TAXI G7", -31, "Déplacements"],
+  ["VIR ATELIER DEMO", 1200, "Ventes"],
+  ["CB AMAZON MKTPLACE", -19.9, "Fournitures"],
+];
+
+/** Règle 6 : la synchronisation crée des transactions comptabilisées, catégorie suggérée non confirmée. */
+function syncTransactions(accountId: string, count: number) {
+  const a = account(accountId);
+  if (a.type === "manual") throw new HttpError(400, "Le compte en saisie manuelle ne se synchronise pas");
+  const created: Transaction[] = [];
+  for (let i = 0; i < count; i++) {
+    const [label, amount, cat] = BANK_LABELS[(load().seq + i) % BANK_LABELS.length];
+    const date = new Date();
+    date.setMinutes(date.getMinutes() - i * 37);
+    const t: Transaction = {
+      id: id("tx"),
+      accountId,
+      date: date.toISOString(),
+      label,
+      amount,
+      status: "booked",
+      categorySuggested: cat,
+      categoryConfirmed: false,
+      hasReceipt: amount > 0,
+    };
+    load().transactions.unshift(t);
+    created.push(t);
+  }
+  return created;
+}
+
+// --- Routes ---------------------------------------------------------------------------------------
+
+type Body = Record<string, unknown>;
+type Handler = (params: Record<string, string>, body: Body) => unknown;
+
+const routes: [string, string, Handler][] = [
+  // Lecture : tout l'état d'un coup (le proto est petit).
+  ["GET", "/bootstrap", () => load()],
+
+  // Plan
+  [
+    "PATCH",
+    "/plan",
+    (_, b) => {
+      load().plan = { tier: b.tier === "pro" ? "pro" : "free" };
+      return load().plan;
+    },
+  ],
+
+  // Profil
+  [
+    "POST",
+    "/profile/complete",
+    () => {
+      load().profileComplete = true;
+      return { ok: true };
+    },
+  ],
+
+  // Comptes
+  [
+    "POST",
+    "/accounts",
+    (_, b) => {
+      const d = load();
+      if (b.type === "pro") {
+        const existing = d.accounts.find((a) => a.type === "pro");
+        if (existing) throw new HttpError(409, "Tu as déjà un compte pro Abby");
+        const a: Account = {
+          id: id("acc_pro"),
+          type: "pro",
+          name: "Compte pro",
+          iban: "FR76 1695 8000 0199 8877 6655 432",
+          createdAt: now(),
+          openingBalance: 0,
+        };
+        d.accounts.push(a);
+        return a;
+      }
+      if (b.type === "bridge") {
+        const bank = String(b.bank ?? "Ma banque");
+        const a: Account = {
+          id: id("acc_bridge"),
+          type: "bridge",
+          name: bank,
+          iban: "FR76 3000 4000 0312 3456 7890 143",
+          createdAt: now(),
+          openingBalance: 1840.25,
+        };
+        d.accounts.push(a);
+        syncTransactions(a.id, 6);
+        return a;
+      }
+      // Règle 2 : un seul compte manuel, créé par défaut.
+      throw new HttpError(400, "Le compte en saisie manuelle existe déjà");
+    },
+  ],
+  [
+    "DELETE",
+    "/accounts/:id",
+    (p) => {
+      const a = account(p.id);
+      if (a.type === "manual") throw new HttpError(403, "Le compte en saisie manuelle ne se supprime pas");
+      const d = load();
+      d.accounts = d.accounts.filter((x) => x.id !== a.id);
+      d.transactions = d.transactions.filter((t) => t.accountId !== a.id);
+      return { ok: true };
+    },
+  ],
+
+  // Transactions
+  [
+    "POST",
+    "/accounts/:id/transactions",
+    (p, b) => {
+      // Règle 1 : seul le compte manuel accepte un ajout.
+      const a = account(p.id);
+      if (a.type !== "manual") throw new HttpError(403, "Ce compte est alimenté par synchronisation bancaire");
+      const amount = Math.abs(Number(b.amount));
+      if (!amount) throw new HttpError(422, "Indique un montant");
+      if (!String(b.label ?? "").trim()) throw new HttpError(422, "Indique un libellé");
+      const t: Transaction = {
+        id: id("tx"),
+        accountId: a.id,
+        date: String(b.date ?? now()),
+        label: String(b.label).trim(),
+        amount: b.direction === "out" ? -amount : amount,
+        status: "booked",
+        category: b.category ? String(b.category) : undefined,
+        categoryConfirmed: Boolean(b.category),
+        hasReceipt: Boolean(b.hasReceipt),
+      };
+      load().transactions.unshift(t);
+      return t;
+    },
+  ],
+  [
+    "PATCH",
+    "/transactions/:id",
+    (p, b) => {
+      const t = transaction(p.id);
+      if ("category" in b) {
+        assertCanCategorize(t);
+        t.category = String(b.category);
+        t.categoryConfirmed = true;
+      }
+      if ("hasReceipt" in b) t.hasReceipt = Boolean(b.hasReceipt);
+      return t;
+    },
+  ],
+  [
+    "POST",
+    "/transactions/confirm",
+    (_, b) => {
+      // Confirme la catégorie (choisie ou suggérée) d'un lot.
+      const items = (b.items as { id: string; category?: string }[]) ?? [];
+      const ts = items.map((i) => transaction(i.id));
+      ts.forEach(assertCanCategorize);
+      ts.forEach((t, i) => {
+        t.category = items[i].category ?? t.category ?? t.categorySuggested;
+        t.categoryConfirmed = true;
+      });
+      return { confirmed: ts.length };
+    },
+  ],
+
+  // Factures
+  [
+    "POST",
+    "/invoices",
+    (_, b) => {
+      const lines = (b.lines as InvoiceLine[]) ?? [];
+      if (!b.clientId) throw new HttpError(422, "Choisis un client");
+      if (!lines.length) throw new HttpError(422, "Ajoute au moins une ligne");
+      const inv: Invoice = {
+        id: id("inv"),
+        clientId: String(b.clientId),
+        dueDate: b.dueDate ? String(b.dueDate) : undefined,
+        receivingAccountId: b.receivingAccountId ? String(b.receivingAccountId) : undefined,
+        amountTTC: lines.reduce((s, l) => s + l.quantity * l.unitPrice, 0),
+        status: "draft",
+        lines,
+        history: [{ status: "draft", at: now() }],
+      };
+      load().invoices.unshift(inv);
+      return inv;
+    },
+  ],
+  [
+    "PATCH",
+    "/invoices/:id",
+    (p, b) => {
+      // Seul le brouillon est piloté par l'utilisateur : après l'envoi, le statut ne bouge que par les événements.
+      const inv = invoice(p.id);
+      if (inv.status !== "draft") throw new HttpError(409, "Seul un brouillon se modifie");
+      if (b.clientId) inv.clientId = String(b.clientId);
+      if (b.lines) {
+        inv.lines = b.lines as InvoiceLine[];
+        inv.amountTTC = inv.lines.reduce((s, l) => s + l.quantity * l.unitPrice, 0);
+      }
+      if ("dueDate" in b) inv.dueDate = b.dueDate ? String(b.dueDate) : undefined;
+      if ("receivingAccountId" in b) inv.receivingAccountId = b.receivingAccountId ? String(b.receivingAccountId) : undefined;
+      return inv;
+    },
+  ],
+  [
+    "POST",
+    "/invoices/:id/send",
+    (p) => {
+      const inv = invoice(p.id);
+      if (inv.status !== "draft") throw new HttpError(409, "Seul un brouillon peut être envoyé");
+      const d = load();
+      const year = new Date().getFullYear();
+      const last = Math.max(
+        0,
+        ...d.invoices
+          .filter((i) => i.number?.startsWith(`F-${year}-`))
+          .map((i) => Number(i.number!.split("-")[2])),
+      );
+      inv.number = `F-${year}-${String(last + 1).padStart(3, "0")}`;
+      inv.date = now();
+      inv.refusalReason = undefined;
+      setStatus(inv, "sent");
+      return inv;
+    },
+  ],
+  [
+    "POST",
+    "/invoices/:id/correct",
+    (p) => {
+      // Règle 5 : corriger une facture refusée la remet en brouillon.
+      const inv = invoice(p.id);
+      if (inv.status !== "refused") throw new HttpError(409, "Seule une facture refusée se corrige");
+      setStatus(inv, "draft");
+      return inv;
+    },
+  ],
+
+  // Boîte de réception
+  [
+    "PATCH",
+    "/inbox/:id",
+    (p, b) => {
+      const ev = load().inbox.find((e) => e.id === p.id);
+      if (!ev) throw new HttpError(404, "Événement introuvable");
+      if ("read" in b) ev.read = Boolean(b.read);
+      if ("done" in b) ev.done = Boolean(b.done);
+      return ev;
+    },
+  ],
+
+  // --- Webhooks : événements extérieurs (panneau de démo) ---
+  [
+    "POST",
+    "/webhooks/einvoicing/:id/accepted",
+    (p) => {
+      // Règle 3 : transaction à venir sur le compte de réception + événement.
+      const inv = invoice(p.id);
+      assertTransition(inv, "accepted");
+      setStatus(inv, "accepted");
+      const acc = receivingAccount(inv);
+      const due = inv.dueDate ?? new Date(Date.now() + 30 * 86400000).toISOString();
+      load().transactions.unshift({
+        id: id("tx"),
+        accountId: acc.id,
+        date: due,
+        label: `Facture ${inv.number} · ${clientName(inv.clientId)}`,
+        amount: inv.amountTTC,
+        status: "upcoming",
+        category: "Ventes",
+        categoryConfirmed: false,
+        hasReceipt: true,
+        invoiceId: inv.id,
+      });
+      pushEvent({ source: "facturation", kind: "invoice_accepted", refId: inv.id });
+      return inv;
+    },
+  ],
+  [
+    "POST",
+    "/webhooks/einvoicing/:id/refused",
+    (p, b) => {
+      const inv = invoice(p.id);
+      assertTransition(inv, "refused");
+      inv.refusalReason = String(b.reason || "Motif non précisé par le client.");
+      setStatus(inv, "refused");
+      pushEvent({ source: "facturation", kind: "invoice_refused", refId: inv.id });
+      return inv;
+    },
+  ],
+  [
+    "POST",
+    "/webhooks/einvoicing/:id/payment_pending",
+    (p) => {
+      const inv = invoice(p.id);
+      assertTransition(inv, "payment_pending");
+      setStatus(inv, "payment_pending");
+      return inv;
+    },
+  ],
+  [
+    "POST",
+    "/webhooks/einvoicing/:id/paid",
+    (p) => {
+      // Règle 4 : la transaction à venir passe en comptabilisée, « Ventes » confirmée, liée à la facture.
+      const inv = invoice(p.id);
+      assertTransition(inv, "paid");
+      setStatus(inv, "paid");
+      const d = load();
+      let t = d.transactions.find((x) => x.invoiceId === inv.id && x.status === "upcoming");
+      if (!t) {
+        t = {
+          id: id("tx"),
+          accountId: receivingAccount(inv).id,
+          date: now(),
+          label: `Facture ${inv.number} · ${clientName(inv.clientId)}`,
+          amount: inv.amountTTC,
+          status: "booked",
+          categoryConfirmed: true,
+          hasReceipt: true,
+          invoiceId: inv.id,
+        };
+        d.transactions.unshift(t);
+      }
+      t.status = "booked";
+      t.date = now();
+      t.category = "Ventes";
+      t.categoryConfirmed = true;
+      pushEvent({ source: "facturation", kind: "invoice_paid", refId: inv.id });
+      return inv;
+    },
+  ],
+  [
+    "POST",
+    "/webhooks/bank/:id/sync",
+    (p, b) => {
+      const created = syncTransactions(p.id, Math.min(20, Math.max(1, Number(b.count) || 3)));
+      return { created: created.length };
+    },
+  ],
+  [
+    "POST",
+    "/jobs/weekly-digest",
+    () => {
+      // Le digest regroupe toutes les transactions à confirmer, au lieu d'un événement par transaction.
+      const d = load();
+      const txIds = d.transactions
+        .filter((t) => t.status === "booked" && !t.categoryConfirmed && t.categorySuggested)
+        .map((t) => t.id);
+      if (!txIds.length) throw new HttpError(409, "Aucune transaction à confirmer cette semaine");
+      // Un nouveau digest remplace le précédent s'il n'a pas été traité.
+      d.inbox = d.inbox.filter((e) => !(e.kind === "transactions_to_confirm" && !e.done));
+      return pushEvent({ source: "comptes", kind: "transactions_to_confirm", txIds });
+    },
+  ],
+
+  // Démo
+  [
+    "POST",
+    "/demo/scenario",
+    (_, b) => {
+      db = buildScenario((b.id as ScenarioId) ?? "freelance");
+      return { ok: true };
+    },
+  ],
+];
+
+function match(pattern: string, path: string) {
+  const a = pattern.split("/");
+  const b = path.split("/");
+  if (a.length !== b.length) return null;
+  const params: Record<string, string> = {};
+  for (let i = 0; i < a.length; i++) {
+    if (a[i].startsWith(":")) params[a[i].slice(1)] = decodeURIComponent(b[i]);
+    else if (a[i] !== b[i]) return null;
+  }
+  return params;
+}
+
+/** Point d'entrée du « serveur » : renvoie une copie des données (l'interface ne peut pas muter la base). */
+export function handle(method: string, path: string, body: Body = {}) {
+  for (const [m, pattern, handler] of routes) {
+    if (m !== method) continue;
+    const params = match(pattern, path);
+    if (!params) continue;
+    const result = handler(params, body);
+    if (method !== "GET") save();
+    return structuredClone(result);
+  }
+  throw new HttpError(404, `Route inconnue : ${method} ${path}`);
+}

@@ -1,0 +1,255 @@
+import type { Db, Invoice, InvoiceStatus, ScenarioId, Transaction } from "../types";
+import { daysFrom, emptyDb, MANUAL_ACCOUNT_ID, on, tx } from "./helpers";
+
+// Jeux de données de départ (spec §6). Données réalistes mais explicitement fictives.
+
+export const SCENARIOS: { id: ScenarioId; label: string; description: string }[] = [
+  { id: "nouvel", label: "Nouvel utilisateur", description: "Compte manuel vide, aucune facture, Free" },
+  { id: "freelance", label: "Freelance avec compte pro", description: "Compte pro, 30 transactions, 6 factures, Pro" },
+  { id: "commercant", label: "Commerçant en saisie manuelle", description: "20 transactions manuelles, 2 factures, Free" },
+];
+
+export function buildScenario(id: ScenarioId): Db {
+  if (id === "freelance") return freelance();
+  if (id === "commercant") return commercant();
+  return nouvel();
+}
+
+function history(...steps: [InvoiceStatus, string][]) {
+  return steps.map(([status, at]) => ({ status, at }));
+}
+
+function nouvel(): Db {
+  const db = emptyDb("nouvel");
+  db.inbox = [
+    { id: "ev_profil", createdAt: daysFrom(0, 8), source: "profil", kind: "profile_incomplete", read: false, done: false },
+  ];
+  return db;
+}
+
+function freelance(): Db {
+  const db = emptyDb("freelance");
+  const PRO = "acc_pro";
+  db.plan = { tier: "pro" };
+  db.accounts.push({
+    id: PRO,
+    type: "pro",
+    name: "Compte pro",
+    iban: "FR76 1695 8000 0112 3456 7890 123",
+    createdAt: on(2025, 9, 1),
+    openingBalance: 3200,
+  });
+
+  db.contacts = [
+    { id: "c_atelier", name: "Atelier Démo", kind: "client", email: "compta@atelier-demo.fr" },
+    { id: "c_cafe", name: "Café Fictif", kind: "client", email: "bonjour@cafe-fictif.fr" },
+    { id: "c_studio", name: "Studio Exemple", kind: "client", email: "admin@studio-exemple.fr" },
+    { id: "c_librairie", name: "Librairie Imaginaire", kind: "client", email: "achats@librairie-imaginaire.fr" },
+    { id: "c_coworking", name: "Coworking Fictif", kind: "supplier" },
+    { id: "c_imprimerie", name: "Imprimerie Exemple", kind: "supplier" },
+  ];
+
+  const suggested = (label: string, amount: number, day: number, cat: string, receipt = false): Transaction =>
+    tx(PRO, daysFrom(-day, 9 + (day % 8)), label, amount, {
+      categorySuggested: cat,
+      categoryConfirmed: false,
+      hasReceipt: receipt,
+    });
+  const noReceipt = (label: string, amount: number, day: number, cat: string) =>
+    tx(PRO, daysFrom(-day), label, amount, { category: cat, hasReceipt: false });
+  const ok = (label: string, amount: number, date: string, cat: string, extra: Partial<Transaction> = {}) =>
+    tx(PRO, date, label, amount, { category: cat, ...extra });
+
+  const toConfirm = [
+    suggested("CB AMAZON MKTPLACE", -34.9, 1, "Fournitures"),
+    suggested("PRLV ADOBE SYSTEMS", -59.99, 1, "Logiciels et abonnements", true),
+    suggested("CB SNCF CONNECT", -87, 2, "Déplacements"),
+    suggested("CB LE BISTROT FICTIF", -24.5, 2, "Repas"),
+    suggested("PRLV FREE MOBILE", -19.99, 3, "Télécom", true),
+    suggested("VIR STUDIO EXEMPLE ACOMPTE", 600, 3, "Ventes", true),
+    suggested("CB NOTION LABS", -10, 4, "Logiciels et abonnements", true),
+    suggested("CB UBER TRIP", -18.4, 5, "Déplacements"),
+  ];
+  const missing = [
+    noReceipt("CB FNAC PARIS", -129, 9, "Fournitures"),
+    noReceipt("CB HOTEL DEMO LYON", -142, 16, "Déplacements"),
+    noReceipt("CB TOTALENERGIES", -65.2, 23, "Déplacements"),
+    noReceipt("CB BOULANGERIE IMAGINAIRE", -12.4, 30, "Repas"),
+    noReceipt("CB OVH CLOUD", -23.99, 38, "Logiciels et abonnements"),
+  ];
+  const paidTx = ok("VIR ATELIER DEMO F-2026-031", 2400, daysFrom(-12), "Ventes", { invoiceId: "inv_031" });
+  const rest = [
+    paidTx,
+    ok("PRLV COWORKING FICTIF", -350, daysFrom(-6), "Loyer"),
+    ok("PRLV COWORKING FICTIF", -350, daysFrom(-37), "Loyer"),
+    ok("PRLV COWORKING FICTIF", -350, daysFrom(-67), "Loyer"),
+    ok("PRLV URSSAF", -486, daysFrom(-36), "Cotisations sociales"),
+    ok("VIR CAFE FICTIF F-2026-027", 1450, daysFrom(-44), "Ventes"),
+    ok("VIR LIBRAIRIE IMAGINAIRE F-2026-025", 980, daysFrom(-58), "Ventes"),
+    ok("CB IMPRIMERIE EXEMPLE", -84, daysFrom(-61), "Fournitures"),
+    ok("FRAIS TENUE DE COMPTE", -9, daysFrom(-36), "Frais bancaires"),
+    ok("VIR ATELIER DEMO F-2026-019", 3200, on(2026, 6, 12), "Ventes"),
+    ok("PRLV URSSAF", -512, on(2026, 7, 5), "Cotisations sociales"),
+    ok("VIR STUDIO EXEMPLE F-2026-012", 1800, on(2026, 3, 20), "Ventes"),
+    // Fin 2025, pour les documents de l'année dernière.
+    ok("VIR ATELIER DEMO F-2025-041", 2100, on(2025, 11, 14), "Ventes"),
+    ok("VIR CAFE FICTIF F-2025-044", 1500, on(2025, 12, 9), "Ventes"),
+    ok("PRLV COWORKING FICTIF", -350, on(2025, 12, 5), "Loyer"),
+    ok("PRLV ADOBE SYSTEMS", -59.99, on(2025, 12, 2), "Logiciels et abonnements"),
+  ];
+  const upcoming: Transaction[] = [
+    tx(PRO, daysFrom(14), "Facture F-2026-033 · Studio Exemple", 1800, {
+      status: "upcoming",
+      category: "Ventes",
+      invoiceId: "inv_033",
+      hasReceipt: true,
+    }),
+    tx(PRO, daysFrom(3), "Facture F-2026-032 · Café Fictif", 960, {
+      status: "upcoming",
+      category: "Ventes",
+      invoiceId: "inv_032",
+      hasReceipt: true,
+    }),
+  ];
+  db.transactions = [...upcoming, ...toConfirm, ...missing, ...rest];
+
+  const inv = (i: Omit<Invoice, "receivingAccountId"> & { receivingAccountId?: string }): Invoice => ({
+    receivingAccountId: PRO,
+    ...i,
+  });
+  db.invoices = [
+    inv({
+      id: "inv_031", number: "F-2026-031", clientId: "c_atelier", date: daysFrom(-40), dueDate: daysFrom(-10),
+      amountTTC: 2400, status: "paid",
+      lines: [{ label: "Journée de développement", quantity: 4, unitPrice: 600 }],
+      history: history(["draft", daysFrom(-41)], ["sent", daysFrom(-40)], ["accepted", daysFrom(-38)], ["payment_pending", daysFrom(-14)], ["paid", daysFrom(-12)]),
+    }),
+    inv({
+      id: "inv_032", number: "F-2026-032", clientId: "c_cafe", date: daysFrom(-27), dueDate: daysFrom(3),
+      amountTTC: 960, status: "payment_pending",
+      lines: [{ label: "Atelier de conception", quantity: 2, unitPrice: 480 }],
+      history: history(["draft", daysFrom(-28)], ["sent", daysFrom(-27)], ["accepted", daysFrom(-25)], ["payment_pending", daysFrom(-1)]),
+    }),
+    inv({
+      id: "inv_033", number: "F-2026-033", clientId: "c_studio", date: daysFrom(-5), dueDate: daysFrom(14),
+      amountTTC: 1800, status: "accepted",
+      lines: [{ label: "Journée de développement", quantity: 3, unitPrice: 600 }],
+      history: history(["draft", daysFrom(-6)], ["sent", daysFrom(-5)], ["accepted", daysFrom(0, 8)]),
+    }),
+    inv({
+      id: "inv_034", number: "F-2026-034", clientId: "c_librairie", date: daysFrom(-4), dueDate: daysFrom(26),
+      amountTTC: 650, status: "refused",
+      refusalReason: "Le numéro de bon de commande BC-118 n’apparaît pas sur la facture.",
+      lines: [{ label: "Maintenance mensuelle", quantity: 1, unitPrice: 650 }],
+      history: history(["draft", daysFrom(-5)], ["sent", daysFrom(-4)], ["refused", daysFrom(-2)]),
+    }),
+    inv({
+      id: "inv_035", number: "F-2026-035", clientId: "c_atelier", date: daysFrom(-1), dueDate: daysFrom(29),
+      amountTTC: 1450, status: "sent",
+      lines: [{ label: "Atelier de conception", quantity: 1, unitPrice: 450 }, { label: "Journée de développement", quantity: 1, unitPrice: 1000 }],
+      history: history(["draft", daysFrom(-2)], ["sent", daysFrom(-1)]),
+    }),
+    inv({
+      id: "inv_draft_1", clientId: "c_cafe", amountTTC: 300, status: "draft",
+      lines: [{ label: "Maintenance mensuelle", quantity: 2, unitPrice: 150 }],
+      history: history(["draft", daysFrom(0, 7)]),
+    }),
+  ];
+
+  db.quotes = [
+    { id: "q12", number: "D-2026-012", clientId: "c_studio", date: daysFrom(-20), amountTTC: 1800, status: "signed" },
+    { id: "q13", number: "D-2026-013", clientId: "c_cafe", date: daysFrom(-32), amountTTC: 960, status: "signed" },
+    { id: "q14", number: "D-2026-014", clientId: "c_librairie", date: daysFrom(-3), amountTTC: 1200, status: "sent" },
+    { id: "q15", number: "D-2026-015", clientId: "c_atelier", date: daysFrom(0), amountTTC: 2400, status: "draft" },
+  ];
+  db.creditNotes = [
+    { id: "a2", number: "A-2026-002", clientId: "c_atelier", date: on(2026, 6, 20), amountTTC: 200, invoiceNumber: "F-2026-019" },
+  ];
+  db.articles = [
+    { id: "art1", name: "Journée de développement", unitPrice: 600, unit: "jour" },
+    { id: "art2", name: "Atelier de conception", unitPrice: 450, unit: "demi-journée" },
+    { id: "art3", name: "Maintenance mensuelle", unitPrice: 150, unit: "mois" },
+  ];
+
+  db.inbox = [
+    { id: "ev_acc", createdAt: daysFrom(0, 8), source: "facturation", kind: "invoice_accepted", refId: "inv_033", read: false, done: false },
+    { id: "ev_digest", createdAt: daysFrom(-1, 7), source: "comptes", kind: "transactions_to_confirm", txIds: toConfirm.map((t) => t.id), read: false, done: false },
+    { id: "ev_ref", createdAt: daysFrom(-2, 15), source: "facturation", kind: "invoice_refused", refId: "inv_034", read: false, done: false },
+    { id: "ev_rec", createdAt: daysFrom(-4, 7), source: "comptes", kind: "receipts_missing", txIds: missing.map((t) => t.id), read: true, done: false },
+    { id: "ev_paid", createdAt: daysFrom(-12, 11), source: "facturation", kind: "invoice_paid", refId: "inv_031", read: true, done: true },
+    { id: "ev_profil", createdAt: daysFrom(-20, 9), source: "profil", kind: "profile_incomplete", read: true, done: false },
+  ];
+
+  db.documents = [
+    { id: "doc_rec_2026", kind: "livre_recettes", period: "2026" },
+    { id: "doc_ach_2026", kind: "livre_achats", period: "2026" },
+    { id: "doc_tva_t3", kind: "tva", period: "T3 2026" },
+    { id: "doc_att_2026", kind: "attestation", period: "2026" },
+    { id: "doc_rec_2025", kind: "livre_recettes", period: "2025" },
+    { id: "doc_ach_2025", kind: "livre_achats", period: "2025" },
+    { id: "doc_recap_2025", kind: "recap_annuel", period: "2025" },
+  ];
+  return db;
+}
+
+function commercant(): Db {
+  const db = emptyDb("commercant");
+  const M = MANUAL_ACCOUNT_ID;
+  db.contacts = [
+    { id: "c_cafe", name: "Café Fictif", kind: "client" },
+    { id: "c_resto", name: "Restaurant Exemple", kind: "client" },
+    { id: "c_primeurs", name: "Primeurs Fictifs", kind: "supplier" },
+  ];
+  const ventes = [512, 438, 605, 471, 560, 489, 530, 455];
+  const list: Transaction[] = [];
+  ventes.forEach((v, i) => {
+    list.push(tx(M, daysFrom(-(i * 7 + 1), 18), "Ventes marché du samedi", v, { category: "Ventes" }));
+  });
+  const achats: [string, number, number, string, boolean][] = [
+    ["Achat grossiste Primeurs Fictifs", -232.4, 3, "Achats de marchandises", true],
+    ["Achat grossiste Primeurs Fictifs", -198, 10, "Achats de marchandises", true],
+    ["Achat grossiste Primeurs Fictifs", -251.6, 17, "Achats de marchandises", false],
+    ["Achat grossiste Primeurs Fictifs", -214.9, 24, "Achats de marchandises", true],
+    ["Emplacement marché", -45, 5, "Loyer", true],
+    ["Emplacement marché", -45, 35, "Loyer", true],
+    ["Carburant camion", -72.3, 8, "Déplacements", false],
+    ["Carburant camion", -68.1, 29, "Déplacements", true],
+    ["Sacs kraft et barquettes", -38.5, 14, "Fournitures", false],
+    ["Cotisations URSSAF", -142, 40, "Cotisations sociales", true],
+  ];
+  achats.forEach(([label, amount, day, cat, receipt]) => {
+    list.push(tx(M, daysFrom(-day), label, amount, { category: cat, hasReceipt: receipt }));
+  });
+  const paid = tx(M, daysFrom(-15), "Facture F-2026-002 · Restaurant Exemple", 520, { category: "Ventes", invoiceId: "inv_c2" });
+  list.push(paid, tx(M, daysFrom(-50), "Ventes marché du samedi", 466, { category: "Ventes" }));
+  db.transactions = list;
+
+  db.invoices = [
+    {
+      id: "inv_c1", number: "F-2026-003", clientId: "c_cafe", date: daysFrom(-2), dueDate: daysFrom(28), amountTTC: 380,
+      status: "sent", lines: [{ label: "Caisse de légumes de saison", quantity: 10, unitPrice: 38 }],
+      history: history(["draft", daysFrom(-3)], ["sent", daysFrom(-2)]),
+    },
+    {
+      id: "inv_c2", number: "F-2026-002", clientId: "c_resto", date: daysFrom(-30), dueDate: daysFrom(-15), amountTTC: 520,
+      status: "paid", lines: [{ label: "Caisse de légumes de saison", quantity: 13, unitPrice: 40 }],
+      history: history(["draft", daysFrom(-31)], ["sent", daysFrom(-30)], ["accepted", daysFrom(-29)], ["paid", daysFrom(-15)]),
+    },
+  ];
+  db.articles = [
+    { id: "art1", name: "Caisse de légumes de saison", unitPrice: 38, unit: "caisse" },
+    { id: "art2", name: "Panier de fruits", unitPrice: 24, unit: "panier" },
+  ];
+  const sansJustif = list.filter((t) => !t.hasReceipt).map((t) => t.id);
+  db.inbox = [
+    { id: "ev_rec", createdAt: daysFrom(-1, 8), source: "comptes", kind: "receipts_missing", txIds: sansJustif, read: false, done: false },
+    { id: "ev_paid", createdAt: daysFrom(-15, 12), source: "facturation", kind: "invoice_paid", refId: "inv_c2", read: true, done: true },
+    { id: "ev_profil", createdAt: daysFrom(-9, 9), source: "profil", kind: "profile_incomplete", read: false, done: false },
+  ];
+  db.documents = [
+    { id: "doc_rec_2026", kind: "livre_recettes", period: "2026" },
+    { id: "doc_ach_2026", kind: "livre_achats", period: "2026" },
+    { id: "doc_att_2026", kind: "attestation", period: "2026" },
+  ];
+  return db;
+}

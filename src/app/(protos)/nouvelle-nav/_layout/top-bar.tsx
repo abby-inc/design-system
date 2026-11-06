@@ -1,0 +1,52 @@
+"use client";
+
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { ArrowLeft, Search } from "lucide-react";
+import { IconButton } from "@/components/ui/icon-button";
+import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
+import { useStore } from "../_data/store";
+
+// PROVISOIRE (ds-gaps.md) : barre du haut d'application (titre, recherche non fonctionnelle, actions de page).
+
+export function ProtoTopBar({
+  title,
+  subtitle,
+  actions,
+  backHref,
+}: {
+  title: ReactNode;
+  subtitle?: ReactNode;
+  actions?: ReactNode;
+  backHref?: string;
+}) {
+  const pending = useStore((s) => s.pending);
+  return (
+    <header className="sticky top-0 z-header flex h-18 shrink-0 items-center gap-4 border-b border-border bg-background px-8">
+      {backHref && (
+        <IconButton asChild variant="ghost" size="sm" icon={<ArrowLeft />} aria-label="Retour">
+          <Link href={backHref} />
+        </IconButton>
+      )}
+      <div className="flex min-w-0 flex-col">
+        <h1 className="truncate text-heading-sm text-foreground">{title}</h1>
+        {subtitle && <p className="truncate text-body-sm text-muted-foreground">{subtitle}</p>}
+      </div>
+      <span className="flex w-5 justify-center" aria-live="polite">
+        {pending > 0 && <Spinner size="sm" label="Synchronisation" />}
+      </span>
+      <div className="ml-auto flex items-center gap-3">
+        <div className="w-64">
+          <Input iconLeft={<Search />} placeholder="Rechercher" aria-label="Rechercher" />
+        </div>
+        {actions}
+      </div>
+    </header>
+  );
+}
+
+/** Corps de page sous la barre du haut. */
+export function ProtoPage({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return <div className={`flex flex-col gap-6 px-8 py-6 ${className}`}>{children}</div>;
+}

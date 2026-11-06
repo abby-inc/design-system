@@ -1,0 +1,24 @@
+# Manques du design system pour le proto « nouvelle navigation »
+
+Ce qui manque au DS pour les écrans de la spec (§8). Chaque manque a un composant **provisoire** dans
+`src/app/(protos)/nouvelle-nav/_ui/`, construit uniquement avec les tokens du DS et préfixé `Proto`.
+À remplacer quand le DS aura l'équivalent. Aucun composant de `src/components/ui/` n'est modifié par ce proto.
+
+| Manque | Besoin dans le proto | Provisoire | Remarque pour Romain |
+|---|---|---|---|
+| Menu latéral d'application (sidebar) | Navigation principale, badge non lus, menu utilisateur en bas | `ProtoSidebar`, `ProtoSidebarItem` | Le proto `revamp/accueil` en a déjà une version locale (`coquille-web.tsx`) : même rendu repris ici |
+| Barre du haut d'application | Titre de section, recherche, actions de page | `ProtoTopBar` | `NavigationHeader` est pensé mobile / parcours |
+| Onglets (Tabs) | Onglets d'un compte, Factures / Devis / Avoirs | `ProtoTabs` | |
+| Tableau de données (Table) | Transactions, factures, digest à cocher, lignes de livre | `ProtoTable` (+ Head, Row, Cell) | Gros manque pour un produit de compta |
+| Sous-navigation de section | « Mes comptes », sous-sections Facturation | `ProtoSubNav` | |
+| Montant formaté | `1 234,56 €`, couleur entrée / sortie | `ProtoAmount` | Pourrait devenir un token de typo chiffrée (chiffres tabulaires) |
+| Frise / timeline | Cycle de vie d'une facture | `ProtoTimeline` | |
+| Aperçu de document (page A4) | Consultation d'un livre comptable | `ProtoPaper` | |
+| Indicateur « verrouillé / Pro » | Catégorisation bloquée en Free | `Badge` + icône `Lock` | Pas de manque : composition du DS |
+| Toast / notification éphémère | Retour après une action, erreur du backend simulé | `ProtoToast` | |
+| Panneau flottant d'outil | Panneau de démo (⌘ + .) | `_debug/demo-panel.tsx` | Outil du proto, pas un besoin produit |
+
+## Défauts relevés dans le DS
+
+- `Field` lit `process.env.NODE_ENV` : sans effet ici (Next), mais bloquant hors Next.
+- `Badge` n'accepte que du texte court : un compteur numérique doit passer par `String(n)`.
