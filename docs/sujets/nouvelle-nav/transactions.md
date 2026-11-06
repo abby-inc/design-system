@@ -23,6 +23,8 @@ Premier bloc fonctionnel repris en détail. Spec à jour : `SPEC.md` §8.3 et r�
 6. **Le compte manuel se renomme.**
 7. **Suggestions tacites** : Abby remplit catégorie, TVA, ventilation, fournisseur et justificatif (facture encaissée) ; rien à confirmer. Tag « Suggérée » sur ce qu'elle a posé. L'invitation à vérifier passe par la Boîte de réception, pas par un bandeau dans la liste.
 8. **Détail restructuré** : contexte en une ligne (sans cadre ni « transaction verrouillée »), puis seulement les champs actionnables, sans titre « Comptabilité ».
+9. **Ordre du détail : justificatif → fournisseur → ventilation.** Le justificatif vient en premier parce qu'Abby le lit pour préremplir le reste (fournisseur, lignes, TVA). La ventilation vient en dernier parce que c'est elle qui grandit quand on ajoute des lignes ; les informations figées restent au-dessus. Un filet sépare chaque bloc, chaque ligne de ventilation est une carte.
+10. **Suggestion au niveau du bloc** : un seul tag « Suggérée », avec sa source (libellé, justificatif, facture), sur le bloc entier ; plus de tag répété sur le sélecteur de catégorie.
 
 Retiré le 6 nov. : les transactions similaires (rapprochement automatique, plus tard) et le filtre « Perso » et la case « Opération personnelle » : les catégories personnelles du produit actuel font ce travail.
 
@@ -30,6 +32,7 @@ Retiré le 6 nov. : les transactions similaires (rapprochement automatique, plus
 
 - Scénario **Freelance** (Pro) : un seul compte, pas de sélecteur. Ouvrir une transaction à catégoriser, confirmer, enchaîner.
 - Scénario **Multi-comptes** (Business) : vue agrégée, sélecteur, filtres, catégorie changée dans le tableau, ventilation (CB FNAC PARIS), renommer « Saisie manuelle ».
+- Scénario **Freelance**, transaction **CB SUMUP *ETAL** (à catégoriser) : déposer un justificatif → Abby remplit « Primeur du Marché » et deux lignes (5,5 % et 20 %), tag « Suggérée d'après le justificatif ».
 - Passer en **Start** (panneau de démo) : compta en lecture seule sur le compte pro.
 - Passer en **Free**, puis « Ajouter un compte » : invitations au bon plan (Start pour le compte pro, Pro puis Business pour les banques).
 

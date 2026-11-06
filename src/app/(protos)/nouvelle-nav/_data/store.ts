@@ -140,8 +140,12 @@ export const actions = {
   ) => mutate("POST", `/accounts/${accountId}/transactions`, input, "Transaction ajoutée"),
   setCategory: (txId: string, category: string) =>
     mutate("PATCH", `/transactions/${txId}`, { category }, "Catégorie confirmée"),
-  attachReceipt: (txId: string) =>
-    mutate("PATCH", `/transactions/${txId}`, { hasReceipt: true }, "Justificatif déposé"),
+  /** Dépôt d'un justificatif : Abby le lit et préremplit fournisseur et ventilation quand elle le peut. */
+  attachReceipt: async (txId: string) => {
+    const res = await mutate<{ prefilled: boolean }>("PATCH", `/transactions/${txId}`, { hasReceipt: true });
+    if (res) toast(res.prefilled ? "Justificatif lu : Abby a prérempli la transaction" : "Justificatif déposé");
+    return res;
+  },
   confirmTransactions: (items: { id: string; category?: string }[]) =>
     mutate<{ confirmed: number }>(
       "POST",

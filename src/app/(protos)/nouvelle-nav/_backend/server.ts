@@ -1,7 +1,7 @@
 import { buildScenario } from "../_data/scenarios";
 import { MANUAL_ACCOUNT_ID } from "../_data/scenarios/helpers";
 import { SALES_CATEGORY } from "../_data/categories";
-import { autofill, defaultVat } from "./ai";
+import { autofill, defaultVat, readReceipt } from "./ai";
 import { canConnectBank, canDoAccounting, canOpenProAccount, PLAN_LABEL, upgradeFor } from "../_data/plans";
 import type {
   Account,
@@ -26,7 +26,7 @@ import type {
  * Pour brancher un vrai backend plus tard : remplacer client.ts par des fetch vers les mêmes routes.
  */
 
-const STORAGE_KEY = "abby-nouvelle-nav:server-db:v5";
+const STORAGE_KEY = "abby-nouvelle-nav:server-db:v6";
 
 export class HttpError extends Error {
   constructor(
@@ -348,7 +348,11 @@ const routes: [string, string, Handler][] = [
       }
       if ("splits" in b || "category" in b) touched("category");
       if ("hasReceipt" in b) touched("receipt");
-      if ("hasReceipt" in b) {
+      // Dépôt d'un justificatif : Abby le lit et préremplit fournisseur et ventilation (sans écraser l'utilisateur).
+      let prefilled = false;
+      if (b.hasReceipt && !b.receiptName) {
+        prefilled = readReceipt(t, { contacts: load().contacts }).prefilled;
+      } else if ("hasReceipt" in b) {
         t.hasReceipt = Boolean(b.hasReceipt);
         t.receiptName = t.hasReceipt ? String(b.receiptName ?? "justificatif.pdf") : undefined;
       }
@@ -372,7 +376,8 @@ const routes: [string, string, Handler][] = [
         t.categoryConfirmed = true;
       }
       if ("vatRate" in b) t.vatRate = b.vatRate === null ? undefined : Number(b.vatRate);
-      return t;
+      if (!t.ai?.length) delete t.aiSource;
+      return { ...t, prefilled };
     },
   ],
   [

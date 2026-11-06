@@ -41,10 +41,12 @@ export interface Transaction {
   counterparty?: string; // tiers : client ou fournisseur
   receiptName?: string;
   ai?: AiField[]; // champs remplis par Abby que l'utilisateur n'a pas encore touchés (tag « Suggérée »)
+  aiSource?: AiSource; // d'où Abby a tiré ses suggestions : le libellé bancaire ou le justificatif lu
 }
 
 /** Champs qu'Abby peut remplir seule. */
 export type AiField = "category" | "counterparty" | "receipt";
+export type AiSource = "label" | "receipt" | "invoice";
 
 export type InvoiceStatus = "draft" | "sent" | "accepted" | "refused" | "payment_pending" | "paid";
 

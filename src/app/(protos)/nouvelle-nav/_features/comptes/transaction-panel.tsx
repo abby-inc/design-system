@@ -14,13 +14,14 @@ import { Input } from "@/components/ui/input";
 import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/components/ui/item";
 import { Label } from "@/components/ui/label";
 import { Select, SelectItem } from "@/components/ui/select";
+import { Separator } from "@/components/ui/separator";
 import { Sheet, SheetBody, SheetContent, SheetDescription, SheetFooter, SheetTitle } from "@/components/ui/sheet";
 import { isPersoCategory } from "../../_data/categories";
 import { formatAmount, formatDate } from "../../_data/format";
 import { canDoAccounting } from "../../_data/plans";
 import { accountName, splitsOf } from "../../_data/selectors";
 import { actions, toast, useDb } from "../../_data/store";
-import { PAYMENT_METHODS, VAT_RATES, type Split, type Transaction } from "../../_data/types";
+import { PAYMENT_METHODS, VAT_RATES, type AiSource, type Split, type Transaction } from "../../_data/types";
 import { routes } from "../../_layout/routes";
 import { ProtoAmount } from "../../_ui/amount";
 import { CategoryField } from "./category-picker";
@@ -28,8 +29,11 @@ import { UpgradeDialog } from "./upgrade-dialog";
 
 /**
  * Détail d'une transaction. En haut, ce qui s'est passé (montant, libellé, date, moyen, compte) : une ligne de
- * contexte, rien à remplir. Dessous, seulement ce sur quoi on agit : ventilation (catégorie, montant, TVA),
- * justificatif, fournisseur. Abby a pu tout remplir : chaque champ qu'elle a posé porte le tag « Suggérée ».
+ * contexte, rien à remplir. Dessous, ce sur quoi on agit, du plus stable au plus variable :
+ * 1. le justificatif, en premier parce qu'Abby le lit pour remplir le reste ;
+ * 2. le fournisseur (ou client), facultatif ;
+ * 3. la ventilation, en dernier parce que c'est elle qui grandit quand on ajoute des lignes.
+ * Une suggestion d'Abby est signalée une seule fois, sur le bloc, avec sa source (libellé, justificatif, facture).
  */
 export function TransactionPanel({
   tx,
@@ -45,7 +49,8 @@ export function TransactionPanel({
   return (
     <Sheet open={!!tx} onOpenChange={(o) => !o && onClose()}>
       <SheetContent side="right" className="max-w-140">
-        {tx && <Detail key={tx.id} tx={tx} position={position} onClose={onClose} onNavigate={onNavigate} />}
+        {/* La clé change quand un justificatif est lu : le brouillon repart des valeurs préremplies. */}
+        {tx && <Detail key={`${tx.id}:${tx.receiptName ?? ""}:${tx.ai?.join(",") ?? ""}`} tx={tx} position={position} onClose={onClose} onNavigate={onNavigate} />}
       </SheetContent>
     </Sheet>
   );
@@ -59,11 +64,21 @@ const parse = (s: string) => Number(s.replace(/\s/g, "").replace(",", "."));
 const round = (n: number) => Math.round(n * 100) / 100;
 const fr = (n: number) => String(n).replace(".", ",");
 
-function SuggestedTag({ label = "Suggérée" }: { label?: string }) {
+const SOURCE: Record<AiSource, string> = {
+  label: "d’après le libellé",
+  receipt: "d’après le justificatif",
+  invoice: "d’après la facture",
+};
+
+/** Tag d'un bloc rempli par Abby, avec la source de sa suggestion. */
+function SuggestedTag({ label = "Suggérée", source }: { label?: string; source?: AiSource }) {
   return (
-    <Badge variant="soft" tone="highlight" size="sm" iconLeft={<Sparkles aria-hidden />}>
-      {label}
-    </Badge>
+    <span className="flex min-w-0 items-center gap-1.5">
+      <Badge variant="soft" tone="highlight" size="sm" iconLeft={<Sparkles aria-hidden />}>
+        {label}
+      </Badge>
+      {source && <span className="truncate text-body-xs text-muted-foreground">{SOURCE[source]}</span>}
+    </span>
   );
 }
 
@@ -81,7 +96,6 @@ function Detail({
   const db = useDb();
   const account = db.accounts.find((a) => a.id === tx.accountId)!;
   const editable = canDoAccounting(db.plan.tier, account.type);
-  const invoice = db.invoices.find((i) => i.id === tx.invoiceId);
   const sign = Math.sign(tx.amount) || 1;
   const aiCategory = tx.ai?.includes("category");
 
@@ -154,34 +168,44 @@ function Detail({
         <p className="text-body-sm text-muted-foreground">{context}</p>
       </div>
 
-      <SheetBody className="gap-6 pt-2">
+      <SheetBody className="gap-0 pt-2">
+        <Receipt tx={tx} editable={editable} onUpgrade={() => setUpgradeOpen(true)} />
+
+        {editable && (
+          <>
+            <Separator spacing="spacious" className="my-5" />
+            <Counterparty
+              tx={tx}
+              value={counterparty}
+              onChange={setCounterparty}
+              suggested={!!tx.ai?.includes("counterparty") && !counterpartyChanged}
+            />
+          </>
+        )}
+
+        <Separator spacing="spacious" className="my-5" />
+
         {!editable ? (
           <ReadOnly tx={tx} onUpgrade={() => setUpgradeOpen(true)} />
         ) : (
           <Section
-            title={split ? "Ventilation" : "Catégorie"}
-            tag={aiCategory && !linesChanged ? <SuggestedTag /> : undefined}
-            action={
-              <Button variant="ghost" size="xs" iconLeft={<Plus />} onClick={addLine}>
-                Ventiler
-              </Button>
-            }
+            title={split ? `Ventilation · ${lines.length} lignes` : "Catégorie"}
+            tag={aiCategory && !linesChanged ? <SuggestedTag source={tx.aiSource} /> : undefined}
           >
-            <div className="flex flex-col divide-y divide-border">
+            <div className="flex flex-col gap-3">
               {lines.map((l, i) => (
-                <div key={i} className="flex flex-col gap-3 py-3 first:pt-0 last:pb-0">
-                  <div className="flex items-center gap-2">
-                    <div className="min-w-0 flex-1">
-                      <CategoryField
-                        value={l.category || undefined}
-                        suggestion={aiCategory && l.category === initial[i]?.category ? initial[i]?.category : undefined}
-                        onChange={(v) => update(i, { category: v })}
-                      />
-                    </div>
-                    {split && (
+                <div key={i} className={split ? "flex flex-col gap-3 rounded-lg border border-border p-3" : "flex flex-col gap-3"}>
+                  {split && (
+                    <div className="flex items-center justify-between">
+                      <span className="text-body-sm text-muted-foreground">Ligne {i + 1}</span>
                       <IconButton size="sm" icon={<Trash2 />} aria-label={`Retirer la ligne ${i + 1}`} onClick={() => setLines((ls) => ls.filter((_, j) => j !== i))} />
-                    )}
-                  </div>
+                    </div>
+                  )}
+                  <CategoryField
+                    value={l.category || undefined}
+                    suggestion={aiCategory && l.category === initial[i]?.category ? initial[i]?.category : undefined}
+                    onChange={(v) => update(i, { category: v })}
+                  />
                   <div className="grid grid-cols-2 gap-3">
                     <MiniField label="Montant TTC">
                       {split ? (
@@ -209,35 +233,10 @@ function Detail({
             {split && rest !== 0 && (
               <Alert tone="warning" title={rest > 0 ? `Reste ${formatAmount(rest)} à ventiler` : `${formatAmount(-rest)} de trop`} description="La somme des lignes doit égaler le montant de la transaction." />
             )}
+            <Button variant="ghost" size="sm" iconLeft={<Plus />} className="self-start" onClick={addLine}>
+              {split ? "Ajouter une ligne" : "Ventiler sur plusieurs catégories"}
+            </Button>
           </Section>
-        )}
-
-        <Receipt tx={tx} editable={editable} onUpgrade={() => setUpgradeOpen(true)} />
-
-        {editable && (
-          <Counterparty
-            tx={tx}
-            value={counterparty}
-            onChange={setCounterparty}
-            suggested={!!tx.ai?.includes("counterparty") && !counterpartyChanged}
-          />
-        )}
-
-        {invoice && (
-          <Item asChild variant="outline" align="center">
-            <Link href={routes.facture(invoice.id)}>
-              <ItemMedia>
-                <FileText aria-hidden className="icon-md" />
-              </ItemMedia>
-              <ItemContent>
-                <ItemTitle>Facture {invoice.number}</ItemTitle>
-                <ItemDescription>Encaissement de cette facture</ItemDescription>
-              </ItemContent>
-              <ItemActions>
-                <ChevronRight aria-hidden className="icon-md text-muted-foreground" />
-              </ItemActions>
-            </Link>
-          </Item>
         )}
       </SheetBody>
 
@@ -324,7 +323,7 @@ function Counterparty({
   return (
     <Section
       title={kind === "client" ? "Client" : "Fournisseur"}
-      tag={suggested ? <SuggestedTag label="Suggéré" /> : <span className="text-body-sm text-muted-foreground">Facultatif</span>}
+      tag={suggested ? <SuggestedTag label="Suggéré" source={tx.aiSource === "receipt" ? "receipt" : "label"} /> : <span className="text-body-sm text-muted-foreground">Facultatif</span>}
       action={
         value ? (
           <Button variant="ghost" size="xs" onClick={() => onChange("")}>
@@ -390,10 +389,16 @@ function ReadOnly({ tx, onUpgrade }: { tx: Transaction; onUpgrade: () => void })
   );
 }
 
+/**
+ * Justificatif, en premier : déposé, Abby le lit (fournisseur, lignes, TVA) et préremplit le reste du détail.
+ * La facture encaissée, quand il y en a une, est rattachée ici.
+ */
 function Receipt({ tx, editable, onUpgrade }: { tx: Transaction; editable: boolean; onUpgrade: () => void }) {
-  const byAi = tx.ai?.includes("receipt");
+  const db = useDb();
+  const invoice = db.invoices.find((i) => i.id === tx.invoiceId);
+  const byAi = tx.hasReceipt && tx.ai?.includes("receipt");
   return (
-    <Section title="Justificatif" tag={tx.hasReceipt && byAi ? <SuggestedTag label="Ajouté par Abby" /> : undefined}>
+    <Section title="Justificatif" tag={byAi ? <SuggestedTag label="Ajouté par Abby" source={tx.aiSource === "invoice" ? "invoice" : undefined} /> : undefined}>
       {tx.hasReceipt ? (
         <Item variant="outline" align="center">
           <ItemMedia>
@@ -408,13 +413,37 @@ function Receipt({ tx, editable, onUpgrade }: { tx: Transaction; editable: boole
           </ItemActions>
         </Item>
       ) : editable ? (
-        <Button variant="outline" iconLeft={<Upload />} className="self-start" onClick={() => actions.attachReceipt(tx.id)}>
-          Ajouter un justificatif
-        </Button>
+        <button
+          type="button"
+          onClick={() => actions.attachReceipt(tx.id)}
+          className="flex items-center gap-3 rounded-lg border border-dashed border-border px-4 py-3 text-left transition-colors hover:bg-muted"
+        >
+          <DecorativeIcon icon={<Upload />} />
+          <span className="flex flex-col">
+            <span className="text-label-md text-foreground">Déposer un justificatif</span>
+            <span className="text-body-sm text-muted-foreground">Abby le lit et remplit le fournisseur, les catégories et la TVA.</span>
+          </span>
+        </button>
       ) : (
         <Button variant="outline" iconLeft={<Lock />} className="self-start" onClick={onUpgrade}>
           Disponible avec le plan Pro
         </Button>
+      )}
+      {invoice && (
+        <Item asChild variant="outline" align="center">
+          <Link href={routes.facture(invoice.id)}>
+            <ItemMedia>
+              <FileText aria-hidden className="icon-md" />
+            </ItemMedia>
+            <ItemContent>
+              <ItemTitle>Facture {invoice.number}</ItemTitle>
+              <ItemDescription>Encaissement de cette facture</ItemDescription>
+            </ItemContent>
+            <ItemActions>
+              <ChevronRight aria-hidden className="icon-md text-muted-foreground" />
+            </ItemActions>
+          </Link>
+        </Item>
       )}
     </Section>
   );

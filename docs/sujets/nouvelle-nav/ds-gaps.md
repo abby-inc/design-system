@@ -14,6 +14,7 @@ Ce qui manque au DS pour les écrans de la spec (§8). Chaque manque a un compos
 | Sélecteur de compte dans un titre | Nom du compte qui ouvre la liste des comptes | `DropdownMenu` du DS sur un bouton titre | Composition du DS ; un « TitleSwitcher » serait utile |
 | Sélecteur de catégorie (familles, groupes, sous-catégories) | Catégoriser une transaction | `CategoryPicker` (Dialog, Input, IconButton, DecorativeIcon du DS) | Le produit actuel donne une couleur par groupe : le DS n'a pas de palette de catégories (seules les teintes `chart-*` roses existent) |
 | Combobox avec création | Fournisseur deviné par Abby ou nouveau | `Combobox` du DS + option « (nouveau) » | Le `Combobox` ne permet pas de saisir une valeur absente de la liste |
+| Zone de dépôt de fichier | « Déposer un justificatif » dans le détail d'une transaction | Bouton en bordure pointillée + `DecorativeIcon` | Pas de dropzone dans le DS (glisser-déposer, état de lecture) |
 | Montant formaté | `1 234,56 €`, couleur entrée / sortie | `ProtoAmount` | Pourrait devenir un token de typo chiffrée (chiffres tabulaires) |
 | Frise / timeline | Cycle de vie d'une facture | `ProtoTimeline` | |
 | Aperçu de document (page A4) | Consultation d'un livre comptable | `ProtoPaper` | |

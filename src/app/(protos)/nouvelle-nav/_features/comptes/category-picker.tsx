@@ -272,7 +272,8 @@ export function CategoryField({
         <span className="flex min-w-0 items-center gap-2">
           {found && <span className="flex shrink-0 text-muted-foreground [&_svg]:icon-md">{ICONS[found.group.icon]}</span>}
           <span className={cn("truncate", !value && "text-muted-foreground")}>{value ?? "Choisir une catégorie"}</span>
-          {value && <Tags name={value} suggestion={suggestion} family={found?.family} />}
+          {/* La suggestion est signalée par le bloc qui contient le champ, pas sur le champ lui-même. */}
+          {value && <Tags name={value} family={found?.family} />}
         </span>
         <ChevronDown aria-hidden />
       </button>

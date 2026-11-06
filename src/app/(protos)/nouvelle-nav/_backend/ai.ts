@@ -1,5 +1,5 @@
 import { isPersoCategory } from "../_data/categories";
-import type { AiField, Contact, Invoice, Transaction } from "../_data/types";
+import type { AiField, Contact, Invoice, Split, Transaction } from "../_data/types";
 
 /*
  * IA simulée : ce qu'Abby remplit seule sur une transaction. Rien n'est à confirmer : ce qu'elle pose compte tout
@@ -65,6 +65,7 @@ export function autofill(t: Transaction, ctx: { contacts: Contact[]; invoices: I
       t.vatRate = defaultVat(category);
       t.categoryConfirmed = true;
       mark(t, "category");
+      t.aiSource = t.aiSource ?? "label";
     }
   }
   delete t.categorySuggested;
@@ -77,6 +78,79 @@ export function autofill(t: Transaction, ctx: { contacts: Contact[]; invoices: I
     t.hasReceipt = true;
     t.receiptName = `Facture ${inv.number}.pdf`;
     mark(t, "receipt");
+    t.aiSource = "invoice";
   }
   return t;
+}
+
+/*
+ * Lecture d'un justificatif déposé (OCR simulé). Un ticket en dit plus que le libellé bancaire : le vrai fournisseur,
+ * les lignes et leurs taux de TVA. Abby préremplit ce que l'utilisateur n'a pas choisi lui-même ; ce qu'il a posé
+ * reste intact. Un libellé inconnu (CB SUMUP *ETAL) devient lisible grâce au ticket.
+ */
+type ReceiptRead = { file: string; supplier: string; lines: { category: string; share: number; vatRate?: number }[] };
+
+const RECEIPTS: Record<string, ReceiptRead> = {
+  "SUMUP *ETAL": {
+    file: "ticket-primeur-du-marche.jpg",
+    supplier: "Primeur du Marché",
+    lines: [
+      { category: "Achats de marchandises", share: 0.6, vatRate: 5.5 },
+      { category: "Fournitures et petit équipement", share: 0.4, vatRate: 20 },
+    ],
+  },
+  GOCARDLESS: {
+    file: "facture-logiciel-exemple.pdf",
+    supplier: "Logiciel Exemple",
+    lines: [{ category: "Abonnements logiciels", share: 1, vatRate: 20 }],
+  },
+  FNAC: {
+    file: "ticket-fnac.pdf",
+    supplier: "Fnac",
+    lines: [
+      { category: "Matériel informatique", share: 0.7, vatRate: 20 },
+      { category: "Fournitures et petit équipement", share: 0.3, vatRate: 20 },
+    ],
+  },
+};
+
+export function readReceipt(t: Transaction, ctx: { contacts: Contact[] }) {
+  const L = t.label.toUpperCase();
+  const key = Object.keys(RECEIPTS).find((k) => L.includes(k));
+  const m = recognize(t.label);
+  const read: ReceiptRead | undefined =
+    (key && RECEIPTS[key]) ||
+    (m?.category ? { file: `justificatif-${m.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.pdf`, supplier: m.name, lines: [{ category: m.category, share: 1, vatRate: defaultVat(m.category) }] } : undefined);
+
+  t.hasReceipt = true;
+  t.receiptName = read?.file ?? "justificatif.pdf";
+  t.ai = t.ai?.filter((f) => f !== "receipt");
+  if (!read) return { prefilled: false };
+
+  let prefilled = false;
+  // Fournisseur : seulement s'il est vide ou posé par Abby.
+  if (!t.counterparty || t.ai?.includes("counterparty")) {
+    t.counterparty = ctx.contacts.find((c) => c.name === read.supplier)?.name ?? read.supplier;
+    mark(t, "counterparty");
+    prefilled = true;
+  }
+  // Ventilation : seulement si l'utilisateur ne l'a pas choisie lui-même.
+  if (!t.categoryConfirmed || t.ai?.includes("category")) {
+    const abs = Math.abs(t.amount);
+    const sign = Math.sign(t.amount) || 1;
+    let left = abs;
+    const splits: Split[] = read.lines.map((l, i) => {
+      const amount = i === read.lines.length - 1 ? Math.round(left * 100) / 100 : Math.round(abs * l.share * 100) / 100;
+      left -= amount;
+      return { category: l.category, amount: sign * amount, vatRate: isPersoCategory(l.category) ? undefined : l.vatRate };
+    });
+    t.splits = splits.length > 1 ? splits : undefined;
+    t.category = splits[0].category;
+    t.vatRate = splits.length === 1 ? splits[0].vatRate : undefined;
+    t.categoryConfirmed = true;
+    mark(t, "category");
+    prefilled = true;
+  }
+  if (prefilled) t.aiSource = "receipt";
+  return { prefilled };
 }
