@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardLink, CardTitle } from "@/components/ui/card";
@@ -56,6 +56,17 @@ function matches(db: Db, inv: Invoice, q: string) {
   return hay.includes(norm(q));
 }
 
+/** Les factures affichées, dans l'ordre de la liste : brouillons en haut, puis de la plus récente à la plus ancienne. */
+export function visibleInvoices(
+  db: Db,
+  { bucket, period, query }: { bucket: InvoiceBucket | null; period: Period; query: string },
+  now = new Date(),
+) {
+  return [...db.invoices]
+    .sort((a, b) => (b.date ?? "9999").localeCompare(a.date ?? "9999"))
+    .filter((i) => inPeriod(i, period, now) && (!bucket || inBucket(i, bucket, now)) && matches(db, i, query));
+}
+
 /**
  * Le répertoire des factures : 4 cartes résumé qui servent aussi de filtre, une recherche, une période, le tableau.
  * Cliquer une ligne ouvre le détail (panneau latéral), comme une transaction dans Comptes.
@@ -66,6 +77,8 @@ export function InvoiceList({
   onBucket,
   period,
   onPeriod,
+  query,
+  onQuery,
   selectedId,
   onSelect,
 }: {
@@ -74,26 +87,20 @@ export function InvoiceList({
   onBucket: (b: InvoiceBucket | null) => void;
   period: Period;
   onPeriod: (p: Period) => void;
+  query: string;
+  onQuery: (q: string) => void;
   selectedId?: string;
   onSelect: (inv: Invoice) => void;
 }) {
-  const [query, setQuery] = useState("");
   const now = useMemo(() => new Date(), []);
-
-  // Tri : brouillons en haut (travail en cours), puis du plus récent au plus ancien.
-  const sorted = useMemo(
-    () => [...db.invoices].sort((a, b) => (b.date ?? "9999").localeCompare(a.date ?? "9999")),
-    [db.invoices],
-  );
-  const scoped = sorted.filter((i) => inPeriod(i, period, now));
-  const visible = scoped.filter((i) => (!bucket || inBucket(i, bucket, now)) && matches(db, i, query));
+  const visible = visibleInvoices(db, { bucket, period, query }, now);
   const filtered = !!bucket || !!query || period !== "all";
 
   return (
     <>
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {BUCKETS.map((b) => {
-          const list = sorted.filter((i) => inBucket(i, b.id, now));
+          const list = db.invoices.filter((i) => inBucket(i, b.id, now));
           const total = list.reduce((s, i) => s + i.amountTTC, 0);
           const active = bucket === b.id;
           return (
@@ -145,9 +152,9 @@ export function InvoiceList({
             placeholder="Rechercher par numéro, client, montant…"
             aria-label="Rechercher une facture"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => onQuery(e.target.value)}
             clearable
-            onClear={() => setQuery("")}
+            onClear={() => onQuery("")}
           />
         </div>
         <div className="w-52">
@@ -164,7 +171,7 @@ export function InvoiceList({
             variant="ghost"
             size="sm"
             onClick={() => {
-              setQuery("");
+              onQuery("");
               onBucket(null);
               onPeriod("all");
             }}
@@ -192,7 +199,7 @@ export function InvoiceList({
               variant="outline"
               size="sm"
               onClick={() => {
-                setQuery("");
+                onQuery("");
                 onBucket(null);
                 onPeriod("all");
               }}

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Download, Ellipsis, Hash, Palette, Plus, Upload } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -15,7 +16,7 @@ import { ProtoTable, ProtoTd, ProtoTh, ProtoTr } from "../../_ui/table";
 import { ProtoTabs } from "../../_ui/tabs";
 import { SalesEmptyState, type SalesTab } from "./empty-states";
 import { FacturationLayout } from "./facturation-layout";
-import { InvoiceList, type Period } from "./invoice-list";
+import { InvoiceList, visibleInvoices, type Period } from "./invoice-list";
 import { InvoicePanel } from "./invoice-panel";
 import { TestModeBanner } from "./test-mode-banner";
 
@@ -54,6 +55,7 @@ export function SalesDocuments() {
   const periodParam = params.get("periode") as Period | null;
   const period = periodParam && PERIODS.includes(periodParam) ? periodParam : "all";
   const openId = params.get("facture");
+  const [query, setQuery] = useState("");
 
   const setParam = (patch: Record<string, string | null>) => {
     const next = new URLSearchParams(params);
@@ -64,11 +66,11 @@ export function SalesDocuments() {
 
   const create = (t: SalesTab) => (t === "factures" ? router.push(routes.nouvelleFacture) : soon(SOON[t]));
 
-  // Panneau de détail : précédente / suivante dans l'ordre de la liste (la plus récente en premier).
-  const ordered = db.invoices
-    .filter((i) => i.status !== "draft")
-    .sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
-  const opened = tab === "factures" ? (ordered.find((i) => i.id === openId) ?? null) : null;
+  // Panneau de détail : précédente / suivante dans la liste affichée (filtres compris), sans les brouillons
+  // qui s'ouvrent en page.
+  const ordered = visibleInvoices(db, { bucket, period, query }).filter((i) => i.status !== "draft");
+  const opened =
+    tab === "factures" ? (db.invoices.find((i) => i.id === openId && i.status !== "draft") ?? null) : null;
   const index = opened ? ordered.indexOf(opened) : -1;
   const position =
     index >= 0 ? { index, total: ordered.length, prev: ordered[index - 1]?.id, next: ordered[index + 1]?.id } : undefined;
@@ -117,7 +119,10 @@ export function SalesDocuments() {
       <ProtoTabs
         tabs={TABS.map((t) => ({ id: t.id, label: t.label, count: counts[t.id] || undefined }))}
         value={tab}
-        onChange={(id) => setParam({ onglet: id === "factures" ? null : id, filtre: null, periode: null, facture: null })}
+        onChange={(id) => {
+          setQuery("");
+          setParam({ onglet: id === "factures" ? null : id, filtre: null, periode: null, facture: null });
+        }}
       />
 
       {counts[tab] === 0 ? (
@@ -129,6 +134,8 @@ export function SalesDocuments() {
           onBucket={(b) => setParam({ filtre: b })}
           period={period}
           onPeriod={(p) => setParam({ periode: p === "all" ? null : p })}
+          query={query}
+          onQuery={setQuery}
           selectedId={opened?.id}
           onSelect={(i) => (i.status === "draft" ? router.push(routes.facture(i.id)) : setParam({ facture: i.id }))}
         />
