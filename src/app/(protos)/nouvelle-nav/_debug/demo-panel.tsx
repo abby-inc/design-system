@@ -94,7 +94,9 @@ function ScenarioSection() {
         legend="Plan"
         options={[
           { value: "free", label: "Free" },
+          { value: "start", label: "Start" },
           { value: "pro", label: "Pro" },
+          { value: "business", label: "Business" },
         ]}
         value={db.plan.tier}
         onChange={(t) => actions.setPlan(t)}

@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowUpRight, Copy, CreditCard, Download, Snowflake } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ArrowUpRight, Copy, CreditCard, Download, Snowflake, Unlink } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,7 +10,8 @@ import { Input } from "@/components/ui/input";
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from "@/components/ui/item";
 import { DecorativeIcon } from "@/components/ui/decorative-icon";
 import { formatDate } from "../../_data/format";
-import { toast, useDb } from "../../_data/store";
+import { actions, toast, useDb } from "../../_data/store";
+import { routes } from "../../_layout/routes";
 import type { Account } from "../../_data/types";
 import { ProtoAmount } from "../../_ui/amount";
 
@@ -108,6 +110,7 @@ export function CardsTab() {
 }
 
 export function RibTab({ account }: { account: Account }) {
+  const router = useRouter();
   const rows = [
     ["Titulaire", "Camille Martin EI"],
     ["IBAN", account.iban ?? "—"],
@@ -137,6 +140,19 @@ export function RibTab({ account }: { account: Account }) {
         <Button variant="outline" iconLeft={<Download />} onClick={() => toast("Téléchargement simulé", "info")}>
           Télécharger le RIB
         </Button>
+        {account.type === "bridge" && (
+          <Button
+            variant="ghost"
+            tone="destructive"
+            iconLeft={<Unlink />}
+            className="ml-auto"
+            onClick={async () => {
+              if (await actions.disconnectBank(account.id)) router.push(routes.comptes);
+            }}
+          >
+            Déconnecter cette banque
+          </Button>
+        )}
       </CardFooter>
     </Card>
   );

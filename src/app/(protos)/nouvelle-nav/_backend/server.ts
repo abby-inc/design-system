@@ -1,5 +1,7 @@
 import { buildScenario } from "../_data/scenarios";
 import { MANUAL_ACCOUNT_ID } from "../_data/scenarios/helpers";
+import { similarTransactions } from "../_data/selectors";
+import { canConnectBank, canDoAccounting, canOpenProAccount, PLAN_LABEL, upgradeFor } from "../_data/plans";
 import type {
   Account,
   Db,
@@ -7,7 +9,10 @@ import type {
   Invoice,
   InvoiceLine,
   InvoiceStatus,
+  PaymentMethod,
+  PlanTier,
   ScenarioId,
+  Split,
   Transaction,
 } from "../_data/types";
 
@@ -20,7 +25,7 @@ import type {
  * Pour brancher un vrai backend plus tard : remplacer client.ts par des fetch vers les mêmes routes.
  */
 
-const STORAGE_KEY = "abby-nouvelle-nav:server-db:v1";
+const STORAGE_KEY = "abby-nouvelle-nav:server-db:v2";
 
 export class HttpError extends Error {
   constructor(
@@ -93,13 +98,18 @@ function pushEvent(e: Omit<InboxEvent, "id" | "createdAt" | "read" | "done">) {
   return ev;
 }
 
-/** Règle 8 : en Free, catégoriser une transaction d'un compte pro ou Bridge est bloqué. */
+/**
+ * Règle 8 : la compta (catégorie, ventilation, TVA, justificatif) d'un compte pro ou bancaire demande le plan Pro.
+ * En dessous, tout reste visible en lecture seule (D-13843). Le compte manuel reste toujours utilisable.
+ */
 function assertCanCategorize(t: Transaction) {
   const d = load();
-  if (d.plan.tier === "free" && account(t.accountId).type !== "manual") {
-    throw new HttpError(402, "Disponible avec Pro : la catégorisation des comptes pro et bancaires");
+  if (!canDoAccounting(d.plan.tier, account(t.accountId).type)) {
+    throw new HttpError(402, "Disponible avec le plan Pro : la compta de ton compte pro et de tes banques");
   }
 }
+
+const round = (n: number) => Math.round(n * 100) / 100;
 
 function setStatus(inv: Invoice, status: InvoiceStatus) {
   inv.status = status;
@@ -125,17 +135,17 @@ function receivingAccount(inv: Invoice): Account {
   return d.accounts.find((a) => a.id === inv.receivingAccountId) ?? account(MANUAL_ACCOUNT_ID);
 }
 
-const BANK_LABELS: [string, number, string][] = [
-  ["CB MONOPRIX", -23.4, "Fournitures"],
-  ["PRLV GOOGLE WORKSPACE", -6.8, "Logiciels et abonnements"],
-  ["CB SNCF CONNECT", -64, "Déplacements"],
-  ["CB LE COMPTOIR FICTIF", -17.5, "Repas"],
-  ["VIR CLIENT EXEMPLE", 850, "Ventes"],
-  ["PRLV BOUYGUES TELECOM", -24.99, "Télécom"],
-  ["CB LEROY MERLIN", -46.2, "Fournitures"],
-  ["CB TAXI G7", -31, "Déplacements"],
-  ["VIR ATELIER DEMO", 1200, "Ventes"],
-  ["CB AMAZON MKTPLACE", -19.9, "Fournitures"],
+const BANK_LABELS: [string, number, string, PaymentMethod][] = [
+  ["CB MONOPRIX", -23.4, "Fournitures", "card"],
+  ["PRLV GOOGLE WORKSPACE", -6.8, "Logiciels et abonnements", "direct_debit"],
+  ["CB SNCF CONNECT", -64, "Déplacements", "card"],
+  ["CB LE COMPTOIR FICTIF", -17.5, "Repas", "card"],
+  ["VIR CLIENT EXEMPLE", 850, "Ventes", "transfer"],
+  ["PRLV BOUYGUES TELECOM", -24.99, "Télécom", "direct_debit"],
+  ["CB LEROY MERLIN", -46.2, "Fournitures", "card"],
+  ["CB TAXI G7", -31, "Déplacements", "card"],
+  ["VIR ATELIER DEMO", 1200, "Ventes", "transfer"],
+  ["CB AMAZON MKTPLACE", -19.9, "Fournitures", "card"],
 ];
 
 /** Règle 6 : la synchronisation crée des transactions comptabilisées, catégorie suggérée non confirmée. */
@@ -144,7 +154,7 @@ function syncTransactions(accountId: string, count: number) {
   if (a.type === "manual") throw new HttpError(400, "Le compte en saisie manuelle ne se synchronise pas");
   const created: Transaction[] = [];
   for (let i = 0; i < count; i++) {
-    const [label, amount, cat] = BANK_LABELS[(load().seq + i) % BANK_LABELS.length];
+    const [label, amount, cat, paymentMethod] = BANK_LABELS[(load().seq + i) % BANK_LABELS.length];
     const date = new Date();
     date.setMinutes(date.getMinutes() - i * 37);
     const t: Transaction = {
@@ -156,11 +166,13 @@ function syncTransactions(accountId: string, count: number) {
       status: "booked",
       categorySuggested: cat,
       categoryConfirmed: false,
-      hasReceipt: amount > 0,
+      hasReceipt: false,
+      paymentMethod,
     };
     load().transactions.unshift(t);
     created.push(t);
   }
+  a.lastSyncAt = now();
   return created;
 }
 
@@ -178,7 +190,8 @@ const routes: [string, string, Handler][] = [
     "PATCH",
     "/plan",
     (_, b) => {
-      load().plan = { tier: b.tier === "pro" ? "pro" : "free" };
+      const tier = (["free", "start", "pro", "business"] as PlanTier[]).includes(b.tier as PlanTier) ? (b.tier as PlanTier) : "free";
+      load().plan = { tier };
       return load().plan;
     },
   ],
@@ -200,8 +213,10 @@ const routes: [string, string, Handler][] = [
     (_, b) => {
       const d = load();
       if (b.type === "pro") {
+        // Un seul compte pro, ouvrable dès Start.
         const existing = d.accounts.find((a) => a.type === "pro");
         if (existing) throw new HttpError(409, "Tu as déjà un compte pro Abby");
+        if (!canOpenProAccount(d.plan.tier)) throw new HttpError(402, `Le compte pro est disponible dès le plan ${PLAN_LABEL[upgradeFor("pro_account", d)]}`);
         const a: Account = {
           id: id("acc_pro"),
           type: "pro",
@@ -209,17 +224,21 @@ const routes: [string, string, Handler][] = [
           iban: "FR76 1695 8000 0199 8877 6655 432",
           createdAt: now(),
           openingBalance: 0,
+          lastSyncAt: now(),
         };
         d.accounts.push(a);
         return a;
       }
       if (b.type === "bridge") {
+        // N banques : une en Pro, sans limite en Business.
+        if (!canConnectBank(d)) throw new HttpError(402, `Connecter ${d.accounts.some((a) => a.type === "bridge") ? "plusieurs banques" : "ta banque"} est disponible avec le plan ${PLAN_LABEL[upgradeFor("bank", d)]}`);
         const bank = String(b.bank ?? "Ma banque");
+        const n = d.accounts.filter((a) => a.type === "bridge").length;
         const a: Account = {
           id: id("acc_bridge"),
           type: "bridge",
           name: bank,
-          iban: "FR76 3000 4000 0312 3456 7890 143",
+          iban: `FR76 3000 4000 03${n}2 3456 7890 14${n}`,
           createdAt: now(),
           openingBalance: 1840.25,
         };
@@ -227,8 +246,10 @@ const routes: [string, string, Handler][] = [
         syncTransactions(a.id, 6);
         return a;
       }
-      // Règle 2 : un seul compte manuel, créé par défaut.
-      throw new HttpError(400, "Le compte en saisie manuelle existe déjà");
+      // Règle 2 : le compte manuel existe toujours ; l'« ajouter » le rend visible dans la liste des comptes.
+      const manual = account(MANUAL_ACCOUNT_ID);
+      manual.enabled = true;
+      return manual;
     },
   ],
   [
@@ -265,7 +286,10 @@ const routes: [string, string, Handler][] = [
         category: b.category ? String(b.category) : undefined,
         categoryConfirmed: Boolean(b.category),
         hasReceipt: Boolean(b.hasReceipt),
+        receiptName: b.hasReceipt ? "justificatif.pdf" : undefined,
+        paymentMethod: (b.paymentMethod as PaymentMethod) ?? "cash",
       };
+      a.enabled = true;
       load().transactions.unshift(t);
       return t;
     },
@@ -275,13 +299,68 @@ const routes: [string, string, Handler][] = [
     "/transactions/:id",
     (p, b) => {
       const t = transaction(p.id);
+      const acc = account(t.accountId);
+      if (t.status === "upcoming") throw new HttpError(409, "Une transaction à venir ne se modifie pas");
+      const accounting = ["category", "splits", "vatRate", "hasReceipt", "personal", "counterparty"].some((k) => k in b);
+      if (accounting) assertCanCategorize(t);
+      // Libellé, date, montant et moyen de paiement d'une transaction bancaire sont verrouillés.
+      if (acc.type !== "manual" && ["label", "date", "amount", "paymentMethod"].some((k) => k in b)) {
+        throw new HttpError(403, "Transaction verrouillée : ces informations viennent de la banque");
+      }
+      if ("label" in b) t.label = String(b.label);
+      if ("date" in b) t.date = String(b.date);
+      if ("amount" in b) t.amount = Number(b.amount);
+      if ("paymentMethod" in b) t.paymentMethod = b.paymentMethod as PaymentMethod;
+      if ("counterparty" in b) t.counterparty = b.counterparty ? String(b.counterparty) : undefined;
+      if ("personal" in b) t.personal = Boolean(b.personal);
+      if ("hasReceipt" in b) {
+        t.hasReceipt = Boolean(b.hasReceipt);
+        t.receiptName = t.hasReceipt ? String(b.receiptName ?? "justificatif.pdf") : undefined;
+      }
+      if ("splits" in b) {
+        // Ventilation : la somme des lignes doit égaler le montant (« Différence entre le montant… »).
+        const splits = ((b.splits as Split[]) ?? []).filter((x) => x.category);
+        if (!splits.length && !t.personal) throw new HttpError(422, "Choisis une catégorie");
+        if (splits.length > 1) {
+          const sum = round(splits.reduce((s, x) => s + x.amount, 0));
+          if (sum !== round(t.amount)) throw new HttpError(422, "Différence entre le montant de la transaction et la ventilation");
+          t.splits = splits.map((x) => ({ ...x, amount: round(x.amount) }));
+        } else {
+          t.splits = undefined;
+        }
+        t.category = splits[0]?.category;
+        t.vatRate = splits.length === 1 ? splits[0].vatRate : undefined;
+        t.categoryConfirmed = true;
+      }
       if ("category" in b) {
-        assertCanCategorize(t);
         t.category = String(b.category);
         t.categoryConfirmed = true;
       }
-      if ("hasReceipt" in b) t.hasReceipt = Boolean(b.hasReceipt);
-      return t;
+      if ("vatRate" in b) t.vatRate = b.vatRate === null ? undefined : Number(b.vatRate);
+      if (t.personal) t.categoryConfirmed = true;
+      // « Appliquer aux transactions similaires » : même catégorie et TVA sur les autres opérations du marchand.
+      let applied = 0;
+      if (b.applyToSimilar && t.category) {
+        for (const x of similarTransactions(load().transactions, t)) {
+          if (!canDoAccounting(load().plan.tier, account(x.accountId).type)) continue;
+          x.category = t.category;
+          x.vatRate = t.vatRate;
+          x.categoryConfirmed = true;
+          applied += 1;
+        }
+      }
+      return { ...t, applied };
+    },
+  ],
+  [
+    "DELETE",
+    "/transactions/:id",
+    (p) => {
+      const t = transaction(p.id);
+      if (account(t.accountId).type !== "manual") throw new HttpError(403, "Une transaction bancaire ne se supprime pas");
+      const d = load();
+      d.transactions = d.transactions.filter((x) => x.id !== t.id);
+      return { ok: true };
     },
   ],
   [
@@ -294,6 +373,7 @@ const routes: [string, string, Handler][] = [
       ts.forEach(assertCanCategorize);
       ts.forEach((t, i) => {
         t.category = items[i].category ?? t.category ?? t.categorySuggested;
+        t.splits = undefined;
         t.categoryConfirmed = true;
       });
       return { confirmed: ts.length };

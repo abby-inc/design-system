@@ -9,7 +9,7 @@ import {
   type ApiLogEntry,
   type BackendSettings,
 } from "../_backend/client";
-import type { Db, InvoiceLine, ScenarioId } from "./types";
+import type { Db, InvoiceLine, PaymentMethod, PlanTier, ScenarioId, Split } from "./types";
 
 /*
  * Store unique du proto (équivalent Zustand, sans dépendance) : la seule porte des écrans vers les données.
@@ -115,6 +115,22 @@ export const actions = {
   },
 
   // Comptes
+  enableManualAccount: () => mutate<{ id: string }>("POST", "/accounts", { type: "manual" }),
+  /** Enregistre la compta d'une transaction : ventilation (1 ligne ou plus), tiers, perso, justificatif. */
+  saveTransaction: (
+    txId: string,
+    patch: {
+      splits?: Split[];
+      counterparty?: string;
+      personal?: boolean;
+      paymentMethod?: PaymentMethod;
+      label?: string;
+      applyToSimilar?: boolean;
+    },
+  ) => mutate<{ applied: number }>("PATCH", `/transactions/${txId}`, patch),
+  removeReceipt: (txId: string) => mutate("PATCH", `/transactions/${txId}`, { hasReceipt: false }, "Justificatif retiré"),
+  deleteTransaction: (txId: string) => mutate("DELETE", `/transactions/${txId}`, undefined, "Transaction supprimée"),
+  disconnectBank: (accountId: string) => mutate("DELETE", `/accounts/${accountId}`, undefined, "Banque déconnectée"),
   openProAccount: () => mutate<{ id: string }>("POST", "/accounts", { type: "pro" }, "Ton compte pro est ouvert"),
   connectBank: (bank: string) =>
     mutate<{ id: string }>("POST", "/accounts", { type: "bridge", bank }, `${bank} est connectée`),
@@ -149,7 +165,7 @@ export const actions = {
 
   // Démo (événements extérieurs)
   loadScenario: (id: ScenarioId) => mutate("POST", "/demo/scenario", { id }, "Scénario chargé"),
-  setPlan: (tier: "free" | "pro") => mutate("PATCH", "/plan", { tier }, tier === "pro" ? "Plan Pro activé" : "Plan Free activé"),
+  setPlan: (tier: PlanTier) => mutate("PATCH", "/plan", { tier }, `Plan ${tier[0].toUpperCase()}${tier.slice(1)} activé`),
   invoiceEvent: (id: string, event: "accepted" | "refused" | "payment_pending" | "paid", reason?: string) =>
     mutate("POST", `/webhooks/einvoicing/${id}/${event}`, { reason }, "Événement reçu"),
   bankSync: (accountId: string, count: number) =>

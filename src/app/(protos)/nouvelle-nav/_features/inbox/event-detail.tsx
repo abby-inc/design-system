@@ -17,6 +17,7 @@ import { ProtoAmount } from "../../_ui/amount";
 import { ProtoTable, ProtoTd, ProtoTh, ProtoTr } from "../../_ui/table";
 import { CategoryBadge } from "../comptes/category-badge";
 import { eventMeta } from "./event-meta";
+import { canDoAccounting } from "../../_data/plans";
 
 /** Détail d'un événement, avec l'action à faire (spec §8.5). Traiter l'action marque l'événement « fait ». */
 export function EventDetail({ event }: { event: InboxEvent }) {
@@ -179,7 +180,7 @@ function ToConfirm({ event }: { event: InboxEvent }) {
   const [selected, setSelected] = useState<Set<string>>(() => new Set(pending.map((t) => t.id)));
   const [loading, setLoading] = useState(false);
   const isLocked = (t: Transaction) =>
-    db.plan.tier === "free" && db.accounts.find((a) => a.id === t.accountId)?.type !== "manual";
+    !canDoAccounting(db.plan.tier, db.accounts.find((a) => a.id === t.accountId)?.type ?? "manual");
   const anyLocked = pending.some(isLocked);
   const chosen = pending.filter((t) => selected.has(t.id) && !isLocked(t));
   const all = pending.length > 0 && pending.every((t) => selected.has(t.id));
@@ -201,7 +202,7 @@ function ToConfirm({ event }: { event: InboxEvent }) {
         <Alert
           tone="highlight"
           icon={<Lock />}
-          title="Disponible avec Pro"
+          title="Disponible avec le plan Pro"
           description="Confirmer les catégories de ton compte pro ou de ta banque demande le plan Pro."
           action={
             <Button variant="outline" size="sm" onClick={() => actions.setPlan("pro")}>

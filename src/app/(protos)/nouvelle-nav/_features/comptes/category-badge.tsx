@@ -1,9 +1,23 @@
-import { Lock, Paperclip, Sparkles } from "lucide-react";
+import { Lock, Paperclip, Split as SplitIcon, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import type { Transaction } from "../../_data/types";
 
-/** Catégorie : confirmée (neutre), suggérée (rose + étincelle, à confirmer), verrouillée en Free. */
+/** Catégorie : confirmée (neutre), suggérée (rose + étincelle, à confirmer), ventilée, perso, verrouillée. */
 export function CategoryBadge({ tx, locked }: { tx: Transaction; locked?: boolean }) {
+  if (tx.personal) {
+    return (
+      <Badge variant="outline" size="sm">
+        Perso
+      </Badge>
+    );
+  }
+  if (tx.categoryConfirmed && tx.splits && tx.splits.length > 1) {
+    return (
+      <Badge variant="soft" tone="neutral" size="sm" iconLeft={<SplitIcon aria-hidden />} title={tx.splits.map((s) => s.category).join(", ")}>
+        {`${tx.splits.length} catégories`}
+      </Badge>
+    );
+  }
   if (tx.categoryConfirmed && tx.category) {
     return (
       <Badge variant="soft" tone="neutral" size="sm">
@@ -14,28 +28,37 @@ export function CategoryBadge({ tx, locked }: { tx: Transaction; locked?: boolea
   if (locked) {
     return (
       <Badge variant="outline" size="sm" iconLeft={<Lock aria-hidden />}>
-        Disponible avec Pro
+        Plan Pro
       </Badge>
     );
   }
   const suggestion = tx.categorySuggested ?? tx.category;
   if (suggestion) {
     return (
-      <Badge variant="soft" tone="highlight" size="sm" iconLeft={<Sparkles aria-hidden />} title="Catégorie suggérée, à confirmer">
+      <Badge variant="soft" tone="highlight" size="sm" iconLeft={<Sparkles aria-hidden />} title="Catégorie proposée par Abby, à confirmer">
         {suggestion}
       </Badge>
     );
   }
   return (
-    <Badge variant="outline" size="sm">
+    <Badge variant="soft" tone="warning" size="sm">
       À catégoriser
     </Badge>
   );
 }
 
+export function VatLabel({ tx }: { tx: Transaction }) {
+  if (tx.personal || !tx.categoryConfirmed) return <span className="text-muted-foreground">—</span>;
+  const rates = tx.splits?.length ? [...new Set(tx.splits.map((s) => s.vatRate))] : [tx.vatRate];
+  if (rates.length > 1) return <span className="text-muted-foreground">Multiple</span>;
+  const r = rates[0];
+  if (r === undefined) return <span className="text-muted-foreground">—</span>;
+  return <span>{String(r).replace(".", ",")} %</span>;
+}
+
 export function ReceiptBadge({ tx }: { tx: Transaction }) {
-  if (tx.hasReceipt) return <Paperclip aria-label="Justificatif déposé" className="icon-sm text-muted-foreground" />;
-  if (tx.amount > 0 || tx.status === "upcoming") return <span className="text-muted-foreground">—</span>;
+  if (tx.hasReceipt) return <Paperclip aria-label="Justificatif joint" className="icon-sm text-muted-foreground" />;
+  if (tx.amount > 0 || tx.status === "upcoming" || tx.personal) return <span className="text-muted-foreground">—</span>;
   return (
     <Badge variant="soft" tone="warning" size="sm">
       Manquant

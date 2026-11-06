@@ -7,11 +7,13 @@ export const SCENARIOS: { id: ScenarioId; label: string; description: string }[]
   { id: "nouvel", label: "Nouvel utilisateur", description: "Compte manuel vide, aucune facture, Free" },
   { id: "freelance", label: "Freelance avec compte pro", description: "Compte pro, 30 transactions, 6 factures, Pro" },
   { id: "commercant", label: "Commerçant en saisie manuelle", description: "20 transactions manuelles, 2 factures, Free" },
+  { id: "multi", label: "Multi-comptes", description: "Compte pro, 2 banques, saisie manuelle, Business" },
 ];
 
 export function buildScenario(id: ScenarioId): Db {
   if (id === "freelance") return freelance();
   if (id === "commercant") return commercant();
+  if (id === "multi") return multi();
   return nouvel();
 }
 
@@ -38,6 +40,7 @@ function freelance(): Db {
     iban: "FR76 1695 8000 0112 3456 7890 123",
     createdAt: on(2025, 9, 1),
     openingBalance: 3200,
+    lastSyncAt: daysFrom(0, 9),
   });
 
   db.contacts = [
@@ -111,7 +114,16 @@ function freelance(): Db {
       hasReceipt: true,
     }),
   ];
-  db.transactions = [...upcoming, ...toConfirm, ...missing, ...rest];
+  db.transactions = enrich([...upcoming, ...toConfirm, ...missing, ...rest]);
+  // Une transaction ventilée : achat Amazon partagé entre fournitures et logiciel.
+  const amazon = db.transactions.find((t) => t.label === "CB FNAC PARIS");
+  if (amazon) {
+    amazon.splits = [
+      { category: "Fournitures", amount: -79, vatRate: 20 },
+      { category: "Logiciels et abonnements", amount: -50, vatRate: 20 },
+    ];
+    amazon.counterparty = "Fnac";
+  }
 
   const inv = (i: Omit<Invoice, "receivingAccountId"> & { receivingAccountId?: string }): Invoice => ({
     receivingAccountId: PRO,
@@ -192,9 +204,22 @@ function freelance(): Db {
   return db;
 }
 
+/** Moyen de paiement déduit du libellé bancaire, TVA par défaut sur les catégories qui en ont. */
+function enrich(list: Transaction[]): Transaction[] {
+  const NO_VAT = ["Cotisations sociales", "Frais bancaires", "Loyer", "Ventes"];
+  return list.map((t) => ({
+    ...t,
+    paymentMethod:
+      t.paymentMethod ?? (t.label.startsWith("CB") ? "card" : t.label.startsWith("PRLV") ? "direct_debit" : t.label.startsWith("VIR") ? "transfer" : undefined),
+    vatRate: t.vatRate ?? (t.categoryConfirmed && t.category && !NO_VAT.includes(t.category) ? 20 : undefined),
+    receiptName: t.hasReceipt ? (t.receiptName ?? `${t.label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}.pdf`) : undefined,
+  }));
+}
+
 function commercant(): Db {
   const db = emptyDb("commercant");
   const M = MANUAL_ACCOUNT_ID;
+  db.accounts[0].enabled = true;
   db.contacts = [
     { id: "c_cafe", name: "Café Fictif", kind: "client" },
     { id: "c_resto", name: "Restaurant Exemple", kind: "client" },
@@ -222,7 +247,7 @@ function commercant(): Db {
   });
   const paid = tx(M, daysFrom(-15), "Facture F-2026-002 · Restaurant Exemple", 520, { category: "Ventes", invoiceId: "inv_c2" });
   list.push(paid, tx(M, daysFrom(-50), "Ventes marché du samedi", 466, { category: "Ventes" }));
-  db.transactions = list;
+  db.transactions = enrich(list).map((t) => ({ ...t, paymentMethod: t.amount > 0 ? "cash" : "card" }));
 
   db.invoices = [
     {
@@ -251,5 +276,39 @@ function commercant(): Db {
     { id: "doc_ach_2026", kind: "livre_achats", period: "2026" },
     { id: "doc_att_2026", kind: "attestation", period: "2026" },
   ];
+  return db;
+}
+
+/** Plusieurs comptes : compte pro, deux banques connectées (Business) et la saisie manuelle pour l'espèce. */
+function multi(): Db {
+  const db = freelance();
+  db.scenario = "multi";
+  db.plan = { tier: "business" };
+  db.accounts[0].enabled = true;
+  db.accounts.push(
+    { id: "acc_bnp", type: "bridge", name: "BNP Paribas", iban: "FR76 3000 4000 0312 3456 7890 143", createdAt: on(2025, 3, 2), openingBalance: 5120.4, lastSyncAt: daysFrom(0, 7) },
+    { id: "acc_qonto", type: "bridge", name: "Qonto", iban: "FR76 1695 8000 0177 6655 4433 221", createdAt: on(2025, 6, 18), openingBalance: 890, lastSyncAt: daysFrom(-1, 22) },
+  );
+  const bnp = (label: string, amount: number, day: number, extra: Partial<Transaction> = {}) =>
+    tx("acc_bnp", daysFrom(-day, 11), label, amount, { category: undefined, categoryConfirmed: false, hasReceipt: false, ...extra });
+  const qonto = (label: string, amount: number, day: number, extra: Partial<Transaction> = {}) =>
+    tx("acc_qonto", daysFrom(-day, 15), label, amount, { category: undefined, categoryConfirmed: false, hasReceipt: false, ...extra });
+  db.transactions.push(
+    ...enrich([
+      bnp("CB CARREFOUR CITY", -42.3, 0, { categorySuggested: "Repas" }),
+      bnp("PRLV EDF PRO", -88.5, 2, { categorySuggested: "Loyer" }),
+      bnp("VIR LIBRAIRIE IMAGINAIRE", 980, 6, { category: "Ventes", categoryConfirmed: true, hasReceipt: true }),
+      bnp("CB LEROY MERLIN", -64.9, 8, { category: "Fournitures", categoryConfirmed: true }),
+      bnp("CB AMAZON MKTPLACE", -27.9, 11, { categorySuggested: "Fournitures" }),
+      bnp("CB PHARMACIE CENTRALE", -18.6, 13, { personal: true, categoryConfirmed: true }),
+      qonto("CB OPENAI", -23, 1, { categorySuggested: "Logiciels et abonnements" }),
+      qonto("CB FIGMA", -15, 9, { category: "Logiciels et abonnements", categoryConfirmed: true, hasReceipt: true }),
+      qonto("VIR STUDIO EXEMPLE", 1200, 15, { category: "Ventes", categoryConfirmed: true, hasReceipt: true }),
+    ]),
+    ...enrich([
+      tx(MANUAL_ACCOUNT_ID, daysFrom(-3, 18), "Vente atelier (espèces)", 120, { category: "Ventes", paymentMethod: "cash" }),
+      tx(MANUAL_ACCOUNT_ID, daysFrom(-10, 12), "Parking (espèces)", -6, { category: "Déplacements", paymentMethod: "cash", hasReceipt: false }),
+    ]),
+  );
   return db;
 }

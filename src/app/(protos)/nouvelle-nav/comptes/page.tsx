@@ -2,18 +2,20 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { ALL } from "../_features/comptes/account-switcher";
 import { StartScreen } from "../_features/comptes/start-screen";
+import { activeAccounts } from "../_data/selectors";
 import { useDb } from "../_data/store";
 import { routes } from "../_layout/routes";
 
-// Comptes : point de départ tant que rien n'existe, sinon le premier compte (pro ou banque en priorité).
+// Comptes : point de départ tant qu'aucun compte ne sert ; un seul compte → ce compte ; plusieurs → la vue agrégée.
 export default function Page() {
   const db = useDb();
   const router = useRouter();
-  const empty = db.transactions.length === 0 && db.accounts.every((a) => a.type === "manual");
-  const first = db.accounts.find((a) => a.type !== "manual") ?? db.accounts[0];
+  const accounts = activeAccounts(db);
+  const target = accounts.length === 0 ? null : accounts.length === 1 ? accounts[0].id : ALL;
   useEffect(() => {
-    if (!empty) router.replace(routes.compte(first.id));
-  }, [empty, first, router]);
-  return empty ? <StartScreen /> : null;
+    if (target) router.replace(routes.compte(target));
+  }, [target, router]);
+  return target ? null : <StartScreen />;
 }

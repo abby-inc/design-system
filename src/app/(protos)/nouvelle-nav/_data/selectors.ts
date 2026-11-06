@@ -1,4 +1,4 @@
-import type { Db, DocumentKind, GeneratedDocument, InboxEvent, Transaction } from "./types";
+import type { Account, Db, DocumentKind, GeneratedDocument, InboxEvent, Transaction } from "./types";
 
 // Lectures calculées à partir de la base (aucune écriture ici).
 
@@ -16,7 +16,30 @@ export function accountTransactions(db: Db, accountId: string) {
   return { upcoming, booked };
 }
 
-export const isToConfirm = (t: Transaction) => t.status === "booked" && !t.categoryConfirmed;
+export const isToConfirm = (t: Transaction) => t.status === "booked" && !t.categoryConfirmed && !t.personal;
+export const isMissingReceipt = (t: Transaction) => t.status === "booked" && t.amount < 0 && !t.hasReceipt && !t.personal;
+
+/**
+ * Comptes « actifs » : ceux qui servent. Le compte manuel existe toujours, mais ne compte que s'il a été activé ou
+ * qu'il porte des transactions. Avec un seul compte actif, pas de sélecteur ni de vue agrégée.
+ */
+export function activeAccounts(db: Db): Account[] {
+  const order = { pro: 0, bridge: 1, manual: 2 };
+  return db.accounts
+    .filter((a) => a.type !== "manual" || a.enabled || db.transactions.some((t) => t.accountId === a.id))
+    .sort((a, b) => order[a.type] - order[b.type]);
+}
+
+/** Solde total des seuls comptes réels (jamais le compte manuel, qui n'est pas un vrai solde). */
+export function realBalance(db: Db, accounts = activeAccounts(db)) {
+  return accounts.filter((a) => a.type !== "manual").reduce((s, a) => s + balance(db, a.id), 0);
+}
+
+/** Ventilation d'une transaction, toujours sous forme de lignes (une seule si non ventilée). */
+export function splitsOf(t: Transaction) {
+  if (t.splits?.length) return t.splits;
+  return t.category ? [{ category: t.category, amount: t.amount, vatRate: t.vatRate }] : [];
+}
 
 export function unreadCount(db: Db) {
   return db.inbox.filter((e) => !e.read).length;
@@ -70,13 +93,19 @@ export function documentYear(doc: GeneratedDocument) {
  */
 export function documentLines(db: Db, doc: GeneratedDocument) {
   const [from, to] = periodRange(doc.period);
+  // Une ligne de ventilation = une ligne de livre ; les opérations perso n'entrent pas dans la compta.
   const inPeriod = db.transactions
-    .filter((t) => t.status === "booked" && t.categoryConfirmed)
+    .filter((t) => t.status === "booked" && t.categoryConfirmed && !t.personal)
     .filter((t) => {
       const d = new Date(t.date);
       return d >= from && d < to;
     })
-    .sort((a, b) => a.date.localeCompare(b.date));
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .flatMap((t) =>
+      t.splits?.length
+        ? t.splits.map((s, i) => ({ ...t, id: `${t.id}`, key: `${t.id}-${i}`, amount: s.amount, category: s.category }))
+        : [{ ...t, key: t.id }],
+    );
   const recettes = inPeriod.filter((t) => t.amount > 0);
   const achats = inPeriod.filter((t) => t.amount < 0);
   const lines = doc.kind === "livre_recettes" ? recettes : doc.kind === "livre_achats" ? achats : inPeriod;
@@ -86,3 +115,22 @@ export function documentLines(db: Db, doc: GeneratedDocument) {
   inPeriod.forEach((t) => byCategory.set(t.category ?? "Autres", (byCategory.get(t.category ?? "Autres") ?? 0) + t.amount));
   return { lines, totalRecettes, totalAchats, byCategory: [...byCategory.entries()] };
 }
+
+/** Libellé normalisé, pour trouver les transactions « similaires » (même marchand). */
+const merchant = (label: string) =>
+  label
+    .toUpperCase()
+    .replace(/^(CB|PRLV|VIR)\s+/, "")
+    .replace(/[0-9-]+/g, "")
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .join(" ");
+
+export function similarTransactions(all: Transaction[], t: Transaction) {
+  const key = merchant(t.label);
+  return all.filter(
+    (x) => x.id !== t.id && x.status === "booked" && !x.categoryConfirmed && Math.sign(x.amount) === Math.sign(t.amount) && merchant(x.label) === key,
+  );
+}
+

@@ -26,6 +26,7 @@ import { Logo } from "@/components/ui/logo";
 import { cn } from "@/lib/utils";
 import { actions, useDb } from "../_data/store";
 import { unreadCount } from "../_data/selectors";
+import { PLAN_LABEL } from "../_data/plans";
 import { R, routes } from "./routes";
 
 // PROVISOIRE (ds-gaps.md) : le DS n'a pas de menu latéral d'application. Rendu repris de revamp/accueil.
@@ -89,7 +90,7 @@ export function ProtoSidebar() {
               </span>
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate text-label-md text-foreground">Camille Martin</span>
-                <span className="text-body-xs text-muted-foreground">Plan {db.plan.tier === "pro" ? "Pro" : "Free"}</span>
+                <span className="text-body-xs text-muted-foreground">Plan {PLAN_LABEL[db.plan.tier]}</span>
               </span>
               <ChevronsUpDown aria-hidden className="icon-sm" />
             </button>

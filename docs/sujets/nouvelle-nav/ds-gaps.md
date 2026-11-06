@@ -10,7 +10,8 @@ Ce qui manque au DS pour les écrans de la spec (§8). Chaque manque a un compos
 | Barre du haut d'application | Titre de section, recherche, actions de page | `ProtoTopBar` | `NavigationHeader` est pensé mobile / parcours |
 | Onglets (Tabs) | Onglets d'un compte, Factures / Devis / Avoirs | `ProtoTabs` | |
 | Tableau de données (Table) | Transactions, factures, digest à cocher, lignes de livre | `ProtoTable` (+ Head, Row, Cell) | Gros manque pour un produit de compta |
-| Sous-navigation de section | « Mes comptes », sous-sections Facturation | `ProtoSubNav` | |
+| Sous-navigation de section | Sous-sections Facturation (plus utilisée par Comptes depuis le 6/11) | `ProtoSubNav` | |
+| Sélecteur de compte dans un titre | Nom du compte qui ouvre la liste des comptes | `DropdownMenu` du DS sur un bouton titre | Composition du DS ; un « TitleSwitcher » serait utile |
 | Montant formaté | `1 234,56 €`, couleur entrée / sortie | `ProtoAmount` | Pourrait devenir un token de typo chiffrée (chiffres tabulaires) |
 | Frise / timeline | Cycle de vie d'une facture | `ProtoTimeline` | |
 | Aperçu de document (page A4) | Consultation d'un livre comptable | `ProtoPaper` | |
@@ -20,5 +21,6 @@ Ce qui manque au DS pour les écrans de la spec (§8). Chaque manque a un compos
 
 ## Défauts relevés dans le DS
 
+- `SheetContent side="right"` fait 440 px au plus : trop étroit pour une ventilation (catégorie, montant, TVA). Le proto passe `className="max-w-140"` (560 px). Une taille `lg` serait utile.
 - `Field` lit `process.env.NODE_ENV` : sans effet ici (Next), mais bloquant hors Next.
 - `Badge` n'accepte que du texte court : un compteur numérique doit passer par `String(n)`.

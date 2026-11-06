@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardLink, CardTitle } from "@/components/ui/card";
 import { DecorativeIcon } from "@/components/ui/decorative-icon";
 import { formatAmount } from "../../_data/format";
-import { balance, DOCUMENT_LABEL, todoEvents } from "../../_data/selectors";
+import { activeAccounts, balance, DOCUMENT_LABEL, realBalance, todoEvents } from "../../_data/selectors";
 import { useDb } from "../../_data/store";
 import { routes } from "../../_layout/routes";
 import { ProtoPage, ProtoTopBar } from "../../_layout/top-bar";
@@ -18,7 +18,9 @@ export function Home() {
   const todo = todoEvents(db);
   const waiting = db.invoices.filter((i) => ["sent", "accepted", "payment_pending"].includes(i.status));
   const waitingTotal = waiting.reduce((s, i) => s + i.amountTTC, 0);
-  const total = db.accounts.reduce((s, a) => s + balance(db, a.id), 0);
+  const accounts = activeAccounts(db);
+  const hasReal = accounts.some((a) => a.type !== "manual");
+  const total = hasReal ? realBalance(db, accounts) : accounts.reduce((s, a) => s + balance(db, a.id), 0);
   const docs = db.documents.slice(0, 3);
 
   return (
@@ -52,8 +54,8 @@ export function Home() {
               </li>
             )}
           </Summary>
-          <Summary href={routes.comptes} icon={<Landmark />} title="Comptes" figure={formatAmount(total)} caption="Solde de tes comptes">
-            {db.accounts.map((a) => (
+          <Summary href={routes.comptes} icon={<Landmark />} title="Comptes" figure={accounts.length ? formatAmount(total) : "Aucun compte"} caption={hasReal ? "Solde de tes comptes bancaires" : "Saisie manuelle"}>
+            {accounts.map((a) => (
               <li key={a.id} className="flex justify-between gap-4">
                 <span className="truncate">{a.name}</span>
                 <span className="tabular-nums text-foreground">{formatAmount(balance(db, a.id))}</span>

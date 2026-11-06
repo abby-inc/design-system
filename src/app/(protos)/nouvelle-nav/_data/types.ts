@@ -9,7 +9,18 @@ export interface Account {
   iban?: string; // pro et bridge
   createdAt: string;
   openingBalance: number; // ajout : solde avant la première transaction connue
+  lastSyncAt?: string; // ajout : pro et bridge, « Mis à jour à 11:13 »
+  enabled?: boolean; // ajout : compte manuel activé par l'utilisateur (il existe toujours, mais reste caché tant qu'il ne sert pas)
 }
+
+/** Une ligne de ventilation : une part du montant, sa catégorie et son taux de TVA. */
+export interface Split {
+  category: string;
+  amount: number; // même signe que la transaction
+  vatRate?: number; // 0, 5.5, 10, 20 ; absent = non renseignée
+}
+
+export type PaymentMethod = "card" | "transfer" | "direct_debit" | "cash" | "check";
 
 export interface Transaction {
   id: string;
@@ -18,11 +29,18 @@ export interface Transaction {
   label: string;
   amount: number; // positif = entrée, négatif = sortie
   status: "upcoming" | "booked";
-  category?: string;
+  category?: string; // catégorie principale (première ligne de ventilation)
   categorySuggested?: string;
   categoryConfirmed: boolean;
   hasReceipt: boolean;
   invoiceId?: string;
+  // Ajouts (vue Transactions) :
+  splits?: Split[]; // ventilation, au moins 2 lignes ; absente = une seule ligne (category + vatRate)
+  vatRate?: number;
+  paymentMethod?: PaymentMethod;
+  counterparty?: string; // tiers : client ou fournisseur
+  personal?: boolean; // dépense ou recette perso : exclue de la compta
+  receiptName?: string;
 }
 
 export type InvoiceStatus = "draft" | "sent" | "accepted" | "refused" | "payment_pending" | "paid";
@@ -81,8 +99,10 @@ export interface GeneratedDocument {
   period: string; // "2026", "T3 2026"
 }
 
+/** Plans Abby : compte pro dès Start, compta des comptes bancaires dès Pro, plusieurs banques en Business. */
+export type PlanTier = "free" | "start" | "pro" | "business";
 export interface Plan {
-  tier: "free" | "pro";
+  tier: PlanTier;
 }
 
 // Listes simples de la V1 (Devis, Avoirs, Articles).
@@ -109,7 +129,7 @@ export interface Article {
   unit: string;
 }
 
-export type ScenarioId = "nouvel" | "freelance" | "commercant";
+export type ScenarioId = "nouvel" | "freelance" | "commercant" | "multi";
 
 /** Base de données du backend simulé. */
 export interface Db {
@@ -127,6 +147,16 @@ export interface Db {
   documents: GeneratedDocument[];
   seq: number;
 }
+
+export const VAT_RATES = [20, 10, 5.5, 0] as const;
+
+export const PAYMENT_METHODS: Record<PaymentMethod, string> = {
+  card: "Carte bancaire",
+  transfer: "Virement",
+  direct_debit: "Prélèvement",
+  cash: "Espèces",
+  check: "Chèque",
+};
 
 export const CATEGORIES = [
   "Ventes",

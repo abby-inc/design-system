@@ -14,32 +14,78 @@ import {
   DialogFooter,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from "@/components/ui/item";
 import { Field } from "@/components/ui/field";
+import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from "@/components/ui/item";
 import { Select, SelectItem } from "@/components/ui/select";
+import { canConnectBank, canOpenProAccount, PLAN_LABEL, upgradeFor } from "../../_data/plans";
+import { activeAccounts } from "../../_data/selectors";
 import { MANUAL_ACCOUNT_ID } from "../../_data/scenarios/helpers";
 import { actions, useDb } from "../../_data/store";
+import type { PlanTier } from "../../_data/types";
 import { routes } from "../../_layout/routes";
+import { UpgradeDialog } from "./upgrade-dialog";
 
-const BANKS = ["BNP Paribas", "Crédit Agricole", "Société Générale", "LCL", "Boursorama", "Qonto", "Shine"];
+const BANKS = ["BNP Paribas", "Crédit Agricole", "Société Générale", "LCL", "Boursorama", "Qonto", "Shine", "Caisse d’Épargne"];
 
-/** Les trois façons d'alimenter sa compta (point de départ et « Ajouter un compte »). */
-export function AccountChoices({ withManual = true, onDone }: { withManual?: boolean; onDone?: () => void }) {
+type Upgrade = { plan: PlanTier; title: string; description: string; then: () => void };
+
+/**
+ * Les trois sources de transactions : 1 compte pro, N banques (Bridge), 1 saisie manuelle.
+ * Sert au point de départ et à « Ajouter un compte ». N'affiche que ce qu'on peut encore ajouter.
+ */
+export function AccountChoices({ onDone }: { onDone?: () => void }) {
   const db = useDb();
   const router = useRouter();
   const [bankOpen, setBankOpen] = useState(false);
+  const [upgrade, setUpgrade] = useState<Upgrade | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const hasPro = db.accounts.some((a) => a.type === "pro");
+  const banks = db.accounts.filter((a) => a.type === "bridge").length;
+  const manualActive = activeAccounts(db).some((a) => a.type === "manual");
+
+  const go = (id: string) => {
+    onDone?.();
+    router.push(routes.compte(id));
+  };
 
   const openPro = async () => {
     setBusy("pro");
     const a = await actions.openProAccount();
     setBusy(null);
-    if (a) {
-      onDone?.();
-      router.push(routes.compte(a.id));
-    }
+    if (a) go(a.id);
   };
+
+  const proChoice = () => {
+    if (canOpenProAccount(db.plan.tier)) return openPro();
+    setUpgrade({
+      plan: "start",
+      title: "Le compte pro arrive avec le plan Start",
+      description: "Un IBAN français, une carte et tes transactions directement dans ta compta. Le compte pro reste utilisable quel que soit ton plan ensuite.",
+      then: openPro,
+    });
+  };
+
+  const bankChoice = () => {
+    if (canConnectBank(db)) return setBankOpen(true);
+    const plan = upgradeFor("bank", db);
+    setUpgrade({
+      plan,
+      title: banks ? "Connecter plusieurs banques" : "Connecter ta banque",
+      description: banks
+        ? `Le plan ${PLAN_LABEL[plan]} synchronise autant de banques que tu veux, et rassemble toutes tes transactions dans une seule vue.`
+        : `Le plan ${PLAN_LABEL[plan]} récupère tes transactions chaque jour et les catégorise pour toi.`,
+      then: () => setBankOpen(true),
+    });
+  };
+
+  const manualChoice = async () => {
+    setBusy("manual");
+    await actions.enableManualAccount();
+    setBusy(null);
+    go(MANUAL_ACCOUNT_ID);
+  };
+
+  const bankPlan = banks ? "business" : "pro";
 
   return (
     <>
@@ -48,38 +94,48 @@ export function AccountChoices({ withManual = true, onDone }: { withManual?: boo
           <Choice
             icon={<Landmark />}
             title="Ouvrir un compte pro Abby"
-            description="Un IBAN français en quelques minutes. Tes transactions arrivent toutes seules."
-            onClick={openPro}
+            description="Un IBAN français en quelques minutes. Tes transactions arrivent toutes seules dans ta compta."
+            badge={<Badge variant="soft" tone="highlight" size="sm">Recommandé</Badge>}
+            onClick={proChoice}
             loading={busy === "pro"}
           />
         )}
         <Choice
           icon={<Link2 />}
-          title="Connecter ma banque"
-          description="On récupère tes transactions chaque jour, en lecture seule."
-          badge={<Badge variant="soft" tone="highlight" size="sm">Pro</Badge>}
-          onClick={() => setBankOpen(true)}
+          title={banks ? "Connecter une autre banque" : "Connecter ma banque"}
+          description="On récupère tes transactions chaque jour, en lecture seule (DSP2)."
+          badge={
+            db.plan.tier === bankPlan || db.plan.tier === "business" ? undefined : (
+              <Badge variant="outline" size="sm">{PLAN_LABEL[bankPlan]}</Badge>
+            )
+          }
+          onClick={bankChoice}
         />
-        {withManual && (
+        {!manualActive && (
           <Choice
             icon={<PencilLine />}
             title="Saisir mes transactions à la main"
-            description="Toujours gratuit. Idéal pour démarrer ou pour l’espèce."
-            onClick={() => {
-              onDone?.();
-              router.push(routes.compte(MANUAL_ACCOUNT_ID));
-            }}
+            description="Toujours gratuit. Pour démarrer, ou pour l’espèce."
+            onClick={manualChoice}
+            loading={busy === "manual"}
           />
         )}
       </ItemGroup>
-      <ConnectBankDialog
-        open={bankOpen}
-        onOpenChange={setBankOpen}
-        onConnected={(id) => {
-          onDone?.();
-          router.push(routes.compte(id));
-        }}
-      />
+      <ConnectBankDialog open={bankOpen} onOpenChange={setBankOpen} onConnected={go} />
+      {upgrade && (
+        <UpgradeDialog
+          open
+          onOpenChange={(o) => !o && setUpgrade(null)}
+          plan={upgrade.plan}
+          title={upgrade.title}
+          description={upgrade.description}
+          onUpgraded={() => {
+            const then = upgrade.then;
+            setUpgrade(null);
+            then();
+          }}
+        />
+      )}
     </>
   );
 }
@@ -130,7 +186,6 @@ function ConnectBankDialog({
   onOpenChange: (o: boolean) => void;
   onConnected: (id: string) => void;
 }) {
-  const db = useDb();
   const [bank, setBank] = useState("");
   const [loading, setLoading] = useState(false);
   return (
@@ -138,8 +193,7 @@ function ConnectBankDialog({
       <DialogContent>
         <DialogTitle>Connecter ma banque</DialogTitle>
         <DialogDescription>
-          Connexion sécurisée par notre partenaire Bridge (simulée dans ce proto).
-          {db.plan.tier === "free" && " Avec Free, tu vois tes transactions ; les catégoriser demande Pro."}
+          Connexion sécurisée par notre partenaire Bridge, simulée dans ce proto. Abby consulte tes transactions sans jamais pouvoir faire de virement.
         </DialogDescription>
         <DialogBody>
           <Field label="Ta banque">
@@ -165,6 +219,7 @@ function ConnectBankDialog({
               setLoading(false);
               if (a) {
                 onOpenChange(false);
+                setBank("");
                 onConnected(a.id);
               }
             }}
@@ -182,9 +237,9 @@ export function AddAccountDialog({ open, onOpenChange }: { open: boolean; onOpen
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogTitle>Ajouter un compte</DialogTitle>
-        <DialogDescription>Ton compte en saisie manuelle reste toujours là. Ajoute un compte qui se met à jour tout seul.</DialogDescription>
+        <DialogDescription>Avec plusieurs comptes, tu retrouves toutes tes transactions dans une seule vue.</DialogDescription>
         <DialogBody>
-          <AccountChoices withManual={false} onDone={() => onOpenChange(false)} />
+          <AccountChoices onDone={() => onOpenChange(false)} />
         </DialogBody>
       </DialogContent>
     </Dialog>

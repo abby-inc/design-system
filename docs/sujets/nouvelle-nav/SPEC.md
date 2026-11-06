@@ -156,6 +156,7 @@ Chargeables depuis le panneau de démo, avec un bouton « Réinitialiser ».
 | **Nouvel utilisateur** | Seul le compte en saisie manuelle existe, vide. Aucune facture. Plan Free. |
 | **Freelance avec compte pro** | Compte manuel + compte pro. ~30 transactions dont 8 avec catégorie suggérée non confirmée et 5 sans justificatif. 6 factures dans tous les statuts. Plan Pro. |
 | **Commerçant en saisie manuelle** | Compte manuel avec ~20 transactions (ventes marché, achats). 2 factures. Plan Free. |
+| **Multi-comptes** (ajout) | Le freelance, plus deux banques (BNP Paribas, Qonto) et des espèces en saisie manuelle. Plan Business. Montre la vue agrégée. |
 
 Données factices réalistes mais explicitement fictives (« Atelier Démo », « Café Fictif »…).
 
@@ -166,7 +167,7 @@ Données factices réalistes mais explicitement fictives (« Atelier Démo », �
 Panneau flottant, ouvrable par raccourci (`⌘ + .`), invisible par défaut. Il simule tout ce qui viendrait de l'extérieur :
 
 - **Scénario** : charger un scénario, réinitialiser.
-- **Plan** : basculer Free / Pro.
+- **Plan** : basculer Free / Start / Pro / Business.
 - **Facturation électronique** : pour une facture envoyée, déclencher « Acceptée », « Refusée (avec motif) », « Paiement en cours », « Payée ».
 - **Banque** : « Synchroniser N nouvelles transactions » sur le compte pro ou Bridge.
 - **Boîte de réception** : générer le digest « transactions à confirmer » de la semaine.
@@ -184,28 +185,30 @@ Chaque action passe par le store et produit les mêmes effets que si l'événeme
 ### 8.2 Accueil (minimal pour cette V1)
 Une grille de cartes résumé, une par section, chacune cliquable vers la section : nombre d'événements à traiter, factures en attente de paiement, solde des comptes, derniers documents générés. Pas de graphique pour l'instant.
 
-### 8.3 Comptes
-**Principe : on regarde un compte à la fois. Pas de vue « tous les comptes ».**
+### 8.3 Comptes et transactions (refonte du 6 nov. 2026, détail dans `transactions.md`)
+**Principe : la vue Transactions concentre toute la compta.** Sources : projet Linear « Compte pro » (D-4810, D-5626, D-13843) et existant Abby (D-13429).
 
-- **Point de départ** (tant qu'aucune transaction et aucun compte connecté) : écran plein « Ta compta part de tes transactions » avec trois choix :
-  - Ouvrir un compte pro Abby → simule l'ouverture (crée le compte pro, vide).
-  - Connecter ma banque → simule une connexion Bridge (crée le compte avec quelques transactions). Marqué Pro.
-  - Saisir mes transactions à la main → mène au compte manuel.
-- **Sous-navigation « Mes comptes »** à gauche : liste des comptes + « Ajouter un compte ».
-- **En-tête de compte** : nom, sous-titre (IBAN ou « Ajout à la main »), solde, action principale.
-- **Onglets selon le type :**
-
-  | Type | Onglets | Action principale |
-  |---|---|---|
-  | Saisie manuelle | Transactions | Ajouter une transaction |
-  | Compte pro | Transactions, Virements, Cartes, RIB | Faire un virement |
-  | Bridge | Transactions, RIB | — |
-
-  Virements, Cartes et RIB : écrans statiques simples pour cette V1.
-- **Liste des transactions** : date, libellé, catégorie (suggérée visuellement distincte de confirmée), justificatif, montant. Les transactions `upcoming` apparaissent en tête, groupées « À venir ».
-- **Détail d'une transaction** (panneau latéral) : catégorie (avec suggestion pré-sélectionnée), dépôt de justificatif (faux upload : on marque juste `hasReceipt`), bouton Confirmer.
+- **Trois sources** : 1 compte pro (dès Start), N banques Bridge (1 en Pro, plusieurs en Business), 1 compte en saisie manuelle (toujours gratuit, toujours là).
+- **Compte actif** : un compte qui sert. Le compte manuel ne compte que s'il est activé (« Saisir à la main ») ou s'il porte des transactions.
+- **Pas de navigateur de comptes inutile** : le nom du compte, dans le titre, ouvre un menu. Avec un seul compte actif, ce menu ne propose que « Ajouter un compte » : rien ne prend de place. Pas de colonne « Mes comptes ».
+- **Vue agrégée « Tous les comptes »** dès deux comptes actifs : toutes les transactions mélangées, chaque ligne dit son compte. Le solde affiché additionne les seuls comptes réels (jamais le compte manuel). C'est la vue par défaut à partir de deux comptes.
+- **Point de départ** (aucun compte actif) : « Ta compta part de tes transactions », trois choix (compte pro recommandé, banque, saisie manuelle). Chaque choix gère son plan : invitation à passer au bon plan si besoin.
+- **En-tête** : sélecteur de compte, sous-titre (IBAN masqué et heure de mise à jour, ou « Ajout à la main »), solde, action principale (« Faire un virement » sur le compte pro, « Ajouter une transaction » sur le compte manuel).
+- **Onglets** : compte pro : Transactions, Virements, Cartes, RIB ; banque : Transactions, RIB (avec « Déconnecter cette banque ») ; manuel et vue agrégée : pas d'onglet.
+- **Liste** : groupée par jour, « À venir » en tête (icône horloge, non cliquable). Colonnes : libellé (et tiers, moyen de paiement, compte), catégorie, TVA, justificatif, montant. Recherche par libellé, tiers ou montant. Filtres : Toutes, À catégoriser (n), Sans justificatif (n), Perso. Fin de liste : « Tout y est ».
+- **Bandeau des suggestions** : « Abby a proposé une catégorie pour n transactions » avec « Vérifier » (ouvre la première, filtre À catégoriser) et « Tout confirmer ».
+- **Détail (panneau à droite)**, toute la compta au même endroit :
+  - informations (compte, date, moyen de paiement, type) ; verrouillées pour une transaction bancaire ;
+  - facture rapprochée ;
+  - opération personnelle (sort de la compta et des livres) ;
+  - client ou fournisseur ;
+  - ventilation : une ou plusieurs lignes (catégorie, montant TTC, TVA), avec l'écart si la somme ne tombe pas juste ;
+  - « Appliquer aussi aux n transactions similaires » (même marchand, pas encore catégorisées) ;
+  - justificatif : déposer, télécharger, retirer ;
+  - « Confirmer et suivante » : on enchaîne sans fermer, flèches précédente / suivante ;
+  - compte manuel : « Supprimer ».
+- **Sous le plan Pro** (compte pro ou banque) : la liste reste complète. Une transaction jamais catégorisée montre l'encart « Comptabilité automatisée avec le plan Pro » ; une transaction déjà catégorisée s'affiche en lecture seule avec « Modifiable avec le plan Pro ». Justificatifs consultables, ni ajout ni retrait.
 - **Ajout manuel** (modale, compte manuel uniquement) : entrée / sortie, montant, date, libellé, catégorie, justificatif facultatif.
-- **Règle Pricing** : en Free, catégoriser une transaction pro ou Bridge est bloqué (cadenas + message « Disponible avec Pro »). Le compte manuel reste toujours utilisable.
 
 ### 8.4 Facturation
 - Sous-sections : **Documents de vente** (onglets Factures / Devis / Avoirs), **Contacts**, **Articles**.
@@ -249,7 +252,12 @@ Pages vides avec titre et « Bientôt disponible » pour cette V1.
 5. **Facture refusée** → événement avec motif ; la facture reste refusée tant qu'elle n'est pas corrigée (corriger la remet en brouillon).
 6. **Synchronisation bancaire** → nouvelles transactions `booked` avec catégorie suggérée non confirmée. Elles alimentent le digest « à confirmer » au lieu d'un événement par transaction.
 7. **Livres comptables** = transactions `booked` + catégorie confirmée. Entrées → livre des recettes, sorties → livre des achats. Calculés, jamais saisis.
-8. **Free** : catégoriser pro et Bridge bloqué ; tout le reste accessible.
+8. **Plans** (`_data/plans.ts`) : compte pro ouvrable dès Start, et toujours utilisable ensuite ; synchronisation bancaire : 1 banque en Pro, plusieurs en Business ; compta (catégorie, ventilation, TVA, justificatif, perso) d'un compte pro ou bancaire dès Pro, en lecture seule en dessous ; le compte manuel reste toujours utilisable.
+9. **Un seul compte pro.** Le compte manuel s'active (« Saisir à la main ») mais ne se crée ni ne se supprime.
+10. **Transaction bancaire verrouillée** : libellé, date, montant et moyen de paiement viennent de la banque et ne se modifient pas. Seule une transaction manuelle se supprime.
+11. **Ventilation** : la somme des lignes doit égaler le montant de la transaction. Chaque ligne est une ligne de livre.
+12. **Opération personnelle** : exclue des livres et des compteurs « à catégoriser » et « sans justificatif ».
+13. **Transactions similaires** : même marchand (libellé normalisé), même sens, pas encore catégorisées ; « Appliquer aussi » leur donne la même catégorie et la même TVA.
 
 ---
 

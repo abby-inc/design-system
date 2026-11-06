@@ -99,7 +99,7 @@ function Paper({ doc }: { doc: GeneratedDocument }) {
       <tbody>
         {lines.map((t) => (
           <tr
-            key={t.id}
+            key={t.key}
             onClick={() => open(t.id, t.accountId)}
             className="cursor-pointer border-b border-border transition-colors duration-fast hover:bg-highlight-subtle"
             title="Ouvrir la transaction dans Comptes"
