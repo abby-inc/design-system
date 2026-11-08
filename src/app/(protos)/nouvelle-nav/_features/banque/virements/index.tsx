@@ -6,7 +6,7 @@ import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useDb } from "../../../_data/store";
 import type { Beneficiary, WireType } from "../../../_data/types";
-import { ProtoTabs } from "../../../_ui/tabs";
+import { Chips } from "../../../_ui/chips";
 import { BeneficiaryTunnel } from "./beneficiary-tunnel";
 import { BeneficiariesEmpty, BeneficiariesTable, HistoryEmpty, HistoryTable, UpcomingEmpty, UpcomingTable } from "./lists";
 import { WirePanel } from "./panel";
@@ -15,7 +15,7 @@ import { WireTunnel } from "./wire-tunnel";
 
 /*
  * Onglet Virements du compte pro (spec docs/sujets/nouvelle-nav/compte-pro-virements.md, desktop) :
- * « Effectuer un virement » toujours visible, sous-onglets Historique / À venir / Bénéficiaires (paramètre `vue`),
+ * « Effectuer un virement » toujours visible (barre du haut), vues Historique / À venir / Bénéficiaires en pastilles (paramètre `vue`),
  * panneaux de détail, tunnels « Nouveau virement » et « Créer un bénéficiaire ».
  * `?nouveau=1` ouvre le tunnel à l'étape 1 (bouton de la barre du haut), puis le paramètre est retiré.
  */
@@ -92,11 +92,16 @@ export function TransfersTab() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex justify-end">
-        <Button onClick={() => newWire()}>Effectuer un virement</Button>
+      {/* Une seule rangée d'onglets dans la page (ceux du compte) : les vues Virements sont des filtres en pastilles,
+          comme sur Transactions. « Effectuer un virement » vit dans la barre du haut, toujours visible : pas de doublon ici. */}
+      <div className="flex min-h-9 items-center gap-4">
+        <Chips legend="Afficher les virements" options={TABS.map((t) => ({ value: t.id, label: t.label }))} value={view} onChange={setView} />
+        {view === "beneficiaires" && beneficiaries.length > 0 && (
+          <Button variant="secondary" size="sm" iconLeft={<Plus />} className="ml-auto" onClick={newBeneficiary}>
+            Nouveau bénéficiaire
+          </Button>
+        )}
       </div>
-
-      <ProtoTabs tabs={TABS} value={view} onChange={(id) => setView(id as TransfersView)} />
 
       {view === "historique" &&
         (history.length ? <HistoryTable wires={history} onSelect={setSelectedId} /> : <HistoryEmpty onNewWire={() => newWire()} />)}
@@ -106,14 +111,7 @@ export function TransfersTab() {
 
       {view === "beneficiaires" &&
         (beneficiaries.length ? (
-          <div className="flex flex-col gap-4">
-            <div className="flex justify-end">
-              <Button variant="secondary" iconLeft={<Plus />} onClick={newBeneficiary}>
-                Nouveau bénéficiaire
-              </Button>
-            </div>
-            <BeneficiariesTable beneficiaries={beneficiaries} onWire={newWire} />
-          </div>
+          <BeneficiariesTable beneficiaries={beneficiaries} onWire={newWire} />
         ) : (
           <BeneficiariesEmpty onNewBeneficiary={newBeneficiary} />
         ))}

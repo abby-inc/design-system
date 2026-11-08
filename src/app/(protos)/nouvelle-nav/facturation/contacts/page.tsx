@@ -1,7 +1,6 @@
-"use client";
+import { redirect } from "next/navigation";
 
-import { Contacts } from "../../_features/facturation/contacts-articles";
-
+// Ancienne adresse : les clients sont désormais un onglet de Facturation.
 export default function Page() {
-  return <Contacts />;
+  redirect("/nouvelle-nav/facturation?onglet=clients");
 }

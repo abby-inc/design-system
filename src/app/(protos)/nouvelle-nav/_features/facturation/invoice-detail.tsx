@@ -65,7 +65,7 @@ export function InvoiceDetail({ id }: { id: string }) {
     <FacturationLayout>
       <div className="flex items-center gap-3">
         <Button asChild variant="link" size="sm" className="px-0">
-          <Link href={routes.facturation}>Documents de vente</Link>
+          <Link href={routes.facturation}>Factures</Link>
         </Button>
         <span className="text-muted-foreground">/</span>
         <h2 className="text-heading-md text-foreground">{title}</h2>

@@ -1,7 +1,6 @@
-"use client";
+import { redirect } from "next/navigation";
 
-import { Articles } from "../../_features/facturation/contacts-articles";
-
+// Ancienne adresse : les articles sont désormais un onglet de Facturation.
 export default function Page() {
-  return <Articles />;
+  redirect("/nouvelle-nav/facturation?onglet=articles");
 }
