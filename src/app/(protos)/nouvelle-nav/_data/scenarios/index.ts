@@ -1,6 +1,7 @@
 import type { Db, Invoice, InvoiceStatus, ScenarioId, Transaction } from "../types";
 import { daysFrom, emptyDb, MANUAL_ACCOUNT_ID, on, tx } from "./helpers";
 import { autofill } from "../../_backend/ai";
+import { seedBanking } from "../../_backend/banking";
 import { canDoAccounting } from "../plans";
 
 // Jeux de données de départ (spec §6). Données réalistes mais explicitement fictives.
@@ -15,6 +16,8 @@ export const SCENARIOS: { id: ScenarioId; label: string; description: string }[]
 
 export function buildScenario(id: ScenarioId): Db {
   const db = id === "freelance" ? freelance() : id === "commercant" ? commercant() : id === "multi" ? multi() : id === "test" ? modeTest() : nouvel();
+  // Compte pro déjà utilisé : bénéficiaires, virements, carte virtuelle.
+  if (db.accounts.some((a) => a.type === "pro")) db.banking = seedBanking();
   return withAi(db);
 }
 

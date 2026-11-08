@@ -45,6 +45,8 @@ export class ApiError extends Error {
   constructor(
     public status: number,
     message: string,
+    public code?: string,
+    public data?: Record<string, unknown>,
   ) {
     super(message);
   }
@@ -85,7 +87,7 @@ export async function request<T>(
   } catch (e) {
     if (e instanceof HttpError) {
       log(e.status, e.message);
-      throw new ApiError(e.status, e.message);
+      throw new ApiError(e.status, e.message, e.code, e.data);
     }
     log(500, String(e));
     throw new ApiError(500, "Erreur inattendue");

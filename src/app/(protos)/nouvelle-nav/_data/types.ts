@@ -159,7 +159,102 @@ export interface Db {
   articles: Article[];
   inbox: InboxEvent[];
   documents: GeneratedDocument[];
+  banking?: Banking; // compte pro : virements, cartes, RIB (absent tant qu'il n'y a pas de compte pro)
   seq: number;
+}
+
+// --- Compte pro : virements, cartes, RIB (jalons Wires, Cards, RIB Management du projet Linear « Compte pro ») ---
+
+export type WireType = "INSTANT" | "STANDARD" | "UPCOMING" | "RECURRENT";
+export type WireStatus = "UPCOMING" | "PENDING" | "BOOKED" | "REJECTED" | "CANCELED";
+export type WireFrequency = "MONTHLY" | "WEEKLY" | "DAILY";
+
+export interface Beneficiary {
+  id: string;
+  name: string;
+  iban: string; // normalisé, sans espaces
+  createdAt: string;
+}
+
+export interface Wire {
+  id: string;
+  type: WireType;
+  status: WireStatus;
+  beneficiary: { name: string; iban: string }; // nom au moment du virement
+  amount: number; // positif, en euros
+  label?: string;
+  executionDate: string; // historique : date d'exécution ; programmé : date choisie ; récurrent : prochaine exécution
+  origin?: "UPCOMING" | "RECURRENT"; // exécution issue d'un programmé ou d'un récurrent
+  frequency?: WireFrequency;
+  startDate?: string;
+  endDate?: string;
+  rejectionReason?: string; // code Swan brut
+}
+
+export type CardPlan = "STANDARD" | "PREMIUM";
+export type CardStatus = "processing" | "to_activate" | "active" | "blocked" | "canceled";
+
+export interface Card {
+  id: string;
+  kind: "virtual" | "physical";
+  last4: string;
+  status: CardStatus;
+  blockedBy?: "user" | "pin" | "swan";
+  pinUnlockAt?: string; // bloquée après 3 PIN : déblocage possible à partir de cette date
+  canceledReason?: "fraud" | "undelivered";
+  deliveryDate?: string;
+  address?: string;
+}
+
+export interface SpendingLimit {
+  amount: number;
+  kind: "rolling" | "calendar";
+  rollingPeriod: "day" | "week" | "month";
+  rollingCount: number; // tous les N jours / N semaines
+  calendarFrequency: "daily" | "weekly" | "monthly";
+  weekday: number; // 1 = lundi … 7 = dimanche
+  monthDay: number; // 1 … 31
+  hour: number; // 0 … 23, heure de Paris
+}
+
+export interface CardSettings {
+  online: boolean;
+  atm: boolean;
+  international: boolean;
+  nonEur: boolean;
+}
+
+export interface CardContract {
+  plan: CardPlan;
+  cards: Card[];
+  limit: SpendingLimit;
+  spent: number;
+  settings: CardSettings;
+}
+
+export interface BankDetails {
+  bank: string;
+  iban: string;
+  bic: string;
+}
+
+export interface Banking {
+  holder: string;
+  bic: string;
+  address: string;
+  /** RIB des paramètres de paiement (factures) ; égal au RIB pro quand l'incitation a été acceptée. */
+  billingRib?: BankDetails;
+  ribBannerDismissedUntil?: string;
+  beneficiaries: Beneficiary[];
+  wires: Wire[];
+  /** Intérêt déjà exprimé pour les virements internationaux / groupés (option grisée « Bientôt disponible »). */
+  interest: { international: boolean; grouped: boolean };
+  contract: CardContract | null;
+  contractState: "none" | "active" | "swan_canceled" | "terminated";
+  swanCanceledBoth?: boolean; // le contrat annulé par Swan avait aussi une physique
+  terminatedUntil?: string; // carence de 30 jours après une résiliation
+  companyAddress: string; // adresse de livraison par défaut
+  holderPhone: string;
 }
 
 export const VAT_RATES = [20, 10, 5.5, 0] as const;
