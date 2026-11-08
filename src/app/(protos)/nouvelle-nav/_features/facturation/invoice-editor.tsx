@@ -152,7 +152,7 @@ export function InvoiceEditor({ invoice }: { invoice?: Invoice }) {
     if (!id) return;
     const res = await actions.sendInvoice(id, test ? "Facture test finalisée" : "Facture envoyée");
     if (!res) return;
-    setConfirm(false);
+    // Le succès remplace le récapitulatif dans la même fenêtre : pas deux fenêtres l'une sur l'autre.
     setDone({ id, number: res.number });
     setTimeout(() => router.push(`${routes.facturation}?facture=${id}`), 1600);
   };
@@ -161,6 +161,9 @@ export function InvoiceEditor({ invoice }: { invoice?: Invoice }) {
     setLines((ls) => ls.map((l, j) => (j === i ? { ...l, ...patch } : l)));
   const addArticle = (name: string, price: number) =>
     setLines((ls) => {
+      // Le même article une deuxième fois : on augmente la quantité au lieu de dupliquer la ligne.
+      const same = ls.findIndex((l) => l.label.trim() === name && num(l.unitPrice) === price);
+      if (same >= 0) return ls.map((l, j) => (j === same ? { ...l, quantity: fr((num(l.quantity) || 0) + 1) } : l));
       const item = { label: name, quantity: "1", unitPrice: fr(price) };
       // Remplace la ligne vide de départ plutôt que d'en ajouter une deuxième.
       const emptyAt = ls.findIndex((l) => !l.label.trim() && !l.unitPrice);
@@ -380,56 +383,55 @@ export function InvoiceEditor({ invoice }: { invoice?: Invoice }) {
         </div>
       </footer>
 
-      <Dialog open={confirm} onOpenChange={setConfirm}>
+      <Dialog open={confirm || !!done} onOpenChange={(o) => !done && setConfirm(o)}>
         <DialogContent>
-          <DialogTitle>{test ? "Finaliser la facture test ?" : "Finaliser et envoyer la facture ?"}</DialogTitle>
-          <DialogDescription>
-            {test
-              ? "Elle reçoit un numéro, comme une vraie facture. Elle n’est pas envoyée à ton client."
-              : "Elle reçoit son numéro et ne se modifie plus : pour la corriger ensuite, tu feras un avoir."}
-          </DialogDescription>
-          <DialogBody>
-            <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 rounded-2xl bg-muted p-4 text-body-sm">
-              <dt className="text-muted-foreground">Client</dt>
-              <dd className="text-foreground">{client?.name}</dd>
-              <dt className="text-muted-foreground">Montant</dt>
-              <dd className="text-label-md text-foreground tabular-nums">
-                {formatAmount(totals.ttc)} {vatRate ? "TTC" : ""}
-              </dd>
-              <dt className="text-muted-foreground">Échéance</dt>
-              <dd className="text-foreground">{term === 0 ? "À réception" : formatDate(dueOn)}</dd>
-              <dt className="text-muted-foreground">Envoi</dt>
-              <dd className="text-foreground">
+          {done ? (
+            <div className="flex flex-col items-center gap-4 py-6 text-center">
+              <DecorativeIcon icon={<Check />} tone="primary" size="lg" />
+              <DialogTitle>{test ? "Bravo, ta facture test est finalisée !" : `Facture ${done.number} envoyée`}</DialogTitle>
+              <DialogDescription>
+                {test ? "Elle apparaît dans ta liste, avec le bandeau mode test." : "Abby suit son paiement et te prévient à chaque étape."}
+              </DialogDescription>
+            </div>
+          ) : (
+            <>
+              <DialogTitle>{test ? "Finaliser la facture test ?" : "Finaliser et envoyer la facture ?"}</DialogTitle>
+              <DialogDescription>
                 {test
-                  ? "Aucun (mode test)"
-                  : `Par la facturation électronique, avec une copie par e-mail${client?.email ? ` à ${client.email}` : ""}`}
-              </dd>
-            </dl>
-          </DialogBody>
-          <DialogFooter>
-            <Button variant="secondary" onClick={() => setConfirm(false)}>
-              Revenir
-            </Button>
-            <Button iconLeft={<Check />} onClick={send}>
-              {test ? "Finaliser" : "Finaliser et envoyer"}
-            </Button>
-          </DialogFooter>
+                  ? "Elle reçoit un numéro, comme une vraie facture. Elle n’est pas envoyée à ton client."
+                  : "Elle reçoit son numéro et ne se modifie plus : pour la corriger ensuite, tu feras un avoir."}
+              </DialogDescription>
+              <DialogBody>
+                <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 rounded-2xl bg-muted p-4 text-body-sm">
+                  <dt className="text-muted-foreground">Client</dt>
+                  <dd className="text-foreground">{client?.name}</dd>
+                  <dt className="text-muted-foreground">Montant</dt>
+                  <dd className="text-label-md text-foreground tabular-nums">
+                    {formatAmount(totals.ttc)} {vatRate ? "TTC" : ""}
+                  </dd>
+                  <dt className="text-muted-foreground">Échéance</dt>
+                  <dd className="text-foreground">{term === 0 ? "À réception" : formatDate(dueOn)}</dd>
+                  <dt className="text-muted-foreground">Envoi</dt>
+                  <dd className="text-foreground">
+                    {test
+                      ? "Aucun (mode test)"
+                      : `Par la facturation électronique, avec une copie par e-mail${client?.email ? ` à ${client.email}` : ""}`}
+                  </dd>
+                </dl>
+              </DialogBody>
+              <DialogFooter>
+                <Button variant="secondary" onClick={() => setConfirm(false)}>
+                  Revenir
+                </Button>
+                <Button iconLeft={<Check />} onClick={send}>
+                  {test ? "Finaliser" : "Finaliser et envoyer"}
+                </Button>
+              </DialogFooter>
+            </>
+          )}
         </DialogContent>
       </Dialog>
 
-      {done && (
-        <div className="absolute inset-0 z-modal flex items-center justify-center bg-overlay">
-          <div className="flex flex-col items-center gap-4 rounded-3xl bg-background px-12 py-10 text-center shadow-lg motion-safe:animate-in motion-safe:zoom-in-95">
-            <DecorativeIcon icon={<Check />} tone="primary" size="lg" />
-            <p className="text-heading-md text-foreground">
-              {test ? "Bravo, ta facture test est finalisée !" : `Facture ${done.number} envoyée`}
-            </p>
-            <p className="text-body-sm text-muted-foreground">
-              {test ? "Elle apparaît dans ta liste, avec le bandeau mode test." : "Abby suit son paiement et te prévient à chaque étape."}
-            </p>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
