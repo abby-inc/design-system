@@ -53,7 +53,7 @@ export type InvoiceStatus = "draft" | "sent" | "accepted" | "refused" | "payment
 export interface InvoiceLine {
   label: string;
   quantity: number;
-  unitPrice: number; // TTC, pour rester simple
+  unitPrice: number; // HT (TTC quand la facture n'a pas de TVA)
 }
 
 export interface Invoice {
@@ -64,6 +64,8 @@ export interface Invoice {
   dueDate?: string; // ajout
   amountTTC: number;
   vatRate?: number; // taux de TVA des lignes ; absent = franchise de TVA (HT = TTC)
+  paymentTermDays?: number; // délai de paiement : l'échéance se calcule à l'envoi (0 = à réception)
+  note?: string; // mention libre imprimée sous les lignes
   status: InvoiceStatus;
   refusalReason?: string;
   receivingAccountId?: string; // déduit du RIB de la facture
@@ -76,6 +78,8 @@ export interface Contact {
   name: string;
   kind: "client" | "supplier";
   email?: string;
+  type?: "particulier" | "entreprise";
+  address?: string; // obligatoire sur une facture
 }
 
 export type InboxKind =

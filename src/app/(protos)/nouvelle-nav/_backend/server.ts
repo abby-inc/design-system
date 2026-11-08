@@ -3,8 +3,10 @@ import { MANUAL_ACCOUNT_ID } from "../_data/scenarios/helpers";
 import { SALES_CATEGORY } from "../_data/categories";
 import { autofill, defaultVat, readReceipt } from "./ai";
 import { canConnectBank, canDoAccounting, canOpenProAccount, PLAN_LABEL, upgradeFor } from "../_data/plans";
+import { invoiceTotals } from "../_data/selectors";
 import type {
   Account,
+  Contact,
   Db,
   InboxEvent,
   Invoice,
@@ -26,7 +28,7 @@ import type {
  * Pour brancher un vrai backend plus tard : remplacer client.ts par des fetch vers les mêmes routes.
  */
 
-const STORAGE_KEY = "abby-nouvelle-nav:server-db:v6";
+const STORAGE_KEY = "abby-nouvelle-nav:server-db:v7";
 
 export class HttpError extends Error {
   constructor(
@@ -410,20 +412,55 @@ const routes: [string, string, Handler][] = [
     },
   ],
 
+  // Contacts
+  [
+    "POST",
+    "/contacts",
+    (_, b) => {
+      const name = String(b.name ?? "").trim();
+      if (!name) throw new HttpError(422, "Indique le nom du client");
+      const c: Contact = {
+        id: id("c"),
+        name,
+        kind: "client",
+        type: b.type === "particulier" ? "particulier" : "entreprise",
+        email: b.email ? String(b.email) : undefined,
+        address: b.address ? String(b.address) : undefined,
+      };
+      load().contacts.push(c);
+      return c;
+    },
+  ],
+  [
+    "PATCH",
+    "/contacts/:id",
+    (p, b) => {
+      const c = load().contacts.find((x) => x.id === p.id);
+      if (!c) throw new HttpError(404, "Contact introuvable");
+      if ("email" in b) c.email = b.email ? String(b.email) : undefined;
+      if ("address" in b) c.address = b.address ? String(b.address) : undefined;
+      return c;
+    },
+  ],
+
   // Factures
   [
     "POST",
     "/invoices",
     (_, b) => {
+      // Un brouillon peut être incomplet (enregistrement automatique) : seul le client est requis.
       const lines = (b.lines as InvoiceLine[]) ?? [];
       if (!b.clientId) throw new HttpError(422, "Choisis un client");
-      if (!lines.length) throw new HttpError(422, "Ajoute au moins une ligne");
+      const vatRate = b.vatRate ? Number(b.vatRate) : undefined;
       const inv: Invoice = {
         id: id("inv"),
         clientId: String(b.clientId),
         dueDate: b.dueDate ? String(b.dueDate) : undefined,
+        paymentTermDays: b.paymentTermDays === undefined ? undefined : Number(b.paymentTermDays),
         receivingAccountId: b.receivingAccountId ? String(b.receivingAccountId) : undefined,
-        amountTTC: lines.reduce((s, l) => s + l.quantity * l.unitPrice, 0),
+        vatRate,
+        note: b.note ? String(b.note) : undefined,
+        amountTTC: invoiceTotals(lines, vatRate).ttc,
         status: "draft",
         lines,
         history: [{ status: "draft", at: now() }],
@@ -440,10 +477,11 @@ const routes: [string, string, Handler][] = [
       const inv = invoice(p.id);
       if (inv.status !== "draft") throw new HttpError(409, "Seul un brouillon se modifie");
       if (b.clientId) inv.clientId = String(b.clientId);
-      if (b.lines) {
-        inv.lines = b.lines as InvoiceLine[];
-        inv.amountTTC = inv.lines.reduce((s, l) => s + l.quantity * l.unitPrice, 0);
-      }
+      if (b.lines) inv.lines = b.lines as InvoiceLine[];
+      if ("vatRate" in b) inv.vatRate = b.vatRate ? Number(b.vatRate) : undefined;
+      if ("paymentTermDays" in b) inv.paymentTermDays = b.paymentTermDays === null ? undefined : Number(b.paymentTermDays);
+      if ("note" in b) inv.note = b.note ? String(b.note) : undefined;
+      inv.amountTTC = invoiceTotals(inv.lines, inv.vatRate).ttc;
       if ("dueDate" in b) inv.dueDate = b.dueDate ? String(b.dueDate) : undefined;
       if ("receivingAccountId" in b) inv.receivingAccountId = b.receivingAccountId ? String(b.receivingAccountId) : undefined;
       return inv;
@@ -455,6 +493,7 @@ const routes: [string, string, Handler][] = [
     (p) => {
       const inv = invoice(p.id);
       if (inv.status !== "draft") throw new HttpError(409, "Seul un brouillon peut être envoyé");
+      if (!inv.lines.length || invoiceTotals(inv.lines, inv.vatRate).ht <= 0) throw new HttpError(422, "Ajoute au moins une ligne");
       const d = load();
       const year = new Date().getFullYear();
       const last = Math.max(
@@ -465,6 +504,12 @@ const routes: [string, string, Handler][] = [
       );
       inv.number = `F-${year}-${String(last + 1).padStart(3, "0")}`;
       inv.date = now();
+      // Échéance : calculée à partir de la date d'émission quand un délai est choisi.
+      if (inv.paymentTermDays !== undefined) {
+        const due = new Date(inv.date);
+        due.setDate(due.getDate() + inv.paymentTermDays);
+        inv.dueDate = due.toISOString();
+      }
       inv.refusalReason = undefined;
       setStatus(inv, "sent");
       return inv;

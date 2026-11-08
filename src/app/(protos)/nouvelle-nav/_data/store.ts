@@ -9,7 +9,17 @@ import {
   type ApiLogEntry,
   type BackendSettings,
 } from "../_backend/client";
-import type { Db, InvoiceLine, PaymentMethod, PlanTier, ScenarioId, Split } from "./types";
+import type { Contact, Db, InvoiceLine, PaymentMethod, PlanTier, ScenarioId, Split } from "./types";
+
+export type InvoiceInput = {
+  clientId: string;
+  lines: InvoiceLine[];
+  vatRate?: number | null;
+  paymentTermDays?: number | null;
+  dueDate?: string;
+  receivingAccountId?: string | null;
+  note?: string;
+};
 
 /*
  * Store unique du proto (équivalent Zustand, sans dépendance) : la seule porte des écrans vers les données.
@@ -155,11 +165,15 @@ export const actions = {
     ),
 
   // Facturation
-  createInvoice: (input: { clientId: string; lines: InvoiceLine[]; dueDate?: string; receivingAccountId?: string }) =>
-    mutate<{ id: string }>("POST", "/invoices", input, "Brouillon enregistré"),
-  updateInvoice: (id: string, input: { clientId: string; lines: InvoiceLine[]; dueDate?: string; receivingAccountId?: string }) =>
-    mutate<{ id: string }>("PATCH", `/invoices/${id}`, input, "Brouillon enregistré"),
-  sendInvoice: (id: string) => mutate("POST", `/invoices/${id}/send`, {}, "Facture envoyée"),
+  // Le brouillon s'enregistre tout seul pendant la saisie : pas de toast à chaque fois (silent).
+  createInvoice: (input: InvoiceInput, { silent = false } = {}) =>
+    mutate<{ id: string }>("POST", "/invoices", input, silent ? undefined : "Brouillon enregistré"),
+  updateInvoice: (id: string, input: InvoiceInput, { silent = false } = {}) =>
+    mutate<{ id: string }>("PATCH", `/invoices/${id}`, input, silent ? undefined : "Brouillon enregistré"),
+  sendInvoice: (id: string, success = "Facture envoyée") => mutate<{ id: string; number: string }>("POST", `/invoices/${id}/send`, {}, success),
+  createClient: (input: { name: string; type: "particulier" | "entreprise"; email?: string; address?: string }) =>
+    mutate<Contact>("POST", "/contacts", input, "Client ajouté"),
+  updateContact: (id: string, patch: { email?: string; address?: string }) => mutate<Contact>("PATCH", `/contacts/${id}`, patch, "Client mis à jour"),
   correctInvoice: (id: string) => mutate("POST", `/invoices/${id}/correct`, {}, "Facture repassée en brouillon"),
 
   // Boîte de réception

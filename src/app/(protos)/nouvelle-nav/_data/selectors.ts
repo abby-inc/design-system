@@ -1,5 +1,5 @@
 import { isPersoCategory, OUT_OF_BOOKS } from "./categories";
-import type { Account, Db, DocumentKind, GeneratedDocument, InboxEvent, Transaction, Invoice, InvoiceStatus } from "./types";
+import type { Account, Db, DocumentKind, GeneratedDocument, InboxEvent, Transaction, Invoice, InvoiceLine, InvoiceStatus } from "./types";
 
 // Lectures calculées à partir de la base (aucune écriture ici).
 
@@ -139,8 +139,23 @@ export function daysOverdue(inv: Invoice, now = new Date()) {
   return ms > 0 ? Math.ceil(ms / 86_400_000) : 0;
 }
 
+const cents = (n: number) => Math.round(n * 100) / 100;
+
+/** Totaux d'une facture à partir de ses lignes (prix HT) et de son taux de TVA (absent = TVA non applicable). */
+export function invoiceTotals(lines: InvoiceLine[], vatRate?: number) {
+  const ht = cents(lines.reduce((s, l) => s + l.quantity * l.unitPrice, 0));
+  const vat = vatRate ? cents((ht * vatRate) / 100) : 0;
+  return { ht, vat, ttc: cents(ht + vat) };
+}
+
 export function amountHT(inv: Invoice) {
-  return inv.vatRate ? Math.round((inv.amountTTC / (1 + inv.vatRate / 100)) * 100) / 100 : inv.amountTTC;
+  return invoiceTotals(inv.lines, inv.vatRate).ht;
+}
+
+/** Taux proposé pour une nouvelle facture : celui de la dernière facture, sinon TVA non applicable. */
+export function defaultVatRate(db: Db) {
+  const last = [...db.invoices].sort((a, b) => (b.history[0]?.at ?? "").localeCompare(a.history[0]?.at ?? ""))[0];
+  return last?.vatRate;
 }
 
 /** Les quatre groupes des cartes résumé de la liste des factures. */

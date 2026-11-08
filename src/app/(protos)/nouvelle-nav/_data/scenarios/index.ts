@@ -45,7 +45,7 @@ function modeTest(): Db {
   const db = nouvel();
   db.scenario = "test";
   db.billingMode = "test";
-  db.contacts = [{ id: "c_dupont", name: "Jean Dupont", kind: "client", email: "jean.dupont@exemple.fr" }];
+  db.contacts = [{ id: "c_dupont", name: "Jean Dupont", kind: "client", type: "particulier", email: "jean.dupont@exemple.fr", address: "1 rue de la Paix, 75000 Paris" }];
   db.articles = [{ id: "art1", name: "Séance de coaching", unitPrice: 35, unit: "séance" }];
   db.invoices = [
     {
@@ -73,10 +73,11 @@ function freelance(): Db {
   });
 
   db.contacts = [
-    { id: "c_atelier", name: "Atelier Démo", kind: "client", email: "compta@atelier-demo.fr" },
-    { id: "c_cafe", name: "Café Fictif", kind: "client", email: "bonjour@cafe-fictif.fr" },
-    { id: "c_studio", name: "Studio Exemple", kind: "client", email: "admin@studio-exemple.fr" },
-    { id: "c_librairie", name: "Librairie Imaginaire", kind: "client", email: "achats@librairie-imaginaire.fr" },
+    { id: "c_atelier", name: "Atelier Démo", kind: "client", type: "entreprise", email: "compta@atelier-demo.fr", address: "12 rue des Ateliers, 69002 Lyon" },
+    { id: "c_cafe", name: "Café Fictif", kind: "client", type: "entreprise", email: "bonjour@cafe-fictif.fr", address: "4 place du Marché, 33000 Bordeaux" },
+    { id: "c_studio", name: "Studio Exemple", kind: "client", type: "entreprise", email: "admin@studio-exemple.fr", address: "88 boulevard Voltaire, 75011 Paris" },
+    // Sans adresse : la facture le signale avant la finalisation.
+    { id: "c_librairie", name: "Librairie Imaginaire", kind: "client", type: "entreprise", email: "achats@librairie-imaginaire.fr" },
     { id: "c_coworking", name: "Coworking Fictif", kind: "supplier" },
     { id: "c_imprimerie", name: "Imprimerie Exemple", kind: "supplier" },
   ];
@@ -161,10 +162,13 @@ function freelance(): Db {
     amazon.ai = ["category"];
   }
 
+  // Les lignes des jeux de données sont écrites en TTC (plus lisible) ; on les stocke en HT, TVA 20 %.
   const inv = (i: Omit<Invoice, "receivingAccountId"> & { receivingAccountId?: string }): Invoice => ({
     receivingAccountId: PRO,
     vatRate: 20,
+    paymentTermDays: 30,
     ...i,
+    lines: i.lines.map((l) => ({ ...l, unitPrice: Math.round((l.unitPrice / 1.2) * 100) / 100 })),
   });
   db.invoices = [
     inv({
@@ -237,13 +241,13 @@ function freelance(): Db {
     inv({
       id: "inv_025", number: "F-2026-025", clientId: "c_librairie", date: daysFrom(-88), dueDate: daysFrom(-58),
       amountTTC: 980, status: "paid",
-      lines: [{ label: "Maintenance mensuelle", quantity: 4, unitPrice: 245 }],
+      lines: [{ label: "Maintenance annuelle", quantity: 1, unitPrice: 980 }],
       history: history(["draft", daysFrom(-89)], ["sent", daysFrom(-88)], ["accepted", daysFrom(-86)], ["paid", daysFrom(-58)]),
     }),
     inv({
       id: "inv_019", number: "F-2026-019", clientId: "c_atelier", date: on(2026, 5, 13), dueDate: on(2026, 6, 12),
       amountTTC: 3200, status: "paid",
-      lines: [{ label: "Journée de développement", quantity: 5, unitPrice: 640 }],
+      lines: [{ label: "Journée de développement", quantity: 4, unitPrice: 600 }, { label: "Forfait mise en production", quantity: 1, unitPrice: 800 }],
       history: history(["draft", on(2026, 5, 12)], ["sent", on(2026, 5, 13)], ["accepted", on(2026, 5, 14)], ["paid", on(2026, 6, 12)]),
     }),
     inv({
@@ -264,9 +268,9 @@ function freelance(): Db {
     { id: "a2", number: "A-2026-002", clientId: "c_atelier", date: on(2026, 6, 20), amountTTC: 200, invoiceNumber: "F-2026-019" },
   ];
   db.articles = [
-    { id: "art1", name: "Journée de développement", unitPrice: 600, unit: "jour" },
-    { id: "art2", name: "Atelier de conception", unitPrice: 450, unit: "demi-journée" },
-    { id: "art3", name: "Maintenance mensuelle", unitPrice: 150, unit: "mois" },
+    { id: "art1", name: "Journée de développement", unitPrice: 500, unit: "jour" },
+    { id: "art2", name: "Atelier de conception", unitPrice: 375, unit: "demi-journée" },
+    { id: "art3", name: "Maintenance mensuelle", unitPrice: 125, unit: "mois" },
   ];
 
   db.inbox = [
@@ -308,8 +312,8 @@ function commercant(): Db {
   const M = MANUAL_ACCOUNT_ID;
   db.accounts[0].enabled = true;
   db.contacts = [
-    { id: "c_cafe", name: "Café Fictif", kind: "client" },
-    { id: "c_resto", name: "Restaurant Exemple", kind: "client" },
+    { id: "c_cafe", name: "Café Fictif", kind: "client", type: "entreprise", address: "4 place du Marché, 33000 Bordeaux" },
+    { id: "c_resto", name: "Restaurant Exemple", kind: "client", type: "entreprise", address: "17 quai des Chartrons, 33000 Bordeaux" },
     { id: "c_primeurs", name: "Primeurs Fictifs", kind: "supplier" },
   ];
   const ventes = [512, 438, 605, 471, 560, 489, 530, 455];

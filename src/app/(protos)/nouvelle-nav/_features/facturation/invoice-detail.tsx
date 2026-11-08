@@ -14,7 +14,7 @@ import { routes } from "../../_layout/routes";
 import { ProtoTable, ProtoTd, ProtoTh, ProtoTr } from "../../_ui/table";
 import { ProtoTimeline, type ProtoTimelineStep } from "../../_ui/timeline";
 import { FacturationLayout } from "./facturation-layout";
-import { InvoiceForm } from "./invoice-form";
+import { InvoiceEditor } from "./invoice-editor";
 import { InvoiceStatusBadge } from "./status";
 
 const ORDER: InvoiceStatus[] = ["draft", "sent", "accepted", "payment_pending", "paid"];
@@ -55,6 +55,8 @@ export function InvoiceDetail({ id }: { id: string }) {
       </FacturationLayout>
     );
   }
+  // Un brouillon s'ouvre dans l'éditeur plein écran.
+  if (inv.status === "draft") return <InvoiceEditor key={inv.id} invoice={inv} />;
   const account = db.accounts.find((a) => a.id === inv.receivingAccountId);
   const linkedTx = db.transactions.find((t) => t.invoiceId === inv.id);
   const title = inv.number ? `Facture ${inv.number}` : "Brouillon de facture";
@@ -89,9 +91,7 @@ export function InvoiceDetail({ id }: { id: string }) {
               }
             />
           )}
-          {inv.status === "draft" ? (
-            <InvoiceForm key={inv.id + inv.history.length} invoice={inv} />
-          ) : (
+          {(
             <Card>
               <CardHeader>
                 <CardTitle>{contactName(db, inv.clientId)}</CardTitle>
