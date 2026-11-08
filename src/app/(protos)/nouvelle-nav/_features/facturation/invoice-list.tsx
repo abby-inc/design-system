@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { Search } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardLink, CardTitle } from "@/components/ui/card";
 import { Empty, EmptyActions, EmptyContent, EmptyDescription, EmptyTitle } from "@/components/ui/empty";
@@ -10,7 +11,7 @@ import { Select, SelectItem } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { formatAmount, formatDate } from "../../_data/format";
 import { amountHT, contactName, daysOverdue, inBucket, type InvoiceBucket } from "../../_data/selectors";
-import type { Db, Invoice } from "../../_data/types";
+import type { CreditNote, Db, Invoice } from "../../_data/types";
 import { ProtoTable, ProtoTd, ProtoTh, ProtoTr } from "../../_ui/table";
 import { InvoiceStatusBadge } from "./status";
 
@@ -22,6 +23,12 @@ const BUCKETS: { id: InvoiceBucket; label: string; hint: string }[] = [
 ];
 
 export type Period = "all" | "30d" | "quarter" | "year";
+export type DocType = "all" | "invoices" | "credits";
+const DOC_TYPES: { id: DocType; label: string }[] = [
+  { id: "all", label: "Factures et avoirs" },
+  { id: "invoices", label: "Factures" },
+  { id: "credits", label: "Avoirs" },
+];
 const PERIODS: { id: Period; label: string }[] = [
   { id: "all", label: "Toutes les dates" },
   { id: "30d", label: "30 derniers jours" },
@@ -29,7 +36,7 @@ const PERIODS: { id: Period; label: string }[] = [
   { id: "year", label: "Cette année" },
 ];
 
-function inPeriod(inv: Invoice, period: Period, now = new Date()) {
+function inPeriod(inv: { date?: string }, period: Period, now = new Date()) {
   if (period === "all") return true;
   // Un brouillon n'a pas de date d'émission : il reste visible, c'est du travail en cours.
   if (!inv.date) return true;
@@ -77,6 +84,8 @@ export function InvoiceList({
   onBucket,
   period,
   onPeriod,
+  docType,
+  onDocType,
   query,
   onQuery,
   selectedId,
@@ -87,14 +96,30 @@ export function InvoiceList({
   onBucket: (b: InvoiceBucket | null) => void;
   period: Period;
   onPeriod: (p: Period) => void;
+  docType: DocType;
+  onDocType: (t: DocType) => void;
   query: string;
   onQuery: (q: string) => void;
   selectedId?: string;
   onSelect: (inv: Invoice) => void;
 }) {
   const now = useMemo(() => new Date(), []);
-  const visible = visibleInvoices(db, { bucket, period, query }, now);
-  const filtered = !!bucket || !!query || period !== "all";
+  // Les avoirs se lisent avec les factures qu'ils annulent. Un filtre de carte (À encaisser…) ne vise que les factures.
+  const invoices = docType === "credits" ? [] : visibleInvoices(db, { bucket, period, query }, now);
+  const credits =
+    docType === "invoices" || bucket
+      ? []
+      : db.creditNotes.filter(
+          (c) =>
+            inPeriod(c, period, now) &&
+            (!query || norm([c.number, c.invoiceNumber, contactName(db, c.clientId), String(c.amountTTC)].join("|")).includes(norm(query))),
+        );
+  type Row = { kind: "invoice"; inv: Invoice; at: string } | { kind: "credit"; credit: CreditNote; at: string };
+  const visible: Row[] = [
+    ...invoices.map((inv) => ({ kind: "invoice" as const, inv, at: inv.date ?? "9999" })),
+    ...credits.map((credit) => ({ kind: "credit" as const, credit, at: credit.date })),
+  ].sort((a, b) => b.at.localeCompare(a.at));
+  const filtered = !!bucket || !!query || period !== "all" || docType !== "all";
 
   return (
     <>
@@ -157,6 +182,17 @@ export function InvoiceList({
             onClear={() => onQuery("")}
           />
         </div>
+        {db.creditNotes.length > 0 && (
+          <div className="w-52">
+            <Select value={docType} onValueChange={(v) => onDocType(v as DocType)} aria-label="Type de document">
+              {DOC_TYPES.map((t) => (
+                <SelectItem key={t.id} value={t.id}>
+                  {t.label}
+                </SelectItem>
+              ))}
+            </Select>
+          </div>
+        )}
         <div className="w-52">
           <Select value={period} onValueChange={(v) => onPeriod(v as Period)} aria-label="Période">
             {PERIODS.map((p) => (
@@ -174,24 +210,25 @@ export function InvoiceList({
               onQuery("");
               onBucket(null);
               onPeriod("all");
+              onDocType("all");
             }}
           >
             Effacer les filtres
           </Button>
         )}
         <p className="ml-auto text-body-sm text-muted-foreground">
-          {visible.length} facture{visible.length > 1 ? "s" : ""}
+          {visible.length} document{visible.length > 1 ? "s" : ""}
         </p>
       </div>
 
       {visible.length === 0 ? (
         <Empty variant="outline">
           <EmptyContent>
-            <EmptyTitle>{bucket === "overdue" && !query ? "Aucune facture en retard" : "Aucune facture"}</EmptyTitle>
+            <EmptyTitle>{bucket === "overdue" && !query ? "Aucune facture en retard" : "Aucun document"}</EmptyTitle>
             <EmptyDescription>
               {bucket === "overdue" && !query
                 ? "Tes clients paient dans les temps."
-                : "Aucune facture ne correspond à ces filtres."}
+                : "Aucun document ne correspond à ces filtres."}
             </EmptyDescription>
           </EmptyContent>
           <EmptyActions>
@@ -202,6 +239,7 @@ export function InvoiceList({
                 onQuery("");
                 onBucket(null);
                 onPeriod("all");
+                onDocType("all");
               }}
             >
               Effacer les filtres
@@ -221,7 +259,27 @@ export function InvoiceList({
             </tr>
           </thead>
           <tbody>
-            {visible.map((i) => {
+            {visible.map((row) => {
+              if (row.kind === "credit") {
+                const c = row.credit;
+                return (
+                  <ProtoTr key={c.id}>
+                    <ProtoTd className="text-label-md">{c.number}</ProtoTd>
+                    <ProtoTd>{contactName(db, c.clientId)}</ProtoTd>
+                    <ProtoTd className="text-muted-foreground">{formatDate(c.date)}</ProtoTd>
+                    <ProtoTd className="text-muted-foreground">Annule {c.invoiceNumber}</ProtoTd>
+                    <ProtoTd align="right">
+                      <span className="text-label-md tabular-nums">{formatAmount(-c.amountTTC)}</span>
+                    </ProtoTd>
+                    <ProtoTd>
+                      <Badge variant="soft" size="sm">
+                        Avoir
+                      </Badge>
+                    </ProtoTd>
+                  </ProtoTr>
+                );
+              }
+              const i = row.inv;
               const late = daysOverdue(i, now);
               return (
                 <ProtoTr key={i.id} interactive selected={i.id === selectedId} onClick={() => onSelect(i)}>

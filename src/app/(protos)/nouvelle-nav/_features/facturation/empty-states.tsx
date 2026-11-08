@@ -4,7 +4,7 @@ import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Picto, type PictoName } from "@/components/ui/picto";
 
-export type SalesTab = "factures" | "devis" | "commandes" | "avoirs";
+export type SalesTab = "factures" | "devis";
 
 /**
  * Pages vides de Facturation (Linear D-2422, Figma Onboarding Facturation) : un titre en deux temps, une phrase,
@@ -23,18 +23,6 @@ const CONTENT: Record<SalesTab, { title: [string, string]; description: string; 
     description: "Ton client signe en ligne, et le devis devient une facture en un clic.",
     cta: "Créer mon premier devis",
     picto: "message",
-  },
-  commandes: {
-    title: ["Cadre tes commandes", "avant de facturer"],
-    description: "Fixe avec ton client ce qui est commandé, puis facture-le sans tout ressaisir.",
-    cta: "Créer mon premier bon de commande",
-    picto: "folder",
-  },
-  avoirs: {
-    title: ["Gère tes remboursements", "en toute simplicité"],
-    description: "Annule tout ou partie d’une facture déjà envoyée, dans les règles.",
-    cta: "Créer mon premier avoir",
-    picto: "arrow",
   },
 };
 

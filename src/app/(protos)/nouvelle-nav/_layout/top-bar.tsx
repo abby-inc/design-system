@@ -15,11 +15,14 @@ export function ProtoTopBar({
   subtitle,
   actions,
   backHref,
+  nav,
 }: {
   title: ReactNode;
   subtitle?: ReactNode;
   actions?: ReactNode;
   backHref?: string;
+  /** Sections de la page, dans la barre même (à côté du titre) plutôt qu'en deuxième rangée. */
+  nav?: ReactNode;
 }) {
   const pending = useStore((s) => s.pending);
   return (
@@ -33,6 +36,7 @@ export function ProtoTopBar({
         <h1 className="truncate text-heading-sm text-foreground">{title}</h1>
         {subtitle && <p className="truncate text-body-sm text-muted-foreground">{subtitle}</p>}
       </div>
+      {nav && <div className="flex h-full items-stretch self-stretch border-l border-border pl-4">{nav}</div>}
       <span className="flex w-5 justify-center" aria-live="polite">
         {pending > 0 && <Spinner size="sm" label="Synchronisation" />}
       </span>

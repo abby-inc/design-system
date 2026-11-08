@@ -13,42 +13,37 @@ import { toast, useDb } from "../../_data/store";
 import { routes } from "../../_layout/routes";
 import { ProtoAmount } from "../../_ui/amount";
 import { ProtoTable, ProtoTd, ProtoTh, ProtoTr } from "../../_ui/table";
-import { ProtoTabs } from "../../_ui/tabs";
 import { Empty, EmptyContent, EmptyDescription } from "@/components/ui/empty";
 import { ArticlesList, ClientsList } from "./contacts-articles";
-import { SalesEmptyState, type SalesTab } from "./empty-states";
-import { FacturationLayout } from "./facturation-layout";
-import { InvoiceList, visibleInvoices, type Period } from "./invoice-list";
+import { SalesEmptyState } from "./empty-states";
+import { FacturationLayout, type FacturationSection } from "./facturation-layout";
+import { InvoiceList, visibleInvoices, type DocType, type Period } from "./invoice-list";
 import { InvoicePanel } from "./invoice-panel";
 import { TestModeBanner } from "./test-mode-banner";
 
 const QUOTE_STATUS = { draft: "Brouillon", sent: "Envoyé", signed: "Signé" } as const;
-type Tab = SalesTab | "clients" | "articles";
-// Une seule rangée d'onglets : les documents, puis ce qui sert à les remplir (clients, articles).
-const TABS: { id: Tab; label: string; create: string }[] = [
-  { id: "factures", label: "Factures", create: "Nouvelle facture" },
-  { id: "devis", label: "Devis", create: "Nouveau devis" },
-  { id: "commandes", label: "Bons de commande", create: "Nouveau bon de commande" },
-  { id: "avoirs", label: "Avoirs", create: "Nouvel avoir" },
-  { id: "clients", label: "Clients", create: "Nouveau client" },
-  { id: "articles", label: "Articles", create: "Nouvel article" },
-];
-const SOON: Record<Tab, string> = {
+const CREATE: Record<FacturationSection, string> = {
+  factures: "Nouvelle facture",
+  devis: "Nouveau devis",
+  clients: "Nouveau client",
+  articles: "Nouvel article",
+};
+const SOON: Record<FacturationSection, string> = {
   factures: "",
   devis: "La création de devis",
-  commandes: "La création de bons de commande",
-  avoirs: "La création d’avoirs",
-  clients: "La création de clients depuis cet onglet (déjà possible dans une facture)",
+  clients: "La création de clients depuis cette page (déjà possible dans une facture)",
   articles: "La création d’articles",
 };
+const SECTION_IDS: FacturationSection[] = ["factures", "devis", "clients", "articles"];
+const DOC_TYPES: DocType[] = ["all", "invoices", "credits"];
 const BUCKETS: InvoiceBucket[] = ["open", "overdue", "paid", "draft"];
 const PERIODS: Period[] = ["all", "30d", "quarter", "year"];
 
 const soon = (what: string) => toast(`${what} arrive dans une prochaine version.`, "info");
 
 /**
- * Facturation : une seule rangée d'onglets (Factures, Devis, Bons de commande, Avoirs, puis Clients et Articles)
- * et un seul bouton principal, dans la barre du haut, qui suit l'onglet. L'état de la vue vit dans l'URL (onglet, filtre, période, facture ouverte) : un lien la rouvre telle quelle.
+ * Facturation : 4 sections (Factures, Devis, Clients, Articles) dans la barre du haut, à côté du titre, et un seul
+ * bouton principal qui suit la section. Les avoirs sont dans Factures. L'état de la vue vit dans l'URL (onglet, filtre, période, facture ouverte) : un lien la rouvre telle quelle.
  */
 export function SalesDocuments() {
   const db = useDb();
@@ -56,14 +51,22 @@ export function SalesDocuments() {
   const pathname = usePathname();
   const params = useSearchParams();
 
-  const tabParam = params.get("onglet") as Tab | null;
-  const tab = TABS.find((t) => t.id === tabParam)?.id ?? "factures";
+  const tabParam = params.get("onglet") as FacturationSection | null;
+  const tab = tabParam && SECTION_IDS.includes(tabParam) ? tabParam : "factures";
+  const typeParam = params.get("type") as DocType | null;
+  const docType = typeParam && DOC_TYPES.includes(typeParam) ? typeParam : "all";
   const bucketParam = params.get("filtre") as InvoiceBucket | null;
   const bucket = bucketParam && BUCKETS.includes(bucketParam) ? bucketParam : null;
   const periodParam = params.get("periode") as Period | null;
   const period = periodParam && PERIODS.includes(periodParam) ? periodParam : "all";
   const openId = params.get("facture");
   const [query, setQuery] = useState("");
+  // Changer de section repart d'une recherche vide.
+  const [queryTab, setQueryTab] = useState(tab);
+  if (queryTab !== tab) {
+    setQueryTab(tab);
+    setQuery("");
+  }
 
   const setParam = (patch: Record<string, string | null>) => {
     const next = new URLSearchParams(params);
@@ -72,7 +75,7 @@ export function SalesDocuments() {
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   };
 
-  const create = (t: Tab) => (t === "factures" ? router.push(routes.nouvelleFacture) : soon(SOON[t]));
+  const create = (t: FacturationSection) => (t === "factures" ? router.push(routes.nouvelleFacture) : soon(SOON[t]));
 
   // Panneau de détail : précédente / suivante dans la liste affichée (filtres compris), sans les brouillons
   // qui s'ouvrent en page.
@@ -84,17 +87,16 @@ export function SalesDocuments() {
     index >= 0 ? { index, total: ordered.length, prev: ordered[index - 1]?.id, next: ordered[index + 1]?.id } : undefined;
 
   const clients = db.contacts.filter((c) => c.kind === "client");
-  const counts: Record<Tab, number> = {
-    factures: db.invoices.length,
+  const counts: Record<FacturationSection, number> = {
+    factures: db.invoices.length + db.creditNotes.length,
     devis: db.quotes.length,
-    commandes: 0, // pas encore dans le modèle de données
-    avoirs: db.creditNotes.length,
     clients: clients.length,
     articles: db.articles.length,
   };
 
   return (
     <FacturationLayout
+      current={tab}
       actions={
         <>
           {/* Actions secondaires rangées dans un menu, au lieu de 4 boutons-icônes comme dans le produit actuel. */}
@@ -119,21 +121,13 @@ export function SalesDocuments() {
             </DropdownMenuContent>
           </DropdownMenu>
           <Button iconLeft={<Plus />} onClick={() => create(tab)}>
-            {TABS.find((t) => t.id === tab)!.create}
+            {CREATE[tab]}
           </Button>
         </>
       }
     >
       {db.billingMode === "test" && db.invoices.length > 0 && <TestModeBanner />}
 
-      <ProtoTabs
-        tabs={TABS.map((t) => ({ id: t.id, label: t.label, count: counts[t.id] || undefined }))}
-        value={tab}
-        onChange={(id) => {
-          setQuery("");
-          setParam({ onglet: id === "factures" ? null : id, filtre: null, periode: null, facture: null });
-        }}
-      />
 
       {tab === "clients" || tab === "articles" ? (
         counts[tab] === 0 ? (
@@ -158,27 +152,20 @@ export function SalesDocuments() {
           onBucket={(b) => setParam({ filtre: b })}
           period={period}
           onPeriod={(p) => setParam({ periode: p === "all" ? null : p })}
+          docType={docType}
+          onDocType={(t) => setParam({ type: t === "all" ? null : t })}
           query={query}
           onQuery={setQuery}
           selectedId={opened?.id}
           onSelect={(i) => (i.status === "draft" ? router.push(routes.facture(i.id)) : setParam({ facture: i.id }))}
         />
-      ) : tab === "devis" ? (
+      ) : (
         <SimpleList
           rows={db.quotes.map((q) => ({
             id: q.id,
             cells: [q.number, contactName(db, q.clientId), formatDate(q.date)],
             amount: q.amountTTC,
             status: QUOTE_STATUS[q.status],
-          }))}
-        />
-      ) : (
-        <SimpleList
-          rows={db.creditNotes.map((a) => ({
-            id: a.id,
-            cells: [a.number, contactName(db, a.clientId), formatDate(a.date)],
-            amount: -a.amountTTC,
-            status: `Sur ${a.invoiceNumber}`,
           }))}
         />
       )}
