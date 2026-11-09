@@ -16,12 +16,13 @@ import { actions, useDb } from "../../_data/store";
 import type { Declaration } from "../../_data/types";
 import { routes } from "../../_layout/routes";
 import { Chips } from "../../_ui/chips";
-import { CopyValue } from "./declarations";
+import { CopyValue, declarationLabel } from "./declaration-shared";
 
 const STEPS: Record<Declaration["kind"], string[]> = {
   urssaf: ["Chiffre d’affaires", "Cotisations", "Déclarer et payer"],
   tva: ["TVA collectée", "TVA déductible", "Déclarer"],
   ir: ["Montants à reporter"],
+  nova: ["Montants à reporter"],
 };
 
 const num = (s: string) => Number(s.replace(/\s/g, "").replace(",", "."));
@@ -42,7 +43,7 @@ export function DeclarationFlow({ decl, onClose }: { decl: Declaration; onClose:
   const vat = vatFor(db, decl.start, decl.end);
   const [pay, setPay] = useState<"sepa" | "self">(db.tax.sepaMandate ? "sepa" : "self");
   const steps = STEPS[decl.kind];
-  const title = decl.kind === "urssaf" ? `Déclaration URSSAF · ${decl.period}` : decl.kind === "tva" ? `Déclaration de TVA · ${decl.period}` : `Déclaration de revenus · ${decl.period}`;
+  const title = declarationLabel(decl);
   const amount = decl.kind === "urssaf" ? est.amount : decl.kind === "tva" ? vat.due : 0;
 
   const submit = async () => {
@@ -50,6 +51,12 @@ export function DeclarationFlow({ decl, onClose }: { decl: Declaration; onClose:
     if (ok !== null) setDone(true);
   };
 
+  const novaInvoices = db.invoices.filter((i) => {
+    const c = db.contacts.find((x) => x.id === i.clientId);
+    return c?.type === "particulier" && !!i.date && i.status !== "draft" && i.status !== "cancelled" && i.date >= decl.start && i.date.slice(0, 10) <= decl.end.slice(0, 10);
+  });
+  const novaHours = novaInvoices.flatMap((i) => i.lines).filter((l) => /heure/.test(l.unit ?? "")).reduce((s, l) => s + l.quantity, 0);
+  const novaTotal = novaInvoices.reduce((s, i) => s + i.amountTTC, 0);
   const collectedInvoices = db.invoices.filter(
     (i) => isBillable(i) && i.vatRate && (i.payments ?? []).some((p) => p.date >= decl.start && p.date.slice(0, 10) <= decl.end.slice(0, 10)),
   );
@@ -84,15 +91,15 @@ export function DeclarationFlow({ decl, onClose }: { decl: Declaration; onClose:
           {done ? (
             <div className="flex flex-col items-center gap-4 pt-10 text-center">
               <DecorativeIcon icon={<Check />} tone="primary" size="lg" />
-              <h2 className="text-heading-lg text-foreground">{decl.kind === "ir" ? "C’est noté" : "Déclaration envoyée"}</h2>
+              <h2 className="text-heading-lg text-foreground">{decl.kind === "ir" || decl.kind === "nova" ? "C’est noté" : "Déclaration envoyée"}</h2>
               <p className="max-w-md text-body-md text-muted-foreground">
                 {decl.kind === "urssaf"
                   ? pay === "sepa"
                     ? `${formatAmount(amount)} seront prélevés le ${formatDate(decl.dueDate)}. Le prélèvement apparaît déjà dans vos transactions à venir.`
                     : `Pensez à payer ${formatAmount(amount)} avant le ${formatDate(decl.dueDate)}.`
                   : decl.kind === "tva"
-                    ? "Abby garde vos montants et le détail des factures et dépenses retenues dans Documents."
-                    : "Abby vous rappellera cette étape l’an prochain."}
+                    ? "Abby range la déclaration et le détail des factures et dépenses retenues dans Documents › Déclarations."
+                    : "Elle est rangée dans Documents › Déclarations."}
               </p>
               <Button onClick={onClose}>Terminer</Button>
             </div>
@@ -241,6 +248,19 @@ export function DeclarationFlow({ decl, onClose }: { decl: Declaration; onClose:
               {vat.due < 0 && <p className="text-body-sm text-muted-foreground">Vous pouvez demander le remboursement de ce crédit avec le formulaire 3519, ou le reporter sur la prochaine déclaration.</p>}
               <Button className="self-start" onClick={submit}>
                 J’ai déposé ma déclaration
+              </Button>
+            </>
+          ) : decl.kind === "nova" ? (
+            <>
+              <div className="flex flex-col gap-1">
+                <h2 className="text-heading-lg text-foreground">Votre activité de {decl.period.toLowerCase()} sur NOVA</h2>
+                <p className="text-body-md text-muted-foreground">Calculée à partir de vos factures aux particuliers. Reportez ces montants sur nova.entreprises.gouv.fr.</p>
+              </div>
+              <CopyValue label="Heures d’intervention" value={novaHours} unit="h" />
+              <CopyValue label="Chiffre d’affaires" value={novaTotal} />
+              <CopyValue label="Intervenants" value={1} unit="personne" />
+              <Button className="self-start" onClick={submit}>
+                J’ai déclaré sur NOVA
               </Button>
             </>
           ) : (

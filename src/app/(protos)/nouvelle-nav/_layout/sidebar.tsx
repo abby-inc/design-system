@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarCheck, ChartColumn, ChevronsUpDown, FileText, FlaskConical, Folder, House, Inbox, Landmark, LogOut, Settings, UserRound } from "lucide-react";
+import { ChartColumn, ChevronsUpDown, FileText, FlaskConical, Folder, House, Inbox, Landmark, LogOut, Settings, UserRound } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenu,
@@ -24,7 +24,6 @@ const NAV = [
   { href: routes.boite, label: "Boîte de réception", icon: Inbox },
   { href: routes.facturation, label: "Facturation", icon: FileText },
   { href: routes.comptes, label: "Comptes", icon: Landmark },
-  { href: routes.declarations, label: "Déclarations", icon: CalendarCheck },
   { href: routes.documents, label: "Documents", icon: Folder },
   { href: routes.analyses, label: "Analyses", icon: ChartColumn },
 ];

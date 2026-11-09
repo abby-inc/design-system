@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeftRight, Building2, CalendarCheck, FileText, Folder, House, Inbox, Landmark, Plus, Search, Settings, Upload, UserRound } from "lucide-react";
+import { ArrowLeftRight, Building2, FileText, Folder, House, Inbox, Landmark, Plus, Search, Settings, Upload, UserRound } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { formatAmount, formatDate } from "../_data/format";
@@ -55,7 +55,7 @@ export function CommandPalette() {
       { id: "p-devis", group: "Pages", label: "Devis", icon: <FileText />, href: `${routes.facturation}?onglet=devis` },
       { id: "p-cli", group: "Pages", label: "Clients", icon: <UserRound />, href: `${routes.facturation}?onglet=clients` },
       { id: "p-comptes", group: "Pages", label: "Comptes", icon: <Landmark />, href: routes.comptes },
-      { id: "p-decl", group: "Pages", label: "Déclarations", icon: <CalendarCheck />, href: routes.declarations },
+      { id: "p-decl", group: "Pages", label: "Déclarations déposées", icon: <Folder />, href: `${routes.documents}?dossier=declarations` },
       { id: "p-docs", group: "Pages", label: "Documents", icon: <Folder />, href: routes.documents },
       { id: "p-recues", group: "Pages", label: "Factures reçues", icon: <Folder />, href: `${routes.documents}?dossier=recues` },
       { id: "p-params", group: "Pages", label: "Paramètres", icon: <Settings />, href: routes.parametres },
@@ -64,7 +64,6 @@ export function CommandPalette() {
       { id: "a-inv", group: "Actions", label: "Nouvelle facture", icon: <Plus />, href: routes.nouveauDocument("invoice") },
       { id: "a-quote", group: "Actions", label: "Nouveau devis", icon: <Plus />, href: routes.nouveauDocument("quote") },
       { id: "a-receipts", group: "Actions", label: "Déposer des justificatifs", icon: <Upload />, href: `${routes.comptes}/justificatifs` },
-      { id: "a-urssaf", group: "Actions", label: "Déclarer à l’URSSAF", icon: <CalendarCheck />, href: routes.declarations },
     ];
     const clients: Item[] = db.contacts
       .filter((c) => c.kind === "client")

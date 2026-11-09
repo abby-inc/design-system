@@ -302,7 +302,7 @@ export function gettingStarted(db: Db) {
     { id: "banque", label: "Connecter votre banque ou ouvrir votre compte pro", done: db.accounts.some((a) => a.type !== "manual"), href: "/nouvelle-nav/comptes" },
     { id: "facture", label: "Créer votre première facture", done: db.invoices.some((i) => i.number), href: "/nouvelle-nav/facturation/factures/nouvelle" },
     { id: "einvoicing", label: "Activer la réception des factures électroniques", done: db.einvoicing.mandate === "signed", href: "/nouvelle-nav/parametres/facturation-electronique" },
-    { id: "urssaf", label: "Connecter votre compte URSSAF", done: db.tax.urssafConnected, href: "/nouvelle-nav/declarations" },
+    { id: "urssaf", label: "Connecter votre compte URSSAF", done: db.tax.urssafConnected, href: "/nouvelle-nav/parametres/comptabilite" },
     { id: "apparence", label: "Personnaliser vos documents", done: !!db.settings.customized, href: "/nouvelle-nav/parametres/facturation" },
   ];
 }

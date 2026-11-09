@@ -1408,6 +1408,21 @@ const routes: [string, string, Handler][] = [
     () => {
       // Démo : la prochaine déclaration à venir devient prête (période close), avec un événement.
       const d = load();
+      // Services à la personne : la déclaration NOVA du mois écoulé.
+      if (d.company?.sap && !d.declarations.some((x) => x.kind === "nova" && x.status !== "done")) {
+        const m = new Date();
+        const start = new Date(m.getFullYear(), m.getMonth() - 1, 1);
+        const end = new Date(m.getFullYear(), m.getMonth(), 0);
+        d.declarations.push({
+          id: id("d"),
+          kind: "nova",
+          period: start.toLocaleDateString("fr-FR", { month: "long", year: "numeric" }).replace(/^./, (c) => c.toUpperCase()),
+          start: start.toISOString(),
+          end: end.toISOString(),
+          dueDate: new Date(m.getFullYear(), m.getMonth(), 15).toISOString(),
+          status: "upcoming",
+        });
+      }
       const next = d.declarations.filter((x) => x.status === "upcoming").sort((a, b) => a.dueDate.localeCompare(b.dueDate))[0];
       if (!next) throw new HttpError(409, "Aucune déclaration à venir");
       next.status = "ready";

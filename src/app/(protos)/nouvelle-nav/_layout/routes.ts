@@ -14,7 +14,6 @@ export const routes = {
   compte: (id: string, tab?: string) => `${R}/comptes/${id}${tab ? `?onglet=${tab}` : ""}`,
   transaction: (accountId: string, txId: string) => `${R}/comptes/${accountId}?tx=${txId}`,
   documents: `${R}/documents`,
-  declarations: `${R}/declarations`,
   document: (id: string) => `${R}/documents/${id}`,
   analyses: `${R}/analyses`,
   parametres: `${R}/parametres`,

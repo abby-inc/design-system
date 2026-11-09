@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Check, PencilLine, Upload } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
@@ -15,6 +16,8 @@ import { routes } from "../../_layout/routes";
 import { ProtoAmount } from "../../_ui/amount";
 import { ProtoTable, ProtoTd, ProtoTh, ProtoTr } from "../../_ui/table";
 import { CategoryCell } from "../comptes/category-cell";
+import { DeclarationFlow } from "../declarations/declaration-flow";
+import { UrssafConnect } from "../declarations/declaration-shared";
 import { EInvoicingSetup } from "../documents/einvoicing-setup";
 import { ReceivedPanel } from "../documents/received-invoices";
 import { eventMeta } from "./event-meta";
@@ -406,28 +409,43 @@ function GettingStarted({ event }: { event: InboxEvent }) {
   );
 }
 
+/**
+ * Une déclaration prête se fait d'ici : le parcours s'ouvre par-dessus la boîte. Une fois déposée, elle est rangée
+ * dans Documents › Déclarations. Pas de page Déclarations à part.
+ */
 function DeclarationReady({ event }: { event: InboxEvent }) {
   const db = useDb();
-  const act = useAct(event);
+  const [step, setStep] = useState<"connect" | "flow" | null>(null);
   const d = db.declarations.find((x) => x.id === event.refId);
   if (!d) return <Missing />;
+  const done = d.status === "done" || d.status === "elsewhere";
+  const explain = {
+    urssaf: "Abby a calculé votre chiffre d’affaires et vos cotisations à partir de vos transactions. Vérifiez, puis déclarez et payez en un clic.",
+    tva: "Abby a calculé la TVA collectée sur vos factures encaissées et la TVA déductible sur vos dépenses. Vérifiez, puis reportez les montants.",
+    ir: "Abby a calculé le chiffre d’affaires de l’année à reporter sur votre déclaration de revenus.",
+    nova: "Abby a calculé vos heures et votre chiffre d’affaires du mois auprès des particuliers, à reporter sur NOVA.",
+  }[d.kind];
   return (
     <>
       <Facts
         items={[
           ["Période", d.period],
           ["À déclarer avant le", formatDate(d.dueDate)],
-          ["Paiement", db.tax.sepaMandate ? "Prélèvement automatique" : "Par vous"],
+          ["Paiement", d.kind === "urssaf" ? (db.tax.sepaMandate ? "Prélèvement automatique" : "Par vous") : d.kind === "tva" ? "Sur impots.gouv.fr" : "—"],
         ]}
       />
-      <p className="text-body-md text-muted-foreground">
-        Abby a calculé votre chiffre d’affaires et vos cotisations à partir de vos transactions. Vérifiez, puis déclarez en un clic.
-      </p>
-      {!event.done && (
-        <div className="flex gap-3">
-          <Button onClick={() => act(`${routes.declarations}${d.kind === "urssaf" ? "" : `?onglet=${d.kind}`}`)}>Vérifier et déclarer</Button>
-        </div>
-      )}
+      <p className="text-body-md text-muted-foreground">{done ? "Déclaration déposée : elle est rangée dans Documents › Déclarations." : explain}</p>
+      <div className="flex gap-3">
+        {!done ? (
+          <Button onClick={() => setStep(d.kind === "urssaf" && !db.tax.urssafConnected ? "connect" : "flow")}>Vérifier et déclarer</Button>
+        ) : (
+          <Button variant="secondary" asChild>
+            <Link href={`${routes.documents}?dossier=declarations`}>Voir dans Documents</Link>
+          </Button>
+        )}
+      </div>
+      {step === "connect" && <UrssafConnect onClose={() => setStep(db.tax.urssafConnected ? "flow" : null)} />}
+      {step === "flow" && <DeclarationFlow decl={d} onClose={() => setStep(null)} />}
     </>
   );
 }

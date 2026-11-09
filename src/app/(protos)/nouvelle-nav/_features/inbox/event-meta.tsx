@@ -33,7 +33,11 @@ export function eventMeta(db: Db, e: InboxEvent): { title: string; icon: ReactNo
       return { title: "Activez la réception de vos factures électroniques", icon: <Inbox />, tone: "highlight" };
     case "declaration_ready": {
       const d = db.declarations.find((x) => x.id === e.refId);
-      return { title: `Votre déclaration ${d?.kind === "tva" ? "de TVA" : d?.kind === "ir" ? "de revenus" : "URSSAF"} ${d?.period.toLowerCase() ?? ""} est prête`, icon: <CalendarCheck />, tone: "highlight" };
+      return {
+        title: `Votre déclaration ${d?.kind === "tva" ? "de TVA" : d?.kind === "ir" ? "de revenus" : d?.kind === "nova" ? "NOVA" : "URSSAF"} ${d?.period.toLowerCase() ?? ""} est prête`,
+        icon: <CalendarCheck />,
+        tone: "highlight",
+      };
     }
     case "getting_started": {
       const steps = gettingStarted(db);

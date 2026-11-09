@@ -248,8 +248,11 @@ export interface Recurrence {
   receivingAccountId?: string;
 }
 
-/** Déclarations : URSSAF (cotisations), TVA, impôt sur le revenu (2042-C-PRO). Abby prépare, l'utilisateur valide. */
-export type DeclarationKind = "urssaf" | "tva" | "ir";
+/**
+ * Déclarations : URSSAF, TVA, impôt sur le revenu (2042-C-PRO), NOVA (services à la personne). Abby prépare ; celles à
+ * faire arrivent dans la Boîte de réception, celles déposées sont rangées dans Documents.
+ */
+export type DeclarationKind = "urssaf" | "tva" | "ir" | "nova";
 export interface Declaration {
   id: string;
   kind: DeclarationKind;

@@ -12,6 +12,7 @@ import { URSSAF_RATES } from "../../_data/selectors";
 import { actions, useDb } from "../../_data/store";
 import type { TaxProfile } from "../../_data/types";
 import { Chips } from "../../_ui/chips";
+import { UrssafConnect } from "../declarations/declaration-shared";
 import { ACCOUNT_SECTIONS } from "./settings-account";
 import { Block } from "./settings-section";
 
@@ -20,6 +21,7 @@ function AccountingSettings() {
   const db = useDb();
   const [t, setT] = useState<TaxProfile>(db.tax);
   const [newCat, setNewCat] = useState("");
+  const [connect, setConnect] = useState(false);
   const set = <K extends keyof TaxProfile>(k: K, v: TaxProfile[K]) => setT((x) => ({ ...x, [k]: v }));
   const reel = db.company?.vatRegime === "reel";
 
@@ -108,7 +110,7 @@ function AccountingSettings() {
             </Badge>
           ) : undefined
         }
-        description="Pour déclarer et payer vos cotisations depuis Abby."
+        description="Pour qu’Abby prépare, déclare et paie vos cotisations. Vos déclarations arrivent dans la Boîte de réception quand elles sont prêtes."
       >
         {db.tax.urssafConnected ? (
           <div className="flex items-center gap-3">
@@ -118,10 +120,13 @@ function AccountingSettings() {
             </Button>
           </div>
         ) : (
-          <p className="text-body-sm text-muted-foreground">Connectez-le depuis Déclarations › URSSAF.</p>
+          <Button className="self-start" onClick={() => setConnect(true)}>
+            Connecter mon compte URSSAF
+          </Button>
         )}
       </Block>
 
+      {connect && <UrssafConnect onClose={() => setConnect(false)} />}
       <Block title="Plan comptable" description="Les catégories proposées sur vos transactions. Ajoutez les vôtres ; Abby retient vos choix, sans règle à écrire.">
         <div className="grid grid-cols-2 gap-x-6 gap-y-3 text-body-sm">
           {CATEGORY_TREE.pro.map((g) => (

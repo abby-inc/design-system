@@ -8,7 +8,9 @@ import { Card, CardDescription, CardHeader, CardLink, CardTitle } from "@/compon
 import { DecorativeIcon } from "@/components/ui/decorative-icon";
 import { Empty, EmptyContent, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Picto } from "@/components/ui/picto";
-import { formatAmount } from "../../_data/format";
+import { formatAmount, formatDate } from "../../_data/format";
+import { ProtoTable, ProtoTd, ProtoTh, ProtoTr } from "../../_ui/table";
+import { declarationLabel } from "../declarations/declaration-shared";
 import { DOCUMENT_LABEL, documentLines, documentYear } from "../../_data/selectors";
 import { toast, useDb } from "../../_data/store";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -38,7 +40,8 @@ export function DocumentsGrid() {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
-  const folder = params.get("dossier") === "recues" ? "recues" : "compta";
+  const raw = params.get("dossier");
+  const folder = raw === "recues" || raw === "declarations" ? raw : "compta";
   const setFolder = (f: string) => router.replace(f === "compta" ? pathname : `${pathname}?dossier=${f}`, { scroll: false });
   const [setup, setSetup] = useState(false);
   const years = useMemo(() => [...new Set(db.documents.map(documentYear))].sort().reverse(), [db.documents]);
@@ -71,6 +74,7 @@ export function DocumentsGrid() {
           legend="Dossier"
           options={[
             { value: "compta", label: "Documents comptables" },
+            { value: "declarations", label: "Déclarations" },
             { value: "recues", label: `Factures reçues${db.received.length ? ` (${db.received.length})` : ""}` },
           ]}
           value={folder}
@@ -78,6 +82,8 @@ export function DocumentsGrid() {
         />
         {folder === "recues" ? (
           <ReceivedInvoices onActivate={() => setSetup(true)} />
+        ) : folder === "declarations" ? (
+          <FiledDeclarations />
         ) : (
         <>
         <p className="max-w-2xl text-body-md text-muted-foreground">
@@ -168,5 +174,59 @@ function SapCertificates() {
         </div>
       )}
     </section>
+  );
+}
+
+/**
+ * Les déclarations déposées (URSSAF, TVA, revenus, NOVA), avec leur accusé. Celles à faire n'apparaissent pas ici :
+ * elles arrivent dans la Boîte de réception quand elles sont prêtes.
+ */
+function FiledDeclarations() {
+  const db = useDb();
+  const filed = db.declarations.filter((d) => d.status === "done" || d.status === "elsewhere").sort((a, b) => (b.declaredAt ?? "").localeCompare(a.declaredAt ?? ""));
+  if (filed.length === 0) {
+    return (
+      <Empty variant="outline">
+        <EmptyContent>
+          <EmptyDescription>Aucune déclaration déposée pour l’instant. Quand une déclaration est prête, Abby vous la propose dans la Boîte de réception.</EmptyDescription>
+        </EmptyContent>
+      </Empty>
+    );
+  }
+  return (
+    <ProtoTable>
+      <thead>
+        <tr>
+          <ProtoTh>Déclaration</ProtoTh>
+          <ProtoTh>Déposée le</ProtoTh>
+          <ProtoTh align="right">Chiffre d’affaires</ProtoTh>
+          <ProtoTh align="right">Montant</ProtoTh>
+          <ProtoTh>Paiement</ProtoTh>
+          <ProtoTh />
+        </tr>
+      </thead>
+      <tbody>
+        {filed.map((d) => (
+          <ProtoTr key={d.id}>
+            <ProtoTd className="text-label-md">{declarationLabel(d)}</ProtoTd>
+            <ProtoTd className="text-muted-foreground">{formatDate(d.declaredAt)}</ProtoTd>
+            <ProtoTd align="right" className="tabular-nums">
+              {d.base !== undefined ? formatAmount(d.base) : "—"}
+            </ProtoTd>
+            <ProtoTd align="right" className="tabular-nums">
+              {d.amount !== undefined ? formatAmount(d.amount) : "—"}
+            </ProtoTd>
+            <ProtoTd className="text-muted-foreground">{d.status === "elsewhere" ? "Faite hors d’Abby" : d.paidBy === "sepa" ? "Prélèvement" : "Par vous"}</ProtoTd>
+            <ProtoTd align="right">
+              {d.status === "done" && (
+                <button type="button" className="text-label-md text-primary underline-offset-4 hover:underline" onClick={() => toast(`${declarationLabel(d)}.pdf téléchargé`)}>
+                  Accusé PDF
+                </button>
+              )}
+            </ProtoTd>
+          </ProtoTr>
+        ))}
+      </tbody>
+    </ProtoTable>
   );
 }

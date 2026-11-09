@@ -165,7 +165,19 @@ function answer(db: Db, raw: string, go: (href: string) => void): Message {
     return {
       from: "abby",
       text: `Votre prochaine déclaration : ${next.kind === "urssaf" ? "URSSAF" : next.kind === "tva" ? "TVA" : "revenus"} ${next.period.toLowerCase()}, avant le ${formatDate(next.dueDate)}.${est !== undefined ? ` Cotisations estimées : ${formatAmount(est)}.` : ""}${next.status === "ready" ? " Elle est prête à valider." : ""}`,
-      actions: next.status === "ready" ? [{ label: "La vérifier", primary: true, run: () => go(next.kind === "urssaf" ? routes.declarations : `${routes.declarations}?onglet=${next.kind}`) }] : undefined,
+      actions:
+        next.status === "ready"
+          ? [
+              {
+                label: "La vérifier",
+                primary: true,
+                run: () => {
+                  const ev = db.inbox.find((e) => e.kind === "declaration_ready" && e.refId === next.id);
+                  go(ev ? `${routes.boite}?e=${ev.id}` : routes.boite);
+                },
+              },
+            ]
+          : undefined,
     };
   }
   if (/gagn|mois|resultat|chiffre/.test(q)) {

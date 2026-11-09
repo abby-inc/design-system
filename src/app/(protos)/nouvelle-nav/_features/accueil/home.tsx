@@ -37,6 +37,11 @@ export function Home() {
   const q = Math.floor(now.getMonth() / 3);
   const vat = vatFor(db, new Date(now.getFullYear(), q * 3, 1).toISOString(), now.toISOString());
   const hour = now.getHours();
+  // Une déclaration prête se traite depuis son événement de la Boîte de réception.
+  const readyEvent = (declId: string) => {
+    const ev = db.inbox.find((e) => e.kind === "declaration_ready" && e.refId === declId);
+    return ev ? `${routes.boite}?e=${ev.id}` : routes.boite;
+  };
   const name = db.company?.name?.split(" ")[0] || "Camille";
 
   return (
@@ -100,22 +105,24 @@ export function Home() {
             })}
           </Tile>
 
-          <Tile href={routes.declarations} icon={<CalendarCheck />} title="Prochaines échéances" figure={deadlines.length ? formatDate(deadlines[0].dueDate) : "Aucune"}>
+          <Tile href={`${routes.documents}?dossier=declarations`} icon={<CalendarCheck />} title="Prochaines échéances" figure={deadlines.length ? formatDate(deadlines[0].dueDate) : "Aucune"}>
             {deadlines.map((d) => (
               <li key={d.id} className="flex items-center justify-between gap-3">
                 <span className="truncate">
                   {d.kind === "urssaf" ? "URSSAF" : d.kind === "tva" ? "TVA" : "Impôt"} · {d.period}
                 </span>
                 {d.status === "ready" ? (
-                  <Badge variant="soft" tone="warning" size="sm">
-                    À déclarer
-                  </Badge>
+                  <Link href={readyEvent(d.id)} className="relative z-10">
+                    <Badge variant="soft" tone="warning" size="sm">
+                      À déclarer
+                    </Badge>
+                  </Link>
                 ) : (
                   <span className="tabular-nums">{formatDate(d.dueDate)}</span>
                 )}
               </li>
             ))}
-            {deadlines.length === 0 && <li>Connectez votre compte URSSAF pour qu’Abby suive vos échéances.</li>}
+            {deadlines.length === 0 && <li>Connectez votre compte URSSAF (Paramètres) pour qu’Abby suive vos échéances.</li>}
           </Tile>
 
           <Tile
@@ -133,7 +140,7 @@ export function Home() {
           </Tile>
 
           {db.company?.vatRegime === "reel" && (
-            <Tile href={`${routes.declarations}?onglet=tva`} icon={<Percent />} title="TVA du trimestre" figure={formatAmount(vat.due)} caption="À ce jour, collectée moins déductible">
+            <Tile href={`${routes.documents}?dossier=declarations`} icon={<Percent />} title="TVA du trimestre" figure={formatAmount(vat.due)} caption="À ce jour, collectée moins déductible">
               <li className="flex justify-between">
                 <span>Collectée</span>
                 <span className="tabular-nums text-foreground">{formatAmount(vat.collected)}</span>
