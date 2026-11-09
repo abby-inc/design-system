@@ -1,5 +1,7 @@
-import { ComingSoon } from "../_ui/coming-soon";
+"use client";
+
+import { Analyses } from "../_features/analyses/analyses";
 
 export default function Page() {
-  return <ComingSoon title="Analyses" description="Tes chiffres clés et tes tendances arrivent dans une prochaine version." />;
+  return <Analyses />;
 }

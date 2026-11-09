@@ -60,7 +60,7 @@ export function Inbox() {
             <Empty className="py-10">
               <EmptyContent>
                 <EmptyTitle>Rien à faire</EmptyTitle>
-                <EmptyDescription>Les nouveaux événements de tes factures et de tes comptes arrivent ici.</EmptyDescription>
+                <EmptyDescription>Les nouveaux événements de vos factures et de vos comptes arrivent ici.</EmptyDescription>
               </EmptyContent>
             </Empty>
           )}
@@ -116,7 +116,7 @@ export function Inbox() {
                   <Picto name="bell" color="creme" size="md" />
                 </EmptyMedia>
                 <EmptyContent>
-                  <EmptyTitle as="h2">Choisis un événement</EmptyTitle>
+                  <EmptyTitle as="h2">Choisissez un événement</EmptyTitle>
                   <EmptyDescription>Son détail et l’action à faire s’affichent ici.</EmptyDescription>
                 </EmptyContent>
               </Empty>

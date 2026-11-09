@@ -9,17 +9,28 @@ import {
   type ApiLogEntry,
   type BackendSettings,
 } from "../_backend/client";
-import type { Contact, Db, InvoiceLine, PaymentMethod, PlanTier, ScenarioId, Split } from "./types";
+import type { Article, BillingSettings, Company, Contact, Db, Recurrence, TaxProfile, Invoice, InvoiceLine, PaymentMethod, SalesDocType, PlanTier, ScenarioId, Split } from "./types";
 
 export type InvoiceInput = {
+  type?: SalesDocType;
   clientId: string;
   lines: InvoiceLine[];
   vatRate?: number | null;
   paymentTermDays?: number | null;
+  validityDays?: number | null;
   dueDate?: string;
   receivingAccountId?: string | null;
   note?: string;
+  title?: string;
+  deliveryDate?: string | null;
+  discount?: Invoice["discount"] | null;
+  onlinePayment?: boolean;
+  immediateAdvance?: boolean;
+  currency?: string | null;
+  locale?: "fr" | "en" | null;
 };
+export type ContactInput = Partial<Omit<Contact, "id" | "kind" | "defaultTermDays">> & { name?: string; kind?: Contact["kind"]; defaultTermDays?: number | null };
+export type ArticleInput = Partial<Omit<Article, "id">>;
 
 /*
  * Store unique du proto (équivalent Zustand, sans dépendance) : la seule porte des écrans vers les données.
@@ -78,6 +89,15 @@ export function useDb(): Db {
 // --- Appels -------------------------------------------------------------------------------------
 
 let toastId = 0;
+/** Après un choix de catégorie : dire ce qu'Abby a retenu et corrigé ailleurs. */
+async function withMemory<T extends { similar?: number } | null>(p: Promise<T>) {
+  const res = await p;
+  if (res?.similar) {
+    toast(`Abby s’en souviendra : ${res.similar} transaction${res.similar > 1 ? "s" : ""} semblable${res.similar > 1 ? "s" : ""} mise${res.similar > 1 ? "s" : ""} à jour`, "info");
+  }
+  return res;
+}
+
 export function toast(message: string, tone: Toast["tone"] = "success") {
   const t = { id: ++toastId, tone, message };
   set((s) => ({ toasts: [...s.toasts, t] }));
@@ -146,12 +166,12 @@ export const actions = {
       label?: string;
     },
     success = "Transaction confirmée",
-  ) => mutate("PATCH", `/transactions/${txId}`, patch, success),
+  ) => withMemory(mutate<{ similar?: number }>("PATCH", `/transactions/${txId}`, patch, success)),
   renameAccount: (accountId: string, name: string) => mutate("PATCH", `/accounts/${accountId}`, { name }, "Compte renommé"),
   removeReceipt: (txId: string) => mutate("PATCH", `/transactions/${txId}`, { hasReceipt: false }, "Justificatif retiré"),
   deleteTransaction: (txId: string) => mutate("DELETE", `/transactions/${txId}`, undefined, "Transaction supprimée"),
   disconnectBank: (accountId: string) => mutate("DELETE", `/accounts/${accountId}`, undefined, "Banque déconnectée"),
-  openProAccount: () => mutate<{ id: string }>("POST", "/accounts", { type: "pro" }, "Ton compte pro est ouvert"),
+  openProAccount: () => mutate<{ id: string }>("POST", "/accounts", { type: "pro" }, "Votre compte pro est ouvert"),
   connectBank: (bank: string) =>
     mutate<{ id: string }>("POST", "/accounts", { type: "bridge", bank }, `${bank} est connectée`),
   addManualTransaction: (
@@ -159,7 +179,7 @@ export const actions = {
     input: { direction: "in" | "out"; amount: number; date: string; label: string; category?: string; hasReceipt: boolean },
   ) => mutate("POST", `/accounts/${accountId}/transactions`, input, "Transaction ajoutée"),
   setCategory: (txId: string, category: string) =>
-    mutate("PATCH", `/transactions/${txId}`, { category }, "Catégorie confirmée"),
+    withMemory(mutate<{ similar?: number }>("PATCH", `/transactions/${txId}`, { category }, "Catégorie confirmée")),
   /** Dépôt d'un justificatif : Abby le lit et préremplit fournisseur et ventilation quand elle le peut. */
   attachReceipt: async (txId: string) => {
     const res = await mutate<{ prefilled: boolean }>("PATCH", `/transactions/${txId}`, { hasReceipt: true });
@@ -217,10 +237,60 @@ export const actions = {
     mutate<{ id: string }>("POST", "/invoices", input, silent ? undefined : "Brouillon enregistré"),
   updateInvoice: (id: string, input: InvoiceInput, { silent = false } = {}) =>
     mutate<{ id: string }>("PATCH", `/invoices/${id}`, input, silent ? undefined : "Brouillon enregistré"),
-  sendInvoice: (id: string, success = "Facture envoyée") => mutate<{ id: string; number: string }>("POST", `/invoices/${id}/send`, {}, success),
-  createClient: (input: { name: string; type: "particulier" | "entreprise"; email?: string; address?: string }) =>
-    mutate<Contact>("POST", "/contacts", input, "Client ajouté"),
-  updateContact: (id: string, patch: { email?: string; address?: string }) => mutate<Contact>("PATCH", `/contacts/${id}`, patch, "Client mis à jour"),
+  sendInvoice: (id: string, success = "Facture envoyée", to?: string[]) =>
+    mutate<{ id: string; number: string }>("POST", `/invoices/${id}/send`, { to }, success),
+  resendInvoice: (id: string, to: string[]) => mutate("POST", `/invoices/${id}/resend`, { to }, "E-mail envoyé"),
+  deleteInvoice: (id: string) => mutate("DELETE", `/invoices/${id}`, undefined, "Brouillon supprimé"),
+  duplicateInvoice: (id: string) => mutate<{ id: string }>("POST", `/invoices/${id}/duplicate`, {}, "Copie créée en brouillon"),
+  archiveInvoice: (id: string, archived: boolean) =>
+    mutate("POST", `/invoices/${id}/archive`, { archived }, archived ? "Document archivé" : "Document désarchivé"),
+  creditInvoice: (id: string, mode: "full" | "partial") => mutate<{ id: string }>("POST", `/invoices/${id}/credit`, { mode }),
+  addPayment: (id: string, input: { amount: number; date: string; method: PaymentMethod; txId?: string }) =>
+    mutate("POST", `/invoices/${id}/payments`, input, "Paiement enregistré"),
+  clearPayments: (id: string) => mutate("DELETE", `/invoices/${id}/payments`, undefined, "Facture marquée non payée"),
+  setQuoteStatus: (id: string, status: "signed" | "declined") =>
+    mutate("POST", `/quotes/${id}/status`, { status }, status === "signed" ? "Devis marqué signé" : "Devis marqué refusé"),
+  quoteDeposit: (id: string, input: { percent?: number; amount?: number }) => mutate<{ id: string }>("POST", `/quotes/${id}/deposit`, input),
+  quoteInvoice: (id: string) => mutate<{ id: string }>("POST", `/quotes/${id}/invoice`, {}),
+  createClient: (input: ContactInput) => mutate<Contact>("POST", "/contacts", input, input.kind === "supplier" ? "Fournisseur ajouté" : "Client ajouté"),
+  updateContact: (id: string, patch: ContactInput, success = "Client mis à jour") => mutate<Contact>("PATCH", `/contacts/${id}`, patch, success),
+  deleteContact: (id: string) => mutate("DELETE", `/contacts/${id}`, undefined, "Client supprimé"),
+  importContacts: (rows: ContactInput[]) => mutate<{ created: number }>("POST", "/contacts/import", { rows }, `${rows.length} clients importés`),
+  updateCompany: (patch: Partial<Company>, success = "Profil enregistré") => mutate<Company>("PATCH", "/company", patch, success),
+  updateSettings: (patch: Partial<BillingSettings>, success: string | undefined = "Réglages enregistrés") => mutate<BillingSettings>("PATCH", "/settings", patch, success),
+  setBillingMode: (mode: "test" | "real", numbering?: BillingSettings["numbering"]) =>
+    mutate("POST", "/billing/mode", { mode, numbering }, mode === "real" ? undefined : undefined),
+  remindInvoice: (id: string, to: string[]) => mutate("POST", `/invoices/${id}/remind`, { to }, "Relance envoyée"),
+  createRecurrence: (input: { invoiceId: string; frequency: Recurrence["frequency"]; nextDate: string; endDate?: string; autoSend: boolean }) =>
+    mutate<Recurrence>("POST", "/recurrences", input, "Facture rendue récurrente"),
+  updateRecurrence: (id: string, patch: Partial<Pick<Recurrence, "status" | "autoSend" | "frequency">>) =>
+    mutate("PATCH", `/recurrences/${id}`, patch, "Récurrence mise à jour"),
+  runRecurring: () => mutate<{ created: number }>("POST", "/jobs/recurring", {}, "Factures récurrentes du jour créées"),
+  runReminders: () => mutate<{ sent: number }>("POST", "/jobs/reminders", {}, "Relances du jour envoyées"),
+  connectStripe: (disconnect = false) => mutate("POST", "/stripe/connect", { disconnect }, disconnect ? "Stripe déconnecté" : "Stripe connecté"),
+  portalPay: (id: string) => mutate("POST", `/portal/${id}/pay`, {}, "Paiement accepté"),
+  portalSign: (id: string, name: string) => mutate("POST", `/portal/${id}/sign`, { name }, "Devis signé"),
+  sapValidate: (id: string) => mutate("POST", `/invoices/${id}/sap-validate`, {}, "Avance immédiate validée, l’URSSAF a payé"),
+  uploadReceipts: () => mutate<{ matched: number; pending: number }>("POST", "/receipts/bulk", {}),
+  attachPendingReceipt: (id: string, txId: string) => mutate("POST", `/receipts/${id}/attach`, { txId }, "Justificatif associé"),
+  deletePendingReceipt: (id: string) => mutate("DELETE", `/receipts/${id}`, undefined, "Justificatif supprimé"),
+  updateTax: (patch: Partial<TaxProfile>, success = "Réglages enregistrés") => mutate<TaxProfile>("PATCH", "/tax", patch, success),
+  submitDeclaration: (id: string, input: { amount: number; base?: number; pay: "sepa" | "self" }) =>
+    mutate("POST", `/declarations/${id}/submit`, input, input.pay === "sepa" ? "Déclaration envoyée, prélèvement programmé" : "Déclaration envoyée"),
+  declaredElsewhere: (id: string) => mutate("POST", `/declarations/${id}/elsewhere`, {}, "Déclaration marquée faite ailleurs"),
+  prepareDeclaration: () => mutate("POST", "/jobs/declarations", {}, "Déclaration prête"),
+  signMandate: (signer: string) => mutate("POST", "/einvoicing/mandate", { signer }, "Mandat signé"),
+  setDirectory: (choice: "register" | "postpone") =>
+    mutate("POST", "/einvoicing/directory", { choice }, choice === "register" ? "Inscription à l’annuaire confirmée" : "Inscription reportée"),
+  refuseReceived: (id: string, reason: string, comment?: string) => mutate("POST", `/received/${id}/refuse`, { reason, comment }, "Facture refusée"),
+  disputeReceived: (id: string, reason: string, correction: "credit" | "corrected_invoice", comment?: string) =>
+    mutate("POST", `/received/${id}/dispute`, { reason, correction, comment }, "Contestation envoyée au fournisseur"),
+  markReceivedPaid: (id: string, txId?: string) => mutate("POST", `/received/${id}/paid`, { txId }, "Facture marquée payée"),
+  receiveInvoice: (match: boolean) => mutate("POST", "/webhooks/einvoicing/receive", { match }, "Facture fournisseur reçue"),
+  setPlatformDown: (down: boolean) => mutate("POST", "/demo/platform", { down }),
+  createArticle: (input: ArticleInput) => mutate<Article>("POST", "/articles", input, "Article créé"),
+  updateArticle: (id: string, input: ArticleInput) => mutate<Article>("PATCH", `/articles/${id}`, input, "Article mis à jour"),
+  deleteArticle: (id: string) => mutate("DELETE", `/articles/${id}`, undefined, "Article supprimé"),
   correctInvoice: (id: string) => mutate("POST", `/invoices/${id}/correct`, {}, "Facture repassée en brouillon"),
 
   // Boîte de réception

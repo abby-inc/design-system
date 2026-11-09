@@ -139,7 +139,7 @@ export function seedBanking(): Banking {
 // --- Règles ----------------------------------------------------------------------------------------
 
 function banking(db: Db): Banking {
-  if (!db.accounts.some((a) => a.type === "pro")) throw new BankingError(403, "Ouvre d'abord ton compte pro", "wire.plan_not_eligible");
+  if (!db.accounts.some((a) => a.type === "pro")) throw new BankingError(403, "Ouvrez d'abord votre compte pro", "wire.plan_not_eligible");
   db.banking ??= newBanking();
   return db.banking;
 }

@@ -49,7 +49,7 @@ export function DocumentView({ id }: { id: string }) {
               <Button variant="secondary" iconLeft={<FileOutput />} onClick={() => toast("Export simulé (CSV, FEC)", "info")}>
                 Exporter
               </Button>
-              <Button variant="secondary" iconLeft={<Send />} onClick={() => toast("Envoi simulé à ton comptable", "info")}>
+              <Button variant="secondary" iconLeft={<Send />} onClick={() => toast("Envoi simulé à votre comptable", "info")}>
                 Envoyer à mon comptable
               </Button>
             </CardContent>
@@ -58,7 +58,7 @@ export function DocumentView({ id }: { id: string }) {
             tone="info"
             icon={<Info />}
             title="Une ligne à corriger ?"
-            description="Modifie la transaction dans Comptes. Clique sur une ligne pour l’ouvrir."
+            description="Modifiez la transaction dans Comptes. Cliquez sur une ligne pour l’ouvrir."
           />
         </aside>
       </div>

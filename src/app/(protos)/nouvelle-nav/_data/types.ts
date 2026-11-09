@@ -42,35 +42,123 @@ export interface Transaction {
   receiptName?: string;
   ai?: AiField[]; // champs remplis par Abby que l'utilisateur n'a pas encore touchés (tag « Suggérée »)
   aiSource?: AiSource; // d'où Abby a tiré ses suggestions : le libellé bancaire ou le justificatif lu
+  receivedInvoiceId?: string; // facture fournisseur électronique jointe comme justificatif
 }
 
 /** Champs qu'Abby peut remplir seule. */
 export type AiField = "category" | "counterparty" | "receipt";
-export type AiSource = "label" | "receipt" | "invoice";
+export type AiSource = "label" | "receipt" | "invoice" | "memory";
 
-export type InvoiceStatus = "draft" | "sent" | "accepted" | "refused" | "payment_pending" | "paid";
+/**
+ * Statuts des documents de vente. Facture et acompte : draft → sent → accepted → payment_pending → paid
+ * (ou refused, cancelled si un avoir l'annule en entier). Devis : draft → sent → signed ou declined.
+ * Avoir : draft → sent (émis).
+ */
+export type InvoiceStatus =
+  | "draft"
+  | "sent"
+  | "accepted"
+  | "refused"
+  | "payment_pending"
+  | "paid"
+  | "cancelled"
+  | "signed"
+  | "declined";
+
+/** Type de document de vente. Absent = facture. */
+export type SalesDocType = "invoice" | "deposit" | "credit" | "quote";
+
+export type LineKind = "service" | "goods" | "disbursement";
 
 export interface InvoiceLine {
   label: string;
   quantity: number;
-  unitPrice: number; // HT (TTC quand la facture n'a pas de TVA)
+  unitPrice: number; // HT (TTC quand le document n'a pas de TVA)
+  description?: string;
+  unit?: string; // « jour », « heure »…
+  vatRate?: number | null; // taux propre à la ligne ; absent = celui du document ; null = pas de TVA sur cette ligne
+  discount?: number; // remise en % sur la ligne
+  kind?: LineKind; // débours : hors TVA et hors remise globale
+  articleId?: string;
 }
 
+export interface Payment {
+  id: string;
+  date: string;
+  amount: number;
+  method: PaymentMethod;
+  txId?: string; // transaction rapprochée
+}
+
+/** Un document de vente : facture, acompte, avoir ou devis (même éditeur, même panneau). */
 export interface Invoice {
   id: string;
+  type?: SalesDocType; // absent = facture
   number?: string; // absent tant que brouillon
   clientId: string;
   date?: string;
   dueDate?: string; // ajout
   amountTTC: number;
-  vatRate?: number; // taux de TVA des lignes ; absent = franchise de TVA (HT = TTC)
+  vatRate?: number; // taux par défaut des lignes ; absent = franchise de TVA (HT = TTC)
   paymentTermDays?: number; // délai de paiement : l'échéance se calcule à l'envoi (0 = à réception)
+  validityDays?: number; // devis : durée de validité
   note?: string; // mention libre imprimée sous les lignes
+  title?: string; // titre affiché sur le document (« Refonte du site »)
+  deliveryDate?: string;
+  discount?: { kind: "percent" | "amount"; value: number }; // remise globale
+  currency?: string; // devise du document (EUR par défaut)
+  locale?: "fr" | "en"; // langue du document
   status: InvoiceStatus;
   refusalReason?: string;
   receivingAccountId?: string; // déduit du RIB de la facture
+  relatedId?: string; // avoir → facture annulée ; acompte et facture finale → devis
+  payments?: Payment[];
+  archived?: boolean;
+  sentTo?: string[]; // e-mails destinataires au dernier envoi
+  reminders?: { at: string; auto: boolean }[]; // relances envoyées
+  onlinePayment?: boolean; // lien de paiement par carte dans le document
+  recurrenceId?: string; // facture générée par une récurrence
+  signedBy?: string; // devis signé en ligne : nom du signataire
+  immediateAdvance?: "pending" | "validated" | "paid"; // services à la personne : avance immédiate URSSAF
   lines: InvoiceLine[]; // ajout
-  history: { status: InvoiceStatus; at: string }[]; // ajout : frise du cycle de vie
+  history: { status: InvoiceStatus; at: string; note?: string }[]; // ajout : frise du cycle de vie
+}
+
+/** Facture fournisseur reçue par la facturation électronique (plateforme agréée). */
+export type ReceivedStatus = "received" | "paid" | "refused" | "disputed" | "undelivered";
+
+export interface ReceivedInvoice {
+  id: string;
+  type?: "invoice" | "credit";
+  supplierId: string;
+  number: string;
+  date: string;
+  dueDate?: string;
+  amountHT: number;
+  vat: number;
+  amountTTC: number;
+  status: ReceivedStatus;
+  lines: InvoiceLine[];
+  txId?: string; // transaction qui la paie (elle en devient le justificatif)
+  reason?: string; // motif du refus ou de la contestation
+  correction?: "credit" | "corrected_invoice"; // contestation : ce qui est demandé au fournisseur
+  history: { status: ReceivedStatus; at: string; note?: string }[];
+}
+
+/** Adhésion à la facturation électronique : mandat signé avec Abby (plateforme agréée), inscription à l'annuaire. */
+export interface EInvoicing {
+  mandate: "none" | "signed";
+  directory: "none" | "registered" | "postponed";
+  address?: string; // identifiant d'adressage dans l'annuaire
+  signer?: string;
+  platformDown?: boolean; // démo : plateforme indisponible
+}
+
+export interface ContactPerson {
+  name: string;
+  email?: string;
+  role?: string;
+  primary?: boolean;
 }
 
 export interface Contact {
@@ -80,6 +168,15 @@ export interface Contact {
   email?: string;
   type?: "particulier" | "entreprise";
   address?: string; // obligatoire sur une facture
+  siret?: string;
+  vatNumber?: string;
+  iban?: string;
+  phone?: string;
+  persons?: ContactPerson[]; // entreprise : contacts rattachés
+  defaultTermDays?: number; // délai de paiement préféré pour ce client
+  archived?: boolean;
+  sample?: boolean; // exemple du mode test (« Particulier test »)
+  sapImmediate?: boolean; // particulier inscrit à l'avance immédiate URSSAF (services à la personne)
 }
 
 export type InboxKind =
@@ -88,12 +185,17 @@ export type InboxKind =
   | "invoice_paid"
   | "transactions_to_confirm"
   | "receipts_missing"
-  | "profile_incomplete";
+  | "profile_incomplete"
+  | "received_invoice"
+  | "einvoicing_setup"
+  | "quote_signed"
+  | "declaration_ready"
+  | "getting_started";
 
 export interface InboxEvent {
   id: string;
   createdAt: string;
-  source: "facturation" | "comptes" | "profil";
+  source: "facturation" | "comptes" | "profil" | "declarations";
   kind: InboxKind;
   refId?: string; // facture concernée
   txIds?: string[]; // ajout : lot de transactions concerné (digest, justificatifs)
@@ -101,12 +203,93 @@ export interface InboxEvent {
   done: boolean;
 }
 
-export type DocumentKind = "livre_recettes" | "livre_achats" | "tva" | "attestation" | "recap_annuel";
+export type DocumentKind = "livre_recettes" | "livre_achats" | "tva" | "attestation" | "recap_annuel" | "compte_resultat";
 
 export interface GeneratedDocument {
   id: string;
   kind: DocumentKind;
   period: string; // "2026", "T3 2026"
+}
+
+/** Profil de l'entreprise : imprimé sur chaque document, exigé pour passer en facturation réelle. */
+export type LegalForm = "EI" | "EURL" | "SASU" | "SAS" | "SARL" | "Association";
+export interface Company {
+  name: string;
+  legalForm: LegalForm;
+  status: "registered" | "pending"; // pending = en cours d'immatriculation (pas encore de SIRET)
+  siret?: string;
+  address?: string;
+  email?: string;
+  phone?: string;
+  activity?: string;
+  naf?: string;
+  rcs?: string; // registre (RCS, RM, RNA…)
+  capital?: string; // sociétés
+  vatRegime: "franchise" | "reel";
+  vatNumber?: string;
+  sap?: boolean; // services à la personne (agrément)
+}
+
+/** Facture récurrente : un modèle et un rythme ; Abby crée (et envoie) chaque facture à la date prévue. */
+export interface Recurrence {
+  id: string;
+  clientId: string;
+  title?: string;
+  lines: InvoiceLine[];
+  vatRate?: number;
+  amountTTC: number;
+  frequency: "weekly" | "monthly" | "quarterly" | "yearly";
+  nextDate: string;
+  endDate?: string;
+  autoSend: boolean;
+  status: "active" | "paused" | "ended";
+  invoiceIds: string[];
+  paymentTermDays?: number;
+  receivingAccountId?: string;
+}
+
+/** Déclarations : URSSAF (cotisations), TVA, impôt sur le revenu (2042-C-PRO). Abby prépare, l'utilisateur valide. */
+export type DeclarationKind = "urssaf" | "tva" | "ir";
+export interface Declaration {
+  id: string;
+  kind: DeclarationKind;
+  period: string; // « Octobre 2026 », « T3 2026 », « Revenus 2026 »
+  start: string;
+  end: string;
+  dueDate: string;
+  status: "upcoming" | "ready" | "done" | "elsewhere";
+  amount?: number; // montant déclaré (cotisations, TVA due ; négatif = crédit de TVA)
+  base?: number; // chiffre d'affaires déclaré
+  declaredAt?: string;
+  paidBy?: "sepa" | "self";
+}
+
+export interface TaxProfile {
+  regime: "micro" | "reel";
+  activity: "bnc" | "bic_services" | "bic_vente";
+  urssafPeriod: "mensuelle" | "trimestrielle";
+  acre: boolean;
+  versementLiberatoire: boolean;
+  urssafConnected: boolean;
+  sepaMandate: boolean;
+  vatPeriod: "mensuelle" | "trimestrielle" | "annuelle";
+  vatMethod: "encaissements" | "debits";
+  revenueSource: "banque" | "factures"; // d'où vient le chiffre d'affaires déclaré
+  customCategories: string[]; // catégories ajoutées au plan comptable
+}
+
+export type NumberedType = "invoice" | "quote" | "credit";
+export interface BillingSettings {
+  numbering: Record<NumberedType, { prefix: string; next: number; resetYearly: boolean }>;
+  defaultTermDays: number;
+  acceptedMethods: PaymentMethod[];
+  mentions: { cgv?: string; mediator?: string; escompte?: string; footer?: string };
+  theme: { color: "marine" | "cyan" | "vert" | "orange" | "rouge" | "noir"; style: "classique" | "moderne" | "compact"; logo: boolean; hideWatermark: boolean };
+  emails: Record<"invoice" | "quote" | "credit" | "reminder", { subject: string; body: string }>;
+  signature?: string;
+  reminders: { enabled: boolean; offsets: number[] }; // relances automatiques : jours après l'échéance
+  online: { stripe: "none" | "connected"; byDefault: boolean };
+  customized?: boolean; // personnalisation proposée une fois, à la première facture (D-2291)
 }
 
 /** Plans Abby : compte pro dès Start, compta des comptes bancaires dès Pro, plusieurs banques en Business. */
@@ -115,28 +298,18 @@ export interface Plan {
   tier: PlanTier;
 }
 
-// Listes simples de la V1 (Devis, Avoirs, Articles).
-export interface Quote {
-  id: string;
-  number: string;
-  clientId: string;
-  date: string;
-  amountTTC: number;
-  status: "draft" | "sent" | "signed";
-}
-export interface CreditNote {
-  id: string;
-  number: string;
-  clientId: string;
-  date: string;
-  amountTTC: number;
-  invoiceNumber: string;
-}
 export interface Article {
   id: string;
   name: string;
-  unitPrice: number;
+  unitPrice: number; // HT
   unit: string;
+  kind?: LineKind;
+  reference?: string;
+  description?: string;
+  vatRate?: number | null;
+  purchasePrice?: number; // rentabilité (Business)
+  stock?: number; // stock suivi (Business) ; absent = non suivi
+  sample?: boolean; // exemple du mode test (« Article test »)
 }
 
 export type ScenarioId = "nouvel" | "freelance" | "commercant" | "multi" | "test";
@@ -150,12 +323,19 @@ export interface Db {
   plan: Plan;
   profileComplete: boolean;
   billingMode?: BillingMode;
+  company?: Company;
+  settings: BillingSettings;
   accounts: Account[];
   transactions: Transaction[];
   invoices: Invoice[];
+  received: ReceivedInvoice[];
+  recurrences: Recurrence[];
+  memory: Record<string, string>;
+  declarations: Declaration[];
+  pendingReceipts: { id: string; name: string; uploadedAt: string; amount: number; supplier: string }[]; // justificatifs déposés en attente de transaction
+  tax: TaxProfile; // préférences apprises : commerçant ou libellé → catégorie choisie par l'utilisateur
+  einvoicing: EInvoicing;
   contacts: Contact[];
-  quotes: Quote[];
-  creditNotes: CreditNote[];
   articles: Article[];
   inbox: InboxEvent[];
   documents: GeneratedDocument[];

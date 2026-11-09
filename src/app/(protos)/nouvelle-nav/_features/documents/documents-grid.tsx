@@ -1,18 +1,24 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { BookOpen, FileBadge, FileSpreadsheet, Percent, ScrollText } from "lucide-react";
+import { BookOpen, Ellipsis, FileBadge, FileDown, FileSpreadsheet, Percent, Scale, ScrollText } from "lucide-react";
 import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Card, CardDescription, CardHeader, CardLink, CardTitle } from "@/components/ui/card";
 import { DecorativeIcon } from "@/components/ui/decorative-icon";
 import { Empty, EmptyContent, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Picto } from "@/components/ui/picto";
+import { formatAmount } from "../../_data/format";
 import { DOCUMENT_LABEL, documentLines, documentYear } from "../../_data/selectors";
-import { useDb } from "../../_data/store";
+import { toast, useDb } from "../../_data/store";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { IconButton } from "@/components/ui/icon-button";
 import type { DocumentKind } from "../../_data/types";
 import { routes } from "../../_layout/routes";
 import { ProtoPage, ProtoTopBar } from "../../_layout/top-bar";
 import { Chips } from "../../_ui/chips";
+import { EInvoicingSetup } from "./einvoicing-setup";
+import { ReceivedInvoices } from "./received-invoices";
 
 export const DOC_ICON: Record<DocumentKind, React.ReactNode> = {
   livre_recettes: <BookOpen />,
@@ -20,21 +26,62 @@ export const DOC_ICON: Record<DocumentKind, React.ReactNode> = {
   tva: <Percent />,
   attestation: <FileBadge />,
   recap_annuel: <ScrollText />,
+  compte_resultat: <Scale />,
 };
 
-/** Documents générés par Abby à partir des transactions. Aucun ne se crée à la main. */
+/**
+ * Documents : ce qu'Abby génère (livres, TVA, attestations) et ce qu'elle range (factures reçues). Les dossiers
+ * sont des filtres en pastilles, pas une deuxième navigation.
+ */
 export function DocumentsGrid() {
   const db = useDb();
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const folder = params.get("dossier") === "recues" ? "recues" : "compta";
+  const setFolder = (f: string) => router.replace(f === "compta" ? pathname : `${pathname}?dossier=${f}`, { scroll: false });
+  const [setup, setSetup] = useState(false);
   const years = useMemo(() => [...new Set(db.documents.map(documentYear))].sort().reverse(), [db.documents]);
   const [year, setYear] = useState(years[0] ?? "");
   const docs = db.documents.filter((d) => documentYear(d) === (years.includes(year) ? year : years[0]));
 
   return (
     <>
-      <ProtoTopBar title="Documents" />
+      <ProtoTopBar
+        title="Documents"
+        actions={
+          // Le FEC sert surtout à l'expert-comptable : disponible, mais rangé dans le menu.
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <IconButton variant="outline" icon={<Ellipsis />} aria-label="Plus d’actions" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem icon={<FileDown />} onSelect={() => toast(`FEC ${years[0] ?? new Date().getFullYear()} téléchargé (fichier des écritures comptables)`)}>
+                Exporter le FEC
+              </DropdownMenuItem>
+              <DropdownMenuItem icon={<FileDown />} onSelect={() => toast("Export CSV des transactions téléchargé")}>
+                Exporter les transactions (CSV)
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        }
+      />
       <ProtoPage>
+        <Chips
+          legend="Dossier"
+          options={[
+            { value: "compta", label: "Documents comptables" },
+            { value: "recues", label: `Factures reçues${db.received.length ? ` (${db.received.length})` : ""}` },
+          ]}
+          value={folder}
+          onChange={setFolder}
+        />
+        {folder === "recues" ? (
+          <ReceivedInvoices onActivate={() => setSetup(true)} />
+        ) : (
+        <>
         <p className="max-w-2xl text-body-md text-muted-foreground">
-          Abby prépare tes documents comptables à partir de tes transactions confirmées. Ils se mettent à jour tout seuls.
+          Abby prépare vos documents comptables à partir de vos transactions confirmées. Ils se mettent à jour tout seuls.
         </p>
         {years.length === 0 ? (
           <Empty variant="outline" className="py-14">
@@ -44,7 +91,7 @@ export function DocumentsGrid() {
             <EmptyContent>
               <EmptyTitle>Pas encore de document</EmptyTitle>
               <EmptyDescription>
-                Tes livres et attestations apparaissent ici dès tes premières transactions confirmées.
+                Vos livres et attestations apparaissent ici dès vos premières transactions confirmées.
               </EmptyDescription>
             </EmptyContent>
           </Empty>
@@ -73,7 +120,53 @@ export function DocumentsGrid() {
             </div>
           </>
         )}
+        {db.company?.sap && <SapCertificates />}
+        </>
+        )}
       </ProtoPage>
+      {setup && <EInvoicingSetup onClose={() => setSetup(false)} />}
     </>
+  );
+}
+
+/**
+ * Services à la personne : l'attestation fiscale annuelle de chaque client particulier (crédit d'impôt), générée à
+ * partir des factures payées. À envoyer avant le 31 mars.
+ */
+function SapCertificates() {
+  const db = useDb();
+  const year = new Date().getFullYear();
+  const rows = db.contacts
+    .filter((c) => c.kind === "client" && c.type === "particulier")
+    .map((c) => ({
+      c,
+      total: db.invoices
+        .filter((i) => i.clientId === c.id && i.status === "paid" && i.date && new Date(i.date).getFullYear() === year)
+        .reduce((s, i) => s + i.amountTTC, 0),
+    }))
+    .filter((r) => r.total > 0);
+  return (
+    <section className="flex flex-col gap-3">
+      <h2 className="text-label-md text-muted-foreground">Attestations fiscales {year} (services à la personne)</h2>
+      {rows.length === 0 ? (
+        <p className="text-body-sm text-muted-foreground">Aucune facture payée par un particulier cette année.</p>
+      ) : (
+        <div className="flex flex-col gap-2">
+          {rows.map(({ c, total }) => (
+            <div key={c.id} className="flex items-center justify-between gap-4 rounded-xl px-4 py-3 inset-ring inset-ring-border text-body-sm">
+              <span className="text-foreground">{c.name}</span>
+              <span className="tabular-nums text-muted-foreground">{formatAmount(total)} payés, crédit d’impôt {formatAmount(total / 2)}</span>
+            </div>
+          ))}
+          <button
+            type="button"
+            className="self-start text-label-md text-primary underline-offset-4 hover:underline"
+            onClick={() => toast(`${rows.length} attestation${rows.length > 1 ? "s" : ""} envoyée${rows.length > 1 ? "s" : ""} par e-mail`)}
+          >
+            Envoyer les attestations à vos clients
+          </button>
+        </div>
+      )}
+    </section>
   );
 }

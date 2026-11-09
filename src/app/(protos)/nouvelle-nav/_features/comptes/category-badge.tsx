@@ -7,7 +7,7 @@ import { isPersonal } from "../../_data/selectors";
 export function CategoryBadge({ tx, locked }: { tx: Transaction; locked?: boolean }) {
   if (isPersonal(tx)) {
     return (
-      <Badge variant="outline" size="sm" iconLeft={<UserRound aria-hidden />} title="Catégorie personnelle : hors de ta compta">
+      <Badge variant="outline" size="sm" iconLeft={<UserRound aria-hidden />} title="Catégorie personnelle : hors de votre compta">
         {tx.splits?.length ? "Perso" : (tx.category ?? "Perso")}
       </Badge>
     );

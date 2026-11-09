@@ -22,7 +22,7 @@ export function RibTab({ account }: { account: Account }) {
     <Card className="max-w-xl">
       <CardHeader>
         <CardTitle>Relevé d’identité bancaire</CardTitle>
-        <CardDescription>À transmettre à tes clients pour être payé sur ce compte.</CardDescription>
+        <CardDescription>À transmettre à vos clients pour être payé sur ce compte.</CardDescription>
       </CardHeader>
       <CardContent>
         <dl className="grid grid-cols-[8rem_minmax(0,1fr)] gap-y-3">

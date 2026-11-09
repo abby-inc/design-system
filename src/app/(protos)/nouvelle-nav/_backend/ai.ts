@@ -42,6 +42,14 @@ const MERCHANTS: Record<string, { name: string; category?: string }> = {
   "FRAIS TENUE": { name: "Compte pro", category: "Frais bancaires" },
 };
 
+/** Clé d'un libellé pour retenir les choix : le commerçant reconnu, sinon le libellé sans chiffres ni références. */
+export function labelKey(label: string) {
+  const L = label.toUpperCase();
+  const key = Object.keys(MERCHANTS).find((k) => L.includes(k));
+  if (key) return key;
+  return L.replace(/[0-9*#/.-]+/g, " ").replace(/\b(CB|PRLV|VIR|SEPA|FACTURE|F)\b/g, " ").replace(/\s+/g, " ").trim().split(" ").slice(0, 3).join(" ");
+}
+
 export function recognize(label: string) {
   const L = label.toUpperCase();
   const key = Object.keys(MERCHANTS).find((k) => L.includes(k));
@@ -56,8 +64,17 @@ const mark = (t: Transaction, f: AiField) => {
 };
 
 /** Ce qu'Abby remplit sur une transaction bancaire : catégorie et TVA, fournisseur, justificatif d'une facture. */
-export function autofill(t: Transaction, ctx: { contacts: Contact[]; invoices: Invoice[] }) {
+export function autofill(t: Transaction, ctx: { contacts: Contact[]; invoices: Invoice[]; memory?: Record<string, string> }) {
   const m = recognize(t.label);
+  // Ce que l'utilisateur a déjà choisi pour ce commerçant passe avant ce qu'Abby devine.
+  const remembered = ctx.memory?.[labelKey(t.label)];
+  if (!t.categoryConfirmed && remembered) {
+    t.category = remembered;
+    t.vatRate = defaultVat(remembered);
+    t.categoryConfirmed = true;
+    mark(t, "category");
+    t.aiSource = "memory";
+  }
   if (!t.categoryConfirmed) {
     const category = t.categorySuggested ?? m?.category;
     if (category) {

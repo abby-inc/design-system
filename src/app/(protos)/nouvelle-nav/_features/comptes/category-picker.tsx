@@ -298,7 +298,7 @@ export function Tags({ name, suggestion, family }: { name: string; suggestion?: 
     <>
       {suggestion === name && <SuggestedTag />}
       {perso && (
-        <Badge variant="outline" size="sm" iconLeft={<UserRound aria-hidden />} title="Catégorie personnelle : hors de ta compta">
+        <Badge variant="outline" size="sm" iconLeft={<UserRound aria-hidden />} title="Catégorie personnelle : hors de votre compta">
           Perso
         </Badge>
       )}

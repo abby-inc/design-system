@@ -138,3 +138,21 @@ Le proto nouvelle-nav est desktop. Le mobile reprend chaque étape une fois vali
 4. **Ancien livre des achats, FEC, bilan des sociétés** : à reprendre ou non ? (étape 5)
 5. **Règles de catégorisation et transactions similaires** : retirées du proto le 6 nov. ; les remettre ? (étape 5)
 6. **Les 16 points incertains** de l'inventaire, à confirmer avec l'équipe tech.
+
+---
+
+## État du proto au 8 novembre 2026 (soir)
+
+Décisions prises avec Grégoire : voir `~/.claude-abby/CLAUDE.md` (navigation, vouvoiement, factures reçues, catégorisation, premiers pas, périmètre).
+
+| Étape | Livré dans le proto | Reste simulé ou à reprendre |
+|---|---|---|
+| 1. Facturation complète | Devis, acomptes, avoirs, factures dans un seul modèle ; éditeur (TVA, unité, remise, débours par ligne, remise globale, titre, livraison, e-mail d'envoi) ; encaissement avec rapprochement, non payée, corriger, dupliquer, archiver ; devis signé / refusé, acompte, facture finale ; clients (fiche, recherche d'entreprise, contacts, import) ; articles | PDF réel ; texte riche des descriptions ; bons de commande retirés |
+| 2. Facturation électronique | Mandat (entreprise, signataire, signature), annuaire, factures reçues jointes à leur paiement ou rangées dans Documents › Factures reçues, refus (motifs AFNOR), contestation, marquer payée, panne de plateforme | E-reporting ; révocation du mandat |
+| 3. Onboarding et réglages | Personnalisation, profil d'entreprise (recherche, saisie, immatriculation en cours), choix test / réel, blocage profil incomplet, numérotation, bascule test → réel ; Paramètres › Entreprise, Facturation (numérotation, conditions, mentions, apparence, e-mails), Facturation électronique | Logo réel (fichier) |
+| 4. Se faire payer | Relances manuelles et automatiques, factures récurrentes, paiement en ligne Stripe, portail client (payer, signer) | Paiement Stripe réel (simulé) |
+| 5. Compta et déclarations | Déclarations URSSAF / TVA / revenus préparées par Abby, connexion URSSAF et mandat SEPA, réglages comptables et plan comptable, préférences de catégorie retenues et appliquées aux semblables, justificatifs en vrac et en attente, fournisseurs, compte de résultat, FEC | Calculs indicatifs (taux 2026 et plafonds 2025 à vérifier) |
+| 6. Accueil et analyses | Accueil en tableau de bord, Analyses (graphique, tops, seuils), recherche ⌘K, premiers pas dans la boîte | — |
+| 7. Compte et paramètres | Profil, sécurité, notifications, abonnement (grille, pause, résiliation, modules), équipe et comptable, banques et compte pro, intégrations, API, MCP, parrainage, aide, avant-première | Beaucoup d'actions sont des toasts de démo |
+| 8. Business | Abby Intelligence (réponses et actions confirmées), stock, devise et langue, services à la personne (avance immédiate, attestations, NOVA) | — |
+| 9. Mobile | Hors périmètre (décision du 8 nov.) | — |

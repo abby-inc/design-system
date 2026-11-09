@@ -42,8 +42,8 @@ export function AddTransactionDialog({
 
   const value = Number(amount.replace(",", "."));
   const errors = {
-    amount: tried && !(value > 0) ? "Indique un montant supérieur à 0" : undefined,
-    label: tried && !label.trim() ? "Indique un libellé, par exemple « Vente marché »" : undefined,
+    amount: tried && !(value > 0) ? "Indiquez un montant supérieur à 0" : undefined,
+    label: tried && !label.trim() ? "Indiquez un libellé, par exemple « Vente marché »" : undefined,
   };
 
   const reset = () => {
@@ -79,7 +79,7 @@ export function AddTransactionDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogTitle>Ajouter une transaction</DialogTitle>
-        <DialogDescription>Elle part dans ta compta dès que tu l’enregistres.</DialogDescription>
+        <DialogDescription>Elle part dans votre compta dès que vous l’enregistrez.</DialogDescription>
         <DialogBody>
           <Chips
             legend="Type"
@@ -101,7 +101,7 @@ export function AddTransactionDialog({
           <Field label="Libellé" required error={errors.label}>
             <Input placeholder={direction === "in" ? "Vente marché du samedi" : "Achat fournitures"} value={label} onChange={(e) => setLabel(e.target.value)} />
           </Field>
-          <Field label="Catégorie" hint="Facultatif : tu pourras la choisir plus tard.">
+          <Field label="Catégorie" hint="Facultatif : vous pourrez la choisir plus tard.">
             <CategoryField value={category || undefined} onChange={setCategory} />
           </Field>
           {hasReceipt ? (

@@ -1,4 +1,4 @@
-import type { Db, Invoice, InvoiceStatus, ScenarioId, Transaction } from "../types";
+import type { Db, Invoice, InvoiceStatus, ReceivedInvoice, ScenarioId, Transaction } from "../types";
 import { daysFrom, emptyDb, MANUAL_ACCOUNT_ID, on, tx } from "./helpers";
 import { autofill } from "../../_backend/ai";
 import { seedBanking } from "../../_backend/banking";
@@ -35,10 +35,23 @@ function history(...steps: [InvoiceStatus, string][]) {
   return steps.map(([status, at]) => ({ status, at }));
 }
 
+/** Les factures payées des jeux de données reçoivent leur paiement, rapproché du virement quand il existe. */
+function withPayments(db: Db) {
+  db.invoices
+    .filter((i) => i.status === "paid")
+    .forEach((i) => {
+      const tx = db.transactions.find((t) => t.invoiceId === i.id && t.status === "booked");
+      const at = [...i.history].reverse().find((h) => h.status === "paid")?.at ?? i.date ?? new Date().toISOString();
+      i.payments = [{ id: `pay_${i.id}`, date: tx?.date ?? at, amount: i.amountTTC, method: "transfer", txId: tx?.id }];
+    });
+}
+
 function nouvel(): Db {
   const db = emptyDb("nouvel");
   db.inbox = [
     { id: "ev_profil", createdAt: daysFrom(0, 8), source: "profil", kind: "profile_incomplete", read: false, done: false },
+    { id: "ev_einv", createdAt: daysFrom(0, 7), source: "facturation", kind: "einvoicing_setup", read: false, done: false },
+    { id: "ev_start", createdAt: daysFrom(0, 9), source: "profil", kind: "getting_started", read: false, done: false },
   ];
   return db;
 }
@@ -48,8 +61,12 @@ function modeTest(): Db {
   const db = nouvel();
   db.scenario = "test";
   db.billingMode = "test";
-  db.contacts = [{ id: "c_dupont", name: "Jean Dupont", kind: "client", type: "particulier", email: "jean.dupont@exemple.fr", address: "1 rue de la Paix, 75000 Paris" }];
-  db.articles = [{ id: "art1", name: "Séance de coaching", unitPrice: 35, unit: "séance" }];
+  // Profil incomplet : pas de SIRET ni d'adresse, le passage en réel le demandera.
+  db.company = { name: "Camille Martin", legalForm: "EI", status: "registered", vatRegime: "franchise" };
+  db.settings.customized = true;
+  db.settings.numbering.invoice.next = 2;
+  db.contacts = [{ id: "c_dupont", name: "Jean Dupont", kind: "client", type: "particulier", email: "jean.dupont@exemple.fr", address: "1 rue de la Paix, 75000 Paris", sample: true }];
+  db.articles = [{ id: "art1", name: "Séance de coaching", unitPrice: 35, unit: "séance", sample: true }];
   db.invoices = [
     {
       id: "inv_test_1", number: "F-2026-001", clientId: "c_dupont", date: daysFrom(-1), dueDate: daysFrom(29),
@@ -60,9 +77,37 @@ function modeTest(): Db {
   return db;
 }
 
+const CAMILLE = {
+  name: "Camille Martin EI",
+  legalForm: "EI" as const,
+  status: "registered" as const,
+  siret: "912 345 678 00017",
+  address: "12 rue de l’Exemple, 69001 Lyon",
+  email: "camille@exemple.fr",
+  activity: "Développement web",
+  naf: "62.01Z",
+};
+
 function freelance(): Db {
   const db = emptyDb("freelance");
   db.billingMode = "real";
+  db.profileComplete = true;
+  db.company = { ...CAMILLE, vatRegime: "reel", vatNumber: "FR 12 912345678" };
+  db.settings.customized = true;
+  db.settings.numbering.invoice.next = 37;
+  db.settings.numbering.quote.next = 17;
+  db.settings.numbering.credit.next = 3;
+  db.settings.reminders.enabled = true;
+  db.settings.online = { stripe: "connected", byDefault: true };
+  db.tax = { ...db.tax, urssafConnected: true, sepaMandate: true };
+  db.declarations = [
+    { id: "d_urs_10", kind: "urssaf", period: "Octobre 2026", start: on(2026, 10, 1), end: on(2026, 10, 31), dueDate: on(2026, 11, 30), status: "ready" },
+    { id: "d_urs_09", kind: "urssaf", period: "Septembre 2026", start: on(2026, 9, 1), end: on(2026, 9, 30), dueDate: on(2026, 10, 31), status: "done", base: 1980, amount: 487, declaredAt: on(2026, 10, 12), paidBy: "sepa" },
+    { id: "d_urs_08", kind: "urssaf", period: "Août 2026", start: on(2026, 8, 1), end: on(2026, 8, 31), dueDate: on(2026, 9, 30), status: "done", base: 2080, amount: 512, declaredAt: on(2026, 9, 8), paidBy: "sepa" },
+    { id: "d_tva_t4", kind: "tva", period: "T4 2026", start: on(2026, 10, 1), end: on(2026, 12, 31), dueDate: on(2027, 1, 24), status: "upcoming" },
+    { id: "d_tva_t3", kind: "tva", period: "T3 2026", start: on(2026, 7, 1), end: on(2026, 9, 30), dueDate: on(2026, 10, 24), status: "done", amount: 1144, declaredAt: on(2026, 10, 18), paidBy: "sepa" },
+    { id: "d_ir_2026", kind: "ir", period: "Revenus 2026", start: on(2026, 1, 1), end: on(2026, 12, 31), dueDate: on(2027, 5, 31), status: "upcoming" },
+  ];
   const PRO = "acc_pro";
   db.plan = { tier: "pro" };
   db.accounts.push({
@@ -261,22 +306,111 @@ function freelance(): Db {
     }),
   ];
 
-  db.quotes = [
-    { id: "q12", number: "D-2026-012", clientId: "c_studio", date: daysFrom(-20), amountTTC: 1800, status: "signed" },
-    { id: "q13", number: "D-2026-013", clientId: "c_cafe", date: daysFrom(-32), amountTTC: 960, status: "signed" },
-    { id: "q14", number: "D-2026-014", clientId: "c_librairie", date: daysFrom(-3), amountTTC: 1200, status: "sent" },
-    { id: "q15", number: "D-2026-015", clientId: "c_atelier", date: daysFrom(0), amountTTC: 2400, status: "draft" },
+  // Devis, acompte et avoir : même modèle que les factures (type), mêmes lignes saisies en TTC puis passées en HT.
+  db.invoices.push(
+    inv({
+      id: "q12", type: "quote", number: "D-2026-012", clientId: "c_studio", date: daysFrom(-20), validityDays: 30,
+      amountTTC: 1800, status: "signed",
+      lines: [{ label: "Journée de développement", quantity: 3, unitPrice: 600, unit: "jour" }],
+      history: history(["draft", daysFrom(-21)], ["sent", daysFrom(-20)], ["signed", daysFrom(-8)]),
+    }),
+    inv({
+      id: "q13", type: "quote", number: "D-2026-013", clientId: "c_cafe", date: daysFrom(-32), validityDays: 30,
+      amountTTC: 960, status: "signed",
+      lines: [{ label: "Atelier de conception", quantity: 2, unitPrice: 480, unit: "demi-journée" }],
+      history: history(["draft", daysFrom(-33)], ["sent", daysFrom(-32)], ["signed", daysFrom(-29)]),
+    }),
+    inv({
+      id: "q14", type: "quote", number: "D-2026-014", clientId: "c_librairie", date: daysFrom(-3), validityDays: 30,
+      amountTTC: 1200, status: "sent",
+      lines: [{ label: "Journée de développement", quantity: 2, unitPrice: 600, unit: "jour" }],
+      history: history(["draft", daysFrom(-4)], ["sent", daysFrom(-3)]),
+    }),
+    inv({
+      id: "q16", type: "quote", number: "D-2026-016", clientId: "c_atelier", date: daysFrom(-15), validityDays: 30,
+      title: "Refonte du site vitrine", amountTTC: 6000, status: "signed",
+      lines: [
+        { label: "Ateliers de cadrage", quantity: 2, unitPrice: 450, unit: "demi-journée" },
+        { label: "Journée de développement", quantity: 7, unitPrice: 600, unit: "jour" },
+        { label: "Forfait mise en production", quantity: 1, unitPrice: 900 },
+      ],
+      history: history(["draft", daysFrom(-16)], ["sent", daysFrom(-15)], ["signed", daysFrom(-11)]),
+    }),
+    inv({
+      id: "dep_q16", type: "deposit", relatedId: "q16", number: "F-2026-036", clientId: "c_atelier", date: daysFrom(0, 8),
+      dueDate: daysFrom(7), paymentTermDays: 7, amountTTC: 1800, status: "sent",
+      lines: [{ label: "Acompte de 30 % sur le devis D-2026-016", quantity: 1, unitPrice: 1800 }],
+      history: history(["draft", daysFrom(0, 7)], ["sent", daysFrom(0, 8)]),
+    }),
+    inv({
+      id: "q15", type: "quote", clientId: "c_atelier", validityDays: 30, amountTTC: 2400, status: "draft",
+      lines: [{ label: "Journée de développement", quantity: 4, unitPrice: 600, unit: "jour" }],
+      history: history(["draft", daysFrom(0, 9)]),
+    }),
+    inv({
+      id: "a2", type: "credit", relatedId: "inv_019", number: "A-2026-002", clientId: "c_atelier", date: on(2026, 6, 20),
+      amountTTC: 200, status: "sent",
+      lines: [{ label: "Geste commercial sur F-2026-019", quantity: 1, unitPrice: 200 }],
+      history: history(["draft", on(2026, 6, 20)], ["sent", on(2026, 6, 20)]),
+    }),
+  );
+  db.invoices.find((i) => i.id === "inv_033")!.relatedId = "q12";
+  for (const id of ["inv_035", "inv_029", "inv_026"]) db.invoices.find((i) => i.id === id)!.onlinePayment = true;
+  db.invoices.find((i) => i.id === "inv_029")!.reminders = [{ at: daysFrom(-3), auto: true }];
+  // Une facture récurrente : la maintenance mensuelle du Café Fictif (les factures 030 et suivantes en viennent).
+  db.recurrences = [
+    {
+      id: "rec_cafe", clientId: "c_cafe", title: "Maintenance mensuelle", vatRate: 20, amountTTC: 180,
+      lines: [{ label: "Maintenance mensuelle", quantity: 1, unitPrice: 150, unit: "mois" }],
+      frequency: "monthly", nextDate: daysFrom(2), autoSend: true, status: "active", invoiceIds: [], paymentTermDays: 15, receivingAccountId: PRO,
+    },
   ];
-  db.creditNotes = [
-    { id: "a2", number: "A-2026-002", clientId: "c_atelier", date: on(2026, 6, 20), amountTTC: 200, invoiceNumber: "F-2026-019" },
-  ];
+  db.invoices.find((i) => i.id === "inv_032")!.relatedId = "q13";
+
   db.articles = [
-    { id: "art1", name: "Journée de développement", unitPrice: 500, unit: "jour" },
-    { id: "art2", name: "Atelier de conception", unitPrice: 375, unit: "demi-journée" },
-    { id: "art3", name: "Maintenance mensuelle", unitPrice: 125, unit: "mois" },
+    { id: "art1", name: "Journée de développement", unitPrice: 500, unit: "jour", kind: "service", reference: "DEV-J" },
+    { id: "art2", name: "Atelier de conception", unitPrice: 375, unit: "demi-journée", kind: "service", reference: "ATL-DJ" },
+    { id: "art3", name: "Maintenance mensuelle", unitPrice: 125, unit: "mois", kind: "service", reference: "MAINT-M" },
+    { id: "art4", name: "Forfait mise en production", unitPrice: 750, unit: "forfait", kind: "service", reference: "PROD" },
   ];
+  withPayments(db);
+
+  // Facturation électronique activée : trois factures fournisseurs reçues, dont deux déjà jointes à leur paiement.
+  db.einvoicing = { mandate: "signed", directory: "registered", address: "912345678_0001", signer: "Camille Martin" };
+  db.contacts.push({ id: "c_hebergeur", name: "Hébergeur Exemple", kind: "supplier", email: "factures@hebergeur-exemple.fr" });
+  const recv = (r: Omit<ReceivedInvoice, "history" | "amountHT" | "vat"> & { vatRate?: number }) => {
+    const rate = r.vatRate ?? 20;
+    const ht = Math.round((r.amountTTC / (1 + rate / 100)) * 100) / 100;
+    return { ...r, amountHT: ht, vat: Math.round((r.amountTTC - ht) * 100) / 100, history: [{ status: "received" as const, at: r.date }] };
+  };
+  const coworking = db.transactions.find((t) => t.label === "PRLV COWORKING FICTIF" && t.date === daysFrom(-6));
+  const imprimerie = db.transactions.find((t) => t.label === "CB IMPRIMERIE EXEMPLE");
+  db.received = [
+    recv({
+      id: "r_cow", supplierId: "c_coworking", number: "CW-2026-1108", date: daysFrom(-8), dueDate: daysFrom(-6), amountTTC: 350, status: "paid",
+      lines: [{ label: "Poste nomade, novembre", quantity: 1, unitPrice: 291.67 }], txId: coworking?.id,
+    }),
+    recv({
+      id: "r_imp", supplierId: "c_imprimerie", number: "IE-4471", date: daysFrom(-62), amountTTC: 84, status: "paid",
+      lines: [{ label: "Cartes de visite (500 ex.)", quantity: 1, unitPrice: 70 }], txId: imprimerie?.id,
+    }),
+    recv({
+      id: "r_heb", supplierId: "c_hebergeur", number: "HEB-88213", date: daysFrom(-2), dueDate: daysFrom(28), amountTTC: 120, status: "received",
+      lines: [{ label: "Hébergement annuel, offre Pro", quantity: 1, unitPrice: 100 }],
+    }),
+  ];
+  for (const r of db.received) {
+    const t = db.transactions.find((x) => x.id === r.txId);
+    if (t) {
+      t.hasReceipt = true;
+      t.receivedInvoiceId = r.id;
+      t.receiptName = `Facture ${r.number} (électronique)`;
+    }
+  }
 
   db.inbox = [
+    { id: "ev_recv", createdAt: daysFrom(-2, 9), source: "facturation", kind: "received_invoice", refId: "r_heb", read: false, done: false },
+    { id: "ev_decl", createdAt: daysFrom(-1, 8), source: "declarations", kind: "declaration_ready", refId: "d_urs_10", read: false, done: false },
     { id: "ev_acc", createdAt: daysFrom(0, 8), source: "facturation", kind: "invoice_accepted", refId: "inv_033", read: false, done: false },
     { id: "ev_digest", createdAt: daysFrom(-1, 7), source: "comptes", kind: "transactions_to_confirm", txIds: toConfirm.map((t) => t.id), read: false, done: false },
     { id: "ev_ref", createdAt: daysFrom(-2, 15), source: "facturation", kind: "invoice_refused", refId: "inv_034", read: false, done: false },
@@ -293,6 +427,7 @@ function freelance(): Db {
     { id: "doc_rec_2025", kind: "livre_recettes", period: "2025" },
     { id: "doc_ach_2025", kind: "livre_achats", period: "2025" },
     { id: "doc_recap_2025", kind: "recap_annuel", period: "2025" },
+    { id: "doc_cr_2026", kind: "compte_resultat", period: "2026" },
   ];
   return db;
 }
@@ -312,6 +447,15 @@ function enrich(list: Transaction[]): Transaction[] {
 function commercant(): Db {
   const db = emptyDb("commercant");
   db.billingMode = "real";
+  db.company = { ...CAMILLE, name: "Primeurs de Camille EI", activity: "Commerce de fruits et légumes", naf: "47.21Z", vatRegime: "franchise" };
+  db.settings.customized = true;
+  db.settings.numbering.invoice.next = 4;
+  db.settings.theme.color = "vert";
+  db.tax = { ...db.tax, activity: "bic_vente", urssafPeriod: "trimestrielle" };
+  db.declarations = [
+    { id: "d_urs_t4", kind: "urssaf", period: "T4 2026", start: on(2026, 10, 1), end: on(2026, 12, 31), dueDate: on(2027, 1, 31), status: "upcoming" },
+    { id: "d_urs_t3", kind: "urssaf", period: "T3 2026", start: on(2026, 7, 1), end: on(2026, 9, 30), dueDate: on(2026, 10, 31), status: "elsewhere", declaredAt: on(2026, 10, 20) },
+  ];
   const M = MANUAL_ACCOUNT_ID;
   db.accounts[0].enabled = true;
   db.contacts = [
@@ -339,7 +483,7 @@ function commercant(): Db {
   achats.forEach(([label, amount, day, cat, receipt]) => {
     list.push(tx(M, daysFrom(-day), label, amount, { category: cat, hasReceipt: receipt }));
   });
-  const paid = tx(M, daysFrom(-15), "Facture F-2026-002 · Restaurant Exemple", 520, { category: "Vente de marchandises (BIC)", invoiceId: "inv_c2" });
+  const paid = tx(M, daysFrom(-15), "Facture F-2026-002 · Restaurant Exemple", 520, { category: "Vente de marchandises (BIC)", invoiceId: "inv_c2", paymentMethod: "cash" });
   list.push(paid, tx(M, daysFrom(-50), "Ventes marché du samedi", 466, { category: "Vente de marchandises (BIC)" }));
   db.transactions = enrich(list).map((t) => ({ ...t, paymentMethod: t.amount > 0 ? "cash" : "card" }));
 
@@ -356,14 +500,16 @@ function commercant(): Db {
     },
   ];
   db.articles = [
-    { id: "art1", name: "Caisse de légumes de saison", unitPrice: 38, unit: "caisse" },
-    { id: "art2", name: "Panier de fruits", unitPrice: 24, unit: "panier" },
+    { id: "art1", name: "Caisse de légumes de saison", unitPrice: 38, unit: "caisse", kind: "goods", stock: 24, purchasePrice: 21 },
+    { id: "art2", name: "Panier de fruits", unitPrice: 24, unit: "panier", kind: "goods", stock: 3, purchasePrice: 14 },
   ];
+  withPayments(db);
   const sansJustif = list.filter((t) => !t.hasReceipt).map((t) => t.id);
   db.inbox = [
     { id: "ev_rec", createdAt: daysFrom(-1, 8), source: "comptes", kind: "receipts_missing", txIds: sansJustif, read: false, done: false },
     { id: "ev_paid", createdAt: daysFrom(-15, 12), source: "facturation", kind: "invoice_paid", refId: "inv_c2", read: true, done: true },
     { id: "ev_profil", createdAt: daysFrom(-9, 9), source: "profil", kind: "profile_incomplete", read: false, done: false },
+    { id: "ev_einv", createdAt: daysFrom(-3, 9), source: "facturation", kind: "einvoicing_setup", read: false, done: false },
   ];
   db.documents = [
     { id: "doc_rec_2026", kind: "livre_recettes", period: "2026" },

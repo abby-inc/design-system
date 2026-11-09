@@ -1,5 +1,7 @@
-import { ComingSoon } from "../_ui/coming-soon";
+"use client";
+
+import { SettingsHome } from "../_features/parametres/settings-home";
 
 export default function Page() {
-  return <ComingSoon title="Paramètres" description="Ton profil, ton entreprise et tes préférences arrivent dans une prochaine version." />;
+  return <SettingsHome />;
 }

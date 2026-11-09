@@ -15,8 +15,8 @@ export function StartScreen() {
           <Picto name="chart" color="rose" size="lg" />
           <PageHeader
             align="center"
-            title="Ta compta part de tes transactions"
-            subtitle="Choisis comment elles arrivent dans Abby. Tu pourras en ajouter d’autres plus tard."
+            title="Votre compta part de vos transactions"
+            subtitle="Choisissez comment elles arrivent dans Abby. Vous pourrez en ajouter d’autres plus tard."
           />
           <div className="w-full">
             <AccountChoices />

@@ -60,7 +60,7 @@ export function AccountChoices({ onDone }: { onDone?: () => void }) {
     setUpgrade({
       plan: "start",
       title: "Le compte pro arrive avec le plan Start",
-      description: "Un IBAN français, une carte et tes transactions directement dans ta compta. Le compte pro reste utilisable quel que soit ton plan ensuite.",
+      description: "Un IBAN français, une carte et vos transactions directement dans votre compta. Le compte pro reste utilisable quel que soit votre plan ensuite.",
       then: openPro,
     });
   };
@@ -70,10 +70,10 @@ export function AccountChoices({ onDone }: { onDone?: () => void }) {
     const plan = upgradeFor("bank", db);
     setUpgrade({
       plan,
-      title: banks ? "Connecter plusieurs banques" : "Connecter ta banque",
+      title: banks ? "Connecter plusieurs banques" : "Connecter votre banque",
       description: banks
-        ? `Le plan ${PLAN_LABEL[plan]} synchronise autant de banques que tu veux, et rassemble toutes tes transactions dans une seule vue.`
-        : `Le plan ${PLAN_LABEL[plan]} récupère tes transactions chaque jour et les catégorise pour toi.`,
+        ? `Le plan ${PLAN_LABEL[plan]} synchronise autant de banques que vous voulez, et rassemble toutes vos transactions dans une seule vue.`
+        : `Le plan ${PLAN_LABEL[plan]} récupère vos transactions chaque jour et les catégorise pour vous.`,
       then: () => setBankOpen(true),
     });
   };
@@ -94,7 +94,7 @@ export function AccountChoices({ onDone }: { onDone?: () => void }) {
           <Choice
             icon={<Landmark />}
             title="Ouvrir un compte pro Abby"
-            description="Un IBAN français en quelques minutes. Tes transactions arrivent toutes seules dans ta compta."
+            description="Un IBAN français en quelques minutes. Vos transactions arrivent toutes seules dans votre compta."
             badge={<Badge variant="soft" tone="highlight" size="sm">Recommandé</Badge>}
             onClick={proChoice}
             loading={busy === "pro"}
@@ -103,7 +103,7 @@ export function AccountChoices({ onDone }: { onDone?: () => void }) {
         <Choice
           icon={<Link2 />}
           title={banks ? "Connecter une autre banque" : "Connecter ma banque"}
-          description="On récupère tes transactions chaque jour, en lecture seule (DSP2)."
+          description="On récupère vos transactions chaque jour, en lecture seule (DSP2)."
           badge={
             db.plan.tier === bankPlan || db.plan.tier === "business" ? undefined : (
               <Badge variant="outline" size="sm">{PLAN_LABEL[bankPlan]}</Badge>
@@ -193,11 +193,11 @@ function ConnectBankDialog({
       <DialogContent>
         <DialogTitle>Connecter ma banque</DialogTitle>
         <DialogDescription>
-          Connexion sécurisée par notre partenaire Bridge, simulée dans ce proto. Abby consulte tes transactions sans jamais pouvoir faire de virement.
+          Connexion sécurisée par notre partenaire Bridge, simulée dans ce proto. Abby consulte vos transactions sans jamais pouvoir faire de virement.
         </DialogDescription>
         <DialogBody>
-          <Field label="Ta banque">
-            <Select value={bank} onValueChange={setBank} placeholder="Choisir ta banque">
+          <Field label="Votre banque">
+            <Select value={bank} onValueChange={setBank} placeholder="Choisir votre banque">
               {BANKS.map((b) => (
                 <SelectItem key={b} value={b}>
                   {b}
@@ -237,7 +237,7 @@ export function AddAccountDialog({ open, onOpenChange }: { open: boolean; onOpen
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogTitle>Ajouter un compte</DialogTitle>
-        <DialogDescription>Avec plusieurs comptes, tu retrouves toutes tes transactions dans une seule vue.</DialogDescription>
+        <DialogDescription>Avec plusieurs comptes, vous retrouvez toutes vos transactions dans une seule vue.</DialogDescription>
         <DialogBody>
           <AccountChoices onDone={() => onOpenChange(false)} />
         </DialogBody>

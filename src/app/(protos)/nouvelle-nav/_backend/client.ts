@@ -79,7 +79,7 @@ export async function request<T>(
     // Les pages (/demo, /webhooks) restent fiables : seules les actions de l'utilisateur échouent au hasard.
     const userAction = method !== "GET" && !path.startsWith("/demo") && !path.startsWith("/webhooks") && !path.startsWith("/jobs");
     if (userAction && Math.random() < settings.errorRate) {
-      throw new HttpError(500, "Le serveur ne répond pas. Réessaie dans un instant.");
+      throw new HttpError(500, "Le serveur ne répond pas. Réessayez dans un instant.");
     }
     const data = handle(method, path, body) as T;
     log(method === "POST" ? 201 : 200);

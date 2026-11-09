@@ -1,5 +1,7 @@
 "use client";
 
+import { isBillable } from "../_data/selectors";
+
 import { useState } from "react";
 import { Building2, CreditCard, FileText, FlaskConical, Inbox, Server, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -47,6 +49,8 @@ export function DemoPanel() {
         <ScenarioSection />
         <Separator spacing="none" />
         <InvoicingSection />
+        <Separator spacing="none" />
+        <ReceivedSection />
         <Separator spacing="none" />
         <BankSection />
         <Separator spacing="none" />
@@ -109,7 +113,7 @@ function ScenarioSection() {
 
 function InvoicingSection() {
   const db = useDb();
-  const candidates = db.invoices.filter((i) => ["sent", "accepted", "payment_pending"].includes(i.status));
+  const candidates = db.invoices.filter((i) => isBillable(i) && ["sent", "accepted", "payment_pending"].includes(i.status));
   const [id, setId] = useState(candidates[0]?.id ?? "");
   const [refusing, setRefusing] = useState(false);
   const [reason, setReason] = useState("");
@@ -118,7 +122,7 @@ function InvoicingSection() {
   return (
     <Section icon={<FileText />} title="Facturation électronique">
       {!inv ? (
-        <p className="text-body-sm text-muted-foreground">Aucune facture envoyée. Envoie une facture depuis Facturation.</p>
+        <p className="text-body-sm text-muted-foreground">Aucune facture envoyée. Envoyez une facture depuis Facturation.</p>
       ) : (
         <>
           <Select value={inv.id} onValueChange={setId} aria-label="Facture">
@@ -178,6 +182,39 @@ function InvoicingSection() {
   );
 }
 
+/** Factures fournisseurs reçues par la plateforme, et panne de la plateforme. */
+function ReceivedSection() {
+  const db = useDb();
+  const active = db.einvoicing.mandate === "signed";
+  return (
+    <Section icon={<FileText />} title="Factures fournisseurs reçues">
+      {!active && <p className="text-body-sm text-muted-foreground">Réception non activée dans ce scénario (Documents › Factures reçues).</p>}
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" variant="secondary" disabled={!active} onClick={() => actions.receiveInvoice(true)}>
+          Reçue, déjà payée
+        </Button>
+        <Button size="sm" variant="secondary" disabled={!active} onClick={() => actions.receiveInvoice(false)}>
+          Reçue, à payer
+        </Button>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" variant="secondary" onClick={() => actions.runReminders()}>
+          Relances du jour
+        </Button>
+        <Button size="sm" variant="secondary" onClick={() => actions.runRecurring()}>
+          Factures récurrentes du jour
+        </Button>
+        <Button size="sm" variant="secondary" onClick={() => actions.prepareDeclaration()}>
+          Prochaine déclaration prête
+        </Button>
+      </div>
+      <Button size="sm" variant="outline" className="self-start" onClick={() => actions.setPlatformDown(!db.einvoicing.platformDown)}>
+        {db.einvoicing.platformDown ? "Rétablir la plateforme" : "Simuler une panne de la plateforme"}
+      </Button>
+    </Section>
+  );
+}
+
 function BankSection() {
   const db = useDb();
   const synced = db.accounts.filter((a) => a.type !== "manual");
@@ -188,7 +225,7 @@ function BankSection() {
     <>
       <Section icon={<Building2 />} title="Banque">
         {!acc ? (
-          <p className="text-body-sm text-muted-foreground">Aucun compte pro ou bancaire. Ouvre-en un depuis Comptes.</p>
+          <p className="text-body-sm text-muted-foreground">Aucun compte pro ou bancaire. Ouvrez-en un depuis Comptes.</p>
         ) : (
           <div className="flex flex-col gap-2">
             <Select value={acc.id} onValueChange={setAccountId} aria-label="Compte à synchroniser">

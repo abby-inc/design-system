@@ -2,9 +2,11 @@
 
 import { useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeftRight, Lock, Plus, Search } from "lucide-react";
+import { ArrowLeftRight, Ellipsis, Lock, Paperclip, Plus, Search, Store } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { IconButton } from "@/components/ui/icon-button";
 import { Empty, EmptyActions, EmptyContent, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Input } from "@/components/ui/input";
 import { Picto } from "@/components/ui/picto";
@@ -13,6 +15,7 @@ import { canDoAccounting } from "../../_data/plans";
 import { activeAccounts, balance, isMissingReceipt, isToConfirm, totalBalance } from "../../_data/selectors";
 import { actions, useDb } from "../../_data/store";
 import type { Transaction } from "../../_data/types";
+import { routes } from "../../_layout/routes";
 import { ProtoPage, ProtoTopBar } from "../../_layout/top-bar";
 import { Chips } from "../../_ui/chips";
 import { ProtoTabs } from "../../_ui/tabs";
@@ -132,7 +135,28 @@ export function TransactionsView({ accountId }: { accountId: string }) {
 
   return (
     <>
-      <ProtoTopBar title="Comptes" actions={primary} />
+      <ProtoTopBar
+        title="Comptes"
+        actions={
+          <>
+            {/* Ce qui sert à toute la compta, au-delà d'un compte : rangé dans un menu, pas en deuxième navigation. */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <IconButton variant="outline" icon={<Ellipsis />} aria-label="Plus d’actions" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem icon={<Paperclip />} onSelect={() => router.push(`${routes.comptes}/justificatifs`)}>
+                  Justificatifs en attente{db.pendingReceipts.length ? ` (${db.pendingReceipts.length})` : ""}
+                </DropdownMenuItem>
+                <DropdownMenuItem icon={<Store />} onSelect={() => router.push(`${routes.comptes}/fournisseurs`)}>
+                  Fournisseurs
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+            {primary}
+          </>
+        }
+      />
       <ProtoPage>
         <div className="flex items-center gap-6">
           <div className="flex min-w-0 flex-1 flex-col">
@@ -171,7 +195,7 @@ export function TransactionsView({ accountId }: { accountId: string }) {
                 tone="neutral"
                 icon={<Lock />}
                 title="Comptabilité automatisée avec le plan Pro"
-                description={`${lockedCount} transaction${lockedCount > 1 ? "s" : ""} de ton compte pro ou de ta banque attendent une catégorie. Ton compte reste utilisable : seule la compta est verrouillée.`}
+                description={`${lockedCount} transaction${lockedCount > 1 ? "s" : ""} de votre compte pro ou de votre banque attendent une catégorie. Votre compte reste utilisable : seule la compta est verrouillée.`}
                 action={
                   <Button variant="outline" size="sm" onClick={() => setUpgradeOpen(true)}>
                     Passer au plan Pro
@@ -191,8 +215,8 @@ export function TransactionsView({ accountId }: { accountId: string }) {
                   <EmptyTitle>Aucune transaction pour l’instant</EmptyTitle>
                   <EmptyDescription>
                     {account?.type === "manual"
-                      ? "Ajoute tes recettes et tes dépenses : ta compta se construit à partir d’elles."
-                      : "Tes transactions arrivent ici automatiquement, dès la prochaine synchronisation."}
+                      ? "Ajoutez vos recettes et vos dépenses : votre compta se construit à partir d’elles."
+                      : "Vos transactions arrivent ici automatiquement, dès la prochaine synchronisation."}
                   </EmptyDescription>
                 </EmptyContent>
                 {account?.type === "manual" && (
@@ -233,7 +257,7 @@ export function TransactionsView({ accountId }: { accountId: string }) {
                     <EmptyContent>
                       <EmptyTitle>{filter === "todo" && !q ? "Tout est catégorisé" : "Aucune transaction"}</EmptyTitle>
                       <EmptyDescription>
-                        {filter === "todo" && !q ? "Bravo, ta compta est à jour." : "Aucune transaction ne correspond à ta recherche."}
+                        {filter === "todo" && !q ? "Bravo, votre compta est à jour." : "Aucune transaction ne correspond à votre recherche."}
                       </EmptyDescription>
                     </EmptyContent>
                     <EmptyActions>
@@ -285,7 +309,7 @@ export function TransactionsView({ accountId }: { accountId: string }) {
         onOpenChange={setUpgradeOpen}
         plan="pro"
         title="Comptabilité automatisée avec le plan Pro"
-        description="Catégories, TVA, ventilation et justificatifs : ta compta se fait directement depuis tes transactions."
+        description="Catégories, TVA, ventilation et justificatifs : votre compta se fait directement depuis vos transactions."
       />
     </>
   );

@@ -8,13 +8,15 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DecorativeIcon } from "@/components/ui/decorative-icon";
 import { formatAmount, formatDate, formatTime } from "../../_data/format";
-import { accountName, contactName, SOURCE_LABEL } from "../../_data/selectors";
+import { accountName, contactName, gettingStarted, SOURCE_LABEL } from "../../_data/selectors";
 import { actions, useDb } from "../../_data/store";
 import type { InboxEvent, Transaction } from "../../_data/types";
 import { routes } from "../../_layout/routes";
 import { ProtoAmount } from "../../_ui/amount";
 import { ProtoTable, ProtoTd, ProtoTh, ProtoTr } from "../../_ui/table";
 import { CategoryCell } from "../comptes/category-cell";
+import { EInvoicingSetup } from "../documents/einvoicing-setup";
+import { ReceivedPanel } from "../documents/received-invoices";
 import { eventMeta } from "./event-meta";
 import { canDoAccounting } from "../../_data/plans";
 
@@ -57,6 +59,16 @@ function Body({ event }: { event: InboxEvent }) {
       return <ReceiptsMissing event={event} />;
     case "profile_incomplete":
       return <ProfileIncomplete event={event} />;
+    case "received_invoice":
+      return <ReceivedInvoiceEvent event={event} />;
+    case "einvoicing_setup":
+      return <EInvoicingSetupEvent event={event} />;
+    case "quote_signed":
+      return <QuoteSigned event={event} />;
+    case "declaration_ready":
+      return <DeclarationReady event={event} />;
+    case "getting_started":
+      return <GettingStarted event={event} />;
   }
 }
 
@@ -156,7 +168,7 @@ function InvoicePaid({ event }: { event: InboxEvent }) {
           ["Compte", tx ? accountName(db, tx.accountId) : "—"],
         ]}
       />
-      <p className="text-body-md text-muted-foreground">Abby l’a classée en « Ventes » et l’a ajoutée à ton livre des recettes.</p>
+      <p className="text-body-md text-muted-foreground">Abby l’a classée en « Ventes » et l’a ajoutée à votre livre des recettes.</p>
       <div className="flex gap-3">
         {tx && (
           <Button iconRight={<ArrowRight />} onClick={() => act(routes.transaction(tx.accountId, tx.id))}>
@@ -187,7 +199,7 @@ function ToConfirm({ event }: { event: InboxEvent }) {
   return (
     <>
       <p className="text-body-md text-muted-foreground">
-        Elles sont déjà dans ta compta. Jette un œil et change ce qui ne te va pas : rien n’est obligatoire.
+        Elles sont déjà dans votre compta. Jetez un œil et changez ce qui ne vous va pas : rien n’est obligatoire.
       </p>
       <ProtoTable>
         <thead>
@@ -244,7 +256,7 @@ function ReceiptsMissing({ event }: { event: InboxEvent }) {
   return (
     <>
       <p className="text-body-md text-muted-foreground">
-        Sans justificatif, une dépense est plus difficile à défendre en cas de contrôle. Dépose une photo ou un PDF.
+        Sans justificatif, une dépense est plus difficile à défendre en cas de contrôle. Déposez une photo ou un PDF.
       </p>
       {missing.length === 0 ? (
         <Alert tone="success" title="Tous les justificatifs sont déposés" />
@@ -311,13 +323,151 @@ function ProfileIncomplete({ event }: { event: InboxEvent }) {
   return (
     <>
       <p className="text-body-md text-muted-foreground">
-        Il manque ton numéro de SIRET et ton adresse de facturation. Ils apparaissent sur tes factures et tes documents comptables.
+        Il manque votre numéro de SIRET et votre adresse de facturation. Ils apparaissent sur vos factures et vos documents comptables.
       </p>
       {!event.done && (
         <div className="flex gap-3">
           <Button onClick={() => act(undefined, () => actions.completeProfile())}>Compléter</Button>
         </div>
       )}
+    </>
+  );
+}
+
+function ReceivedInvoiceEvent({ event }: { event: InboxEvent }) {
+  const db = useDb();
+  const act = useAct(event);
+  const [open, setOpen] = useState(false);
+  const r = db.received.find((x) => x.id === event.refId);
+  if (!r) return <Missing />;
+  const tx = db.transactions.find((t) => t.id === r.txId);
+  return (
+    <>
+      <Facts
+        items={[
+          ["Fournisseur", contactName(db, r.supplierId)],
+          ["Montant", formatAmount(r.amountTTC)],
+          [tx ? "Payée le" : "À payer avant le", formatDate(tx ? tx.date : r.dueDate)],
+        ]}
+      />
+      <p className="text-body-md text-muted-foreground">
+        {tx
+          ? `Abby l’a jointe comme justificatif au paiement « ${tx.label} ». Vous n’avez rien à faire.`
+          : "Pas encore de paiement correspondant : elle est rangée dans Documents › Factures reçues. Abby la joindra au paiement dès qu’il arrivera."}
+      </p>
+      <div className="flex gap-3">
+        <Button onClick={() => setOpen(true)}>Voir la facture</Button>
+        {tx ? (
+          <Button variant="secondary" onClick={() => act(routes.transaction(tx.accountId, tx.id))}>
+            Voir le paiement
+          </Button>
+        ) : (
+          !event.done && (
+            <Button variant="secondary" onClick={() => act()}>
+              Marquer comme traité
+            </Button>
+          )
+        )}
+      </div>
+      <ReceivedPanel invoice={open ? r : null} onClose={() => setOpen(false)} />
+    </>
+  );
+}
+
+function GettingStarted({ event }: { event: InboxEvent }) {
+  const db = useDb();
+  const act = useAct(event);
+  const steps = gettingStarted(db);
+  const left = steps.filter((s) => !s.done).length;
+  return (
+    <>
+      <p className="text-body-md text-muted-foreground">
+        {left ? "Quelques étapes pour qu’Abby fasse le travail à votre place. Chacune se coche toute seule quand c’est fait." : "Tout est en place. Abby s’occupe du reste."}
+      </p>
+      <ul className="flex flex-col gap-2">
+        {steps.map((s) => (
+          <li key={s.id}>
+            <button
+              type="button"
+              disabled={s.done}
+              onClick={() => act(s.href)}
+              className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left text-body-sm outline-none inset-ring inset-ring-border transition-colors duration-fast enabled:hover:bg-card-hover focus-visible:ring-[3px] focus-visible:ring-ring"
+            >
+              <span className={`flex size-6 items-center justify-center rounded-full ${s.done ? "bg-primary text-primary-foreground" : "bg-muted"}`}>
+                {s.done && <Check aria-hidden className="icon-xs" />}
+              </span>
+              <span className={s.done ? "text-muted-foreground line-through" : "text-foreground"}>{s.label}</span>
+              {!s.done && <ArrowRight aria-hidden className="ml-auto icon-sm text-muted-foreground" />}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+function DeclarationReady({ event }: { event: InboxEvent }) {
+  const db = useDb();
+  const act = useAct(event);
+  const d = db.declarations.find((x) => x.id === event.refId);
+  if (!d) return <Missing />;
+  return (
+    <>
+      <Facts
+        items={[
+          ["Période", d.period],
+          ["À déclarer avant le", formatDate(d.dueDate)],
+          ["Paiement", db.tax.sepaMandate ? "Prélèvement automatique" : "Par vous"],
+        ]}
+      />
+      <p className="text-body-md text-muted-foreground">
+        Abby a calculé votre chiffre d’affaires et vos cotisations à partir de vos transactions. Vérifiez, puis déclarez en un clic.
+      </p>
+      {!event.done && (
+        <div className="flex gap-3">
+          <Button onClick={() => act(`${routes.declarations}${d.kind === "urssaf" ? "" : `?onglet=${d.kind}`}`)}>Vérifier et déclarer</Button>
+        </div>
+      )}
+    </>
+  );
+}
+
+function QuoteSigned({ event }: { event: InboxEvent }) {
+  const db = useDb();
+  const act = useAct(event);
+  const q = db.invoices.find((i) => i.id === event.refId);
+  if (!q) return <Missing />;
+  return (
+    <>
+      <Facts
+        items={[
+          ["Montant", formatAmount(q.amountTTC)],
+          ["Signé par", q.signedBy ?? contactName(db, q.clientId)],
+          ["Le", formatDate([...q.history].reverse().find((h) => h.status === "signed")?.at)],
+        ]}
+      />
+      <p className="text-body-md text-muted-foreground">Vous pouvez facturer un acompte ou la totalité du devis.</p>
+      <div className="flex gap-3">
+        <Button onClick={() => act(`${routes.facturation}?onglet=devis&facture=${q.id}`)}>Voir le devis</Button>
+      </div>
+    </>
+  );
+}
+
+function EInvoicingSetupEvent({ event }: { event: InboxEvent }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <p className="text-body-md text-muted-foreground">
+        Depuis septembre 2026, vos fournisseurs vous envoient leurs factures par la facturation électronique. Désignez Abby comme plateforme : chaque
+        facture reçue se joint toute seule à la transaction qui la paie. Trois minutes, un mandat à signer.
+      </p>
+      {!event.done && (
+        <div className="flex gap-3">
+          <Button onClick={() => setOpen(true)}>Activer</Button>
+        </div>
+      )}
+      {open && <EInvoicingSetup onClose={() => setOpen(false)} />}
     </>
   );
 }

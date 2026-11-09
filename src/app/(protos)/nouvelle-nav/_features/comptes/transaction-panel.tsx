@@ -68,6 +68,7 @@ const SOURCE: Record<AiSource, string> = {
   label: "d’après le libellé",
   receipt: "d’après le justificatif",
   invoice: "d’après la facture",
+  memory: "d’après vos choix précédents",
 };
 
 /** Tag d'un bloc rempli par Abby, avec la source de sa suggestion. */
@@ -269,7 +270,7 @@ function Detail({
         onOpenChange={setUpgradeOpen}
         plan="pro"
         title="Comptabilité automatisée avec le plan Pro"
-        description="Catégories, TVA, ventilation et justificatifs : ta compta se fait directement depuis tes transactions. Ton compte pro reste utilisable quel que soit ton plan."
+        description="Catégories, TVA, ventilation et justificatifs : votre compta se fait directement depuis vos transactions. Votre compte pro reste utilisable quel que soit votre plan."
       />
     </>
   );
@@ -338,10 +339,10 @@ function Counterparty({
         value={known ? value : `${NEW}${value}`}
         onValueChange={(v) => onChange(v.startsWith(NEW) ? v.slice(NEW.length) : v)}
         placeholder={kind === "client" ? "Choisir un client" : "Choisir un fournisseur"}
-        searchPlaceholder="Rechercher dans tes contacts"
+        searchPlaceholder="Rechercher dans vos contacts"
         emptyText="Aucun contact"
       />
-      {!known && <p className="text-body-xs text-muted-foreground">Abby l’ajoutera à tes contacts à l’enregistrement.</p>}
+      {!known && <p className="text-body-xs text-muted-foreground">Abby l’ajoutera à vos contacts à l’enregistrement.</p>}
     </Section>
   );
 }
@@ -357,7 +358,7 @@ function ReadOnly({ tx, onUpgrade }: { tx: Transaction; onUpgrade: () => void })
         </EmptyMedia>
         <EmptyContent>
           <EmptyTitle>Comptabilité automatisée avec le plan Pro</EmptyTitle>
-          <EmptyDescription>Catégories, TVA, ventilation et justificatifs : ta compta se fait directement depuis tes transactions.</EmptyDescription>
+          <EmptyDescription>Catégories, TVA, ventilation et justificatifs : votre compta se fait directement depuis vos transactions.</EmptyDescription>
         </EmptyContent>
         <EmptyActions>
           <Button onClick={onUpgrade}>Passer au plan Pro</Button>

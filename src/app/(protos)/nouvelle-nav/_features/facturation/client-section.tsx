@@ -8,7 +8,7 @@ import { Combobox } from "@/components/ui/combobox";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { actions, useDb } from "../../_data/store";
-import { Chips } from "../../_ui/chips";
+import { ClientForm } from "./client-form";
 
 const NEW = "__new__";
 
@@ -26,19 +26,23 @@ export function ClientSection({
   invalid?: boolean;
 }) {
   const db = useDb();
-  const clients = db.contacts.filter((c) => c.kind === "client");
+  const clients = db.contacts.filter((c) => c.kind === "client" && !c.archived);
   const client = clients.find((c) => c.id === clientId);
   const [creating, setCreating] = useState(clients.length === 0);
 
   if (creating) {
     return (
-      <NewClientForm
-        onCancel={clients.length ? () => setCreating(false) : undefined}
-        onCreated={(id) => {
-          setCreating(false);
-          onChange(id);
-        }}
-      />
+      <div className="flex flex-col gap-4 rounded-2xl p-4 inset-ring inset-ring-border">
+        <p className="text-label-md text-foreground">Nouveau client</p>
+        <ClientForm
+          compact
+          onCancel={clients.length ? () => setCreating(false) : undefined}
+          onDone={(id) => {
+            setCreating(false);
+            onChange(id);
+          }}
+        />
+      </div>
     );
   }
 
@@ -88,6 +92,7 @@ export function ClientSection({
         {recentClients(db).map((c) => (
           <Button key={c.id} variant="outline" size="xs" onClick={() => onChange(c.id)}>
             {c.name}
+            {c.sample && <span className="text-muted-foreground">· {c.type === "particulier" ? "particulier test" : "organisation test"}</span>}
           </Button>
         ))}
         <Button variant="ghost" size="xs" iconLeft={<Plus />} onClick={() => setCreating(true)}>
@@ -124,7 +129,7 @@ function AddressFix({ clientId }: { clientId: string }) {
       }}
     >
       <div className="flex-1">
-        <Field label="Adresse du client" hint="Obligatoire sur une facture. Elle sera aussi enregistrée dans tes contacts.">
+        <Field label="Adresse du client" hint="Obligatoire sur une facture. Elle sera aussi enregistrée dans vos contacts.">
           <Input iconLeft={<MapPin />} value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Numéro, rue, code postal, ville" />
         </Field>
       </div>
@@ -132,59 +137,5 @@ function AddressFix({ clientId }: { clientId: string }) {
         Ajouter
       </Button>
     </form>
-  );
-}
-
-function NewClientForm({ onCreated, onCancel }: { onCreated: (id: string) => void; onCancel?: () => void }) {
-  const [type, setType] = useState<"entreprise" | "particulier">("entreprise");
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [address, setAddress] = useState("");
-  const [tried, setTried] = useState(false);
-  const [busy, setBusy] = useState(false);
-
-  const submit = async () => {
-    setTried(true);
-    if (!name.trim() || !address.trim()) return;
-    setBusy(true);
-    const c = await actions.createClient({ type, name: name.trim(), email: email.trim() || undefined, address: address.trim() });
-    setBusy(false);
-    if (c) onCreated(c.id);
-  };
-
-  return (
-    <div className="flex flex-col gap-4 rounded-2xl p-4 inset-ring inset-ring-border">
-      <div className="flex items-center justify-between">
-        <p className="text-label-md text-foreground">Nouveau client</p>
-        <Chips
-          legend="Type de client"
-          options={[
-            { value: "entreprise", label: "Entreprise" },
-            { value: "particulier", label: "Particulier" },
-          ]}
-          value={type}
-          onChange={setType}
-        />
-      </div>
-      <Field label={type === "entreprise" ? "Raison sociale" : "Nom et prénom"} error={tried && !name.trim() ? "Indique le nom du client" : undefined}>
-        <Input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder={type === "entreprise" ? "Atelier Démo" : "Jean Dupont"} />
-      </Field>
-      <Field label="Adresse" error={tried && !address.trim() ? "L’adresse est obligatoire sur une facture" : undefined}>
-        <Input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Numéro, rue, code postal, ville" />
-      </Field>
-      <Field label="E-mail" hint="Facultatif. Pour lui envoyer une copie de la facture.">
-        <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="compta@exemple.fr" />
-      </Field>
-      <div className="flex justify-end gap-2">
-        {onCancel && (
-          <Button variant="ghost" size="sm" onClick={onCancel}>
-            Annuler
-          </Button>
-        )}
-        <Button size="sm" loading={busy} onClick={submit}>
-          Ajouter ce client
-        </Button>
-      </div>
-    </div>
   );
 }

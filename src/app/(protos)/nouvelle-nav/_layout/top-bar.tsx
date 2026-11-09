@@ -2,13 +2,15 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowLeft, Search } from "lucide-react";
+import { ArrowLeft, Search, Sparkles } from "lucide-react";
 import { IconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { useStore } from "../_data/store";
+import { openAssistant } from "../_features/intelligence/intelligence";
+import { openSearch } from "./command-palette";
 
-// PROVISOIRE (ds-gaps.md) : barre du haut d'application (titre, recherche non fonctionnelle, actions de page).
+// PROVISOIRE (ds-gaps.md) : barre du haut d'application (titre, sections, recherche globale, actions de page).
 
 export function ProtoTopBar({
   title,
@@ -41,8 +43,19 @@ export function ProtoTopBar({
         {pending > 0 && <Spinner size="sm" label="Synchronisation" />}
       </span>
       <div className="ml-auto flex items-center gap-3">
+        <IconButton variant="ghost" icon={<Sparkles />} aria-label="Demander à Abby" onClick={openAssistant} />
         <div className="w-64">
-          <Input iconLeft={<Search />} placeholder="Rechercher" aria-label="Rechercher" />
+          {/* Recherche globale : le champ ouvre la palette (⌘K). */}
+          <Input
+            iconLeft={<Search />}
+            placeholder="Rechercher   ⌘K"
+            aria-label="Rechercher"
+            readOnly
+            onFocus={(e) => {
+              e.currentTarget.blur();
+              openSearch();
+            }}
+          />
         </div>
         {actions}
       </div>

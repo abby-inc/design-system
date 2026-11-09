@@ -14,13 +14,13 @@ export type SalesTab = "factures" | "devis";
 const CONTENT: Record<SalesTab, { title: [string, string]; description: string; cta: string; picto: PictoName }> = {
   factures: {
     title: ["Facture facilement", "en toute conformité"],
-    description: "Crée et envoie tes factures en quelques clics, et sois payé dans les temps.",
+    description: "Créez et envoyez vos factures en quelques clics, et soyez payé dans les temps.",
     cta: "Créer ma première facture",
     picto: "mail",
   },
   devis: {
-    title: ["Prépare et envoie", "tes devis facilement"],
-    description: "Ton client signe en ligne, et le devis devient une facture en un clic.",
+    title: ["Préparez et envoyez", "vos devis facilement"],
+    description: "Votre client signe en ligne, et le devis devient une facture en un clic.",
     cta: "Créer mon premier devis",
     picto: "message",
   },
