@@ -37,7 +37,7 @@ import type {
  * Pour brancher un vrai backend plus tard : remplacer client.ts par des fetch vers les mêmes routes.
  */
 
-const STORAGE_KEY = "abby-nouvelle-nav:server-db:v18";
+const STORAGE_KEY = "abby-nouvelle-nav:server-db:v19";
 
 export class HttpError extends Error {
   constructor(
@@ -1254,6 +1254,62 @@ const routes: [string, string, Handler][] = [
       q.history[q.history.length - 1].note = `Signé en ligne par ${q.signedBy}`;
       pushEvent({ source: "facturation", kind: "quote_signed", refId: q.id });
       return q;
+    },
+  ],
+
+  // Documents de l'utilisateur : dossiers et fichiers (les dossiers d'Abby, eux, sont calculés)
+  [
+    "POST",
+    "/folders",
+    (_, b) => {
+      const name = String(b.name ?? "").trim();
+      if (!name) throw new HttpError(422, "Nommez le dossier");
+      const f = { id: id("uf"), name, createdAt: now() };
+      load().userFolders.push(f);
+      return f;
+    },
+  ],
+  [
+    "DELETE",
+    "/folders/:id",
+    (p) => {
+      const d = load();
+      d.userFolders = d.userFolders.filter((f) => f.id !== p.id);
+      d.userFiles = d.userFiles.filter((f) => f.folderId !== p.id);
+      return { ok: true };
+    },
+  ],
+  [
+    "POST",
+    "/files",
+    (_, b) => {
+      // Démo : deux fichiers déposés dans le dossier ouvert (ou à la racine).
+      const d = load();
+      const folderId = b.folderId ? String(b.folderId) : undefined;
+      const names = ["Devis fournisseur imprimante.pdf", "Photo contrat signé.jpg"];
+      const created = names.map((name) => ({ id: id("f"), name, folderId, size: name.endsWith(".jpg") ? "1,8 Mo" : "96 Ko", uploadedAt: now() }));
+      d.userFiles.push(...created);
+      return { created: created.length };
+    },
+  ],
+  [
+    "PATCH",
+    "/files/:id",
+    (p, b) => {
+      const f = load().userFiles.find((x) => x.id === p.id);
+      if (!f) throw new HttpError(404, "Fichier introuvable");
+      if ("folderId" in b) f.folderId = b.folderId ? String(b.folderId) : undefined;
+      if (b.name) f.name = String(b.name);
+      return f;
+    },
+  ],
+  [
+    "DELETE",
+    "/files/:id",
+    (p) => {
+      const d = load();
+      d.userFiles = d.userFiles.filter((f) => f.id !== p.id);
+      return { ok: true };
     },
   ],
 

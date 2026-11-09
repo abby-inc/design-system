@@ -2,15 +2,13 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Ban, Download, MessageSquareWarning, Paperclip, ReceiptText, TriangleAlert } from "lucide-react";
+import { ArrowRight, Ban, Download, MessageSquareWarning, ReceiptText } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
-import { Empty, EmptyActions, EmptyContent, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Picto } from "@/components/ui/picto";
 import { Select, SelectItem } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Sheet, SheetBody, SheetContent, SheetDescription, SheetFooter, SheetTitle } from "@/components/ui/sheet";
@@ -21,7 +19,6 @@ import { actions, toast, useDb } from "../../_data/store";
 import type { ReceivedInvoice, ReceivedStatus } from "../../_data/types";
 import { routes } from "../../_layout/routes";
 import { Chips } from "../../_ui/chips";
-import { ProtoTable, ProtoTd, ProtoTh, ProtoTr } from "../../_ui/table";
 import { ProtoTimeline } from "../../_ui/timeline";
 
 // Textes officiels des statuts de réception (repris du produit actuel).
@@ -48,125 +45,6 @@ export function ReceivedBadge({ status }: { status: ReceivedStatus }) {
     <Badge variant="soft" tone={STATUS[status].tone} size="sm">
       {STATUS[status].label}
     </Badge>
-  );
-}
-
-/**
- * Dossier « Factures reçues » de Documents. Une facture reçue est d'abord jointe comme justificatif à la
- * transaction qui la paie ; ce dossier les range toutes, et garde celles qui attendent encore leur paiement.
- */
-export function ReceivedInvoices({ onActivate }: { onActivate: () => void }) {
-  const db = useDb();
-  const [filter, setFilter] = useState<"all" | "unpaid" | "attached">("all");
-  const [openId, setOpenId] = useState<string | null>(null);
-  const list = db.received
-    .filter((r) => (filter === "unpaid" ? r.status === "received" : filter === "attached" ? !!r.txId : true))
-    .sort((a, b) => b.date.localeCompare(a.date));
-  const opened = db.received.find((r) => r.id === openId) ?? null;
-
-  if (db.einvoicing.mandate !== "signed") {
-    return (
-      <Empty variant="outline" className="py-14">
-        <EmptyMedia>
-          <Picto name="mail" color="cyan" size="md" />
-        </EmptyMedia>
-        <EmptyContent>
-          <EmptyTitle>Recevez vos factures fournisseurs dans Abby</EmptyTitle>
-          <EmptyDescription>
-            Depuis septembre 2026, vos fournisseurs vous envoient leurs factures par la facturation électronique. Désignez Abby comme plateforme :
-            chaque facture reçue est jointe à la transaction qui la paie.
-          </EmptyDescription>
-        </EmptyContent>
-        <EmptyActions>
-          <Button onClick={onActivate}>Activer la réception</Button>
-        </EmptyActions>
-      </Empty>
-    );
-  }
-
-  return (
-    <>
-      {db.einvoicing.platformDown && (
-        <Alert
-          tone="warning"
-          icon={<TriangleAlert />}
-          title="La plateforme de facturation électronique est momentanément indisponible"
-          description="Les factures envoyées pendant l’interruption vous parviendront dès son retour. Rien n’est perdu."
-        />
-      )}
-      {db.einvoicing.directory !== "registered" && (
-        <Alert
-          tone="info"
-          title="Vous n’êtes pas encore inscrit à l’annuaire"
-          description="Sans inscription, vos fournisseurs ne savent pas à quelle plateforme envoyer vos factures."
-          action={
-            <Button variant="outline" size="sm" onClick={onActivate}>
-              S’inscrire
-            </Button>
-          }
-        />
-      )}
-      <div className="flex items-center gap-3">
-        <div className="w-60">
-          <Select value={filter} onValueChange={(v) => setFilter(v as typeof filter)} aria-label="Filtrer les factures reçues">
-            <SelectItem value="all">Toutes ({db.received.length})</SelectItem>
-            <SelectItem value="unpaid">À payer ({db.received.filter((r) => r.status === "received").length})</SelectItem>
-            <SelectItem value="attached">Jointes à une transaction</SelectItem>
-          </Select>
-        </div>
-        <p className="ml-auto text-body-sm text-muted-foreground">Adresse de réception : {db.einvoicing.address ?? "—"}</p>
-      </div>
-      {list.length === 0 ? (
-        <Empty variant="outline">
-          <EmptyContent>
-            <EmptyDescription>Aucune facture reçue pour l’instant.</EmptyDescription>
-          </EmptyContent>
-        </Empty>
-      ) : (
-        <ProtoTable>
-          <thead>
-            <tr>
-              <ProtoTh>Fournisseur</ProtoTh>
-              <ProtoTh>Numéro</ProtoTh>
-              <ProtoTh>Reçue le</ProtoTh>
-              <ProtoTh>Paiement</ProtoTh>
-              <ProtoTh align="right">Montant TTC</ProtoTh>
-              <ProtoTh>Statut</ProtoTh>
-            </tr>
-          </thead>
-          <tbody>
-            {list.map((r) => {
-              const tx = db.transactions.find((t) => t.id === r.txId);
-              return (
-                <ProtoTr key={r.id} interactive selected={r.id === openId} onClick={() => setOpenId(r.id)}>
-                  <ProtoTd className="text-label-md">{contactName(db, r.supplierId)}</ProtoTd>
-                  <ProtoTd className="text-muted-foreground">{r.number}</ProtoTd>
-                  <ProtoTd className="text-muted-foreground">{formatDate(r.date)}</ProtoTd>
-                  <ProtoTd>
-                    {tx ? (
-                      <span className="flex items-center gap-1.5 text-body-sm text-muted-foreground">
-                        <Paperclip aria-hidden className="icon-sm" /> Jointe à « {tx.label} »
-                      </span>
-                    ) : r.status === "received" ? (
-                      <span className="text-body-sm text-muted-foreground">À payer avant le {formatDate(r.dueDate)}</span>
-                    ) : (
-                      <span className="text-body-sm text-muted-foreground">—</span>
-                    )}
-                  </ProtoTd>
-                  <ProtoTd align="right" className="text-label-md tabular-nums">
-                    {formatAmount(r.amountTTC)}
-                  </ProtoTd>
-                  <ProtoTd>
-                    <ReceivedBadge status={r.status} />
-                  </ProtoTd>
-                </ProtoTr>
-              );
-            })}
-          </tbody>
-        </ProtoTable>
-      )}
-      <ReceivedPanel invoice={opened} onClose={() => setOpenId(null)} />
-    </>
   );
 }
 

@@ -335,6 +335,8 @@ export interface Db {
   recurrences: Recurrence[];
   memory: Record<string, string>;
   declarations: Declaration[];
+  userFolders: { id: string; name: string; createdAt: string }[]; // dossiers créés par l'utilisateur dans Documents
+  userFiles: { id: string; name: string; folderId?: string; size: string; uploadedAt: string }[]; // fichiers déposés par l'utilisateur
   pendingReceipts: { id: string; name: string; uploadedAt: string; amount: number; supplier: string }[]; // justificatifs déposés en attente de transaction
   tax: TaxProfile; // préférences apprises : commerçant ou libellé → catégorie choisie par l'utilisateur
   einvoicing: EInvoicing;

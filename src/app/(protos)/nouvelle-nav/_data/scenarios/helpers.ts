@@ -64,6 +64,8 @@ export function emptyDb(scenario: ScenarioId): Db {
     memory: {},
     declarations: [],
     pendingReceipts: [],
+    userFolders: [],
+    userFiles: [],
     tax: {
       regime: "micro",
       activity: "bnc",

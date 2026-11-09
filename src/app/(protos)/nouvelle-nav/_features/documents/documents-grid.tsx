@@ -1,194 +1,299 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { BookOpen, Ellipsis, FileBadge, FileDown, FileSpreadsheet, Percent, Scale, ScrollText } from "lucide-react";
-import Link from "next/link";
+import { useState, type ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Card, CardDescription, CardHeader, CardLink, CardTitle } from "@/components/ui/card";
-import { DecorativeIcon } from "@/components/ui/decorative-icon";
-import { Empty, EmptyContent, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
-import { Picto } from "@/components/ui/picto";
-import { formatAmount, formatDate } from "../../_data/format";
-import { ProtoTable, ProtoTd, ProtoTh, ProtoTr } from "../../_ui/table";
-import { declarationLabel } from "../declarations/declaration-shared";
-import { DOCUMENT_LABEL, documentLines, documentYear } from "../../_data/selectors";
-import { toast, useDb } from "../../_data/store";
+import { ChevronRight, Ellipsis, FileText, Folder, FolderLock, FolderPlus, Image as ImageIcon, Trash2, Upload } from "lucide-react";
+import { Alert } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogBody, DialogContent, DialogFooter, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Empty, EmptyContent, EmptyDescription } from "@/components/ui/empty";
+import { Field } from "@/components/ui/field";
 import { IconButton } from "@/components/ui/icon-button";
-import type { DocumentKind } from "../../_data/types";
+import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
+import { formatAmount, formatDate } from "../../_data/format";
+import { contactName, docType, DOC_LABEL, DOCUMENT_LABEL, isBillable } from "../../_data/selectors";
+import { actions, toast, useDb } from "../../_data/store";
+import type { Db } from "../../_data/types";
 import { routes } from "../../_layout/routes";
 import { ProtoPage, ProtoTopBar } from "../../_layout/top-bar";
-import { Chips } from "../../_ui/chips";
+import { ProtoTable, ProtoTd, ProtoTh, ProtoTr } from "../../_ui/table";
+import { declarationLabel } from "../declarations/declaration-shared";
 import { EInvoicingSetup } from "./einvoicing-setup";
-import { ReceivedInvoices } from "./received-invoices";
+import { ReceivedBadge, ReceivedPanel } from "./received-invoices";
 
-export const DOC_ICON: Record<DocumentKind, React.ReactNode> = {
-  livre_recettes: <BookOpen />,
-  livre_achats: <FileSpreadsheet />,
-  tva: <Percent />,
-  attestation: <FileBadge />,
-  recap_annuel: <ScrollText />,
-  compte_resultat: <Scale />,
-};
+/** Un fichier, d'où qu'il vienne : même ligne, même comportement. */
+type File = { id: string; name: string; date?: string; detail?: ReactNode; open: () => void; user?: boolean; image?: boolean };
+type AbbyFolder = { id: string; name: string; description: string; files: File[] };
 
 /**
- * Documents : ce qu'Abby génère (livres, TVA, attestations) et ce qu'elle range (factures reçues). Les dossiers
- * sont des filtres en pastilles, pas une deuxième navigation.
+ * Documents, façon Drive : des dossiers et des fichiers, une seule mise en page partout. Les dossiers d'Abby se
+ * remplissent tout seuls (livres, déclarations, factures, justificatifs, contrats) et ne se modifient pas ; à côté,
+ * l'utilisateur crée ses dossiers et dépose ses fichiers. Ouvrir un dossier : fil d'Ariane dans la barre du haut.
  */
 export function DocumentsGrid() {
   const db = useDb();
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
-  const raw = params.get("dossier");
-  const folder = raw === "recues" || raw === "declarations" ? raw : "compta";
-  const setFolder = (f: string) => router.replace(f === "compta" ? pathname : `${pathname}?dossier=${f}`, { scroll: false });
+  const current = params.get("dossier");
+  const [receivedId, setReceivedId] = useState<string | null>(null);
   const [setup, setSetup] = useState(false);
-  const years = useMemo(() => [...new Set(db.documents.map(documentYear))].sort().reverse(), [db.documents]);
-  const [year, setYear] = useState(years[0] ?? "");
-  const docs = db.documents.filter((d) => documentYear(d) === (years.includes(year) ? year : years[0]));
+  const [newFolder, setNewFolder] = useState(false);
+  const open = (id: string | null) => router.push(id ? `${pathname}?dossier=${id}` : pathname, { scroll: false });
+
+  const abby = abbyFolders(db, { openReceived: setReceivedId, go: (href) => router.push(href) });
+  const userFolder = db.userFolders.find((f) => f.id === current);
+  const abbyFolder = abby.find((f) => f.id === current);
+  const userFiles = (folderId?: string): File[] =>
+    db.userFiles
+      .filter((f) => f.folderId === folderId)
+      .map((f) => ({
+        id: f.id,
+        name: f.name,
+        date: f.uploadedAt,
+        detail: f.size,
+        user: true,
+        image: /\.(jpe?g|png|heic)$/i.test(f.name),
+        open: () => toast(`Aperçu de ${f.name}`, "info"),
+      }));
+
+  const title = abbyFolder?.name ?? userFolder?.name;
+  const canAdd = !abbyFolder;
 
   return (
     <>
       <ProtoTopBar
-        title="Documents"
+        title={
+          title ? (
+            <span className="flex items-center gap-1">
+              <button type="button" onClick={() => open(null)} className="rounded text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring">
+                Documents
+              </button>
+              <ChevronRight aria-hidden className="icon-sm text-muted-foreground" />
+              {title}
+            </span>
+          ) : (
+            "Documents"
+          )
+        }
         actions={
-          // Le FEC sert surtout à l'expert-comptable : disponible, mais rangé dans le menu.
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <IconButton variant="outline" icon={<Ellipsis />} aria-label="Plus d’actions" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem icon={<FileDown />} onSelect={() => toast(`FEC ${years[0] ?? new Date().getFullYear()} téléchargé (fichier des écritures comptables)`)}>
-                Exporter le FEC
-              </DropdownMenuItem>
-              <DropdownMenuItem icon={<FileDown />} onSelect={() => toast("Export CSV des transactions téléchargé")}>
-                Exporter les transactions (CSV)
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          canAdd ? (
+            <>
+              {!userFolder && (
+                <Button variant="secondary" iconLeft={<FolderPlus />} onClick={() => setNewFolder(true)}>
+                  Nouveau dossier
+                </Button>
+              )}
+              <Button iconLeft={<Upload />} onClick={() => actions.uploadFiles(userFolder?.id)}>
+                Importer des fichiers
+              </Button>
+            </>
+          ) : undefined
         }
       />
       <ProtoPage>
-        <Chips
-          legend="Dossier"
-          options={[
-            { value: "compta", label: "Documents comptables" },
-            { value: "declarations", label: "Déclarations" },
-            { value: "recues", label: `Factures reçues${db.received.length ? ` (${db.received.length})` : ""}` },
-          ]}
-          value={folder}
-          onChange={setFolder}
-        />
-        {folder === "recues" ? (
-          <ReceivedInvoices onActivate={() => setSetup(true)} />
-        ) : folder === "declarations" ? (
-          <FiledDeclarations />
-        ) : (
-        <>
-        <p className="max-w-2xl text-body-md text-muted-foreground">
-          Abby prépare vos documents comptables à partir de vos transactions confirmées. Ils se mettent à jour tout seuls.
-        </p>
-        {years.length === 0 ? (
-          <Empty variant="outline" className="py-14">
-            <EmptyMedia>
-              <Picto name="folder" color="creme" size="md" />
-            </EmptyMedia>
-            <EmptyContent>
-              <EmptyTitle>Pas encore de document</EmptyTitle>
-              <EmptyDescription>
-                Vos livres et attestations apparaissent ici dès vos premières transactions confirmées.
-              </EmptyDescription>
-            </EmptyContent>
-          </Empty>
-        ) : (
+        {!current && (
           <>
-            <Chips legend="Année" options={years.map((y) => ({ value: y, label: y }))} value={years.includes(year) ? year : years[0]} onChange={setYear} />
-            <div className="grid grid-cols-3 gap-4">
-              {docs.map((d) => {
-                const { lines } = documentLines(db, d);
-                return (
-                  <Card key={d.id}>
-                    <CardHeader className="gap-y-3">
-                      <DecorativeIcon icon={DOC_ICON[d.kind]} tone="highlight" />
-                      <CardTitle>
-                        <CardLink asChild>
-                          <Link href={routes.document(d.id)}>{DOCUMENT_LABEL[d.kind]}</Link>
-                        </CardLink>
-                      </CardTitle>
-                      <CardDescription>
-                        {d.period} · {lines.length} ligne{lines.length > 1 ? "s" : ""}
-                      </CardDescription>
-                    </CardHeader>
-                  </Card>
-                );
-              })}
+            <div className="grid grid-cols-4 gap-3">
+              {abby.map((f) => (
+                <FolderTile key={f.id} name={f.name} hint={`${f.files.length} fichier${f.files.length > 1 ? "s" : ""}`} abby onClick={() => open(f.id)} />
+              ))}
+              {db.userFolders.map((f) => (
+                <FolderTile
+                  key={f.id}
+                  name={f.name}
+                  hint={`${db.userFiles.filter((x) => x.folderId === f.id).length} fichier(s)`}
+                  onClick={() => open(f.id)}
+                  onDelete={() => actions.deleteFolder(f.id)}
+                />
+              ))}
             </div>
+            <Files files={userFiles(undefined)} empty="Déposez ici vos propres documents : Kbis, contrats, attestations d’assurance…" />
           </>
         )}
-        {db.company?.sap && <SapCertificates />}
-        </>
+
+        {abbyFolder && (
+          <>
+            <p className="text-body-sm text-muted-foreground">{abbyFolder.description}</p>
+            {abbyFolder.id === "recues" && db.einvoicing.mandate !== "signed" && (
+              <Alert
+                tone="info"
+                title="Recevez vos factures fournisseurs dans Abby"
+                description="Désignez Abby comme plateforme de facturation électronique : chaque facture reçue se joint à la transaction qui la paie, et se range ici."
+                action={
+                  <Button variant="outline" size="sm" onClick={() => setSetup(true)}>
+                    Activer
+                  </Button>
+                }
+              />
+            )}
+            {abbyFolder.id === "recues" && db.einvoicing.platformDown && (
+              <Alert tone="warning" title="Plateforme momentanément indisponible" description="Les factures envoyées pendant l’interruption arriveront à son retour." />
+            )}
+            <Files files={abbyFolder.files} empty="Rien pour l’instant : Abby range ici les documents au fil de l’eau." />
+          </>
+        )}
+
+        {userFolder && <Files files={userFiles(userFolder.id)} empty="Dossier vide. Importez des fichiers avec le bouton en haut à droite." />}
+
+        {current && !abbyFolder && !userFolder && (
+          <Empty variant="outline">
+            <EmptyContent>
+              <EmptyDescription>Ce dossier n’existe plus.</EmptyDescription>
+            </EmptyContent>
+          </Empty>
         )}
       </ProtoPage>
+
+      <ReceivedPanel invoice={db.received.find((r) => r.id === receivedId) ?? null} onClose={() => setReceivedId(null)} />
       {setup && <EInvoicingSetup onClose={() => setSetup(false)} />}
+      {newFolder && <NewFolderDialog onClose={() => setNewFolder(false)} />}
     </>
   );
 }
 
-/**
- * Services à la personne : l'attestation fiscale annuelle de chaque client particulier (crédit d'impôt), générée à
- * partir des factures payées. À envoyer avant le 31 mars.
- */
-function SapCertificates() {
-  const db = useDb();
-  const year = new Date().getFullYear();
-  const rows = db.contacts
-    .filter((c) => c.kind === "client" && c.type === "particulier")
-    .map((c) => ({
-      c,
-      total: db.invoices
-        .filter((i) => i.clientId === c.id && i.status === "paid" && i.date && new Date(i.date).getFullYear() === year)
-        .reduce((s, i) => s + i.amountTTC, 0),
-    }))
-    .filter((r) => r.total > 0);
+/** Les dossiers tenus par Abby, calculés à partir des données du compte. */
+function abbyFolders(db: Db, nav: { openReceived: (id: string) => void; go: (href: string) => void }): AbbyFolder[] {
+  const pdf = (name: string) => () => toast(`${name}.pdf téléchargé`);
+  const sapClients = db.company?.sap
+    ? db.contacts
+        .filter((c) => c.kind === "client" && c.type === "particulier")
+        .map((c) => ({ c, total: db.invoices.filter((i) => i.clientId === c.id && i.status === "paid").reduce((s, i) => s + i.amountTTC, 0) }))
+        .filter((x) => x.total > 0)
+    : [];
+  return [
+    {
+      id: "comptabilite",
+      name: "Livres et comptes",
+      description: "Tenus par Abby à partir de vos transactions confirmées. Ils se mettent à jour tout seuls.",
+      files: [
+        ...db.documents
+          .filter((d) => d.kind !== "tva")
+          .map((d) => ({ id: d.id, name: `${DOCUMENT_LABEL[d.kind]} ${d.period}`, detail: "Mis à jour aujourd’hui", open: () => nav.go(routes.document(d.id)) })),
+        ...sapClients.map(({ c, total }) => ({
+          id: `sap_${c.id}`,
+          name: `Attestation fiscale ${new Date().getFullYear()} · ${c.name}`,
+          detail: `Crédit d’impôt ${formatAmount(total / 2)}`,
+          open: pdf(`Attestation fiscale ${c.name}`),
+        })),
+      ],
+    },
+    {
+      id: "declarations",
+      name: "Déclarations",
+      description: "Vos déclarations déposées et leurs accusés. Celles à faire arrivent dans la Boîte de réception.",
+      files: [
+        ...db.declarations
+          .filter((d) => d.status === "done" || d.status === "elsewhere")
+          .map((d) => ({
+            id: d.id,
+            name: declarationLabel(d),
+            date: d.declaredAt,
+            detail: d.status === "elsewhere" ? "Faite hors d’Abby" : d.amount !== undefined ? `${formatAmount(d.amount)}${d.paidBy === "sepa" ? " · prélevé" : ""}` : undefined,
+            open: pdf(declarationLabel(d)),
+          })),
+        ...db.documents.filter((d) => d.kind === "tva").map((d) => ({ id: d.id, name: `Détail de TVA ${d.period}`, detail: "Calcul préparé par Abby", open: () => nav.go(routes.document(d.id)) })),
+      ],
+    },
+    {
+      id: "factures",
+      name: "Factures émises",
+      description: "Le PDF de chaque facture, avoir et devis finalisé, tel que reçu par vos clients.",
+      files: db.invoices
+        .filter((d) => d.number)
+        .sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""))
+        .map((d) => ({
+          id: d.id,
+          name: `${DOC_LABEL[docType(d)]} ${d.number} · ${contactName(db, d.clientId)}`,
+          date: d.date,
+          detail: formatAmount(docType(d) === "credit" ? -d.amountTTC : d.amountTTC),
+          open: () => nav.go(`${routes.facturation}?${docType(d) === "quote" ? "onglet=devis&" : ""}facture=${d.id}`),
+        })),
+    },
+    {
+      id: "recues",
+      name: "Factures reçues",
+      description: "Les factures de vos fournisseurs, reçues par la facturation électronique. Chacune est aussi jointe à la transaction qui la paie.",
+      files: db.received
+        .slice()
+        .sort((a, b) => b.date.localeCompare(a.date))
+        .map((r) => ({
+          id: r.id,
+          name: `Facture ${r.number} · ${contactName(db, r.supplierId)}`,
+          date: r.date,
+          detail: (
+            <span className="flex items-center justify-end gap-2">
+              {formatAmount(r.amountTTC)}
+              <ReceivedBadge status={r.status} />
+            </span>
+          ),
+          open: () => nav.openReceived(r.id),
+        })),
+    },
+    {
+      id: "justificatifs",
+      name: "Justificatifs",
+      description: "Les tickets et factures joints à vos dépenses. Pour en ajouter, déposez-les sur la transaction ou dans Comptes.",
+      files: db.transactions
+        .filter((t) => t.hasReceipt && t.receiptName && t.status === "booked" && !t.receivedInvoiceId)
+        .sort((a, b) => b.date.localeCompare(a.date))
+        .map((t) => ({
+          id: t.id,
+          name: t.receiptName!,
+          date: t.date,
+          detail: `${t.label} · ${formatAmount(t.amount)}`,
+          image: /\.(jpe?g|png)$/i.test(t.receiptName!),
+          open: () => nav.go(routes.transaction(t.accountId, t.id)),
+        })),
+    },
+    {
+      id: "contrats",
+      name: "Contrats et mandats",
+      description: "Ce que vous avez signé avec Abby et ses partenaires.",
+      files: [
+        db.einvoicing.mandate === "signed" && { id: "m_pdp", name: "Mandat de facturation électronique.pdf", detail: `Signé par ${db.einvoicing.signer ?? "vous"}`, open: pdf("Mandat de facturation électronique") },
+        db.tax.sepaMandate && { id: "m_sepa", name: "Mandat de prélèvement URSSAF.pdf", detail: "Autorisation de prélèvement des cotisations", open: pdf("Mandat SEPA URSSAF") },
+        db.accounts.some((a) => a.type === "pro") && { id: "m_swan", name: "Conditions du compte pro.pdf", detail: "Contrat de compte et de carte", open: pdf("Conditions du compte pro") },
+        db.settings.mentions.cgv && { id: "m_cgv", name: "Conditions générales de vente.pdf", detail: "Jointes à vos devis et factures", open: pdf("CGV") },
+      ].filter(Boolean) as File[],
+    },
+  ].filter((f) => f.id !== "factures" || db.invoices.some((i) => isBillable(i) || i.number));
+}
+
+function FolderTile({ name, hint, abby, onClick, onDelete }: { name: string; hint: string; abby?: boolean; onClick: () => void; onDelete?: () => void }) {
   return (
-    <section className="flex flex-col gap-3">
-      <h2 className="text-label-md text-muted-foreground">Attestations fiscales {year} (services à la personne)</h2>
-      {rows.length === 0 ? (
-        <p className="text-body-sm text-muted-foreground">Aucune facture payée par un particulier cette année.</p>
-      ) : (
-        <div className="flex flex-col gap-2">
-          {rows.map(({ c, total }) => (
-            <div key={c.id} className="flex items-center justify-between gap-4 rounded-xl px-4 py-3 inset-ring inset-ring-border text-body-sm">
-              <span className="text-foreground">{c.name}</span>
-              <span className="tabular-nums text-muted-foreground">{formatAmount(total)} payés, crédit d’impôt {formatAmount(total / 2)}</span>
-            </div>
-          ))}
-          <button
-            type="button"
-            className="self-start text-label-md text-primary underline-offset-4 hover:underline"
-            onClick={() => toast(`${rows.length} attestation${rows.length > 1 ? "s" : ""} envoyée${rows.length > 1 ? "s" : ""} par e-mail`)}
-          >
-            Envoyer les attestations à vos clients
-          </button>
-        </div>
+    <div className="group relative flex items-center gap-3 rounded-2xl p-4 inset-ring inset-ring-border transition-colors duration-fast hover:bg-card-hover">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground [&_svg]:icon-md">{abby ? <FolderLock /> : <Folder />}</span>
+      <button type="button" onClick={onClick} className="flex min-w-0 flex-1 flex-col text-left outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-[3px] focus-visible:after:ring-ring">
+        <span className="truncate text-label-md text-foreground">{name}</span>
+        <span className="text-body-xs text-muted-foreground">{abby ? `Géré par Abby · ${hint}` : hint}</span>
+      </button>
+      {onDelete && (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <IconButton size="sm" variant="ghost" className="relative z-10" icon={<Ellipsis />} aria-label={`Actions sur ${name}`} />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem icon={<Trash2 />} tone="destructive" onSelect={onDelete}>
+              Supprimer le dossier
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       )}
-    </section>
+    </div>
   );
 }
 
-/**
- * Les déclarations déposées (URSSAF, TVA, revenus, NOVA), avec leur accusé. Celles à faire n'apparaissent pas ici :
- * elles arrivent dans la Boîte de réception quand elles sont prêtes.
- */
-function FiledDeclarations() {
-  const db = useDb();
-  const filed = db.declarations.filter((d) => d.status === "done" || d.status === "elsewhere").sort((a, b) => (b.declaredAt ?? "").localeCompare(a.declaredAt ?? ""));
-  if (filed.length === 0) {
+/** La liste des fichiers d'un dossier : la même partout. */
+function Files({ files, empty }: { files: File[]; empty: string }) {
+  if (files.length === 0) {
     return (
       <Empty variant="outline">
         <EmptyContent>
-          <EmptyDescription>Aucune déclaration déposée pour l’instant. Quand une déclaration est prête, Abby vous la propose dans la Boîte de réception.</EmptyDescription>
+          <EmptyDescription>{empty}</EmptyDescription>
         </EmptyContent>
       </Empty>
     );
@@ -197,36 +302,91 @@ function FiledDeclarations() {
     <ProtoTable>
       <thead>
         <tr>
-          <ProtoTh>Déclaration</ProtoTh>
-          <ProtoTh>Déposée le</ProtoTh>
-          <ProtoTh align="right">Chiffre d’affaires</ProtoTh>
-          <ProtoTh align="right">Montant</ProtoTh>
-          <ProtoTh>Paiement</ProtoTh>
+          <ProtoTh>Nom</ProtoTh>
+          <ProtoTh>Date</ProtoTh>
+          <ProtoTh align="right">Détail</ProtoTh>
           <ProtoTh />
         </tr>
       </thead>
       <tbody>
-        {filed.map((d) => (
-          <ProtoTr key={d.id}>
-            <ProtoTd className="text-label-md">{declarationLabel(d)}</ProtoTd>
-            <ProtoTd className="text-muted-foreground">{formatDate(d.declaredAt)}</ProtoTd>
-            <ProtoTd align="right" className="tabular-nums">
-              {d.base !== undefined ? formatAmount(d.base) : "—"}
+        {files.map((f) => (
+          <ProtoTr key={f.id} interactive onClick={f.open}>
+            <ProtoTd>
+              <span className="flex items-center gap-3">
+                <span className={cn("text-muted-foreground [&_svg]:icon-sm")}>{f.image ? <ImageIcon /> : <FileText />}</span>
+                <span className="text-label-md text-foreground">{f.name}</span>
+                {f.user && (
+                  <Badge variant="soft" size="sm">
+                    Ajouté par vous
+                  </Badge>
+                )}
+              </span>
             </ProtoTd>
-            <ProtoTd align="right" className="tabular-nums">
-              {d.amount !== undefined ? formatAmount(d.amount) : "—"}
+            <ProtoTd className="text-muted-foreground">{f.date ? formatDate(f.date) : "—"}</ProtoTd>
+            <ProtoTd align="right" className="text-body-sm text-muted-foreground tabular-nums">
+              {f.detail}
             </ProtoTd>
-            <ProtoTd className="text-muted-foreground">{d.status === "elsewhere" ? "Faite hors d’Abby" : d.paidBy === "sepa" ? "Prélèvement" : "Par vous"}</ProtoTd>
-            <ProtoTd align="right">
-              {d.status === "done" && (
-                <button type="button" className="text-label-md text-primary underline-offset-4 hover:underline" onClick={() => toast(`${declarationLabel(d)}.pdf téléchargé`)}>
-                  Accusé PDF
-                </button>
-              )}
+            <ProtoTd align="right" onClick={(e) => e.stopPropagation()}>
+              {f.user && <UserFileMenu id={f.id} name={f.name} />}
             </ProtoTd>
           </ProtoTr>
         ))}
       </tbody>
     </ProtoTable>
+  );
+}
+
+function UserFileMenu({ id, name }: { id: string; name: string }) {
+  const db = useDb();
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <IconButton size="sm" variant="ghost" icon={<Ellipsis />} aria-label={`Actions sur ${name}`} />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        {db.userFolders.map((f) => (
+          <DropdownMenuItem key={f.id} icon={<Folder />} onSelect={() => actions.moveFile(id, f.id)}>
+            Déplacer dans « {f.name} »
+          </DropdownMenuItem>
+        ))}
+        <DropdownMenuItem icon={<Folder />} onSelect={() => actions.moveFile(id, undefined)}>
+          Déplacer à la racine
+        </DropdownMenuItem>
+        <div role="separator" className="-mx-2 my-2 h-px bg-border" />
+        <DropdownMenuItem icon={<Trash2 />} tone="destructive" onSelect={() => actions.deleteFile(id)}>
+          Supprimer
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+function NewFolderDialog({ onClose }: { onClose: () => void }) {
+  const [name, setName] = useState("");
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent>
+        <DialogTitle>Nouveau dossier</DialogTitle>
+        <DialogBody>
+          <Field label="Nom du dossier">
+            <Input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="Contrats clients" />
+          </Field>
+        </DialogBody>
+        <DialogFooter>
+          <Button variant="secondary" onClick={onClose}>
+            Annuler
+          </Button>
+          <Button
+            disabled={!name.trim()}
+            onClick={async () => {
+              const ok = await actions.createFolder(name.trim());
+              if (ok) onClose();
+            }}
+          >
+            Créer
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

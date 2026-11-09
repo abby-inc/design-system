@@ -419,6 +419,14 @@ function freelance(): Db {
     { id: "ev_profil", createdAt: daysFrom(-20, 9), source: "profil", kind: "profile_incomplete", read: true, done: false },
   ];
 
+  // Documents de l'utilisateur, à côté des dossiers gérés par Abby.
+  db.userFolders = [{ id: "uf_contrats", name: "Contrats clients", createdAt: on(2026, 3, 2) }];
+  db.userFiles = [
+    { id: "f_kbis", name: "Extrait Kbis 2026.pdf", size: "212 Ko", uploadedAt: on(2026, 1, 15) },
+    { id: "f_rcpro", name: "Attestation RC Pro 2026.pdf", size: "540 Ko", uploadedAt: on(2026, 1, 20) },
+    { id: "f_c1", name: "Contrat cadre Atelier Démo.pdf", folderId: "uf_contrats", size: "1,2 Mo", uploadedAt: on(2026, 3, 2) },
+    { id: "f_c2", name: "Bon de commande Studio Exemple.pdf", folderId: "uf_contrats", size: "380 Ko", uploadedAt: on(2026, 10, 9) },
+  ];
   db.documents = [
     { id: "doc_rec_2026", kind: "livre_recettes", period: "2026" },
     { id: "doc_ach_2026", kind: "livre_achats", period: "2026" },
