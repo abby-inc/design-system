@@ -11,7 +11,6 @@ import { Select, SelectItem } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useDb, actions } from "../../_data/store";
 import { PAYMENT_METHODS, type BillingSettings, type PaymentMethod } from "../../_data/types";
-import { routes } from "../../_layout/routes";
 import { ProtoPage, ProtoTopBar } from "../../_layout/top-bar";
 import { Chips } from "../../_ui/chips";
 import { EInvoicingSetup } from "../documents/einvoicing-setup";

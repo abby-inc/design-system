@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { ChartColumn, ChevronsUpDown, FileText, FlaskConical, Folder, House, Inbox, Landmark, LogOut, Settings, UserRound } from "lucide-react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { useEffect } from "react";
+import { ArrowLeft, ChartColumn, ChevronsUpDown, FileText, FlaskConical, Folder, House, Inbox, Landmark, LogOut, Settings, UserRound } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenu,
@@ -15,6 +16,7 @@ import { cn } from "@/lib/utils";
 import { actions, useDb } from "../_data/store";
 import { unreadCount } from "../_data/selectors";
 import { PLAN_LABEL } from "../_data/plans";
+import { SETTINGS, settingsHref, useSettingsFlags } from "../_features/parametres/settings-home";
 import { R, routes } from "./routes";
 
 // PROVISOIRE (ds-gaps.md) : le DS n'a pas de menu latéral d'application. Rendu repris de revamp/accueil.
@@ -35,9 +37,56 @@ const itemClass = (active: boolean) =>
     active ? "bg-background text-foreground shadow-xs" : "hover:bg-background/70 hover:text-foreground",
   );
 
+// Dernière page de l'app visitée avant d'entrer dans les paramètres : « Retour à l'app » y ramène.
+let lastAppHref: string = routes.accueil;
+
 export function ProtoSidebar() {
-  const db = useDb();
   const pathname = usePathname();
+  const search = useSearchParams().toString();
+  const inSettings = pathname.startsWith(routes.parametres);
+  useEffect(() => {
+    if (!inSettings) lastAppHref = search ? `${pathname}?${search}` : pathname;
+  }, [inSettings, pathname, search]);
+  return inSettings ? <SettingsSidebar pathname={pathname} /> : <AppSidebar pathname={pathname} />;
+}
+
+/** Menu des paramètres : remplace le menu de l'app. Retour à l'app en tête, puis les sections par famille. */
+function SettingsSidebar({ pathname }: { pathname: string }) {
+  const flags = useSettingsFlags();
+  return (
+    <nav aria-label="Paramètres" className="flex h-full w-60 shrink-0 flex-col gap-5 overflow-y-auto px-3 py-4 text-sidebar-foreground">
+      <div className="flex flex-col gap-3">
+        <Link href={lastAppHref} className={itemClass(false)}>
+          <ArrowLeft aria-hidden className="icon-md" />
+          Retour à l’app
+        </Link>
+        <h1 className="px-3 text-heading-sm text-foreground">Paramètres</h1>
+      </div>
+      {SETTINGS.map((g) => (
+        <div key={g.group} className="flex flex-col gap-1">
+          <h2 className="px-3 pb-1 text-label-sm text-muted-foreground">{g.group}</h2>
+          <ul className="flex flex-col gap-0.5">
+            {g.items.map((it) => {
+              const href = settingsHref(it.id);
+              const active = pathname === href;
+              return (
+                <li key={it.id}>
+                  <Link href={href} aria-current={active ? "page" : undefined} className={cn(itemClass(active), "py-2")}>
+                    <span className="flex-1 truncate">{it.label}</span>
+                    {flags[it.id] && <span aria-label={flags[it.id]} title={flags[it.id]} className="size-2 shrink-0 rounded-full bg-warning" />}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+    </nav>
+  );
+}
+
+function AppSidebar({ pathname }: { pathname: string }) {
+  const db = useDb();
   const unread = unreadCount(db);
   const isActive = (href: string) => (href === R ? pathname === R : pathname.startsWith(href));
 
