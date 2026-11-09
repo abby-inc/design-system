@@ -55,13 +55,10 @@ function SettingsSidebar({ pathname }: { pathname: string }) {
   const flags = useSettingsFlags();
   return (
     <nav aria-label="Paramètres" className="flex h-full w-60 shrink-0 flex-col gap-5 overflow-y-auto px-3 py-4 text-sidebar-foreground">
-      <div className="flex flex-col gap-3">
-        <Link href={lastAppHref} className={itemClass(false)}>
-          <ArrowLeft aria-hidden className="icon-md" />
-          Retour à l’app
-        </Link>
-        <h1 className="px-3 text-heading-sm text-foreground">Paramètres</h1>
-      </div>
+      <Link href={lastAppHref} className={itemClass(false)}>
+        <ArrowLeft aria-hidden className="icon-md" />
+        Retour à l’app
+      </Link>
       {SETTINGS.map((g) => (
         <div key={g.group} className="flex flex-col gap-1">
           <h2 className="px-3 pb-1 text-label-sm text-muted-foreground">{g.group}</h2>

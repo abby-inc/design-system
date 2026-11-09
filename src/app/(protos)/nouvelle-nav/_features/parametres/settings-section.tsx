@@ -19,13 +19,13 @@ import { InvoicePreview } from "../facturation/invoice-preview";
 import { settingsItem, type SettingsSection } from "./settings-home";
 import { EXTRA_SECTIONS } from "./settings-extra";
 
-/** Une page de paramètres : le menu des paramètres à gauche, le titre (et sa famille) en haut, des blocs empilés. */
+/** Une page de paramètres : le menu des paramètres à gauche, le titre en haut, des blocs empilés. */
 export function SettingsPage({ section }: { section: SettingsSection }) {
   const item = settingsItem(section);
   const Extra = EXTRA_SECTIONS[section];
   return (
     <>
-      <ProtoTopBar title={item?.label ?? "Paramètres"} subtitle={item ? `Paramètres · ${item.group}` : undefined} />
+      <ProtoTopBar title={item?.label ?? "Paramètres"} />
       <ProtoPage className="max-w-4xl gap-6">
         {section === "entreprise" ? <CompanySettings /> : section === "facturation" ? <BillingSettingsPage /> : section === "facturation-electronique" ? <EInvoicingSettings /> : Extra ? <Extra /> : null}
       </ProtoPage>
